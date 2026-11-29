@@ -56,7 +56,7 @@ node "$REPO/cli/claude/install.mjs"          # resolve path + merge + smoke-test
 # node "$REPO/cli/claude/install.mjs" --print  # in JSON đã resolve ra stdout
 ```
 
-Script tự suy path pack (không cần gõ), **merge an toàn**: giữ nguyên hook/permission khác của bạn, idempotent (chạy lại không nhân đôi), backup `.claude/settings.json.bak` trước khi ghi đè, và **verify** bằng cách chạy thật 6 shim dưới `node` hiện tại. Yêu cầu **Node ≥ 18**.
+Script tự suy path pack (không cần gõ), **merge an toàn**: giữ nguyên hook/permission khác của bạn, idempotent (chạy lại không nhân đôi), backup `.claude/settings.json.bak` trước khi ghi đè, và **verify** bằng cách chạy thật 6 shim dưới `node` hiện tại. Yêu cầu **Node ≥ 22**.
 
 Fragment gồm:
 
@@ -66,7 +66,7 @@ Fragment gồm:
 
 > Cài tay: vẫn merge [settings.fragment.json](settings.fragment.json) rồi thay mọi `/ABSOLUTE/PATH/TO/minipower/src/router` bằng path thật. Script ở trên làm đúng việc đó, có kiểm tra.
 
-Tất cả gọi `node "…/src/router/hooks/bin/*.js"` — **một implementation dùng chung** với Cursor/OpenCode ([hooks/lib/*.js](../../src/router/hooks/)). Yêu cầu: **Node ≥ 18** + `git` (cho staleness). **Không còn cần `python3`**; bản `.sh`/`.ps1` cũ đã bỏ.
+Tất cả gọi `node "…/src/router/hooks/bin/*.js"` — **một implementation dùng chung** với Cursor/OpenCode ([hooks/lib/*.js](../../src/router/hooks/)). Yêu cầu: **Node ≥ 22** + `git` (cho staleness). **Không còn cần `python3`**; bản `.sh`/`.ps1` cũ đã bỏ.
 
 > Trước đây chỉ `SessionStart` (staleness) được wire, 2 prompt-guard là file chết. Nay wire đủ; staleness chuyển sang keyword-gated trên `UserPromptSubmit` như Cursor.
 

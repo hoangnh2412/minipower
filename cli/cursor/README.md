@@ -12,7 +12,7 @@ Lời nhắc phiên (một slice, sửa DOC, đọc `profile.user.json`) ở `AG
 
 ## Hooks
 
-**Một implementation Node duy nhất** cho cả 3 nền tảng (Cursor/Claude/OpenCode). Logic ở [`hooks/lib/*.js`](../../src/router/hooks/), shim CLI ở [`hooks/bin/*.js`](../../src/router/hooks/bin/). Yêu cầu **Node ≥ 18** trên PATH — không còn cần `python3`, không còn bản `.ps1`/`.sh` riêng.
+**Một implementation Node duy nhất** cho cả 3 nền tảng (Cursor/Claude/OpenCode). Logic ở [`hooks/lib/*.js`](../../src/router/hooks/), shim CLI ở [`hooks/bin/*.js`](../../src/router/hooks/bin/). Yêu cầu **Node ≥ 22** trên PATH — không còn cần `python3`, không còn bản `.ps1`/`.sh` riêng.
 
 > Vì sao đổi: 4 bản cài đặt cũ (`.py`/`.ps1`/`.sh`/`.ts`) đã lệch nhau thành nhiều bug thật (regex có dấu/không dấu, path `/` vs `\`, `DOC-0[0-9]` bỏ sót DOC-10…18). Gộp về một bản Node + golden test (`node --test`) + CI 3 OS. Xem `ADRs/`.
 

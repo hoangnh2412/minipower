@@ -51,7 +51,7 @@ Yêu cầu ở trên. Tầng full.
 |---|---|
 | Mô tả | Từ DOC-03 mục TEN, viết UC, FR, BR, AC vào `docs/03-modules/TEN/` theo DOC-05/06/07 |
 | Điều kiện cần | DOC-03 có mục TEN đã review (#1 PROCEED) · dải ID `TEN-` chưa dùng · template DOC-05/06/07 có sẵn |
-| Tiêu chí hoàn thành | Cơ bản B1–B5 · mỗi UC trong DOC-03 mục TEN có ≥ 1 FR · mỗi FR có ≥ 1 AC Given/When/Then · 0 FR thiếu Priority · `trace:check` 0 WARN cho TEN · 0 AC mâu thuẫn BR cùng module (đọc chéo) |
+| Tiêu chí hoàn thành | Cơ bản B1–B5 · mỗi UC trong DOC-03 mục TEN có ≥ 1 FR · mỗi FR có ≥ 1 AC Given/When/Then · 0 FR thiếu Priority · `doc:check` 0 WARN cho TEN · 0 AC mâu thuẫn BR cùng module (đọc chéo) |
 | Phụ thuộc | #1: cần verdict PROCEED và scope TEN chốt trong DOC-03 |
 | Input tối thiểu | DOC-03 mục TEN |
 | Output | DOC-05/06/07 của TEN; `TEN-UC-*`, `TEN-FR-*`, `TEN-AC-*` |

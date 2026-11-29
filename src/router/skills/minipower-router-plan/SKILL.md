@@ -3,7 +3,7 @@ name: minipower-router-plan
 description: Lập kế hoạch cho yêu cầu PHỨC chạm nhiều skill — chia task có tiêu chí hoàn thành đo được, trình người OK một lần, rồi điều phối tuần tự / song song và gọi review cuối. Dùng khi lập kế hoạch nhiều skill, nhiều bước, plan trước khi làm, chia task, phân chia công việc — không phải WBS/DOC-14 (minipower-pm-plan), không thực thi hộ, không agent bàn giao agent.
 metadata:
   workflow: github
-  version: 1.0.1
+  version: 1.0.2
 ---
 
 # minipower-router-plan
@@ -32,7 +32,7 @@ Người nói *"không cần plan"* → trả về router, đi thẳng lá đầ
 2. Khối chi tiết mỗi task đủ bảy mục: Mô tả · Điều kiện cần · Tiêu chí hoàn thành · Phụ thuộc (cần *cái gì* từ task trước) · Input tối thiểu · Output · Gate.
 3. Đánh `∥` chỉ khi task không chờ task khác, không ghi cùng file, khác module hoặc khác artifact.
 4. Dòng cuối là **review** bằng lá `minipower-{pack}-review…` của pack sinh artifact; nhiều pack → mỗi pack một task review. Pack chưa có lá review → ghi `Lá: (chưa có — self-check theo PACK.md)` — đây là nợ ghi rõ, không phải review thật.
-5. **Đề xuất tiêu chí riêng** cho từng task, mỗi dòng đo được: có số, lệnh, đường dẫn, `≥` / `=` / `0`. Tiêu chí "đầy đủ / rõ ràng" không hợp lệ. Ví dụ: *mỗi FR có ≥ 1 AC Given/When/Then* · *`trace:check` 0 WARN cho module TEN*.
+5. **Đề xuất tiêu chí riêng** cho từng task, mỗi dòng đo được: có số, lệnh, đường dẫn, `≥` / `=` / `0`. Tiêu chí "đầy đủ / rõ ràng" không hợp lệ. Ví dụ: *mỗi FR có ≥ 1 AC Given/When/Then* · *`doc:check` 0 WARN cho module TEN*.
 
 Kèm một dòng tầng + mode. Kế hoạch sống trên chat; kéo dài nhiều phiên → người quyết ghi `memory/memory.md` dạng checklist.
 

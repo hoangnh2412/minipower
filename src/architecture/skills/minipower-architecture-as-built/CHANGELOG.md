@@ -1,5 +1,9 @@
 # Changelog — minipower-architecture-as-built
 
+## 1.0.3 · 2026-11-29
+
+- `trace:check` → `doc:check` (alias cũ đã gỡ, doc-graph thay thế).
+
 ## 1.0.2 · 2026-11-24
 
 - `description`: từ kích hoạt «maintain» thành «tiếp quản» — không còn chữ của chế độ dự án đã gỡ.

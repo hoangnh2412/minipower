@@ -43,11 +43,11 @@ test("#12 — AGENTS.md khai mô hình mỗi module một nhịp (QĐ-14)", () =
   assert.match(t, /không.*agent bàn giao cho agent/i, "phải giữ ranh giới §0")
 })
 
-test("#12 — AGENTS.md nêu lệnh trace:check", () => {
+test("#12 — AGENTS.md nêu lệnh doc:check", () => {
   const t = read("AGENTS.md")
-  assert.match(t, /trace:check/)
+  assert.match(t, /doc:check/)
   const pkg = JSON.parse(readFileSync(join(HOOKS, "package.json"), "utf8"))
-  assert.ok(pkg.scripts["trace:check"], "AGENTS.md nêu lệnh mà package.json không có")
+  assert.ok(pkg.scripts["doc:check"], "AGENTS.md nêu lệnh mà package.json không có")
 })
 
 // ─── #12 — contracts/handoff.md ──────────────────────────────────────────────────

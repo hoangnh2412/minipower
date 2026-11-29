@@ -8,7 +8,6 @@
     "test": "node --test",
     "gen": "node gen-agents-doc.js",
     "gen:check": "node gen-agents-doc.js --check",
-    "trace:check": "node ../doc-graph/bin/check.js",
     "doc:index": "node ../doc-graph/bin/index.js",
     "doc:check": "node ../doc-graph/bin/check.js",
     "doc:query": "node ../doc-graph/bin/query.js",

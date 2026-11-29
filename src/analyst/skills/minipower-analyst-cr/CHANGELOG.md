@@ -1,5 +1,9 @@
 # Changelog — minipower-analyst-cr
 
+## 1.1.2 · 2026-11-29
+
+- `trace:check` → `doc:check` (alias cũ đã gỡ, doc-graph thay thế).
+
 ## 1.1.1 · 2026-11-24
 
 - Gộp hai luồng chốt baseline (làm nhanh / hệ cũ) thành một — tài liệu xây dần, cuối cùng tổng hợp rồi chốt; bỏ nốt chữ MVP.

@@ -7,3 +7,6 @@ __pycache__/
 # Node
 node_modules/
 .mcp.json
+
+# doc-graph — DB sinh lúc cài/chạy minipower, không commit
+doc-graph.db

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Minipower CLI — install (wire IDE) · init (cây dự án + .minipower/).
- * ADR-031 · ADR-034. Node ≥ 18, không dependency.
+ * ADR-031 · ADR-034. Node ≥ 22, không dependency.
  *
  *   node cli/minipower.mjs install
  *   node cli/minipower.mjs init
