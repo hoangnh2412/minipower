@@ -8,7 +8,10 @@
     "test": "node --test",
     "gen": "node gen-agents-doc.js",
     "gen:check": "node gen-agents-doc.js --check",
-    "trace:check": "echo 'trace:check removed — use doc:check when doc-graph is ready' && exit 0",
+    "trace:check": "node ../doc-graph/bin/check.js",
+    "doc:index": "node ../doc-graph/bin/index.js",
+    "doc:check": "node ../doc-graph/bin/check.js",
+    "doc:query": "node ../doc-graph/bin/query.js",
     "link:check": "node bin/link-check.js",
     "version:check": "node bin/version-check.js",
     "minipower": "node ../../../cli/minipower.mjs"
