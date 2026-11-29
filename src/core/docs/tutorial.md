@@ -41,18 +41,19 @@ Script hỏi provider và bề mặt (`docs`, `backend`, `frontend`…). Kết q
 
 | Thư mục | Vai trò |
 |---------|---------|
-| `assets/` | **Giữ bản gốc** — file mô tả sơ của bạn đặt ở đây, không sửa |
-| `brainstorm/` | Nháp trao đổi theo ngày — chưa phải artifact chính thức |
-| `docs/` | Artifact chính thức (DOC-01 → DOC-19) |
-| `memory/` | Sổ đội: `decision-log.md`, `open-questions.md`, `doc-debt.md` |
+| `assets/` | **Giữ bản gốc** — file mô tả sơ của bạn đặt ở đây (`client/`, `survey/`, `meeting-note/`, `links/`, `archive/`), không sửa |
+| `workflows/` | Mỗi việc một `WF-NNN-slug/` — kế hoạch đã duyệt + sản phẩm từng bước; chưa phải artifact chính thức |
+| `docs/` | Artifact chính thức (DOC-01 → DOC-18): `_shared/` dùng chung, `{module}/{feature}/` theo feature, `_governance/` quy tắc dự án |
+| `delivery/` | Gói bàn giao biên dịch từ `docs/` |
+| `memory/` | Sổ đội: `decision-log.md`, `open-questions.md`, `doc-debt.md`; `agents/` bài học từng vai |
 
-Cấu trúc `docs/` copy từ [docs-skeleton](../docs-skeleton/README.md). Mọi dự án dùng **cùng khung folder**. Tài liệu xây dần theo tiến trình, cuối cùng tổng hợp; chỗ chưa điền ghi `memory/doc-debt.md`.
+Cấu trúc `docs/` copy từ [docs-skeleton](../docs-skeleton/README.md); DOC nào sống ở đâu theo `rules.json → doc_paths`. Mọi dự án dùng **cùng khung folder**. Tài liệu xây dần theo tiến trình, cuối cùng tổng hợp; chỗ chưa điền ghi `memory/doc-debt.md`.
 
 ---
 
 ## Ví dụ đầu vào
 
-Giả sử bạn có file `assets/internal/yeu-cau-ban-hang.md`:
+Giả sử bạn có file `assets/client/yeu-cau-ban-hang.md`:
 
 ```markdown
 # Yêu cầu sơ — Module bán hàng
@@ -71,8 +72,8 @@ Cần làm trong Q2. Ngân sách chưa chốt. Tích hợp ERP sau — đợt 1 
 
 | Việc | Ai | Đầu ra |
 |------|-----|--------|
-| Copy file mô tả sơ vào `assets/internal/` hoặc `assets/public/` | Bạn | File gốc nguyên vẹn |
-| (Tuỳ chọn) Ghi chú phiên làm việc vào `brainstorm/YYYY-MM-DD-khao-sat.md` | Bạn + AI | Nháp trao đổi |
+| Copy file mô tả sơ vào `assets/client/` (khách gửi) hoặc `assets/survey/` (khảo sát) | Bạn | File gốc nguyên vẹn |
+| (Tuỳ chọn) Ghi chú phiên làm việc vào file bước của workflow đang làm, vd `workflows/WF-001-ban-hang/01-discovery.md` | Bạn + AI | Nháp trao đổi |
 
 **Quy tắc:** `assets/` = bản gốc tham chiếu. Nội dung chốt distill vào `docs/`, không sửa file trong `assets/`.
 
@@ -83,17 +84,19 @@ Cần làm trong Q2. Ngân sách chưa chốt. Tích hợp ERP sau — đợt 1 
 **Skill:** `minipower-discovery-survey`  
 **Prompt mẫu:**
 
-> `@assets/internal/yeu-cau-ban-hang.md` — Khảo sát painpoint, lập DOC-01 đến 03. Chưa viết FR/AC.
+> `@assets/client/yeu-cau-ban-hang.md` — Khảo sát painpoint, lập DOC-01 đến 03. Chưa viết FR/AC.
 
 **Trước khi elicit:** AI chạy premise gate (`minipower-router-deliberation`) — xác nhận *có đáng làm không* (PROCEED / RESHAPE / STOP). Verdict do **bạn** quyết.
 
 ### Đầu ra
 
-| DOC | File | Nội dung chính |
-|-----|------|----------------|
-| **DOC-01** | `docs/01-project/DOC-01-vision-business-case.md` | Vì sao làm, mục tiêu kinh doanh, success metrics |
-| **DOC-02** | `docs/01-project/DOC-02-stakeholder-analysis.md` | Stakeholder, RACI sơ bộ |
-| **DOC-03** | `docs/01-project/DOC-03-brd.md` | **In/out scope**, danh sách module, assumption |
+Mỗi tài liệu dùng chung là một folder: đầu mục `_index.md` (PM ghi), mỗi mục một file `NN-slug.md`; khung nội dung theo template DOC cùng số.
+
+| DOC | Folder | Nội dung chính |
+|-----|--------|----------------|
+| **DOC-01** | `docs/_shared/vision/` | Vì sao làm, mục tiêu kinh doanh, success metrics |
+| **DOC-02** | `docs/_shared/stakeholder/` | Stakeholder, RACI sơ bộ |
+| **DOC-03** | `docs/_shared/brd/` | **In/out scope**, danh sách module, assumption |
 
 Ví dụ sau discovery, DOC-03 có thể khai báo:
 
@@ -129,7 +132,7 @@ Presales **không** khảo sát lại và **không** thay BA viết FR.
 
 **Skill:** `minipower-analyze-srs`  
 **Tiên quyết:** DOC-03 đã review (H1).  
-**Folder:** `docs/03-modules/{module-id}/` — mỗi module một owner.
+**Folder:** `docs/{module}/{feature}/` — mỗi module một owner; feature copy từ `docs/_template/feature/`.
 
 **Prompt mẫu (module ORD):**
 
@@ -137,16 +140,16 @@ Presales **không** khảo sát lại và **không** thay BA viết FR.
 
 ### Thứ tự khuyến nghị và đầu ra
 
-| Bước | DOC | File (trong `03-modules/ORD/`) | Nội dung |
-|------|-----|--------------------------------|----------|
-| 1 | **DOC-04** | `DOC-04-business-rules.md` | Rule nghiệp vụ: trạng thái đơn, ai duyệt, giới hạn số tiền… |
-| 2 | **DOC-05** | `DOC-05-use-cases.md` | Actor, UC: `ORD-UC-001` Tạo đơn, `ORD-UC-002` Duyệt đơn… |
-| 3 | **DOC-19** | `DOC-19-prototype.md` | Wireframe / luồng màn hình (cổng chốt trước SRS chi tiết) |
-| 4 | **DOC-06** | `DOC-06-srs.md` | Functional requirements: `ORD-FR-001`, `ORD-FR-002`… trace UC/BR |
-| 5 | **DOC-07** | `DOC-07-acceptance-criteria.md` | AC Gherkin: `ORD-AC-001` trỏ `ORD-FR-001` |
-| 6 | **DOC-13** | `docs/04-platform/DOC-13-nfr.md` | NFR dự án: performance, security, audit… |
+| Bước | DOC | File (trong `docs/ord/tao-duyet-don/`) | Nội dung |
+|------|-----|----------------------------------------|----------|
+| 1 | **DOC-04** | `br.md` | Rule nghiệp vụ: trạng thái đơn, ai duyệt, giới hạn số tiền… |
+| 2 | **DOC-05** | `uc.md` | Actor, UC: `ORD-UC-001` Tạo đơn, `ORD-UC-002` Duyệt đơn… |
+| 3 | **DOC-19** | `design/ord/` (ngoài `docs/`) | Wireframe / luồng màn hình (cổng chốt trước SRS chi tiết) |
+| 4 | **DOC-06** | `fr.md` | Functional requirements: `ORD-FR-001`, `ORD-FR-002`… trace UC/BR |
+| 5 | **DOC-07** | `ac.md` | AC Gherkin: `ORD-AC-001` trỏ `ORD-FR-001` |
+| 6 | **DOC-13** | `nfr.md` (theo feature) · `docs/_shared/nfr/` (cả dự án) | NFR: performance, security, audit… |
 
-Song song cập nhật `docs/05-traceability/trace-matrix.md` — một dòng per FR/AC.
+Trace ghi ngay trong frontmatter `traces` của từng file (`ORD-AC-001` `satisfies` `ORD-FR-001`); doc-graph đi chuỗi UC → FR → AC (`doc_graph_chain`), không có bảng trace viết tay.
 
 ### Điểm chốt trong module
 
@@ -170,7 +173,7 @@ Song song cập nhật `docs/05-traceability/trace-matrix.md` — một dòng pe
 
 **Skill:** `minipower-architecture-sad`  
 **Tiên quyết:** DOC-06 + DOC-13 của module đang thiết kế (H2).  
-**Folder:** `docs/04-platform/`
+**Folder:** `docs/_shared/` (phần dùng chung) · `docs/{module}/{feature}/sad.md` (ERD, API, component của feature)
 
 **Prompt mẫu:**
 
@@ -178,13 +181,13 @@ Song song cập nhật `docs/05-traceability/trace-matrix.md` — một dòng pe
 
 ### Đầu ra
 
-| DOC | File | Nội dung |
-|-----|------|----------|
-| **DOC-08** | `DOC-08-sad.md` | SAD 4+1 views |
-| **DOC-09** | `DOC-09-adr.md` (hoặc `adr/ADR-NNN-*.md`) | Quyết định kiến trúc — 1 ADR / quyết định |
-| **DOC-10** | `DOC-10-integration-specification.md` | Tích hợp (đợt 1: export CSV) |
-| **DOC-11** | `DOC-11-data-model.md` | ERD, entity Order, OrderLine… |
-| **DOC-12** | `DOC-12-api-specification.md` | OpenAPI: `POST /orders`, `PATCH /orders/{id}/approve`… |
+| DOC | Folder | Nội dung |
+|-----|--------|----------|
+| **DOC-08** | `docs/_shared/sad/` | SAD 4+1 views |
+| **DOC-09** | `docs/_shared/adr/ADR-NNN-slug.md` | Quyết định kiến trúc — 1 ADR / quyết định |
+| **DOC-10** | `docs/_shared/integration/` | Tích hợp (đợt 1: export CSV) |
+| **DOC-11** | `docs/_shared/db/` | ERD, entity Order, OrderLine… |
+| **DOC-12** | `docs/_shared/api/` | OpenAPI: `POST /orders`, `PATCH /orders/{id}/approve`… |
 
 API và data model **phải trace** về FR (`ORD-FR-*`).
 
@@ -203,10 +206,10 @@ Trước khi code, AI có thể chạy `minipower-router-readiness` — liệt k
 **Skill:** `minipower-plan-project`  
 **Tiên quyết:** DOC-03 + FR Must-have (H3).
 
-| DOC | File | Nội dung |
-|-----|------|----------|
-| **DOC-14** | `docs/00-governance/DOC-14-wbs-estimate.md` | WBS, Story Point / estimate |
-| **DOC-15** | `docs/00-governance/DOC-15-project-plan.md` | Lịch, milestone, rủi ro tiến độ |
+| DOC | Folder | Nội dung |
+|-----|--------|----------|
+| **DOC-14** | `docs/_shared/wbs/` | WBS, Story Point / estimate |
+| **DOC-15** | `docs/_shared/project-plan/` | Lịch, milestone, rủi ro tiến độ |
 
 PM **không** sửa FR — chỉ lập kế hoạch từ SRS đã có.
 
@@ -220,7 +223,7 @@ PM **không** sửa FR — chỉ lập kế hoạch từ SRS đã có.
 
 | DOC | File | Nội dung |
 |-----|------|----------|
-| **DOC-16** | `docs/03-modules/ORD/DOC-16-test-strategy.md` | Test strategy, scenario `ORD-TEST-001` → `ORD-AC-001` |
+| **DOC-16** | `docs/ord/tao-duyet-don/tc.md` | Test strategy, scenario `ORD-TEST-001` → `ORD-AC-001` |
 
 **Boundary H5:** DOC-07 AC + DOC-16 → QA bắt đầu viết/ chạy test.
 
@@ -230,7 +233,7 @@ PM **không** sửa FR — chỉ lập kế hoạch từ SRS đã có.
 
 | DOC | File | Nội dung |
 |-----|------|----------|
-| **DOC-17** | `docs/04-platform/DOC-17-deployment-guide.md` | Runbook deploy, cutover checklist |
+| **DOC-17** | `docs/_shared/deploy/` | Runbook deploy, cutover checklist |
 
 **Boundary H6:** build artifact + DOC-17 → go-live.
 
@@ -238,10 +241,10 @@ PM **không** sửa FR — chỉ lập kế hoạch từ SRS đã có.
 
 ## Bước 6 — Duyệt bàn giao
 
-Khi DOC-01–07 + trace matrix + review DOC-08–12 đạt mức duyệt:
+Khi DOC-01–07 + chuỗi trace UC → FR → AC khép (`doc_graph_coverage`) + review DOC-08–12 đạt mức duyệt:
 
 1. PM/sponsor duyệt — artifact ghi `status: approved` + `approved_by` / `approved_at`
-2. Cập nhật `docs/05-traceability/doc-registry.md`
+2. Sinh lại bảng tổng `docs/_shared/doc-registry.md` (`npm run doc:registry`) — không sửa tay
 
 Sau khi duyệt, thay đổi mặc định **sửa tại chỗ** (cập nhật nội dung, tăng `version`, báo vai bị ảnh hưởng); CR chỉ mở khi người yêu cầu rõ ràng.
 
@@ -255,8 +258,8 @@ Sau khi duyệt, thay đổi mặc định **sửa tại chỗ** (cập nhật n
 
 | DOC | File | Nội dung |
 |-----|------|----------|
-| **DOC-18** | `docs/00-governance/DOC-18-change-request-register.md` | Register CR |
-| Delta | `docs/06-changes/CR-003/` | Diff FR/AC/API bị ảnh hưởng |
+| **DOC-18** | `docs/_shared/changes/cr-register.md` | Sổ CR |
+| CR | `docs/_shared/changes/CR-003.md` | Mô tả, ID artifact bị ảnh hưởng (`doc_graph_impact`), quyết định — artifact sửa tại chỗ, tăng `version` |
 
 ---
 
@@ -312,7 +315,7 @@ flowchart TB
   R7 --> Q16
   A12 --> O17
   D1 & D2 & D3 & R6 & R7 & A8 & A12 --> APPR["Đã duyệt (approved)"]
-  APPR -.->|CR khi người yêu cầu| CR[06-changes/ + DOC-18]
+  APPR -.->|CR khi người yêu cầu| CR["docs/_shared/changes/ (DOC-18)"]
 ```
 
 ---
@@ -330,7 +333,7 @@ flowchart TB
 | 5a | AC + test cần | Chiến lược test | `minipower-test-strategy` | 16 |
 | 5b | Sắp deploy | Runbook | `minipower-ops-deploy` | 17 |
 | 6 | Gói đủ duyệt | Duyệt bàn giao | (thủ công + doc-registry) | `status: approved` |
-| 7 | Người yêu cầu CR | CR | `analyze-cr` + `plan-cr-track` | 18 + `06-changes/` |
+| 7 | Người yêu cầu CR | CR | `analyze-cr` + `plan-cr-track` | 18 + `docs/_shared/changes/` |
 
 ---
 

@@ -1,6 +1,6 @@
 # Ánh xạ luật work-breakdown → OpenProject
 
-Luật loại việc, log giờ, estimate là tool-neutral: [plan-project › work-breakdown](../../minipower-plan-project/reference/work-breakdown.md). File này chỉ nói **OpenProject gọi những thứ đó là gì**. Dự án có convention OpenProject riêng (`docs/00-governance/`, custom field, project id) thì áp thêm — không chép vào đây.
+Luật loại việc, log giờ, estimate là tool-neutral: [plan-project › work-breakdown](../../minipower-plan-project/reference/work-breakdown.md). File này chỉ nói **OpenProject gọi những thứ đó là gì**. Dự án có convention OpenProject riêng (`docs/_governance/`, custom field, project id) thì áp thêm — không chép vào đây.
 
 Không load mặc định — mở ở L2 khi điền `type / status / parent`.
 

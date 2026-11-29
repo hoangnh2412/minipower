@@ -21,9 +21,11 @@ import { readFileSync } from "node:fs"
  *   breadth_words: string[],
  *   doc_short: Record<string,string>,
  *   doc_scope: Record<string,"project"|"module">,
+ *   doc_paths: Record<string,string>,
  *   phase_meta: Record<string,{state:string,role:string}>,
- *   roles: {id:string,title:string,phase:string,file:string}[],
+ *   roles: Role[],
  *   gate_levels: Record<string,string>,
+ *   link_review_days: number,
  *   approval_source_kinds: string[],
  *   profile_providers: Record<string,string[]>,
  *   project_surfaces: {id:string,label:string,path:string,default:boolean,role:string}[],
@@ -32,6 +34,13 @@ import { readFileSync } from "node:fs"
  *   install_exclude_prefixes: string[],
  *   feedback: {repo:string,labels:{name:string,description:string}[]}
  * }} Rules */
+
+/** @typedef {{
+ *   id:string, name:string, title:string,
+ *   skills:string[], skills_planned:string[],
+ *   writes:string[], reads:string[], inputs:string[], hands_to:string[],
+ *   review_owns:string[], review_consumes:string[], mcp:string[]
+ * }} Role */
 
 /** @type {Rules} */
 export const RULES = JSON.parse(readFileSync(new URL("./rules.json", import.meta.url), "utf8"))
@@ -47,7 +56,11 @@ export function stripDiacritics(s) {
 /** @type {Record<string,string>} DOC "01".."18" → phase. */
 export const PHASE_BY_DOC = RULES.phase_by_doc
 
-/** @type {string[]} Thứ tự phase để hiển thị/nhóm (deterministic). */
+/**
+ * @type {string[]} Thứ tự phase để hiển thị/nhóm (deterministic).
+ * Consumer còn lại: `PHASE_LABEL` → auto-routing (ADR-047 đợt 3 đã bỏ câu "Phase hiện tại"
+ * của `init` và trường `current_phase` của profile.json).
+ */
 export const PHASE_ORDER = RULES.phase_order
 
 const pad = (n) => String(n).padStart(2, "0")
@@ -117,16 +130,51 @@ export function docLabel(num) {
 
 /**
  * @type {Record<string,"project"|"module">}
- * DOC sống ở đâu trong cây `docs/` (ADR-020 §2b): DOC-04·05·06·07·16·19 nằm trong
- * `03-modules/{mod}/` → **module**; còn lại ở `01-project/` · `04-platform/` … → **project**.
- * Đây là chiều `prereq-gate` cần để kiểm tiền đề **theo module** (QĐ-13): các module
- * chạy lệch nhịp là bình thường, nên "có ≥1 file DOC-06 đâu đó" KHÔNG đủ kết luận.
+ * DOC thuộc cấp nào: DOC-04·05·06·07·16·19 thuộc từng module → **module**; còn lại là
+ * tài liệu dùng chung của dự án → **project**. Đây là chiều `prereq-gate` cần để kiểm tiền
+ * đề **theo module** (QĐ-13): các module chạy lệch nhịp là bình thường, nên "có ≥1 file
+ * DOC-06 đâu đó" KHÔNG đủ kết luận. Nơi sống cụ thể của từng DOC: `DOC_PATHS`.
  */
 export const DOC_SCOPE = RULES.doc_scope
 
 /** "06" → "module"; DOC lạ → "project" (mặc định an toàn: kiểm ở cấp dự án). */
 export function docScope(num) {
   return DOC_SCOPE[pad(Number(num))] || "project"
+}
+
+/**
+ * @type {Record<string,string>}
+ * DOC-NN sống ở đâu trong cây dự án theo doc-graph (ADR-047 đợt 3). Hai dạng mẫu:
+ *  - **folder** (kết thúc bằng `/`): tài liệu dùng chung `docs/_shared/<tài liệu>/` — mỗi
+ *    mục một file `NN-slug.md`, đầu mục ở `_index.md`; hoặc `design/{module}/` (DOC-19).
+ *  - **file theo feature**: `docs/{module}/*\/<loại>.md` — `*` là folder feature.
+ * `{module}` = folder dưới `docs/` không bắt đầu bằng `_`; có `{module}` ⇔ `doc_scope` = module.
+ */
+export const DOC_PATHS = RULES.doc_paths
+
+/** Mỗi DOC một regex suy từ mẫu `DOC_PATHS` — `{module}` = segment không bắt đầu bằng `_`, `*` = một segment. */
+const DOC_PATH_RES = Object.entries(DOC_PATHS).map(([doc, pattern]) => {
+  const body = pattern
+    .split("/")
+    .filter(Boolean)
+    .map((seg) => (seg === "{module}" ? "(?!_)[^/]+" : seg === "*" ? "[^/]+" : seg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))
+    .join("/")
+  // neo đầu chuỗi: mẫu là đường dẫn tương đối gốc dự án — `figma.com/design/…`, `frontend/src/design/…` không khớp
+  return [doc, new RegExp(`^${body}${pattern.endsWith("/") ? "/.+" : "$"}`)]
+})
+
+/**
+ * Đường dẫn **tương đối gốc dự án** → số DOC ("03"…), suy ngược từ `DOC_PATHS` — không có bảng
+ * tay riêng. Mẫu folder (`docs/_shared/brd/`) khớp mọi file bên trong; mẫu file
+ * (`docs/{module}/*\/fr.md`) khớp đúng tên file. Nhận dấu `\`. Path tuyệt đối / URL phải đưa về
+ * tương đối trước (`project-paths.js → projectRelative`); không khớp mẫu nào → null.
+ * @param {string|null|undefined} path
+ * @returns {string|null}
+ */
+export function docForPath(path) {
+  const n = String(path || "").replace(/\\/g, "/")
+  for (const [doc, re] of DOC_PATH_RES) if (re.test(n)) return doc
+  return null
 }
 
 /** @type {Record<string,{state:string,role:string}>} phase → giai đoạn vòng đời + vai trò chính (N2). */
@@ -137,12 +185,16 @@ export function stateForPhase(phase) {
   return (PHASE_META[phase] && PHASE_META[phase].state) || phase
 }
 
-/** phase → vai trò chính ("SA"…) hoặc "" nếu thiếu. */
+/** phase → id vai chính ("solution-architect"…) hoặc "" nếu thiếu. */
 export function roleForPhase(phase) {
   return (PHASE_META[phase] && PHASE_META[phase].role) || ""
 }
 
-/** @type {{id:string,title:string,phase:string,file:string}[]} Danh mục vai trò (N3). */
+/**
+ * @type {Role[]} 12 vai (ADR-047 QĐ-3) — phần cứng của agent `minipower-agent-{id}`:
+ * skill tham chiếu, vùng ghi / đọc, đầu vào, giao cho ai, tiêu chí review. Skill chưa có
+ * lá thật nằm ở `skills_planned`, không ở `skills`.
+ */
 export const ROLES = RULES.roles
 
 // ─── Mức gate — một số khai cho mọi dự án ───────────────────────────────────

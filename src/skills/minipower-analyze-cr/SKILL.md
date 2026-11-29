@@ -3,7 +3,7 @@ name: minipower-analyze-cr
 description: Soạn nội dung change request đổi FR/AC với khách. Dùng khi người yêu cầu mở CR đổi scope — không ghi ticket board (plan-cr-track), không sửa registry (doc-registry).
 metadata:
   workflow: github
-  version: 3.0.0
+  version: 3.1.0
 ---
 
 # minipower-analyze-cr
@@ -12,20 +12,22 @@ Change request **nội dung** (delta FR/AC, DOC-18). Ticket board = [minipower-p
 
 **Pack:** minipower · **Tiên quyết:** DOC-01–07 đã duyệt.
 
-**Template:** [DOC-18](../../core/templates/DOC-18-change-request-register.md) · **Folder:** `00-governance/` · `06-changes/CR-xxx/` · **Versioning:** [doc-versioning](../../core/docs-skeleton/00-governance/doc-versioning.md)
+**Template:** [DOC-18](../../core/templates/DOC-18-change-request-register.md) · **Folder:** `docs/_shared/changes/` — một CR một file `CR-NNN.md` (lá này soạn); sổ `cr-register.md` do PM ghi · **Versioning:** [doc-versioning](../../core/docs-skeleton/_governance/doc-versioning.md)
 
 **Quy tắc:** sửa tại chỗ là mặc định · CR chỉ mở khi người yêu cầu rõ ràng — lá này soạn nội dung CR khi đã có yêu cầu đó.
 
 ```text
-CR → impact → deltas/ → merge docs → regression → approve → vX.Y
+CR-NNN.md → impact (doc_graph_impact) → sửa tại chỗ artifact bị ảnh hưởng, tăng version → regression → approve
 ```
 
-**Sau merge delta** — `minipower-review-*` của vai chủ tài liệu regression tài liệu (trace + mâu thuẫn) trước khi duyệt. CR lớn → [minipower-router-deliberation](../minipower-router-deliberation/SKILL.md) trước khi chấp thuận.
+`CR-NNN.md` chỉ trỏ ID artifact bị ảnh hưởng — không chép cả tài liệu, không tạo bản delta song song.
+
+**Sau khi sửa artifact theo CR** — `minipower-review-*` của vai chủ tài liệu regression tài liệu (trace + mâu thuẫn) trước khi duyệt. CR lớn → [minipower-router-deliberation](../minipower-router-deliberation/SKILL.md) trước khi chấp thuận.
 
 ## Khi nào cần CR
 
 - **Người yêu cầu rõ ràng** — chỉ khi đó mới mở CR. Còn lại sửa tại chỗ (cập nhật nội dung, tăng `version`, báo vai bị ảnh hưởng), phần thiếu ghi `doc-debt.md`. Artifact `approved` của chính vai mình → hỏi người sửa tại chỗ hay mở CR.
-- Sự cố vận hành ở `06-changes/incident/` thường đẻ ra CR.
+- Sự cố vận hành ở `docs/_shared/incidents/` thường đẻ ra CR.
 - doc-review sau merge chỉ **vùng CR động vào**.
 
 > Gate này **mềm** — không hook nào chặn trên "đã có CR chưa".

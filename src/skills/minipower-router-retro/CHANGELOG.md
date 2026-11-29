@@ -1,5 +1,9 @@
 # Changelog — minipower-router-retro
 
+## 2.0.0 · 2026-11-30
+
+- **Major — đổi khuôn output:** sổ bài học dự án dời sang `docs/_governance/lessons.md` (ADR-047 đợt 3 — cây dự án theo doc-graph) và ghi mỗi bài học thành một mục theo khuôn `TPL-lesson` (`## LSN-NNN · ngày · open` + Bối cảnh · Sai · Làm đúng · Skill liên quan · Đã đưa vào skill) thay cho dòng bảng. Trạng thái đăng issue ghi ở dòng `Đã đưa vào skill`.
+
 ## 1.1.2 · 2026-11-30
 
 - Dời sang `src/skills/` (ADR-047 đợt 2 — cây phẳng); sửa link tương đối theo đường dẫn mới, nội dung không đổi.

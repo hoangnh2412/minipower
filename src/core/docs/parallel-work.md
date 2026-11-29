@@ -14,27 +14,27 @@ Dự án lớn thường chia **theo bounded context (module)** và **theo vai t
 
 | Vai trò | Phase chính | Folder sở hữu | Ví dụ công việc |
 |---------|-------------|---------------|-----------------|
-| **BA1** | Requirements | `docs/03-modules/{module-a}/` | Thu thập, phân tích module A |
-| **BA2** | Requirements | `docs/03-modules/{module-b}/` | Thu thập, phân tích module B |
-| **SA** | Architecture | `docs/04-platform/` | SAD, ERD, API, integration — phần dùng chung |
-| **PM** | Discovery, Planning | `docs/00-governance/`, `memory/` (DEC / open-Q) | Scope, WBS, timeline, milestone |
+| **BA1** | Requirements | `docs/{module-a}/` (`br` · `uc` · `fr` · `ac` · `nfr`) | Thu thập, phân tích module A |
+| **BA2** | Requirements | `docs/{module-b}/` (`br` · `uc` · `fr` · `ac` · `nfr`) | Thu thập, phân tích module B |
+| **SA** | Architecture | `docs/_shared/sad/` · `adr/` · `integration/` · `db/` · `api/` · `nfr/` + `sad.md` của feature | SAD, ERD, API, integration — phần dùng chung |
+| **PM** | Discovery, Planning | `docs/_shared/project-plan/` · `wbs/` · `*/_index.md` (đầu mục), `memory/` (DEC / open-Q) | Scope, WBS, timeline, milestone |
 
 ```mermaid
 flowchart LR
   subgraph BA1["BA1 — Module A"]
-    MOD_A["03-modules/{module-a}/"]
+    MOD_A["docs/{module-a}/"]
   end
   subgraph BA2["BA2 — Module B"]
-    MOD_B["03-modules/{module-b}/"]
+    MOD_B["docs/{module-b}/"]
   end
   subgraph SA_ROLE["SA — Platform"]
-    PLT["04-platform/ DOC-08–12"]
+    PLT["docs/_shared/ DOC-08–12"]
   end
   subgraph PM_ROLE["PM — Planning"]
     PLAN["DOC-14/15 · memory/"]
   end
   subgraph SYNC["Đồng bộ"]
-    TM["trace-matrix.md"]
+    TM["doc-graph (traces)"]
     MEM["memory/"]
   end
   BA1 --> TM
@@ -60,10 +60,10 @@ Trong lúc BA đang elicit từng module, SA có thể **song song** thiết k�
 |----------|-------------|---------|
 | **Core base** | Sớm — sau DOC-03 + vài FR Must đầu tiên | Auth, tenant, logging, error model, pattern API chung |
 | **Shared data model** | Khi có FR Must từ ≥1 module | Entity dùng chung; phần chưa rõ → **TBD** trong `memory/open-questions.md` |
-| **Integration contract** | Khi 2 module cần gọi nhau | DOC-10 / sequence trong `brainstorm/` hoặc `04-platform/` |
+| **Integration contract** | Khi 2 module cần gọi nhau | DOC-10 / sequence — nháp trong file bước `workflows/WF-NNN-slug/`, chốt vào `docs/_shared/integration/` |
 | **API slice theo module** | Khi module có DOC-06 Must | OpenAPI từng phần — không chờ hết 18 DOC |
 
-SA **không ghi đè** requirements trong `03-modules/` — thiếu FR thì ghi assumption / TBD, yêu cầu BA bổ sung.
+SA **không ghi đè** requirements trong `docs/{module}/` (`br` · `uc` · `fr` · `ac`) — thiếu FR thì ghi assumption / TBD, yêu cầu BA bổ sung.
 
 ## PM estimate & plan
 
@@ -83,25 +83,24 @@ Cập nhật DOC-14/15 và `memory/memory.md` / open-questions **lặp lại** k
 | # | Quy tắc |
 |---|---------|
 | 1 | **Một module = một owner** — chỉ owner sửa DOC-04–07 trong folder module đó |
-| 2 | **SA chỉ `04-platform/`** — không sửa FR/UC của BA; thiếu thì TBD + note |
-| 3 | **File dùng chung — tránh sửa cùng lúc:** DOC-03, `trace-matrix.md`, `doc-registry.md` |
+| 2 | **SA chỉ phần của SA** — `docs/_shared/sad/` · `adr/` · `integration/` · `db/` · `api/` · `nfr/` và `sad.md` của feature; không sửa FR/UC của BA; thiếu thì TBD + note |
+| 3 | **File dùng chung — tránh sửa cùng lúc:** mục của BRD (DOC-03), `_index.md` của tài liệu dùng chung (PM ghi). `docs/_shared/doc-registry.md` sinh tự động, không ai sửa tay |
 | 4 | **Cross-module** — thống nhất qua `memory/open-questions.md` / DEC, DOC-10, không meeting dài không ghi |
-| 5 | **MOD prefix cố định** — khai báo trong README module (`{MOD}-FR-001`, …) |
-| 6 | **Đăng ký module mới** — thêm vào DOC-03 trước khi tạo folder `03-modules/{id}/` |
-| 7 | **DOC versioning** — Version chỉ sau REQ owner sign-off; trước đó `—` + Draft — [`doc-versioning.md`](../docs-skeleton/00-governance/doc-versioning.md) |
+| 5 | **MOD prefix cố định** — khai báo trong danh sách module của BRD (`{MOD}-FR-001`, …) |
+| 6 | **Đăng ký module mới** — thêm vào DOC-03 trước khi tạo folder `docs/{module}/` |
+| 7 | **DOC versioning** — đổi nội dung thì sửa tại chỗ, tăng `version` trong frontmatter; duyệt thì `status: approved` + `approved_by` / `approved_at` — [`doc-versioning.md`](../docs-skeleton/_governance/doc-versioning.md) |
 
 ## Điểm đồng bộ (sync)
 
 | File / nơi | Vai trò |
 |------------|---------|
-| `memory/memory.md` | Phase hiện tại, link chủ đề |
 | `memory/memory.md` | Entry cá nhân — hiện trạng + nhắc việc |
 | `memory/decision-log.md` · `open-questions.md` | DEC / hỏi đội |
-| `docs/05-traceability/trace-matrix.md` | Trace UC → FR → AC |
-| `docs/05-traceability/doc-registry.md` | Version, owner từng DOC |
-| `docs/01-project/DOC-03-brd.md` | Module index, in/out scope |
+| doc-graph (`doc_graph_chain` · `doc_graph_coverage`) | Trace UC → FR → AC — đọc từ `traces` trong frontmatter, không có file trace viết tay |
+| `docs/_shared/doc-registry.md` | Bảng tổng tài liệu, mục, người viết — sinh từ các `_index.md` (`npm run doc:registry`) |
+| `docs/_shared/brd/` | Module index, in/out scope |
 
-**Sync ngắn định kỳ (~15 phút):** module nào đã có FR Must? Module mới trong DOC-03? SA có assumption cần BA xác nhận? Ai cập nhật trace matrix hôm nay?
+**Sync ngắn định kỳ (~15 phút):** module nào đã có FR Must? Module mới trong DOC-03? SA có assumption cần BA xác nhận? FR nào còn thiếu AC (`doc_graph_coverage`)?
 
 ## Mức tối thiểu để dev bắt đầu (không chờ hết 18 DOC)
 
@@ -115,7 +114,7 @@ Cập nhật DOC-14/15 và `memory/memory.md` / open-questions **lặp lại** k
 
 | Tình huống | Sai | Đúng |
 |------------|-----|------|
-| Hai BA cùng sửa trace matrix | Conflict | Mỗi người thêm dòng module mình; sync cuối ngày |
+| Hai BA cùng sửa một file trace chung | Conflict | Không có file trace chung — mỗi người ghi `traces` trong artifact của module mình; doc-graph gộp |
 | SA chốt API trước FR | Lệch nghiệp vụ | Chờ FR liên quan hoặc draft + TBD + assumption |
 | Dev cần contract giữa 2 module | Chờ SAD đầy đủ | SA xuất sequence / DOC-10 slice |
 | Thay đổi UC đã duyệt của vai khác | Sửa trực tiếp DOC-05 | Ghi góp ý; owner sửa tại chỗ, tăng `version` (CR khi người yêu cầu) |

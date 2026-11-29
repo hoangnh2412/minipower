@@ -63,7 +63,7 @@ test("bỏ qua link trong code fence và inline code (ví dụ minh hoạ)", () 
 test("không quét folder ship sang dự án đích (templates/, docs-skeleton/, …)", () => {
   const dir = fixture({
     "a.md": "[ok](a.md)\n",
-    "templates/t.md": "[gãy theo ngữ cảnh dự án đích](../05-traceability/x.md)\n",
+    "templates/t.md": "[gãy theo ngữ cảnh dự án đích](../docs/_shared/x.md)\n",
     "docs-skeleton/d.md": "[gãy](y.md)\n",
   })
   try {

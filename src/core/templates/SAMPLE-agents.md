@@ -10,9 +10,8 @@ SSOT máy đọc là `memory/profile.json`. Bảng trong file này chỉ là b�
 |-----|---------|
 | Dự án | billing-demo |
 | Mô tả | Hệ thống quản lý hóa đơn điện tử |
-| Phạm vi | Module và in/out trong `docs/01-project/DOC-03-brd.md`. Chưa có dòng module thì phạm vi là `TBD`, không tự thêm module. |
-| Phiên bản hồ sơ | Schema profile **v3**. DOC trong `docs/` trước sign-off: Version `—`, Status `Draft` (`docs/00-governance/doc-versioning.md`). Sau ký: Status `Approved`, ghi người duyệt và ngày duyệt. |
-| Phase hiện tại | `discovery` |
+| Phạm vi | Module và in/out trong BRD `docs/_shared/brd/` (DOC-03). Chưa có dòng module thì phạm vi là `TBD`, không tự thêm module. |
+| Phiên bản hồ sơ | Schema profile **v3**. Artifact trong `docs/` ghi `version` + `status` ở frontmatter: đổi nội dung thì tăng `version`; duyệt thì `status: approved` + `approved_by` / `approved_at` (`docs/_governance/doc-versioning.md`). |
 | Mặt công cụ | docs `local` · tasks `none` · chat `none` · code `local` |
 | Trace | `memory/trace.sql` (khuôn) · `memory/trace.db` (gitignore) |
 
@@ -20,30 +19,30 @@ SSOT máy đọc là `memory/profile.json`. Bảng trong file này chỉ là b�
 
 **Phạm vi một phiên** không phải phạm vi cả dự án. Phạm vi dự án là DOC-03. Phạm vi phiên là slice người vừa giao. Phase `discovery` chỉ nói việc đang ở chặng nào, không cho phép mở mọi DOC của chặng đó.
 
-**Chung và riêng.** Cách làm chung (quy trình, quy ước code, khung DOC) nằm ở skill `minipower-*` đã cài — không chép lại vào đây. Riêng dự án (tên sản phẩm, khách hàng, scope, họ mã nghiệp vụ, màu, phím tắt, ngưỡng) nằm ở `AGENTS.md`, DOC-03 và `docs/00-governance/*-convention.md` nếu dự án có. Hai bên lệch nhau: convention dự án là lớp áp **thêm** trên skill, không thay skill; muốn đổi phần chung thì sửa ở minipower, không sửa tay trong dự án.
+**Chung và riêng.** Cách làm chung (quy trình, quy ước code, khung DOC) nằm ở skill `minipower-*` đã cài — không chép lại vào đây. Riêng dự án (tên sản phẩm, khách hàng, scope, họ mã nghiệp vụ, màu, phím tắt, ngưỡng) nằm ở `AGENTS.md`, DOC-03 và `docs/_governance/*-convention.md` nếu dự án có. Hai bên lệch nhau: convention dự án là lớp áp **thêm** trên skill, không thay skill; muốn đổi phần chung thì sửa ở minipower, không sửa tay trong dự án.
 
 ## 1. Tổng quan
 
-Bốn nhánh ở gốc. Artifact đã chốt nằm trong `docs/`. `brainstorm/` là nháp. `memory.md` là sổ cá nhân. Lệch nhau thì ưu tiên `docs/`.
+Năm nhánh ở gốc theo doc-graph. Artifact đã chốt nằm trong `docs/`. File bước trong `workflows/` là sản phẩm trung gian. `memory.md` là sổ cá nhân. Lệch nhau thì ưu tiên `docs/`.
 
 | Thư mục | Vai trò |
 |---------|---------|
-| `memory/` | `profile.json` (dự án, commit được), `profile.user.json` + `memory.md` (gitignore), `decision-log.md`, `open-questions.md`, `doc-debt.md`, `trace.sql` / `trace.db` |
-| `assets/` | Bản gốc khảo sát, checklist, biên bản. `assets/archive/` là tài liệu cũ đổ vào — nguồn tham chiếu, không phải artifact. Không sửa file gốc. |
-| `brainstorm/` | Phân tích, phương án, trao đổi theo ngày. Chốt thì distill vào `docs/`, không để quyết định chỉ sống ở đây. |
-| `docs/` | Hồ sơ chính thức: vision, BRD, module, nền tảng, trace, CR |
+| `assets/` | Bản gốc: `client/` tài liệu khách, `survey/` khảo sát, `meeting-note/` biên bản họp, `links/` sổ link online (mỗi link một file). `assets/archive/` là tài liệu cũ đổ vào — nguồn tham chiếu, không phải artifact. Không sửa file gốc. |
+| `workflows/` | Mỗi việc một `WF-NNN-slug/`: `workflow.yaml` (kế hoạch đã duyệt) + `NN-step.md` (sản phẩm từng bước, kể cả `00-deliberation.md`). Phân tích tự do → workflow loại `research`. Chốt thì đưa vào `docs/`, không để quyết định chỉ sống ở đây. |
+| `docs/` | Hồ sơ chính thức: tài liệu dùng chung, governance, artifact theo module / feature |
+| `delivery/` | Gói bàn giao biên dịch từ `docs/` |
+| `memory/` | `profile.json` (dự án, commit được), `profile.user.json` + `memory.md` (gitignore), `decision-log.md`, `open-questions.md`, `doc-debt.md`, `agents/{vai}/` (bài học từng vai, commit), `trace.sql` / `trace.db` |
 | `.minipower/` | Marker dự án (identity máy, SQLite local). Có mặt thì bật Minipower. |
 
-`docs/` chia sáu tầng:
+`docs/` chia ba loại folder:
 
-| Tầng | Chứa | Điểm đọc |
-|------|------|----------|
-| `00-governance/` | Plan (DOC-15), sổ CR (DOC-18), glossary, versioning, `*-convention.md` riêng dự án (nếu có) | Quy tắc version, từ vựng chung, quy ước kỹ thuật riêng dự án |
-| `01-project/` | DOC-01 vision, DOC-02 stakeholder, DOC-03 BRD | Vì sao làm, ai quyết, **scope** |
-| `03-modules/{id}/` | DOC-04 BR, DOC-05 UC, DOC-06 FR, DOC-07 AC, DOC-16 test của module | Một module một owner |
-| `04-platform/` | DOC-08 SAD, DOC-09 ADR, DOC-10 tích hợp, DOC-11 data, DOC-12 API, DOC-13 NFR, DOC-17 deploy | SA sở hữu. BA không đè lên đây. |
-| `05-traceability/` | `doc-registry.md`, `trace-matrix.md` | Chỉ mục và trace. Không đọc cả file nếu chưa cần rollup. |
-| `06-changes/` | `CR-xxx/` + delta, `incident/` | CR chỉ mở khi người yêu cầu; mặc định sửa tại chỗ |
+| Folder | Chứa | Điểm đọc |
+|--------|------|----------|
+| `_shared/<tài liệu>/` | Tài liệu dùng chung, mỗi mục một file `NN-slug.md`, đầu mục `_index.md` do PM ghi: `vision/` · `stakeholder/` · `brd/` (DOC-01–03), `sad/` · `adr/` · `integration/` · `db/` · `api/` · `nfr/` (DOC-08–13), `wbs/` · `project-plan/` (DOC-14–15), `deploy/` · `runbook/` (DOC-17), `changes/` (DOC-18, CR), `incidents/`, `guide/`. `doc-registry.md` là bảng tổng sinh tự động | `_index.md` trước — có mục nào, ai viết; rồi đúng file mục. BRD giữ **scope** |
+| `_governance/` | `lessons.md`, `business-glossary.md`, `doc-versioning.md`, `*-convention.md` riêng dự án (nếu có) | Quy tắc version, từ vựng chung, quy ước kỹ thuật riêng dự án |
+| `{module}/{feature}/` | `br.md` (DOC-04) · `uc.md` (DOC-05) · `fr.md` (DOC-06) · `ac.md` (DOC-07) · `nfr.md` · `sad.md` · `tc.md` (DOC-16), frontmatter `id` / `kind` / `traces` | Một module một owner; mỗi file một vai viết theo `kind` |
+
+Prototype (DOC-19) ở `design/{module}/`. Chuỗi UC → FR → AC → TC đi bằng doc-graph (`doc_graph_chain`), không có bảng trace viết tay.
 
 Bề mặt đang có: `docs, backend`. Code backend nằm ở `backend/src/`. `frontend/`, `mobile/`, `autotest/` chỉ có khi dự án chọn bề mặt đó. Mỗi folder một README. Không giả định framework.
 
@@ -57,7 +56,7 @@ Thứ tự đầu phiên:
 1. `memory/profile.json` — mode, phase, bốn provider.
 2. `memory/profile.user.json` — xưng hô và vai trò.
 3. `memory/memory.md` — hiện trạng của người này, nhắc việc, con trỏ. Thiếu thì copy từ `memory.md.example`. Không nhét nguyên văn SRS vào đây.
-4. `docs/01-project/DOC-03-brd.md` — module in scope, prefix `MOD`, in/out. Việc không có trong DOC-03 thì chưa thuộc phạm vi.
+4. BRD `docs/_shared/brd/` (DOC-03) — `_index.md` rồi mục phạm vi: module in scope, prefix `MOD`, in/out. Việc không có trong DOC-03 thì chưa thuộc phạm vi.
 5. Đúng **một** file đích của slice, cộng tối đa một file phụ thuộc.
 
 Đọc thêm theo việc, không đọc trước cho đủ:
@@ -66,54 +65,54 @@ Thứ tự đầu phiên:
 |---------|-----|---------------------------|
 | Vì sao / ai | DOC-01, DOC-02 | Mục tiêu, người quyết, ràng buộc đã chốt |
 | Scope | DOC-03 | Bảng module, priority, in/out, prefix |
-| Rule nghiệp vụ | `03-modules/{id}/DOC-04` | Rule có ID, ngoại lệ, dữ liệu bị ràng buộc |
-| Luồng | DOC-05 | Actor, luồng chính, luồng lỗi |
-| Yêu cầu | DOC-06 | FR `Must` trước; mỗi FR một ID `{MOD}-FR-NNN` |
-| Nghiệm thu | DOC-07 | AC Gherkin trỏ đúng FR |
-| Kiến trúc | `04-platform/` DOC-08, DOC-11, DOC-12 | Chỉ phần đụng module đang làm |
+| Rule nghiệp vụ | `docs/{module}/{feature}/br.md` (DOC-04) | Rule có ID, ngoại lệ, dữ liệu bị ràng buộc |
+| Luồng | `uc.md` (DOC-05) | Actor, luồng chính, luồng lỗi |
+| Yêu cầu | `fr.md` (DOC-06) | FR `Must` trước; mỗi FR một ID `{MOD}-FR-NNN` |
+| Nghiệm thu | `ac.md` (DOC-07) | AC Gherkin trỏ đúng FR |
+| Kiến trúc | `docs/_shared/sad/` · `db/` · `api/` (DOC-08, DOC-11, DOC-12), `sad.md` của feature | Chỉ phần đụng module đang làm |
 | Quyết định đã có | `memory/decision-log.md` | Status `accepted`; cái `proposed` chưa phải luật |
 | Câu hỏi còn mở | `memory/open-questions.md` | Không trả lời hộ phần đang TBD |
 | Nợ tài liệu | `memory/doc-debt.md` | Khoản bỏ qua phải có dòng ở đây |
-| CR (khi người yêu cầu) | `06-changes/CR-xxx/` | Delta và impact |
+| CR (khi người yêu cầu) | `docs/_shared/changes/CR-NNN.md` | Artifact bị ảnh hưởng (theo `doc_graph_impact`) |
 
 Thứ tự trong một module:
 
 ```text
-DOC-03 (dòng module) → README module → DOC-04 → DOC-05 → DOC-06 → DOC-07
-        → trace-matrix (đúng dòng module) → DOC-16 (nếu có)
-        → 04-platform DOC-10/12 (chỉ slice liên quan)
+DOC-03 (dòng module) → br.md → uc.md → fr.md → ac.md   (docs/{module}/{feature}/)
+        → doc_graph_chain (đúng ID đang làm) → tc.md (nếu có)
+        → docs/_shared/integration · api (chỉ slice liên quan)
 ```
 
-Trong từng loại file, ưu tiên: header Version/Status, ID, bảng scope hoặc FR, mục TBD, link sang ID khác. Bỏ qua lịch sử nháp và ví dụ mẫu chưa điền.
+Trong từng loại file, ưu tiên: frontmatter `version` / `status`, ID, bảng scope hoặc FR, mục TBD, link sang ID khác. Bỏ qua lịch sử nháp và ví dụ mẫu chưa điền.
 
-Không tự đọc: toàn bộ `trace-matrix.md`, toàn bộ `doc-registry.md`, cả `brainstorm/`, cả `assets/`. Chỉ mở khi người chỉ đúng file hoặc đúng ID.
+Không tự đọc: cả `docs/_shared/doc-registry.md`, cả `workflows/`, cả `assets/`. Tra doc-graph trước (`doc_graph_search`, `doc_graph_chain`); chỉ mở file khi người chỉ đúng file hoặc đúng ID.
 
 Checklist ngày đầu, làm một lần rồi thôi:
 
 - Có `memory/memory.md`. Chưa có thì copy từ `memory.md.example`.
 - Đọc DOC-01 đến DOC-03 nếu slice đụng scope hoặc người mới vào dự án.
-- Xác định một module trong DOC-03 trước khi mở `03-modules/`.
-- Chưa đọc hết `brainstorm/`. Chỉ mở file được link từ memory hoặc từ DEC.
+- Xác định một module trong DOC-03 trước khi mở `docs/{module}/`.
+- Không đọc hết `workflows/`. Chỉ mở workflow đang làm, hoặc file được link từ memory hay DEC.
 
 Đọc thêm theo vai, sau DOC-03 và đúng module được giao:
 
 | Vai | Thêm | Bỏ qua lúc đầu |
 |-----|------|----------------|
-| BA | DOC-04 → DOC-07 của module, `open-questions.md` | Cả `04-platform/`, cả trace-matrix |
-| SA | DOC-08 và ADR liên quan, `decision-log.md` (DEC-ARC) | Sửa `03-modules/` của BA |
+| BA | `br` → `uc` → `fr` → `ac` của module, `open-questions.md` | Cả `docs/_shared/sad/`, trace của module khác |
+| SA | DOC-08 và ADR liên quan, `decision-log.md` (DEC-ARC) | Sửa `br` / `uc` / `fr` / `ac` của BA |
 | PM | DOC-15, `doc-debt.md`, sổ CR | Viết FR hộ BA |
 | DEV | DOC-06, DOC-07, slice DOC-12 | Cả vision nếu DOC-03 đã rõ module |
-| QC | DOC-07, DOC-16, dòng trace của module | Sinh FR mới |
+| QC | `ac.md`, `tc.md`, `doc_graph_coverage` của module | Sinh FR mới |
 | DevOps | DOC-17, NFR (DOC-13) của bề mặt triển khai | Đổi hành vi nghiệp vụ |
 
 ## 3. Quy tắc
 
 - Có `.minipower/` thì chọn **đúng một** skill `minipower-*` đã cài. Nói `Sẽ chạy {skill} để xử lý {việc}.` rồi mới làm. Không bịa tên skill.
 - Việc nhiều bước: bảng kế hoạch (thứ tự, đầu vào, đầu ra). **Không** ghi artifact cuối, không gọi MCP ghi (L3), không commit Git trước khi người OK.
-- Một phiên một slice. Không rewrite cả file. Không sửa DOC của owner khác: BA giữ `03-modules/`, SA giữ `04-platform/`. Thiếu FR thì ghi `TBD` và `open-questions.md`, không đè module người khác.
-- Không @ cả `docs/` hoặc cả folder module khi chưa có slice.
+- Một phiên một slice. Không rewrite cả file. Không sửa DOC của owner khác: BA giữ `br` / `uc` / `fr` / `ac` / `nfr` trong `docs/{module}/{feature}/`, SA giữ `sad.md` và `docs/_shared/sad/` · `adr/` · `db/` · `api/`. Thiếu FR thì ghi `TBD` và `open-questions.md`, không đè module người khác.
+- Không @ cả `docs/`, cả `docs/_shared/` hoặc cả folder module khi chưa có slice.
 - Tối đa ba file đọc thêm ngoài file người đã chỉ. Hết mức thì hỏi.
-- Không cập nhật `trace-matrix.md` / `doc-registry.md` trừ khi người nói rollup hoặc sync registry. `memory.md` chỉ khi người bảo cập nhật sổ.
+- Không ghi tay `docs/_shared/doc-registry.md` — bảng sinh bằng `npm run doc:registry`. Trace nằm ở frontmatter `traces` của từng artifact; sửa xong file trong `docs/` thì gọi `doc_graph_index`. `memory.md` chỉ khi người bảo cập nhật sổ.
 - Thiếu tiền đề: liệt kê **hết** một lượt (readiness), không hỏi nhỏ giọt. Người được hoãn có ghi nợ vào `open-questions.md` hoặc `doc-debt.md`.
 - Không xây chuỗi agent tự bàn giao. Người điều phối qua ID. Module xong trước đi tiếp trước, không chờ module khác.
 - Micro (typo, format) làm thẳng. Scope mới hoặc đổi hướng thì đủ gate. Không chắc thì coi là light: có kế hoạch ngắn.
@@ -136,11 +135,11 @@ ID `{MOD}-FR-` / `{MOD}-AC-` dùng từ đầu; trace khép UC–FR–AC–Test 
 
 ## 5. Quy ước
 
-**ID.** `{MOD}-{UC|FR|BR|AC|NFR}-NNN` với `MOD` viết hoa, 3–6 ký tự, lấy từ DOC-03. Quyết định: `DEC-{DIS|REQ|ARC|PLN|DLV|CHG}-NNN` hoặc prefix vai `DEC-BE-` / `DEC-QA-` / `DEC-OPS-` khi pack code dùng. Kiến trúc nặng: `ADR-NNN` trong DOC-09. CR: `CR-xxx` dưới `docs/06-changes/`.
+**ID.** `{MOD}-{UC|FR|BR|AC|NFR}-NNN` với `MOD` viết hoa, 3–6 ký tự, lấy từ DOC-03. Quyết định: `DEC-{DIS|REQ|ARC|PLN|DLV|CHG}-NNN` hoặc prefix vai `DEC-BE-` / `DEC-QA-` / `DEC-OPS-` khi pack code dùng. Kiến trúc nặng: `ADR-NNN`, mỗi ADR một file trong `docs/_shared/adr/` (DOC-09). CR: `CR-NNN`, mỗi CR một file trong `docs/_shared/changes/`.
 
 **DEC** trong `memory/decision-log.md`: Status `proposed` | `accepted` | `superseded-by`, Context / Options / Decision / Why, Trace tới DOC và ID, Confidence. `proposed` là nháp chờ người. `accepted` mới là quyết định đã ghi.
 
-**Version DOC.** Trước sign-off: Version `—`, Status `Draft` hoặc `Review`. Sau sign-off mới có số version và dòng Change Log. Không tăng version cho mỗi lần sửa nháp.
+**Version DOC.** `version` và `status` nằm ở frontmatter. Đổi nội dung thì sửa tại chỗ và tăng `version` — không tạo bản sao, không tạo ID mới cho cùng một thứ. Duyệt thì `status: approved` + `approved_by` / `approved_at`.
 
 **Handoff theo module**, không theo cả dự án. Input tối thiểu:
 
@@ -161,19 +160,19 @@ Phần thiếu ghi `TBD`. Không trả cả lô vì một module chưa xong.
 
 | Việc | Chung (skill đã cài) | Riêng dự án |
 |------|----------------------|-------------|
-| Bảo mật — mọi slice | Mục 7 file này; review bảo mật thiết kế trong `minipower-review-devsecops` | `docs/00-governance/design-security-convention.md` |
-| Code backend `.cs` | `minipower-backend-convention-dotnet` (code viết thế nào: `DateTime` UTC, marker Jarvis, `IErrorCode`) + `minipower-backend-architecture-dotnet` (file ở đâu) | `docs/00-governance/coding-backend-convention.md` — họ mã đối tác `TAX-`, ví dụ namespace `Billing.*` |
+| Bảo mật — mọi slice | Mục 7 file này; review bảo mật thiết kế trong `minipower-review-devsecops` | `docs/_governance/design-security-convention.md` |
+| Code backend `.cs` | `minipower-backend-convention-dotnet` (code viết thế nào: `DateTime` UTC, marker Jarvis, `IErrorCode`) + `minipower-backend-architecture-dotnet` (file ở đâu) | `docs/_governance/coding-backend-convention.md` — họ mã đối tác `TAX-`, ví dụ namespace `Billing.*` |
 | Code frontend `.ts` / `.tsx` | `minipower-frontend-convention-react` + `minipower-frontend-architecture-react` | — |
 | ERD, DOC-11 | Khung template DOC-11 (ba tầng tên, UUIDv7, audit, UTC+0, lý do thiết kế, dữ liệu mẫu, query mẫu); chiều ERD của `minipower-review-solution-architect` | _(điền)_ |
 | API, DOC-12 | Khung template DOC-12 (DTO ở ranh giới, camelCase, lỗi `code` + `message`); chiều API của `minipower-review-solution-architect` | _(điền)_ |
-| UI / prototype | `[code] message`, số căn phải — trong skill frontend | `docs/00-governance/design-ui-convention.md` — token màu, phím tắt F4/F3/F8 |
+| UI / prototype | `[code] message`, số căn phải — trong skill frontend | `docs/_governance/design-ui-convention.md` — token màu, phím tắt F4/F3/F8 |
 | Phân rã việc, work package | `minipower-plan-project` › `reference/work-breakdown.md`; ánh xạ công cụ trong lá kênh `tasks` | _(điền — custom field, project id)_ |
 
 **Ngôn ngữ.** Tiếng Việt trong tài liệu và hội thoại. ID, tên field, tên skill giữ nguyên tiếng Anh như trong file.
 
 **Skill.** Tên `minipower-{loại-việc}-{capability}`. Gọi đúng lá đã cài. Không đọc mọi SKILL.md trong một phiên.
 
-**Từ vựng.** Thuật ngữ nghiệp vụ thống nhất theo `docs/00-governance/business-glossary.md`. Từ chưa có trong glossary thì ghi vào glossary khi người OK, không đặt tên mới trong từng DOC.
+**Từ vựng.** Thuật ngữ nghiệp vụ thống nhất theo `docs/_governance/business-glossary.md`. Từ chưa có trong glossary thì ghi vào glossary khi người OK, không đặt tên mới trong từng DOC.
 
 **Trạng thái DOC.** `Draft` đang soạn, `Review` sẵn sàng người ký, `Approved` đã duyệt (ghi người duyệt và ngày duyệt). ADR dùng `Accepted` khi đã chốt.
 
@@ -204,7 +203,7 @@ Mở cổng theo việc, không mở cả ba cho mọi prompt:
 
 ## 7. Bảo mật
 
-- Không ghi token, mật khẩu, connection string, khoá API, nội dung `.env` vào `docs/`, `memory/`, `AGENTS.md`, `brainstorm/`, hay hội thoại. Thấy secret trong repo thì nói vị trí file, không dán giá trị.
+- Không ghi token, mật khẩu, connection string, khoá API, nội dung `.env` vào `docs/`, `workflows/`, `memory/`, `AGENTS.md`, hay hội thoại. Thấy secret trong repo thì nói vị trí file, không dán giá trị.
 - Không commit `memory/profile.user.json`, `memory/memory.md`, `memory/trace.db`, file SQLite trong `.minipower/`. Những file này là dữ liệu máy.
 - Không lấy danh bạ, nội dung chat, hay ticket từ MCP để nhét vào tài liệu khi người chưa chỉ đúng bản ghi.
 - Ghi ra ngoài máy (Outline, Lark, GitLab, git push) là L3: kế hoạch nêu đích, người OK rồi mới gọi.
@@ -218,13 +217,13 @@ Một slice xong khi tất cả dòng dưới đúng:
 - Đúng module, đúng DOC, đúng section hoặc ID đã thống nhất trong phiên.
 - ID mới theo quy ước mục 5; ID cũ không đổi nghĩa. Cross-ref bằng ID.
 - Chỗ chưa biết ghi `TBD` và, nếu cần người trả lời, một dòng trong `open-questions.md`.
-- Nội dung chốt nằm trong `docs/` (hoặc đích provider docs). Nháp còn trong `brainstorm/` thì chưa xong.
+- Nội dung chốt nằm trong `docs/` (hoặc đích provider docs). Còn nằm trong file bước của `workflows/` mà chưa đưa vào `docs/` thì chưa xong.
 - Không sửa file ngoài slice, không sửa DOC owner khác.
 - Nếu có điểm cần chốt: DEC nháp đã trình, người đã chọn duyệt hoặc ghi nợ.
 - Việc nhiều bước hoặc có L3/Git: người đã OK kế hoạch trước khi ghi.
 - Bỏ một DOC trong lõi của việc đó: đã có dòng `doc-debt.md` trong cùng phiên.
 - FR mới trong slice có AC tương ứng, hoặc AC được ghi nợ rõ ID. Không tuyên bố trace khép khi chưa có AC.
-- Header DOC vẫn đúng versioning: nháp giữ Version `—`.
+- Frontmatter đúng versioning: đổi nội dung đã tăng `version`; chưa có người duyệt thì không ghi `status: approved`.
 
 Chưa xong nếu còn giả định chưa nói, còn secret trong diff, hoặc còn phạm vi module không có trong DOC-03.
 

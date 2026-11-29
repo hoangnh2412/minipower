@@ -1,5 +1,9 @@
 # Changelog — minipower-architecture-as-built
 
+## 1.0.6 · 2026-11-30
+
+- Chỗ đứng của sự cố vận hành trỏ theo cây dự án doc-graph: `docs/_shared/incidents/` (ADR-047 đợt 3); nội dung không đổi.
+
 ## 1.0.5 · 2026-11-30
 
 - Tham chiếu tới các lá vừa đổi tên / gộp / tách (ADR-047 QĐ-1, đợt 2) đổi sang tên mới; nội dung không đổi.

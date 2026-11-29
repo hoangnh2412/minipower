@@ -1,5 +1,10 @@
 # Changelog — minipower-analyze-cr
 
+## 3.1.0 · 2026-11-30
+
+- Link `doc-versioning` trỏ chỗ mới `docs-skeleton/_governance/` (ADR-047 đợt 3 — cây dự án theo doc-graph).
+- CR ghi vào `docs/_shared/changes/CR-NNN.md` (một CR một file, chỉ trỏ ID artifact bị ảnh hưởng theo `doc_graph_impact`); bỏ thư mục delta riêng — artifact bị ảnh hưởng sửa tại chỗ, tăng `version`. Sự cố vận hành ở `docs/_shared/incidents/`.
+
 ## 3.0.0 · 2026-11-30
 
 - Đổi tên từ `minipower-analyst-cr` (ADR-047 QĐ-1 — tên theo loại việc). Ai gọi lá theo tên cũ phải đổi sang tên mới. <!-- nhắc có chủ đích: tên cũ, bản ghi đổi tên -->

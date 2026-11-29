@@ -20,6 +20,7 @@ import {
   validateUserProfile,
   PROFILE_VERSION,
 } from "../lib/profile-guard.js"
+import { ROLES } from "../lib/rules.js"
 
 function makeProject() {
   const root = mkdtempSync(join(tmpdir(), "mp-profile-"))
@@ -34,10 +35,9 @@ const VALID_PROFILE = {
   user_name: "Hoàng",
   honorific: "anh",
   agent_pronoun: "em",
-  roles: ["BA", "PM"],
+  roles: ["business-analyst", "project-manager"],
   project_name: "demo",
   project_summary: "Hệ thống hóa đơn điện tử",
-  current_phase: "discovery",
   minipower_experience: "new",
   completed_at: "2026-07-25",
 }
@@ -57,6 +57,24 @@ test("validateProfile", async (t) => {
   await t.test("role không hợp lệ", () => {
     const r = validateProfile({ ...VALID_PROFILE, roles: ["CEO"] })
     assert.equal(r.valid, false)
+  })
+})
+
+test("ADR-047 QĐ-3 — nhận 12 id vai mới, từ chối id vai cũ", async (t) => {
+  await t.test("mọi id trong rules.json roles hợp lệ (profile v1 lẫn profile.user)", () => {
+    const ids = ROLES.map((r) => r.id)
+    assert.equal(validateProfile({ ...VALID_PROFILE, roles: ids }).valid, true)
+    const user = { user_name: "Lan", honorific: "chi", roles: ids, minipower_experience: "new", os_username: "alice" }
+    assert.equal(validateUserProfile(user).valid, true)
+  })
+
+  await t.test("id vai cũ (BA, PM, SA, DEV, QC, DevOps, Support) bị từ chối", () => {
+    // nhắc tên cũ có chủ đích: bộ 7 vai trước ADR-047 — dự án cũ phải chạy lệnh chuyển
+    for (const old of ["BA", "PM", "SA", "DEV", "QC", "DevOps", "Support"]) {
+      const r = validateUserProfile({ user_name: "Lan", honorific: "chi", roles: [old], minipower_experience: "new", os_username: "alice" })
+      assert.equal(r.valid, false, `${old} phải bị từ chối`)
+      assert.ok(r.errors.some((e) => e.includes(old)), `lỗi phải nêu id "${old}"`)
+    }
   })
 })
 
@@ -178,7 +196,7 @@ test("checkProfileGuard", async (t) => {
         {
           user_name: "Hoàng",
           honorific: "anh",
-          roles: ["BA"],
+          roles: ["business-analyst"],
           minipower_experience: "new",
           os_username: osUsername(),
         },
@@ -204,7 +222,6 @@ const VALID_PROFILE_V3 = {
   version: 3,
   project_name: "demo",
   project_summary: "Hệ thống hóa đơn điện tử",
-  current_phase: "discovery",
   docs_provider: "local",
   tasks_provider: "none",
   chat_provider: "none",
@@ -215,7 +232,7 @@ const VALID_PROFILE_V3 = {
 const VALID_USER = {
   user_name: "Lan",
   honorific: "chi",
-  roles: ["BA"],
+  roles: ["business-analyst"],
   minipower_experience: "returning",
   os_username: "alice",
 }
@@ -267,6 +284,24 @@ test("profile v3 (ADR-033)", async (t) => {
   await t.test("v3 code_provider=gitlab thiếu mcp.code → FAIL", () => {
     const r = validateProfile({ ...VALID_PROFILE_V3, code_provider: "gitlab" })
     assert.equal(r.valid, false)
+  })
+})
+
+test("ADR-047 đợt 3 — profile.json không còn current_phase", async (t) => {
+  await t.test("v3 không có current_phase → hợp lệ (init không hỏi phase nữa)", () => {
+    assert.equal(Object.hasOwn(VALID_PROFILE_V3, "current_phase"), false)
+    assert.equal(validateProfile(VALID_PROFILE_V3).valid, true)
+  })
+
+  await t.test("v1 / v2 cũng không đòi current_phase", () => {
+    assert.equal(validateProfile(VALID_PROFILE).valid, true)
+    assert.equal(validateProfile(VALID_PROFILE_V2).valid, true)
+  })
+
+  await t.test("profile cài trước còn current_phase (kể cả giá trị lạ) → không chặn oan; migrate gỡ trường này", () => {
+    for (const v of ["requirements", "phase-khong-ton-tai"]) {
+      assert.equal(validateProfile({ ...VALID_PROFILE_V3, current_phase: v }).valid, true, v)
+    }
   })
 })
 

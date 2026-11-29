@@ -5,7 +5,10 @@ import { join } from "node:path"
 import { tmpdir } from "node:os"
 
 import { indexRebuild, indexIncremental, indexSingleFile } from "../lib/indexer.js"
-import { open, close, getArtifact, getWorkflow, getSteps, getFileHash, listFiles } from "../lib/store.js"
+import {
+  open, close, getArtifact, getWorkflow, getSteps, getFileHash, listFiles,
+  getDocIndex, getDocSections,
+} from "../lib/store.js"
 
 function tmp() { return mkdtempSync(join(tmpdir(), "dg-indexer-")) }
 
@@ -300,6 +303,177 @@ test("indexRebuild — empty project (no docs/ no workflows/)", () => {
     const r = indexRebuild(root)
     assert.equal(r.indexed, 0)
     assert.equal(r.total, 0)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── assets/links + assets/meeting-note ───────────────────────────────────────
+
+const LINK_MD = [
+  "---", "id: LNK-012", "kind: link", "title: Quy trình duyệt hồ sơ",
+  "url: https://docs.google.com/document/d/abc", "module: HSO",
+  "used_by: [HSO-BR-001]", "status: active               # active|outdated|revoked|archived",
+  "added_by: business-analyst", "last_checked: 2026-11-28",
+  "---", "## Nhật ký thay đổi", "",
+].join("\n")
+
+const MEETING_MD = [
+  "---", "id: MTG-2026-11-29-01          # MTG-{ngày}-{số thứ tự trong ngày}", "kind: meeting",
+  "type: requirement", "chair: business-analyst", "date: 2026-11-29", "status: draft",
+  "---", "# Làm rõ duyệt hồ sơ",
+  "### 3.1 Làm rõ HSO-BR-001",               // heading nhắc ID artifact khác — không được khai lại
+  "| HSO-BR-001 | đổi bước duyệt |", "",
+].join("\n")
+
+test("indexRebuild — index assets/links + assets/meeting-note (chỉ frontmatter), không index assets/ khác", () => {
+  const root = tmp()
+  try {
+    write(root, "assets/links/LNK-012-quy-trinh.md", LINK_MD)
+    write(root, "assets/links/README.md", "# Sổ link\n## HSO-FR-777 ví dụ\n")
+    write(root, "assets/meeting-note/2026-11-29-requirement-duyet-ho-so.md", MEETING_MD)
+    write(root, "assets/survey/ket-qua.md", mdWithFm("SUR-FR-001", "FR", "SUR", null))
+    write(root, "docs/hso/duyet/br.md", [
+      "---", "id: HSO-BR-001", "kind: BR", "module: HSO",
+      "traces:", "  derived_from: [LNK-012]", "---", "# HSO-BR-001",
+    ].join("\n"))
+
+    const r = indexRebuild(root)
+    assert.equal(r.errors.length, 0)
+
+    const db = open(root)
+    try {
+      const lnk = getArtifact(db, "LNK-012")
+      assert.equal(lnk.type, "link")
+      assert.equal(lnk.module, "HSO")
+      assert.equal(lnk.status, "active")
+      assert.equal(lnk.file_path, "assets/links/LNK-012-quy-trinh.md")
+
+      const mtg = getArtifact(db, "MTG-2026-11-29-01")
+      assert.equal(mtg.type, "meeting")
+      assert.equal(mtg.module, null)
+
+      // Biên bản nhắc HSO-BR-001 ở heading/bảng — artifact vẫn thuộc file docs của nó
+      assert.equal(getArtifact(db, "HSO-BR-001").file_path, "docs/hso/duyet/br.md")
+      // README sổ link không khai artifact; assets/survey không index
+      assert.equal(getArtifact(db, "HSO-FR-777"), null)
+      assert.equal(getArtifact(db, "SUR-FR-001"), null)
+
+      const edge = db.prepare("SELECT * FROM link WHERE rel = 'derived_from'").all()
+      assert.deepEqual(edge.map(e => [e.from_id, e.to_id]), [["HSO-BR-001", "LNK-012"]])
+    } finally {
+      close(db)
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("indexIncremental — assets/links index trước docs/: cạnh derived_from có ngay lần đầu", () => {
+  const root = tmp()
+  try {
+    write(root, "assets/links/LNK-012-quy-trinh.md", LINK_MD)
+    write(root, "docs/hso/duyet/br.md", [
+      "---", "id: HSO-BR-001", "kind: BR", "module: HSO",
+      "traces:", "  derived_from: [LNK-012]", "---", "# HSO-BR-001",
+    ].join("\n"))
+    indexIncremental(root)
+    const db = open(root)
+    try {
+      const n = db.prepare("SELECT COUNT(*) AS n FROM link WHERE rel = 'derived_from'").get().n
+      assert.equal(n, 1)
+    } finally {
+      close(db)
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── _index.md (kind: doc-index) ──────────────────────────────────────────────
+
+const DOC_INDEX_MD = [
+  "---", "kind: doc-index", "title: Hướng dẫn sử dụng", "writer_default: business-analyst",
+  "sections:",
+  "  - file: 01-gioi-thieu.md", "    title: Giới thiệu", "    writer: project-manager",
+  "    due: 2026-12-10", "    status: done        # todo | writing | done",
+  "  - file: 02-dang-nhap.md", "    title: Đăng nhập", "    status: todo",
+  "---", "",
+].join("\n")
+
+test("indexRebuild — _index.md lưu vào doc_index/doc_section, không thành artifact", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/_shared/guide/user-guide/_index.md", DOC_INDEX_MD)
+    const r = indexRebuild(root)
+    assert.equal(r.errors.length, 0)
+
+    const db = open(root)
+    try {
+      const d = getDocIndex(db, "docs/_shared/guide/user-guide")
+      assert.equal(d.title, "Hướng dẫn sử dụng")
+      assert.equal(d.writer_default, "business-analyst")
+      assert.equal(d.file_path, "docs/_shared/guide/user-guide/_index.md")
+      const s = getDocSections(db, d.doc)
+      assert.deepEqual(s.map(x => [x.seq, x.file, x.writer, x.due, x.status]), [
+        [1, "01-gioi-thieu.md", "project-manager", "2026-12-10", "done"],
+        [2, "02-dang-nhap.md", null, null, "todo"],
+      ])
+      const artifacts = db.prepare("SELECT COUNT(*) AS n FROM artifact").get().n
+      assert.equal(artifacts, 0)
+    } finally {
+      close(db)
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("indexIncremental — sửa / xoá _index.md cập nhật doc_index", () => {
+  const root = tmp()
+  try {
+    const rel = "docs/_shared/guide/user-guide/_index.md"
+    write(root, rel, DOC_INDEX_MD)
+    indexIncremental(root)
+
+    write(root, rel, DOC_INDEX_MD.replace("    status: todo", "    status: writing"))
+    indexIncremental(root)
+    let db = open(root)
+    try {
+      assert.equal(getDocSections(db, "docs/_shared/guide/user-guide")[1].status, "writing")
+    } finally {
+      close(db)
+    }
+
+    unlinkSync(join(root, ...rel.split("/")))
+    const r = indexIncremental(root)
+    assert.equal(r.deleted, 1)
+    db = open(root)
+    try {
+      assert.equal(getDocIndex(db, "docs/_shared/guide/user-guide"), null)
+      assert.equal(getDocSections(db, "docs/_shared/guide/user-guide").length, 0)
+    } finally {
+      close(db)
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("indexSingleFile — _index.md bỏ kind doc-index → thôi là đầu mục", () => {
+  const root = tmp()
+  try {
+    const rel = "docs/_shared/guide/user-guide/_index.md"
+    write(root, rel, DOC_INDEX_MD)
+    indexSingleFile(root, rel)
+    write(root, rel, "# Ghi chú thường\n")
+    indexSingleFile(root, rel)
+    const db = open(root)
+    try {
+      assert.equal(getDocIndex(db, "docs/_shared/guide/user-guide"), null)
+    } finally {
+      close(db)
+    }
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

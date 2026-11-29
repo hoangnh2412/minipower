@@ -41,7 +41,7 @@ Chỉ chạy khi issue đã `status:decided` (người đã xem comment đánh g
    ```
 6. Người duyệt commit (quy tắc Git trong AGENTS.md — AI không tự commit/push).
 7. Sau commit: comment lên issue *"đã nâng `{skill}@{version mới}"* + đóng issue qua MCP `feedback`.
-8. Cập nhật dòng `LSN` tương ứng trong `docs/00-governance/lessons.md` của dự án gốc (nếu còn truy cập được) — trạng thái → `đã nâng @x.y.z`. Không truy cập được (dự án khác) → bỏ qua, không bịa.
+8. Cập nhật mục `LSN` tương ứng trong `docs/_governance/lessons.md` của dự án gốc (nếu còn truy cập được) — tiêu đề `open` → `retired`, `Đã đưa vào skill: x.y.z` (khuôn `TPL-lesson`). Không truy cập được (dự án khác) → bỏ qua, không bịa.
 
 ## Prompt mẫu cho cron (chế độ Đánh giá)
 

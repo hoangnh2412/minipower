@@ -23,11 +23,22 @@ const ID_RE = /(?<!\{)\b([A-Z][A-Z0-9]{1,5})-(UC|FR|BR|AC|NFR|TC|CMP|DEPLOY|TEST
 /** Standalone IDs: ADR-NNN, DOC-NN, WF-NNN */
 const STANDALONE_RE = /\b(ADR)-(\d{3})\b|\b(DOC)-(\d{2})\b/g
 
+/**
+ * ID không mang mã module, chỉ khai ở frontmatter file của chính nó (không quét thân bài):
+ *   LNK-NNN            — link khách, `assets/links/LNK-NNN-slug.md`
+ *   MTG-YYYY-MM-DD-NN  — biên bản họp, `assets/meeting-note/`
+ */
+const LNK_ID_RE = /^LNK-\d{3,4}$/
+const MTG_ID_RE = /^MTG-\d{4}-\d{2}-\d{2}-\d{2}$/
+
 const KIND_MAP = {
   UC: "uc", FR: "fr", BR: "br", AC: "ac", NFR: "nfr",
   TC: "tc", CMP: "cmp", DEPLOY: "deploy", TEST: "test",
   ADR: "adr", DOC: "doc",
 }
+
+/** File đầu mục của một tài liệu dùng chung (`docs/_shared/<tài liệu>/_index.md`, `kind: doc-index`). */
+export const DOC_INDEX_FILE = "_index.md"
 
 // ── Frontmatter parser ───────────────────────────────────────────────────────
 
@@ -90,7 +101,7 @@ export function parseSimpleYaml(yaml) {
 
     // ── Array item ──
     if (trimmed.startsWith("- ")) {
-      const afterDash = trimmed.slice(2).trim()
+      const afterDash = stripYamlComment(trimmed.slice(2).trim())
       const kvMatch = afterDash.match(/^([A-Za-z_][\w-]*):\s*(.*)$/)
 
       if (kvMatch && topKey) {
@@ -127,7 +138,7 @@ export function parseSimpleYaml(yaml) {
     if (!m) continue
 
     const [, sp, key, rawVal] = m
-    const val = rawVal.trim()
+    const val = stripYamlComment(rawVal.trim())
 
     if (sp.length === 0) {
       // Flush previous array-of-objects
@@ -169,7 +180,24 @@ export function parseSimpleYaml(yaml) {
   return result
 }
 
+/**
+ * Bỏ comment cuối dòng kiểu YAML: `#` đứng sau khoảng trắng (hoặc đầu giá trị).
+ * `url#frag` giữ nguyên; `"a # b"` trong ngoặc giữ nguyên.
+ * Cần vì khuôn TPL-link / TPL-meeting-note / TPL-doc-index ghi chú ngay sau giá trị.
+ */
+function stripYamlComment(val) {
+  if (val.startsWith("#")) return ""
+  const q = val[0]
+  if (q === '"' || q === "'") {
+    const m = val.match(q === '"' ? /^(".*")\s+#.*$/ : /^('.*')\s+#.*$/)
+    return m ? m[1] : val
+  }
+  return val.replace(/\s+#.*$/, "")
+}
+
 function parseInlineValue(val) {
+  // `key:` rỗng trong mảng object (vd `writer:` chưa gán)
+  if (val == null) return null
   // Inline array: [a, b, c]
   if (val.startsWith("[") && val.endsWith("]")) {
     return val.slice(1, -1).split(",").map(s => s.trim()).filter(Boolean)
@@ -192,9 +220,11 @@ function parseInlineValue(val) {
 /**
  * @param {string} filePath - absolute path
  * @param {string} relPath  - relative to project root (for storage)
- * @returns {{ artifacts: object[], links: object[], references: string[], hash: string, filePath: string }}
+ * @param {{ frontmatterOnly?: boolean }} [opts] - frontmatterOnly: bỏ quét regex thân bài
+ *   (file `assets/`: biên bản họp / sổ link nhắc ID artifact khác, không được khai lại chúng)
+ * @returns {{ artifacts: object[], links: object[], references: string[], hash: string, filePath: string, frontmatter: Record<string,any>|null }}
  */
-export function parseMarkdown(filePath, relPath) {
+export function parseMarkdown(filePath, relPath, opts = {}) {
   const text = readFileSync(filePath, "utf8")
   const hash = sha256(text)
   const { frontmatter, bodyStart } = extractFrontmatter(text)
@@ -241,6 +271,8 @@ export function parseMarkdown(filePath, relPath) {
       }
     }
   }
+
+  if (opts.frontmatterOnly) return { artifacts, links, references, hash, filePath: relPath, frontmatter }
 
   // ── Regex scan on body (fallback or supplement) ──
   const declaredIds = new Set(artifacts.map(a => a.id))
@@ -298,7 +330,52 @@ export function parseMarkdown(filePath, relPath) {
     }
   }
 
-  return { artifacts, links, references, hash, filePath: relPath }
+  return { artifacts, links, references, hash, filePath: relPath, frontmatter }
+}
+
+// ── Doc-index parser (_index.md) ─────────────────────────────────────────────
+
+/**
+ * Parse đầu mục một tài liệu dùng chung: `docs/_shared/<tài liệu>/_index.md`.
+ * Tài liệu = thư mục chứa `_index.md`. Không phải artifact — không sinh ID, không sinh link.
+ * @param {string} filePath - absolute path
+ * @param {string} relPath  - relative to project root
+ * @returns {{ index: object, sections: object[], hash: string, filePath: string }|null}
+ *   null khi file không có frontmatter `kind: doc-index`.
+ */
+export function parseDocIndex(filePath, relPath) {
+  const text = readFileSync(filePath, "utf8")
+  const { frontmatter } = extractFrontmatter(text)
+  if (!frontmatter || frontmatter.kind !== "doc-index") return null
+
+  const doc = relPath.split("/").slice(0, -1).join("/")
+  const list = Array.isArray(frontmatter.sections) ? frontmatter.sections : []
+  const sections = list.map((s, i) => {
+    if (!s || typeof s !== "object" || !s.file) {
+      throw new Error(`${relPath}: sections[${i}] thiếu 'file'`)
+    }
+    return {
+      doc,
+      seq: i + 1,
+      file: String(s.file),
+      title: String(s.title ?? ""),
+      writer: s.writer ?? null,
+      due: s.due ?? null,
+      status: s.status ?? null,
+    }
+  })
+
+  return {
+    index: {
+      doc,
+      title: String(frontmatter.title ?? ""),
+      writer_default: frontmatter.writer_default ?? null,
+      file_path: relPath,
+    },
+    sections,
+    hash: sha256(text),
+    filePath: relPath,
+  }
 }
 
 // ── Workflow parser ──────────────────────────────────────────────────────────
@@ -375,7 +452,14 @@ function isDeclaration(line, id) {
   return false
 }
 
+/** `LNK-NNN` — ID link khách. */
+function isLinkId(id) {
+  return typeof id === "string" && LNK_ID_RE.test(id)
+}
+
 function guessTypeFromId(id) {
+  if (isLinkId(id)) return "link"
+  if (MTG_ID_RE.test(id)) return "meeting"
   const m = id.match(/^(?:[A-Z][A-Z0-9]{1,5}-)?(UC|FR|BR|AC|NFR|TC|CMP|DEPLOY|TEST|ADR|DOC)-/)
   return m ? KIND_MAP[m[1]] || "doc" : "doc"
 }
@@ -385,4 +469,4 @@ function guessModuleFromId(id) {
   return m ? m[1] : null
 }
 
-export { sha256, isDeclaration, guessTypeFromId, guessModuleFromId, ID_RE }
+export { sha256, isDeclaration, guessTypeFromId, guessModuleFromId, isLinkId, ID_RE }

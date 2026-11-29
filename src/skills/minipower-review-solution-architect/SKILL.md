@@ -3,7 +3,7 @@ name: minipower-review-solution-architect
 description: Review kiến trúc chức năng cho người đọc: view, ADR header, không convention C#. Dùng khi QC SAD, soi ADR, review ERD DOC-11, soát hợp đồng API DOC-12 — không bảo mật thiết kế.
 metadata:
   workflow: github
-  version: 2.0.0
+  version: 2.0.1
 ---
 
 # minipower-review-solution-architect
@@ -21,7 +21,7 @@ Fan-out **một subagent / chiều**; agent chính dedup finding theo `{DOC}#{se
 | **ERD** | DOC-11 | Theo khung [DOC-11](../../core/templates/DOC-11-data-model.md): tên ba tầng (`snake_case` / PascalCase / camelCase) · `id` UUIDv7 · bộ audit tối thiểu, xoá mềm đủ 3 cột hoặc không · datetime UTC+0 không timezone · FK `{bảng_đích}_id` · n-n qua bảng thật có `id` + audit · **mỗi bảng có lý do thiết kế** · **dữ liệu mẫu** đủ bảng, FK trỏ id có thật, synthetic · **query mẫu** trỏ UC/BR/FR (hoặc `TBD`) · thân ERD không chứa ghi chú thảo luận — chưa chốt nằm ở mục *Việc còn mở* | Bảng thiếu `created_by` · `permission_ids` dạng mảng · FR Must không có query chứng minh · "H3 — chốt / bảng cũ" lẫn trong bảng cột |
 | **API** | DOC-12 | DTO ở ranh giới, không entity · một action một use case · JSON camelCase · `id` / FK là UUIDv7 · datetime UTC+0 · lỗi chỉ `code` + `message`, `code` 5 chữ số đúng dải (Platform `9xxxx` · sản phẩm khối 10.000 / module · `99xxx` bọc HTTP status), không trùng · tenant từ phiên, không từ body · endpoint trace FR | Trả entity · `snake_case` trên dây · body lỗi không `code` · `tenantId` trong request đã authenticated |
 
-Chiều ERD / API thêm 2026-10-22 (ADR-041) — tiêu chí chung mọi dự án Jarvis; dự án có convention riêng (`docs/00-governance/`) thì soát thêm theo file đó, không thay bảng này.
+Chiều ERD / API thêm 2026-10-22 (ADR-041) — tiêu chí chung mọi dự án Jarvis; dự án có convention riêng (`docs/_governance/`) thì soát thêm theo file đó, không thay bảng này.
 
 Chiều **bảo mật thiết kế** (DOC-08 · DOC-11 · DOC-12) ở [minipower-review-devsecops](../minipower-review-devsecops/SKILL.md).
 

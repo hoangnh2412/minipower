@@ -19,7 +19,7 @@ test("parseEntries: tách DEC + ngày + status + trace", async (t) => {
 
 ### DEC-REQ-001 — Chọn REST cho public API [2026-06-10]
 - Status: accepted
-- Trace: DOC-06, docs/03-modules/billing/DOC-06-srs.md
+- Trace: DOC-06, docs/billing/hoa-don/fr.md
 - Why: loại B vì...
 
 ### DEC-REQ-002 — Bỏ webhook v1 [2026-06-12]

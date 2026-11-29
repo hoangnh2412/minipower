@@ -3,7 +3,7 @@ name: minipower-router-deliberation
 description: Premise check trước khi làm việc Full: PROCEED RESHAPE STOP. Dùng khi có nên làm, nghị luận, deliberation — verdict người, máy không FAIL.
 metadata:
   workflow: github
-  version: 1.0.5
+  version: 1.1.0
 ---
 
 # minipower-router-deliberation
@@ -16,7 +16,7 @@ Chạy **trước** khi vào phase để tránh: viết DOC vô ích, chốt gi�
 
 > **Theo tầng** ([minipower-router](../minipower-router/SKILL.md#phân-tầng-công-việc-micro--light--full)): Premise Check **khuyến nghị ở Full** (module/DOC mới, đổi kiến trúc, discovery). **Bỏ ở micro/light** (typo, sửa 1 FR trong DOC đã có) — trừ khi có bằng chứng mới làm nghi ngờ tiền đề.
 
-**Ghi kết quả vào:** `brainstorm/YYYY-MM-DD.md` + assumption/decision → `memory/decision-log.md` / `memory/open-questions.md`. **Không** tự sinh file DOC.
+**Ghi kết quả vào:** `workflows/WF-NNN-slug/00-deliberation.md` của workflow cho việc đó (chưa có workflow → mở folder `WF-NNN-slug/` mới, số kế tiếp; phân tích tự do chưa gắn việc nào → workflow loại `research`) + assumption/decision → `memory/decision-log.md` / `memory/open-questions.md`. **Không** tự sinh file DOC.
 
 ---
 
@@ -39,7 +39,7 @@ Trước khi bỏ công phân tích/viết: xác nhận **việc này đáng t�
 |----------|---------|-----------|
 | ✅ **PROCEED** | Tiền đề vững, có consumer, đau đo được | Vào phase, ghi assumption |
 | ♻️ **RESHAPE** | Vấn đề thật nhưng phát biểu/scope sai | Sửa problem statement trước khi làm |
-| ⛔ **STOP** | Triệu chứng, đã có giải pháp, hoặc không consumer | Ghi lý do vào `brainstorm/`, không viết DOC |
+| ⛔ **STOP** | Triệu chứng, đã có giải pháp, hoặc không consumer | Ghi lý do vào `00-deliberation.md`; `workflow.yaml` của workflow đó `status: stopped` + `stop_reason` (giữ folder làm bản ghi, không xoá); không viết DOC |
 
 **Reassessment trigger:** đang giữa phase mà #6 bật (bằng chứng mới) → **dừng**, chạy lại Premise Check.
 

@@ -1,5 +1,9 @@
 # Changelog — minipower-architecture-sad
 
+## 1.1.0 · 2026-11-30
+
+- Chỗ ghi kết quả theo cây dự án doc-graph (ADR-047 đợt 3): `docs/_shared/sad/` · `adr/` · `integration/` · `db/` · `api/` (mỗi mục một file theo `_index.md`, mỗi ADR một file); phần của một feature → `docs/{module}/{feature}/sad.md`.
+
 ## 1.0.2 · 2026-11-30
 
 - Tham chiếu tới các lá vừa đổi tên / gộp / tách (ADR-047 QĐ-1, đợt 2) đổi sang tên mới; nội dung không đổi.

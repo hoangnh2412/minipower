@@ -3,7 +3,7 @@ name: minipower-router-retro
 description: Bắt bài học từ phản hồi "làm chưa tốt" thành dòng ghi trong sổ dự án (lessons.md) và nháp GitHub Issue ẩn danh gửi về tác giả Minipower qua MCP feedback, người OK rồi mới đăng. Dùng khi người nói chưa tốt, sai rồi, rút kinh nghiệm, báo lỗi skill — không tự sửa SKILL.md, không tự đăng khi chưa người OK, không auto improve.
 metadata:
   workflow: github
-  version: 1.1.2
+  version: 2.0.0
 ---
 
 # minipower-router-retro
@@ -23,10 +23,10 @@ Người nói *chưa tốt · sai rồi · rút kinh nghiệm · báo lỗi skil
 | 1 | Điểm chưa tốt: từng dòng, trích đúng chỗ trong output | AI |
 | 2 | Nguyên nhân: `skill` (chỉ dòng nào của SKILL.md) · `prereq` · `model` · `other` | AI đề xuất |
 | 3 | Bài học một câu: *"Trong tình huống X, làm Y thay vì Z"* | AI |
-| 4 | Ghi dòng `LSN-NNN` vào `docs/00-governance/lessons.md`; `docs_provider: outline` → publish theo SOP [minipower-docs-outline](../minipower-docs-outline/SKILL.md) (L3) | AI, người OK |
+| 4 | Ghi mục `LSN-NNN` (khuôn `TPL-lesson`) vào `docs/_governance/lessons.md`; `docs_provider: outline` → publish theo SOP [minipower-docs-outline](../minipower-docs-outline/SKILL.md) (L3) | AI, người OK |
 | 5 | Nháp GitHub Issue theo khuôn [lesson.yml](../../../.github/ISSUE_TEMPLATE/lesson.yml), **ẩn danh**, kèm đề xuất ưu tiên/ảnh hưởng (L1) | AI |
 | 6 | OK / sửa / bỏ (L2). `prereq` vẫn đăng được nếu người muốn; AI chỉ nhắc ghi thêm `memory/open-questions.md` / `memory/doc-debt.md` | Người |
-| 7 | Gọi MCP `feedback` tạo issue (L3), báo `#NNN`, điền vào dòng `LSN` | AI |
+| 7 | Gọi MCP `feedback` tạo issue (L3), báo `#NNN`, điền vào mục `LSN` | AI |
 | 8 | Hỏi một lượt: **nâng ngay** (chuyển sang `minipower-toolbox-skill-author` workflow `upgrade-from-lesson`, chế độ thi hành, với `#NNN`) · **gom lại** (issue để mở, `status:batched`) | Người |
 
 **Không có MCP `feedback`:** dừng ở bước 5 — sổ vẫn ghi (bước 4), nháp in đầy đủ trong chat, nói rõ **chưa đăng**, hướng dẫn người nối MCP. Không thử CLI, không tạo file ngoài skeleton. Dự án không có bề mặt `docs` (ADR-038) → không có sổ, chỉ còn nháp issue.

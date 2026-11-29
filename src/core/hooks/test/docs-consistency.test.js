@@ -95,7 +95,7 @@ test("#11 — mọi file ADR-020 hứa đều tồn tại thật", () => {
     [CORE, "project-skeleton", "memory", "decision-log.md"],
     [CORE, "project-skeleton", "memory", "open-questions.md"],
     [CORE, "project-skeleton", "memory", "memory.md.example"],
-    [CORE, "docs-skeleton", "06-changes", "incident", "README.md"],
+    [CORE, "docs-skeleton", "_shared", "incidents", "README.md"],
   ]
   for (const p of must) {
     const [root, ...rest] = p

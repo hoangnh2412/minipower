@@ -28,51 +28,55 @@ Pipeline **không bắt buộc tuần tự tuyệt đối** sau khi đã có sco
 | 3 | **Tìm requirement thiếu** | Chủ động hỏi negative case, edge case, NFR |
 | 4 | **Đánh giá rủi ro** | Mỗi phase nêu rủi ro và phụ thuộc |
 | 5 | **Một module — một owner** | Tránh nhiều người sửa cùng folder module |
-| 6 | **Distill, không nhồi draft** | Brainstorm/memory = working; `docs/` = artifact chính thức |
-| 7 | **Trace xuyên suốt** | UC → FR → AC → test; cập nhật trace matrix khi có thay đổi |
+| 6 | **Distill, không nhồi draft** | File bước trong `workflows/` + memory = working; `docs/` = artifact chính thức |
+| 7 | **Trace xuyên suốt** | UC → FR → AC → test; cập nhật `traces` trong frontmatter khi có thay đổi — doc-graph đi chuỗi (`doc_graph_chain`) |
 | 8 | **Thay đổi có kiểm soát** | Sau khi duyệt — sửa tại chỗ, tăng `version`, báo vai bị ảnh hưởng; CR chỉ khi người yêu cầu |
 
 ## Luồng artifact
 
 ```mermaid
 flowchart LR
-  A["assets/"] --> B["brainstorm/"]
+  A["assets/"] --> B["workflows/WF-NNN-slug/"]
   B --> C["docs/"]
-  C -.->|CR khi người yêu cầu| E["06-changes/CR-xxx/"]
+  C --> D["delivery/"]
+  C -.->|CR khi người yêu cầu| E["docs/_shared/changes/CR-NNN.md"]
 ```
 
 | Bước | Thư mục | Ai làm | Mô tả |
 |------|---------|--------|--------|
-| 1 | `assets/` | PM, BA | Lưu bản gốc khảo sát, biên bản — **không sửa** |
-| 2 | `brainstorm/` | BA, SA | Draft, trao đổi, decision log — file theo ngày |
+| 1 | `assets/` | PM, BA | Lưu bản gốc tài liệu khách, khảo sát, biên bản họp, link online — **không sửa** |
+| 2 | `workflows/WF-NNN-slug/` | Vai sở hữu bước | `workflow.yaml` (kế hoạch đã duyệt) + file từng bước, kể cả `00-deliberation.md`; phân tích tự do → workflow loại `research` |
 | 3 | `memory/memory.md` + DEC/open-Q | BA, SA, PM | Entry cá nhân + sổ đội phẳng |
-| 4 | `docs/` | BA, SA | Artifact chính thức — distill từ brainstorm/memory |
-| 5 | `docs/06-changes/` | BA, SA | CR và delta (khi người yêu cầu) |
+| 4 | `docs/` | BA, SA | Artifact chính thức — distill từ file bước / memory |
+| 5 | `delivery/` | PM | Gói bàn giao biên dịch từ `docs/` |
+| 6 | `docs/_shared/changes/` | BA, PM | CR (khi người yêu cầu) — một CR một file, trỏ ID artifact bị ảnh hưởng |
 
 ## Phase → DOC
 
+Đường dẫn từng DOC: `rules.json → doc_paths`.
+
 | Phase | Skill / prompt | Memory | Docs | DOC |
 |-------|----------------|--------|------|-----|
-| Discovery | `Phase: discovery` | `memory/` | `docs/01-project/` | 01–03 |
-| Requirements | `Phase: requirements` | `memory/` | `docs/03-modules/{module}/` | 04–07, 19 |
-| Architecture | `Phase: architecture` | `memory/` | `docs/04-platform/` | 08–12 |
-| Planning | `Phase: planning` | `memory/` | `00-governance/`, `04-platform/` | 14–15 |
-| Delivery | `Phase: delivery` | `memory/` | `03-modules/`, `04-platform/` | 16–17 |
-| Change control | `Phase: change-control` | `memory/` | `docs/06-changes/` | 18 |
+| Discovery | `Phase: discovery` | `memory/` | `docs/_shared/vision/` · `stakeholder/` · `brd/` | 01–03 |
+| Requirements | `Phase: requirements` | `memory/` | `docs/{module}/{feature}/` (`br` · `uc` · `fr` · `ac`) · `docs/_shared/nfr/` · `design/{module}/` | 04–07, 13, 19 |
+| Architecture | `Phase: architecture` | `memory/` | `docs/_shared/sad/` · `adr/` · `integration/` · `db/` · `api/` | 08–12 |
+| Planning | `Phase: planning` | `memory/` | `docs/_shared/wbs/` · `project-plan/` | 14–15 |
+| Delivery | `Phase: delivery` | `memory/` | `docs/{module}/{feature}/tc.md` · `docs/_shared/deploy/` | 16–17 |
+| Change control | `Phase: change-control` | `memory/` | `docs/_shared/changes/` | 18 |
 
 **Tiên quyết phase:**
 
 - Requirements: DOC-03 scope đã review; module đăng ký trong BRD
 - Architecture: DOC-06 + DOC-13 **draft tối thiểu** theo module đang thiết kế
 - Planning: DOC-03 + đủ FR Must-have (ít nhất sơ bộ) để ước lượng
-- Duyệt bàn giao: DOC-01–07 + trace matrix + review DOC-08–12
+- Duyệt bàn giao: DOC-01–07 + chuỗi trace UC → FR → AC khép (`doc_graph_coverage`) + review DOC-08–12
 
 ## Luồng trong một module (BA)
 
 ```mermaid
 flowchart LR
   BR[DOC-04 BR] --> UC[DOC-05 UC] --> PROTO[DOC-19 Prototype] --> FR[DOC-06 FR] --> AC[DOC-07 AC]
-  UC -.->|trace| TM["05-traceability/trace-matrix.md"]
+  UC -.->|traces| TM["doc-graph (doc_graph_chain)"]
   PROTO -.->|cổng chốt| G["SAMPLE mục 6"]
   FR -.-> TM
   AC -.-> TM
@@ -84,7 +88,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  MOD["03-modules/ FR·UC"]
+  MOD["docs/{module}/{feature}/ FR·UC"]
   SAD[DOC-08 SAD] --> ADR[DOC-09 ADR] --> INT[DOC-10 Integration] --> DM[DOC-11 Data Model] --> API[DOC-12 API]
   MOD -->|trace FR/UC| SAD
   MOD -->|thống nhất biên module| API

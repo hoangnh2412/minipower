@@ -7,6 +7,7 @@ import { tmpdir } from "node:os"
 import {
   extractFrontmatter, parseSimpleYaml, parseMarkdown, parseWorkflow,
   sha256, isDeclaration, guessTypeFromId, guessModuleFromId,
+  isLinkId, parseDocIndex,
 } from "../lib/parser.js"
 
 function tmp() { return mkdtempSync(join(tmpdir(), "dg-parser-")) }
@@ -349,6 +350,106 @@ test("parseWorkflow — minimal workflow.yaml", () => {
     assert.equal(r.workflow.status, "draft")
     assert.equal(r.steps.length, 0)
     assert.equal(r.impacts.length, 0)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── Comment cuối dòng, ID LNK/MTG, frontmatterOnly, _index.md ───────────────
+
+test("parseSimpleYaml — bỏ comment cuối dòng (khuôn TPL-link / TPL-doc-index)", () => {
+  const r = parseSimpleYaml([
+    "status: active               # active|outdated|revoked|archived",
+    "url: https://docs.google.com/x#heading",
+    'title: "Bug # 12"   # có ngoặc',
+    "snapshot:   # tuỳ chọn",
+    "teams: [team-a, team-b]   # đội",
+    "used_by:",
+    "  - HSO-BR-001   # ghi chú",
+    "sections:",
+    "  - file: 01-a.md",
+    "    status: done        # todo | writing | done",
+    "    writer:",
+  ].join("\n"))
+  assert.equal(r.status, "active")
+  assert.equal(r.url, "https://docs.google.com/x#heading")
+  assert.equal(r.title, "Bug # 12")
+  assert.equal(r.snapshot, undefined)
+  assert.deepEqual(r.teams, ["team-a", "team-b"])
+  assert.deepEqual(r.used_by, ["HSO-BR-001"])
+  assert.deepEqual(r.sections, [{ file: "01-a.md", status: "done", writer: null }])
+})
+
+test("guessTypeFromId / guessModuleFromId — LNK-NNN, MTG-YYYY-MM-DD-NN (không mã module)", () => {
+  assert.equal(guessTypeFromId("LNK-012"), "link")
+  assert.equal(guessTypeFromId("MTG-2026-11-29-01"), "meeting")
+  assert.equal(guessModuleFromId("LNK-012"), null)
+  assert.equal(guessModuleFromId("MTG-2026-11-29-01"), null)
+  assert.equal(isLinkId("LNK-012"), true)
+  assert.equal(isLinkId("LNK-12"), false)
+})
+
+test("parseMarkdown — frontmatterOnly bỏ quét thân bài; trả frontmatter", () => {
+  const root = tmp()
+  try {
+    const abs = writeFile(root, "assets/meeting-note/m.md", [
+      "---", "id: MTG-2026-11-29-01", "kind: meeting", "status: sent", "---",
+      "## HSO-FR-003 thay đổi", "| HSO-AC-001 | x |",
+    ].join("\n"))
+    const r = parseMarkdown(abs, "assets/meeting-note/m.md", { frontmatterOnly: true })
+    assert.deepEqual(r.artifacts.map(a => [a.id, a.type, a.status]), [["MTG-2026-11-29-01", "meeting", "sent"]])
+    assert.equal(r.links.length, 0)
+    assert.equal(r.frontmatter.kind, "meeting")
+
+    const full = parseMarkdown(abs, "assets/meeting-note/m.md")
+    assert.ok(full.artifacts.some(a => a.id === "HSO-FR-003"))   // chế độ thường vẫn quét như cũ
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("parseMarkdown — traces.derived_from inline → link rel derived_from", () => {
+  const root = tmp()
+  try {
+    const abs = writeFile(root, "docs/hso/br.md", [
+      "---", "id: HSO-BR-001", "kind: BR", "traces:", "  derived_from: [LNK-012, LNK-013]", "---", "# BR",
+    ].join("\n"))
+    const r = parseMarkdown(abs, "docs/hso/br.md")
+    assert.deepEqual(r.links.map(l => [l.from_id, l.to_id, l.rel]), [
+      ["HSO-BR-001", "LNK-012", "derived_from"],
+      ["HSO-BR-001", "LNK-013", "derived_from"],
+    ])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("parseDocIndex — kind doc-index → tài liệu + mục; không phải doc-index → null; mục thiếu file → lỗi", () => {
+  const root = tmp()
+  try {
+    const rel = "docs/_shared/guide/user-guide/_index.md"
+    const abs = writeFile(root, rel, [
+      "---", "kind: doc-index", "title: Hướng dẫn sử dụng", "writer_default: business-analyst",
+      "sections:",
+      "  - file: 01-gioi-thieu.md", "    title: Giới thiệu", "    writer: project-manager",
+      "    due: 2026-12-10", "    status: done",
+      "---", "",
+    ].join("\n"))
+    const r = parseDocIndex(abs, rel)
+    assert.deepEqual(r.index, {
+      doc: "docs/_shared/guide/user-guide", title: "Hướng dẫn sử dụng",
+      writer_default: "business-analyst", file_path: rel,
+    })
+    assert.deepEqual(r.sections, [{
+      doc: "docs/_shared/guide/user-guide", seq: 1, file: "01-gioi-thieu.md", title: "Giới thiệu",
+      writer: "project-manager", due: "2026-12-10", status: "done",
+    }])
+
+    const plain = writeFile(root, "docs/_shared/x/_index.md", "# không có frontmatter\n")
+    assert.equal(parseDocIndex(plain, "docs/_shared/x/_index.md"), null)
+
+    const bad = writeFile(root, "docs/_shared/y/_index.md", "---\nkind: doc-index\nsections:\n  - title: X\n---\n")
+    assert.throws(() => parseDocIndex(bad, "docs/_shared/y/_index.md"), /sections\[0\] thiếu 'file'/)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

@@ -55,7 +55,7 @@ Smoke: `test -f .minipower/core/hooks/bin/profile-guard.js`. Thư mục lá tron
 
 1. **Settings → Hooks** — hook hiển thị, không lỗi path.
 2. Prompt thiếu scope: `/minipower-router` + `đồng bộ requirements` (không @ file) → cảnh báo token guard.
-3. `@docs/` hoặc `@docs/03-modules/` không kèm file → bị chặn.
+3. `@docs/` hoặc `@docs/_shared/` không kèm file → bị chặn.
 4. `@` DOC-07 + DOC-16 cùng lúc → bị chặn (auto-routing).
 5. Nhắc `DOC-16` + `DOC-04` trong text → bị chặn (delivery vs requirements).
 
@@ -65,7 +65,7 @@ Smoke: `test -f .minipower/core/hooks/bin/profile-guard.js`. Thư mục lá tron
 REPO=/path/to/minipower
 MP=$REPO/src/core
 
-echo '{"prompt":"@docs/03-modules/"}' | node "$MP/hooks/bin/token-guard.js"
+echo '{"prompt":"@docs/_shared/"}' | node "$MP/hooks/bin/token-guard.js"
 # Kỳ vọng: exit 2, {"continue":false,...}
 
 echo '{"prompt":"Phase: requirements — Module: billing, DOC-06"}' | node "$MP/hooks/bin/token-guard.js"

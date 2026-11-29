@@ -6,7 +6,7 @@
 
 **Tiêu chuẩn tham khảo:** **UML Class Diagram** · **ERD (Entity-Relationship Diagram)** · master data governance
 
-> Platform dùng file này cho ERD lõi. Module dùng cùng khung cho `docs/03-modules/{module}/DOC-11-erd.md` — **không** lặp cột khung §1.2, chỉ bảng module sở hữu. Dự án có convention database riêng (`docs/00-governance/`) thì áp thêm, không thay §1.2.
+> Tài liệu dùng chung `docs/_shared/db/` dùng khung này cho ERD lõi. Feature dùng cùng khung cho phần ERD trong `docs/{module}/{feature}/sad.md` — **không** lặp cột khung §1.2, chỉ bảng module sở hữu. Dự án có convention database riêng (`docs/_governance/`) thì áp thêm, không thay §1.2.
 
 ---
 
@@ -128,7 +128,7 @@ where deleted_at is null
 
 ## 8. Việc còn mở
 
-Câu hỏi, phương án chưa chốt, blocker — **không** trộn vào §2–§3. Nháp dài → `brainstorm/` hoặc `memory/open-questions.md`.
+Câu hỏi, phương án chưa chốt, blocker — **không** trộn vào §2–§3. Nháp dài → file bước trong `workflows/WF-NNN-slug/` hoặc `memory/open-questions.md`.
 
 | # | Việc | Phương án | Chờ ai |
 |---|------|-----------|--------|

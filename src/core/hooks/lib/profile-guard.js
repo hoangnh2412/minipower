@@ -19,11 +19,12 @@ import { RULES, stripDiacritics } from "./rules.js"
 /**
  * Schema hiện hành. **v1 và v2 vẫn hợp lệ** — dự án cài bản cũ không bị chặn oan
  * (tương thích ngược, ADR-020 QĐ-2a). v3 = dự án + identity tách file (ADR-033).
+ * `current_phase` đã bỏ (ADR-047 đợt 3): không đọc, không đòi ở mọi version — profile cài trước
+ * còn trường này vẫn hợp lệ, `minipower migrate` gỡ nó.
  */
 export const PROFILE_VERSION = 3
 const SUPPORTED_VERSIONS = new Set([1, 2, 3])
 
-const VALID_PHASES = new Set(RULES.phase_order)
 const VALID_ROLES = new Set(RULES.roles.map((r) => r.id))
 const VALID_EXPERIENCE = new Set(["new", "returning"])
 const VALID_HONORIFIC = new Set(["anh", "chi"])
@@ -126,10 +127,6 @@ export function validateProfile(obj) {
     }
   }
 
-  if (!VALID_PHASES.has(String(p.current_phase || ""))) {
-    errors.push("current_phase không hợp lệ")
-  }
-
   const exp = String(p.minipower_experience || "")
   if (!VALID_EXPERIENCE.has(exp)) errors.push("minipower_experience phải là new hoặc returning")
 
@@ -155,9 +152,6 @@ export function validateProfile(obj) {
 function validateProjectV3(p, errors) {
   for (const key of ["project_name", "project_summary"]) {
     if (typeof p[key] !== "string" || !String(p[key]).trim()) errors.push(`thiếu ${key}`)
-  }
-  if (!VALID_PHASES.has(String(p.current_phase || ""))) {
-    errors.push("current_phase không hợp lệ")
   }
   const store = p.trace_store == null || p.trace_store === "" ? "sqlite" : String(p.trace_store)
   if (store !== "sqlite") errors.push("trace_store phải là sqlite")

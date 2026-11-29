@@ -6,7 +6,7 @@
 Biến nhu cầu mơ hồ thành yêu cầu rõ, testable, có trace — **không** nhảy sang giải pháp.
 
 ## Deliverables
-DOC-01–03 (vision, stakeholder, BRD) · DOC-04–07 (BR, UC, SRS, AC) · DOC-13 (NFR) · trace-matrix.
+DOC-01–03 (vision, stakeholder, BRD) · DOC-04–07 (BR, UC, SRS, AC) · DOC-13 (NFR) · `traces` trong frontmatter từng artifact (doc-graph đi chuỗi UC → FR → AC).
 
 ## Checklist
 - [ ] Problem gốc, không phải triệu chứng (qua [deliberation](../../skills/minipower-router-deliberation/SKILL.md))

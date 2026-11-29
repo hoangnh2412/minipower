@@ -91,6 +91,28 @@ CREATE TABLE IF NOT EXISTS workflow_impact (
 
 CREATE INDEX IF NOT EXISTS idx_wf_impact_artifact   ON workflow_impact (artifact_id);
 
+-- ═══ DOC INDEX: đầu mục tài liệu dùng chung (docs/_shared/<tài liệu>/_index.md) ═══
+-- Không phải artifact: không ID, không link. Nguồn của docs/_shared/doc-registry.md.
+CREATE TABLE IF NOT EXISTS doc_index (
+  doc            TEXT PRIMARY KEY,           -- thư mục tài liệu, tương đối gốc dự án
+  title          TEXT NOT NULL DEFAULT '',
+  writer_default TEXT,                       -- vai viết mục chưa gán
+  file_path      TEXT NOT NULL               -- đường dẫn _index.md
+);
+
+CREATE INDEX IF NOT EXISTS idx_doc_index_file       ON doc_index (file_path);
+
+CREATE TABLE IF NOT EXISTS doc_section (
+  doc           TEXT NOT NULL REFERENCES doc_index(doc) ON DELETE CASCADE,
+  seq           INTEGER NOT NULL,            -- thứ tự trong _index.md
+  file          TEXT NOT NULL,               -- file mục, tương đối thư mục tài liệu
+  title         TEXT NOT NULL DEFAULT '',
+  writer        TEXT,
+  due           TEXT,
+  status        TEXT,                        -- todo | writing | done
+  PRIMARY KEY (doc, file)
+);
+
 -- ═══ META ═══
 CREATE TABLE IF NOT EXISTS meta (
   key           TEXT PRIMARY KEY,

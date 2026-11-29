@@ -8,7 +8,7 @@ Mọi pack — bất kể repo — "nói cùng ngôn ngữ". Đây là phần kh
 |-----------|---------------|-------------|
 | `memory/memory.md` | `sdlc` | Đọc **đầu phiên** (cá nhân, gitignore); DEC/open-Q phẳng cạnh đó |
 | `decision-log.md` | [schema](../src/core/docs/decision-log.md) | Prefix ID mở rộng theo vai trò: `DEC-BE-`, `DEC-FE-`, `DEC-QA-`, `DEC-OPS-` (bên cạnh `DEC-DIS/REQ/ARC/PLN/DLV/CHG`) |
-| Versioning | [doc-versioning](../src/core/docs-skeleton/00-governance/doc-versioning.md) | `Version` chỉ sau sign-off; trước đó `—` + Draft — áp cho mọi artifact cần duyệt |
+| Versioning | [doc-versioning](../src/core/docs-skeleton/_governance/doc-versioning.md) | `version` ở frontmatter, tăng mỗi lần đổi nội dung (sửa tại chỗ); duyệt → `status: approved` + `approved_by` / `approved_at` — áp cho mọi artifact cần duyệt |
 | Ownership | [parallel-work.md](../src/core/docs/parallel-work.md) | Một module — một owner; một boundary — một producer |
 | Anatomy skill | backend + sdlc | Mọi pack: `SKILL.md` (agent) + `README.md` (người) + `workflows/` + `templates/` |
 
@@ -26,11 +26,11 @@ Quyết định kiến trúc nặng → nâng lên ADR (DOC-09). Decision-log l�
 
 ## Bảo mật artifact — luật ứng xử của agent
 
-Áp cho mọi pack, mọi kênh (ADR-041 QĐ-6). Đây là *cách làm* của agent khi tạo hoặc đẩy artifact — không thay convention bảo mật của từng bề mặt code (dự án giữ trong `docs/00-governance/`), không thay pentest.
+Áp cho mọi pack, mọi kênh (ADR-041 QĐ-6). Đây là *cách làm* của agent khi tạo hoặc đẩy artifact — không thay convention bảo mật của từng bề mặt code (dự án giữ trong `docs/_governance/`), không thay pentest.
 
 | # | Luật | Chi tiết |
 |---|------|----------|
-| 1 | **Secret không vào artifact** | Token, mật khẩu, connection string, khoá API, nội dung `.env` không ghi vào `docs/`, `AGENTS.md`, `brainstorm/`, MR, commit message, chat. Ví dụ cấu hình: tên biến + placeholder (`<REDACTED>`, `VITE_API_BASE_URL`) |
+| 1 | **Secret không vào artifact** | Token, mật khẩu, connection string, khoá API, nội dung `.env` không ghi vào `docs/`, `workflows/`, `AGENTS.md`, MR, commit message, chat. Ví dụ cấu hình: tên biến + placeholder (`<REDACTED>`, `VITE_API_BASE_URL`) |
 | 2 | **Dữ liệu máy không commit** | `memory/memory.md`, `memory/profile.user.json`, `memory/trace.db`, SQLite trong `.minipower/` — chỉ local (đã gitignore trong skeleton) |
 | 3 | **Dữ liệu giả trong artifact** | Log mẫu, screenshot, JSON / dòng ERD minh hoạ: synthetic. Không dùng dữ liệu khách thật; tên người trong ví dụ là `{Author}` / `Nguyễn Văn A (mẫu)` trừ khi đã đồng ý công bố |
 | 4 | **Nguồn ngoài có kiểm soát** | Không copy danh bạ, chat, ticket từ MCP (L1) vào DOC khi người chưa chỉ đúng bản ghi và phạm vi |

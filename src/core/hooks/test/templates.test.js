@@ -1,5 +1,5 @@
 /**
- * Golden test — templates (ADR-020 §8 #8 · ADR-037 E3).
+ * Golden test — templates (ADR-020 §8 #8 · ADR-037 E3 · ADR-047 đợt 3).
  */
 
 import test from "node:test"
@@ -7,7 +7,7 @@ import assert from "node:assert/strict"
 import { readFileSync, readdirSync, existsSync } from "node:fs"
 import { join } from "node:path"
 
-import { DOC_SCOPE } from "../lib/rules.js"
+import { DOC_PATHS, DOC_SCOPE } from "../lib/rules.js"
 import { PROFILE_VERSION } from "../lib/profile-guard.js"
 import { CORE } from "../lib/skill-catalog.js"
 
@@ -50,26 +50,129 @@ test("#8 — DOC-17 mục lõi không phải ▸ full", () => {
   assert.match(text, /[Hh]ealth/, 'DOC-17: phải có health check')
 })
 
-test("#8 — DOC-19 có chỗ đứng trong _template module (doc_scope = module)", () => {
+test("#8 — DOC-19 có chỗ đứng theo module: design/{module}/ (doc_scope = module)", () => {
   assert.equal(DOC_SCOPE["19"], "module", "tiền đề: DOC-19 là DOC theo module")
-  const readme = readFileSync(
-    join(CORE, "docs-skeleton", "03-modules", "_template", "README.md"),
-    "utf8",
-  )
-  assert.match(readme, /DOC-19/, "_template/README.md phải liệt kê DOC-19")
-  assert.match(readme, /DOC-19-prototype\.md/, "phải trỏ đúng file template")
+  assert.equal(DOC_PATHS["19"], "design/{module}/")
+  assert.ok(existsSync(join(CORE, "surface-skeleton", "design", "README.md")), "thiếu surface design/")
 })
 
-test("#8 — _template liệt kê ĐỦ mọi DOC scope=module", () => {
-  const readme = readFileSync(
-    join(CORE, "docs-skeleton", "03-modules", "_template", "README.md"),
-    "utf8",
-  )
+test("#8 — mọi DOC scope=module có chỗ sống trong cây module (file feature hoặc folder module)", () => {
   const moduleDocs = Object.entries(DOC_SCOPE)
     .filter(([, s]) => s === "module")
     .map(([d]) => d)
   for (const d of moduleDocs) {
-    assert.match(readme, new RegExp(`DOC-${d}`), `_template thiếu DOC-${d} (scope=module)`)
+    const p = DOC_PATHS[d]
+    const m = /^docs\/\{module\}\/\*\/([a-z]+\.md)$/.exec(p)
+    if (m) {
+      assert.ok(existsSync(join(CORE, "docs-skeleton", "_template", "feature", m[1])), `_template/feature/ thiếu ${m[1]} (DOC-${d})`)
+    } else {
+      assert.match(p, /^[a-z]+\/\{module\}\/$/, `DOC-${d}: mẫu module lạ "${p}"`)
+    }
+  }
+})
+
+// ─── ADR-047 đợt 3 — 6 template mới, khuôn đúng nháp §0.1 · §0.6–§0.9 · §0.12 ──
+
+const fmOf = (text) => (/^---\r?\n([\s\S]*?)\r?\n---/.exec(text) || [])[1] || ""
+const fmKeys = (fm) => [...fm.matchAll(/^([a-z_]+):/gm)].map((m) => m[1])
+const readTpl = (f) => readFileSync(join(TPL, f), "utf8")
+
+test("ADR-047 — 6 template mới tồn tại; TPL-meeting-minutes đã thay bằng TPL-meeting-note", () => {
+  for (const f of [
+    "TPL-doc-index.md",
+    "TPL-link.md",
+    "TPL-meeting-note.md",
+    "TPL-lesson.md",
+    "TPL-platform-gap.md",
+    "TPL-handover.md",
+  ]) {
+    assert.ok(existsSync(join(TPL, f)), `thiếu templates/${f}`)
+    assert.doesNotMatch(readTpl(f), /\[(?:OK|REVIEW)\]/, `${f}: còn tag nháp`)
+  }
+  assert.ok(!existsSync(join(TPL, "TPL-meeting-minutes.md")), "TPL-meeting-minutes phải đã xoá")
+})
+
+test("ADR-047 — TPL-doc-index: khuôn đầu mục (§0.12)", () => {
+  const fm = fmOf(readTpl("TPL-doc-index.md"))
+  assert.deepEqual(fmKeys(fm), ["kind", "title", "writer_default", "sections"])
+  assert.match(fm, /^kind: doc-index$/m)
+  for (const k of ["file", "title", "writer", "due", "status"]) {
+    assert.match(fm, new RegExp(`^\\s+(?:- )?${k}: \\S`, "m"), `sections[] thiếu ${k}`)
+  }
+  assert.match(fm, /todo \| writing \| done/, "phải khai ba trạng thái mục")
+})
+
+test("ADR-047 — TPL-link: đủ trường sổ link (§0.7), có nhật ký thay đổi", () => {
+  const text = readTpl("TPL-link.md")
+  assert.deepEqual(fmKeys(fmOf(text)), [
+    "id",
+    "kind",
+    "title",
+    "url",
+    "provider",
+    "received_from",
+    "owner_external",
+    "teams",
+    "access",
+    "module",
+    "feature",
+    "used_by",
+    "status",
+    "added_by",
+    "added_at",
+    "last_checked",
+    "snapshot",
+  ])
+  assert.match(fmOf(text), /^id: LNK-\d{3}$/m)
+  assert.match(fmOf(text), /^kind: link$/m)
+  assert.match(text, /^## Nhật ký thay đổi$/m)
+})
+
+test("ADR-047 — TPL-meeting-note: frontmatter + 8 mục (§0.6), có visibility (§16)", () => {
+  const text = readTpl("TPL-meeting-note.md")
+  assert.deepEqual(fmKeys(fmOf(text)), [
+    "id",
+    "kind",
+    "type",
+    "chair",
+    "date",
+    "duration_min",
+    "teams",
+    "visibility",
+    "module",
+    "workflow",
+    "status",
+  ])
+  assert.match(fmOf(text), /^id: MTG-\d{4}-\d{2}-\d{2}-\d{2}\s/m)
+  assert.match(fmOf(text), /^kind: meeting$/m)
+  assert.match(fmOf(text), /internal\|client/)
+  const heads = [...text.matchAll(/^## (\d+)\. /gm)].map((m) => Number(m[1]))
+  assert.deepEqual(heads, [1, 2, 3, 4, 5, 6, 7, 8])
+})
+
+test("ADR-047 — TPL-lesson / TPL-platform-gap: khối một mục đúng khuôn (§0.8, §0.9)", () => {
+  const lesson = readTpl("TPL-lesson.md")
+  assert.match(lesson, /^## LSN-\d{3} · \d{4}-\d{2}-\d{2} · open$/m)
+  for (const k of ["Bối cảnh", "Sai", "Làm đúng", "Skill liên quan", "Đã đưa vào skill"]) {
+    assert.match(lesson, new RegExp(`^- ${k}: `, "m"), `TPL-lesson thiếu dòng "${k}"`)
+  }
+  assert.match(lesson, /retired/, "phải nêu vòng đời open → retired")
+  const gap = readTpl("TPL-platform-gap.md")
+  assert.match(gap, /^## PG-\d{3} · \d{4}-\d{2}-\d{2} · open$/m)
+  for (const k of ["Cần", "Platform", "Đã tự viết", "Đề xuất cho platform", "Trạng thái"]) {
+    assert.match(gap, new RegExp(`^- ${k}: `, "m"), `TPL-platform-gap thiếu dòng "${k}"`)
+  }
+})
+
+test("ADR-047 — TPL-handover: bàn giao vai từ doc-graph (§0.1), ghi id người, không ghi tên", () => {
+  const text = readTpl("TPL-handover.md")
+  const fm = fmOf(text)
+  assert.deepEqual(fmKeys(fm), ["kind", "role", "from", "to", "effective_from", "decision", "status"])
+  assert.match(fm, /^kind: handover$/m)
+  assert.match(fm, /^from: ou_/m, "from là id người trong members.json")
+  assert.match(fm, /^decision: DEC-/m)
+  for (const h of ["Bước workflow đang mở", "Câu hỏi còn mở", "Link", "Bài học `open`"]) {
+    assert.match(text, new RegExp(`^## \\d+\\. ${h}`, "m"), `thiếu mục "${h}"`)
   }
 })
 

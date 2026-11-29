@@ -3,7 +3,7 @@ name: minipower-discovery-survey
 description: Khảo sát painpoint stakeholder scope BRD DOC-01 DOC-02 DOC-03. Dùng khi discovery, khảo sát, brainstorm, vision — không viết FR AC, không báo giá.
 metadata:
   workflow: github
-  version: 1.0.2
+  version: 1.1.0
 ---
 
 # minipower-discovery-survey
@@ -16,7 +16,7 @@ Dừng ở gói khảo sát. Không UC/FR, không báo giá, không SAD.
 - Không FR/AC/giá.
 - H0: gói khảo sát → [minipower-architecture-solution-lite](../minipower-architecture-solution-lite/SKILL.md) (`SOL-*`) → presales. Không nhảy thẳng tờ giá.
 
-**Template:** [DOC-01–03](../../core/templates/) · **Folder:** `{project}/docs/01-project/`
+**Template:** [DOC-01–03](../../core/templates/) · **Folder:** `docs/_shared/vision/` (DOC-01) · `stakeholder/` (DOC-02) · `brd/` (DOC-03) — mỗi mục một file theo `_index.md` của tài liệu
 
 ## Bước 1 — Khám phá bài toán
 
@@ -42,7 +42,7 @@ Dừng ở gói khảo sát. Không UC/FR, không báo giá, không SAD.
 | In Scope | Thuộc dự án |
 | Out of Scope | Không thuộc dự án |
 
-**Artifact:** DOC-03 (scope) · Module index → `03-modules/{module-id}/`
+**Artifact:** DOC-03 (scope) · Module index — danh sách module trong BRD; mỗi module sau đó một folder `docs/{module}/`
 
 **Exit criteria:**
 

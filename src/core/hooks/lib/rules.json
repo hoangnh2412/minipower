@@ -89,86 +89,729 @@
     "08": "project",
     "09": "project"
   },
+  "doc_paths": {
+    "10": "docs/_shared/integration/",
+    "11": "docs/_shared/db/",
+    "12": "docs/_shared/api/",
+    "13": "docs/_shared/nfr/",
+    "14": "docs/_shared/wbs/",
+    "15": "docs/_shared/project-plan/",
+    "16": "docs/{module}/*/tc.md",
+    "17": "docs/_shared/deploy/",
+    "18": "docs/_shared/changes/",
+    "19": "design/{module}/",
+    "01": "docs/_shared/vision/",
+    "02": "docs/_shared/stakeholder/",
+    "03": "docs/_shared/brd/",
+    "04": "docs/{module}/*/br.md",
+    "05": "docs/{module}/*/uc.md",
+    "06": "docs/{module}/*/fr.md",
+    "07": "docs/{module}/*/ac.md",
+    "08": "docs/_shared/sad/",
+    "09": "docs/_shared/adr/"
+  },
   "phase_meta": {
     "discovery": {
       "state": "Requirement",
-      "role": "BA"
+      "role": "business-analyst"
     },
     "requirements": {
       "state": "Analysis",
-      "role": "BA"
+      "role": "business-analyst"
     },
     "architecture": {
       "state": "Design",
-      "role": "SA"
+      "role": "solution-architect"
     },
     "planning": {
       "state": "Planning",
-      "role": "PM"
+      "role": "project-manager"
     },
     "delivery": {
       "state": "Development → Testing → Deployment",
-      "role": "DEV / QC / DevOps"
+      "role": "backend-developer / frontend-developer / mobile-developer / quality-control / devsecops"
     },
     "change-control": {
       "state": "Maintenance",
-      "role": "Support"
+      "role": "support"
     }
   },
   "roles": [
     {
-      "id": "BA",
-      "title": "Business Analyst",
-      "phase": "discovery, requirements",
-      "file": "BA.md"
+      "id": "presales",
+      "name": "minipower-agent-presales",
+      "title": "Presales / Solution Consultant",
+      "skills": [
+        "minipower-discovery-survey",
+        "minipower-architecture-solution-lite",
+        "minipower-presales-estimation-ulnl",
+        "minipower-presales-quotation",
+        "minipower-docs-outline"
+      ],
+      "skills_planned": [
+        "minipower-meeting-note"
+      ],
+      "writes": [
+        "assets/client/**",
+        "assets/survey/**",
+        "assets/meeting-note/**",
+        "assets/links/**",
+        "docs/_shared/presales/**"
+      ],
+      "reads": [
+        "assets/**",
+        "docs/_shared/**"
+      ],
+      "inputs": [
+        "yêu cầu khách (assets/client, assets/links)"
+      ],
+      "hands_to": [
+        "business-analyst",
+        "project-manager"
+      ],
+      "review_owns": [
+        "phạm-vi-báo-giá-khớp-giải-pháp",
+        "giả-định-báo-giá-ghi-rõ"
+      ],
+      "review_consumes": [
+        "docs/_shared/brd/ (khớp phạm vi đã bán)"
+      ],
+      "mcp": [
+        "doc-graph",
+        "docs"
+      ]
     },
     {
-      "id": "PM",
-      "title": "Project Manager",
-      "phase": "planning",
-      "file": "PM.md"
+      "id": "business-analyst",
+      "name": "minipower-agent-business-analyst",
+      "title": "Business Analyst (+ Product Owner)",
+      "skills": [
+        "minipower-discovery-survey",
+        "minipower-analyze-srs",
+        "minipower-analyze-impact",
+        "minipower-analyze-cr",
+        "minipower-review-business-analyst",
+        "minipower-docs-outline"
+      ],
+      "skills_planned": [
+        "minipower-meeting-note"
+      ],
+      "writes": [
+        "assets/survey/**",
+        "assets/meeting-note/**",
+        "assets/links/**",
+        "docs/_shared/vision/**",
+        "docs/_shared/stakeholder/**",
+        "docs/_shared/brd/**",
+        "docs/_shared/guide/user-guide/**",
+        "docs/*/*/br.md",
+        "docs/*/*/uc.md",
+        "docs/*/*/fr.md",
+        "docs/*/*/ac.md",
+        "docs/*/*/nfr.md",
+        "docs/_shared/changes/CR-*.md",
+        "docs/_shared/changes/CR-*/**",
+        "workflows/*/??-discovery.md",
+        "workflows/*/??-requirements.md"
+      ],
+      "reads": [
+        "assets/**",
+        "docs/**"
+      ],
+      "inputs": [
+        "H0 — phạm vi đã ký (docs/_shared/presales)"
+      ],
+      "hands_to": [
+        "solution-architect",
+        "designer",
+        "project-manager",
+        "quality-control"
+      ],
+      "review_owns": [
+        "id-đúng-hệ",
+        "trace-uc-fr-ac",
+        "ac-đo-được",
+        "nguồn-có-thật",
+        "scope-không-nhảy-giải-pháp",
+        "priority-đủ"
+      ],
+      "review_consumes": [
+        "tc.md (đúng nghiệp vụ)",
+        "design/ (đúng luồng UC)",
+        "docs/_shared/nfr/ (đủ cho nghiệp vụ)"
+      ],
+      "mcp": [
+        "doc-graph",
+        "docs",
+        "tasks"
+      ]
     },
     {
-      "id": "SA",
-      "title": "Solution Architect",
-      "phase": "architecture",
-      "file": "SA.md"
+      "id": "designer",
+      "name": "minipower-agent-designer",
+      "title": "UI/UX Designer (prototype HTML/CSS/JS)",
+      "skills": [],
+      "skills_planned": [
+        "minipower-design-prototype",
+        "minipower-meeting-note"
+      ],
+      "writes": [
+        "design/**",
+        "assets/links/**",
+        "workflows/*/??-design-ui.md"
+      ],
+      "reads": [
+        "docs/*/*/uc.md",
+        "docs/*/*/fr.md",
+        "docs/*/*/ac.md",
+        "frontend/**"
+      ],
+      "inputs": [
+        "UC + FR của feature (BA)",
+        "design system @platform/core"
+      ],
+      "hands_to": [
+        "frontend-developer",
+        "business-analyst"
+      ],
+      "review_owns": [
+        "đúng-design-system",
+        "đủ-trạng-thái-màn-hình",
+        "responsive",
+        "accessibility-cơ-bản"
+      ],
+      "review_consumes": [
+        "frontend/ (code khớp prototype)"
+      ],
+      "mcp": [
+        "doc-graph"
+      ]
     },
     {
-      "id": "DEV",
-      "title": "Developer",
-      "phase": "delivery",
-      "file": "DEV.md"
+      "id": "project-manager",
+      "name": "minipower-agent-project-manager",
+      "title": "Project Manager (+ Scrum Master, quản lý tài liệu dự án)",
+      "skills": [
+        "minipower-plan-project",
+        "minipower-plan-cr-track",
+        "minipower-doc-registry",
+        "minipower-doc-publish",
+        "minipower-work-desk",
+        "minipower-work-status",
+        "minipower-work-report",
+        "minipower-work-profile",
+        "minipower-tasks-openproject",
+        "minipower-tasks-lark",
+        "minipower-tasks-github",
+        "minipower-chat-lark",
+        "minipower-docs-outline"
+      ],
+      "skills_planned": [
+        "minipower-meeting-note"
+      ],
+      "writes": [
+        "docs/_shared/project-plan/**",
+        "docs/_shared/wbs/**",
+        "docs/_shared/changes/cr-register.md",
+        "docs/_shared/*/_index.md",
+        "docs/_shared/guide/*/_index.md",
+        "delivery/**",
+        "assets/meeting-note/**",
+        "assets/links/**",
+        "workflows/*/??-plan.md",
+        "workflows/*/??-deliver-docs.md",
+        "memory/tasks-config/**",
+        "memory/decision-log.md"
+      ],
+      "reads": [
+        "docs/**",
+        "workflows/**",
+        "assets/**",
+        "memory/agents/*/platform-gaps.md",
+        "memory/agents/*/lessons.md"
+      ],
+      "inputs": [
+        "H3 — FR có priority (BA)",
+        "breakdown kỹ thuật (DEV, khi có)"
+      ],
+      "hands_to": [
+        "business-analyst",
+        "solution-architect",
+        "backend-developer",
+        "frontend-developer",
+        "mobile-developer",
+        "data-engineer",
+        "quality-control",
+        "devsecops",
+        "support"
+      ],
+      "review_owns": [
+        "phụ-thuộc-đủ",
+        "mốc-khả-thi",
+        "nguồn-lực-không-quá-tải",
+        "rủi-ro-có-chủ",
+        "sổ-tài-liệu-đủ",
+        "gói-bàn-giao-đủ",
+        "hướng-dẫn-đọc-được"
+      ],
+      "review_consumes": [
+        "fr.md (ước lượng được)",
+        "breakdown DEV (đủ lập WBS)"
+      ],
+      "mcp": [
+        "doc-graph",
+        "tasks",
+        "chat",
+        "docs"
+      ]
     },
     {
-      "id": "QC",
-      "title": "Quality Control",
-      "phase": "delivery",
-      "file": "QC.md"
+      "id": "solution-architect",
+      "name": "minipower-agent-solution-architect",
+      "title": "Solution Architect (gồm thiết kế dữ liệu)",
+      "skills": [
+        "minipower-architecture-sad",
+        "minipower-architecture-tenant-org",
+        "minipower-architecture-as-built",
+        "minipower-architecture-impact",
+        "minipower-backend-architecture-dotnet",
+        "minipower-frontend-architecture-react",
+        "minipower-review-solution-architect",
+        "minipower-docs-outline"
+      ],
+      "skills_planned": [
+        "minipower-architecture-db",
+        "minipower-architecture-db-scale",
+        "minipower-meeting-note"
+      ],
+      "writes": [
+        "docs/_shared/adr/**",
+        "docs/_shared/sad/**",
+        "docs/_shared/nfr/**",
+        "docs/_shared/db/**",
+        "docs/_shared/integration/**",
+        "docs/_shared/api/**",
+        "docs/*/*/sad.md",
+        "assets/meeting-note/**",
+        "assets/links/**",
+        "workflows/*/??-design.md",
+        "workflows/*/??-design-db.md"
+      ],
+      "reads": [
+        "docs/**",
+        "backend/**",
+        "frontend/**",
+        "mobile/**",
+        "ops/**"
+      ],
+      "inputs": [
+        "H2 — FR Must + NFR feature (BA)",
+        "số liệu vận hành DB (DevSecOps)"
+      ],
+      "hands_to": [
+        "backend-developer",
+        "frontend-developer",
+        "mobile-developer",
+        "data-engineer",
+        "devsecops"
+      ],
+      "review_owns": [
+        "view-4+1-nhất-quán",
+        "adr-đủ-header",
+        "erd-theo-khung",
+        "api-contract-theo-khung",
+        "component-trace-fr",
+        "index-partition-có-lý-do",
+        "retention-trỏ-nfr"
+      ],
+      "review_consumes": [
+        "fr.md + nfr.md feature (khả thi)",
+        "code (lệch kiến trúc)",
+        "migration EF (khớp ERD + chiến lược index)",
+        "ops/db (khớp chiến lược)"
+      ],
+      "mcp": [
+        "doc-graph",
+        "docs",
+        "code-intel",
+        "metrics"
+      ]
     },
     {
-      "id": "DevOps",
-      "title": "DevOps",
-      "phase": "delivery",
-      "file": "DevOps.md"
+      "id": "backend-developer",
+      "name": "minipower-agent-backend-developer",
+      "title": "Backend Developer (.NET / Jarvis)",
+      "skills": [
+        "minipower-backend-plan-dotnet",
+        "minipower-backend-scaffold-dotnet",
+        "minipower-backend-architecture-dotnet",
+        "minipower-backend-convention-dotnet",
+        "minipower-backend-authentication-dotnet",
+        "minipower-backend-entityframework-dotnet",
+        "minipower-backend-tenants-dotnet",
+        "minipower-backend-orgs-dotnet",
+        "minipower-backend-orgstructure-dotnet",
+        "minipower-backend-caching-dotnet",
+        "minipower-backend-blobstoring-dotnet",
+        "minipower-backend-notification-dotnet",
+        "minipower-backend-realtime-dotnet",
+        "minipower-backend-observability-dotnet",
+        "minipower-backend-swashbuckle-dotnet",
+        "minipower-review-backend-developer-dotnet",
+        "minipower-vcs-gitlab"
+      ],
+      "skills_planned": [
+        "minipower-meeting-note"
+      ],
+      "writes": [
+        "backend/**",
+        "workflows/*/??-develop-backend.md",
+        "workflows/*/??-plan-backend.md"
+      ],
+      "reads": [
+        "docs/**",
+        "backend/**",
+        "ops/db/**"
+      ],
+      "inputs": [
+        "sad.md + API contract + ERD (SA)",
+        "FR + AC (BA)"
+      ],
+      "hands_to": [
+        "quality-control"
+      ],
+      "review_owns": [
+        "checklist-dotnet",
+        "rủi-ro-production",
+        "đúng-layer",
+        "dùng-platform-trước"
+      ],
+      "review_consumes": [
+        "sad.md (code được không)",
+        "tc.md (test chạy được trên API)"
+      ],
+      "mcp": [
+        "doc-graph",
+        "code",
+        "code-intel"
+      ]
     },
     {
-      "id": "Support",
+      "id": "frontend-developer",
+      "name": "minipower-agent-frontend-developer",
+      "title": "Frontend Developer (React / @platform/core)",
+      "skills": [
+        "minipower-frontend-plan-react",
+        "minipower-frontend-scaffold-react",
+        "minipower-frontend-architecture-react",
+        "minipower-frontend-convention-react",
+        "minipower-frontend-api-react",
+        "minipower-frontend-crud-react",
+        "minipower-frontend-form-react",
+        "minipower-frontend-navigation-react",
+        "minipower-frontend-customization-react",
+        "minipower-review-frontend-developer-react",
+        "minipower-vcs-gitlab"
+      ],
+      "skills_planned": [
+        "minipower-meeting-note"
+      ],
+      "writes": [
+        "frontend/**",
+        "workflows/*/??-develop-frontend.md",
+        "workflows/*/??-plan-frontend.md"
+      ],
+      "reads": [
+        "docs/**",
+        "design/**",
+        "frontend/**"
+      ],
+      "inputs": [
+        "prototype đã duyệt (Designer)",
+        "API contract (SA)",
+        "UC + AC (BA)"
+      ],
+      "hands_to": [
+        "quality-control"
+      ],
+      "review_owns": [
+        "checklist-react",
+        "luật-kit-platform-core",
+        "hooks-effect-async",
+        "dùng-platform-trước"
+      ],
+      "review_consumes": [
+        "design/ (hiện thực được bằng kit)",
+        "API contract (đủ cho UI)"
+      ],
+      "mcp": [
+        "doc-graph",
+        "code"
+      ]
+    },
+    {
+      "id": "mobile-developer",
+      "name": "minipower-agent-mobile-developer",
+      "title": "Mobile Developer",
+      "skills": [],
+      "skills_planned": [
+        "minipower-mobile-scaffold-{stack}",
+        "minipower-mobile-architecture-{stack}",
+        "minipower-mobile-plan-{stack}",
+        "minipower-review-mobile-developer-{stack}",
+        "minipower-meeting-note"
+      ],
+      "writes": [
+        "mobile/**",
+        "workflows/*/??-develop-mobile.md",
+        "workflows/*/??-plan-mobile.md"
+      ],
+      "reads": [
+        "docs/**",
+        "design/**",
+        "mobile/**"
+      ],
+      "inputs": [
+        "prototype (Designer)",
+        "API contract (SA)",
+        "UC + AC (BA)"
+      ],
+      "hands_to": [
+        "quality-control"
+      ],
+      "review_owns": [
+        "checklist-mobile",
+        "dùng-platform-trước"
+      ],
+      "review_consumes": [
+        "API contract (đủ cho mobile, offline)"
+      ],
+      "mcp": [
+        "doc-graph",
+        "code"
+      ]
+    },
+    {
+      "id": "data-engineer",
+      "name": "minipower-agent-data-engineer",
+      "title": "Data Engineer",
+      "skills": [],
+      "skills_planned": [
+        "minipower-data-pipeline-{stack}",
+        "minipower-data-model",
+        "minipower-review-data-engineer",
+        "minipower-meeting-note"
+      ],
+      "writes": [
+        "data/**",
+        "workflows/*/??-develop-data.md"
+      ],
+      "reads": [
+        "docs/**",
+        "data/**",
+        "backend/**",
+        "ops/db/**"
+      ],
+      "inputs": [
+        "mô hình dữ liệu (SA)",
+        "danh sách nguồn (BA)"
+      ],
+      "hands_to": [
+        "quality-control"
+      ],
+      "review_owns": [
+        "pipeline-idempotent",
+        "chất-lượng-dữ-liệu",
+        "lineage",
+        "dùng-platform-trước"
+      ],
+      "review_consumes": [
+        "sad.md (mô hình dữ liệu đủ cho phân tích)"
+      ],
+      "mcp": [
+        "doc-graph",
+        "code"
+      ]
+    },
+    {
+      "id": "quality-control",
+      "name": "minipower-agent-quality-control",
+      "title": "QC — Test Automation",
+      "skills": [
+        "minipower-test-strategy",
+        "minipower-review-quality-control"
+      ],
+      "skills_planned": [
+        "minipower-test-automation-{stack}",
+        "minipower-meeting-note"
+      ],
+      "writes": [
+        "autotest/**",
+        "docs/*/*/tc.md",
+        "workflows/*/??-test.md"
+      ],
+      "reads": [
+        "docs/**",
+        "autotest/**",
+        "backend/**",
+        "frontend/**",
+        "mobile/**"
+      ],
+      "inputs": [
+        "H4 — AC (BA)",
+        "build trên môi trường test (DEV)"
+      ],
+      "hands_to": [
+        "project-manager",
+        "devsecops",
+        "business-analyst"
+      ],
+      "review_owns": [
+        "mỗi-ac-có-test-tự-động",
+        "test-chạy-trong-ci",
+        "không-pass-giả",
+        "ca-âm-ca-biên"
+      ],
+      "review_consumes": [
+        "ac.md (tự động hoá được)",
+        "code (testable)"
+      ],
+      "mcp": [
+        "doc-graph",
+        "code"
+      ]
+    },
+    {
+      "id": "devsecops",
+      "name": "minipower-agent-devsecops",
+      "title": "DevSecOps (DevOps + Security + SRE + thực thi CSDL)",
+      "skills": [
+        "minipower-ops-deploy",
+        "minipower-ops-incident",
+        "minipower-ops-metrics",
+        "minipower-review-devsecops",
+        "minipower-backend-entityframework-dotnet",
+        "minipower-vcs-gitlab"
+      ],
+      "skills_planned": [
+        "minipower-ops-db",
+        "minipower-meeting-note"
+      ],
+      "writes": [
+        "ops/**",
+        ".gitlab-ci.yml",
+        "docs/_shared/deploy/**",
+        "docs/_shared/runbook/**",
+        "docs/_shared/incidents/**",
+        "docs/_shared/guide/admin-guide/**",
+        "assets/meeting-note/**",
+        "workflows/*/??-deliver-deploy.md"
+      ],
+      "reads": [
+        "docs/**",
+        "backend/**",
+        "frontend/**",
+        "mobile/**",
+        "autotest/**"
+      ],
+      "inputs": [
+        "kiến trúc triển khai + NFR xuyên hệ thống + chiến lược DB (SA)",
+        "bộ test (QC)"
+      ],
+      "hands_to": [
+        "solution-architect",
+        "support",
+        "project-manager"
+      ],
+      "review_owns": [
+        "bảo-mật-thiết-kế",
+        "secret-không-trong-repo",
+        "pipeline-có-cổng-test",
+        "giám-sát-có-cảnh-báo",
+        "rollback-có-kịch-bản",
+        "script-db-có-rollback",
+        "migration-chạy-production-an-toàn",
+        "restore-đã-kiểm"
+      ],
+      "review_consumes": [
+        "sad.md + nfr.md xuyên hệ thống (triển khai + vận hành được)",
+        "docs/_shared/db/ (thực thi được)",
+        "migration EF (chạy production an toàn: khoá, downtime)",
+        "code (cấu hình, secret, log)"
+      ],
+      "mcp": [
+        "doc-graph",
+        "code",
+        "metrics"
+      ]
+    },
+    {
+      "id": "support",
+      "name": "minipower-agent-support",
       "title": "Support / Maintenance",
-      "phase": "change-control",
-      "file": "Support.md"
+      "skills": [
+        "minipower-ops-incident",
+        "minipower-analyze-impact",
+        "minipower-docs-outline",
+        "minipower-tasks-openproject",
+        "minipower-tasks-lark",
+        "minipower-tasks-github",
+        "minipower-chat-lark"
+      ],
+      "skills_planned": [
+        "minipower-meeting-note"
+      ],
+      "writes": [
+        "assets/client/**",
+        "assets/meeting-note/**",
+        "assets/links/**",
+        "workflows/*/??-diagnose.md"
+      ],
+      "reads": [
+        "docs/**",
+        "delivery/**",
+        "workflows/**"
+      ],
+      "inputs": [
+        "go-live + runbook (DevSecOps)",
+        "yêu cầu / sự cố từ khách"
+      ],
+      "hands_to": [
+        "business-analyst",
+        "devsecops",
+        "backend-developer",
+        "frontend-developer",
+        "mobile-developer",
+        "project-manager"
+      ],
+      "review_owns": [
+        "phiếu-có-tái-hiện",
+        "phân-loại-đúng",
+        "đúng-vai-nhận"
+      ],
+      "review_consumes": [
+        "delivery/ (khách dùng được)",
+        "runbook (support làm theo được)"
+      ],
+      "mcp": [
+        "doc-graph",
+        "docs",
+        "tasks",
+        "chat"
+      ]
     }
   ],
   "gate_levels": {
     "prereq": "warn"
   },
+  "link_review_days": 30,
   "project_surfaces": [
     {
       "id": "docs",
       "label": "Tài liệu",
       "path": "docs",
       "default": true,
-      "role": "Hồ sơ tài liệu (docs, assets, brainstorm)"
+      "role": "Hồ sơ tài liệu (docs, assets, workflows, delivery)"
     },
     {
       "id": "backend",
@@ -197,6 +840,27 @@
       "path": "autotest",
       "default": false,
       "role": "Gốc autotest — init không sinh bộ test"
+    },
+    {
+      "id": "design",
+      "label": "Design",
+      "path": "design",
+      "default": false,
+      "role": "Prototype HTML/CSS/JS theo design system frontend — init không sinh màn hình"
+    },
+    {
+      "id": "data",
+      "label": "Data",
+      "path": "data",
+      "default": false,
+      "role": "Pipeline + mô hình dữ liệu phân tích — init không sinh pipeline"
+    },
+    {
+      "id": "ops",
+      "label": "Ops",
+      "path": "ops",
+      "default": false,
+      "role": "Code + cấu hình vận hành (CI, hạ tầng, triển khai, giám sát, CSDL) — init không sinh hạ tầng"
     }
   ],
   "approval_source_kinds": [

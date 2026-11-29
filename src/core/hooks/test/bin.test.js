@@ -52,10 +52,10 @@ test("shim token-guard", async (t) => {
     assert.match(r.json.user_message, /1 file/)
   })
 
-  await t.test("block attachment folder docs/03-modules [FIX-7]", () => {
+  await t.test("block attachment folder docs/_shared [FIX-7]", () => {
     const r = run("token-guard.js", {
-      prompt: "đang có những modules, features nào?",
-      attachments: [{ type: "file", file_path: "/proj/docs/03-modules" }],
+      prompt: "đang có những tài liệu nào?",
+      attachments: [{ type: "file", file_path: "/proj/docs/_shared" }],
     })
     assert.equal(r.code, 2)
     assert.equal(r.json.continue, false)
@@ -101,10 +101,10 @@ test("shim auto-routing", async (t) => {
     assert.match(r.json.user_message, /tách/i)
   })
 
-  await t.test("attachments → nhận diện phase", () => {
+  await t.test("attachments cây doc-graph → nhận diện phase qua doc_paths", () => {
     const r = run("auto-routing.js", {
       prompt: "sửa giúp",
-      attachments: [{ type: "file", file_path: "docs/03-modules/billing/DOC-06-srs.md" }],
+      attachments: [{ type: "file", file_path: "docs/billing/dat-hang/fr.md" }],
     })
     assert.equal(r.code, 0)
     assert.match(r.json.updated_input.prompt, /Phase: requirements/)
@@ -159,8 +159,8 @@ test("shim decision-staleness", async (t) => {
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), "mp-shim-"))
   mkdirSync(join(root, "memory"), { recursive: true })
-  mkdirSync(join(root, "docs", "01-project"), { recursive: true })
-  mkdirSync(join(root, "docs", "03-modules", "ORD"), { recursive: true })
+  mkdirSync(join(root, "docs", "_shared", "brd"), { recursive: true })
+  mkdirSync(join(root, "docs", "ORD"), { recursive: true })
   writeFileSync(join(root, "memory", "memory.md"), "# Memory\n", "utf8")
   writeFileSync(
     join(root, "memory", "profile.json"),
@@ -168,10 +168,9 @@ function fixture() {
       version: 2,
       user_name: "H",
       honorific: "anh",
-      roles: ["BA"],
+      roles: ["business-analyst"],
       project_name: "d",
       project_summary: "d",
-      current_phase: "requirements",
       minipower_experience: "returning",
       approval_source: { docs: "local", tasks: "local", code: "local" },
     }),
@@ -193,7 +192,7 @@ test("shim prereq-gate", async (t) => {
     })
 
     await t.test("có DOC-03 → {continue:true} exit 0", () => {
-      writeFileSync(join(root, "docs", "01-project", "DOC-03-brd.md"), "# BRD\n", "utf8")
+      writeFileSync(join(root, "docs", "_shared", "brd", "01-tom-tat.md"), "# BRD\n", "utf8")
       const r = run("prereq-gate.js", { prompt: "phan tich yeu cau" }, env)
       assert.equal(r.code, 0)
       assert.equal(r.json.continue, true)
@@ -214,7 +213,7 @@ test("shim prereq-gate", async (t) => {
     await t.test("attachments → nhận diện module", () => {
       const r = run(
         "prereq-gate.js",
-        { prompt: "ve prototype", attachments: [{ file_path: "docs/03-modules/ORD/DOC-06.md" }] },
+        { prompt: "ve prototype", attachments: [{ file_path: "docs/ORD/dat-hang/fr.md" }] },
         env,
       )
       assert.equal(r.code, 0)

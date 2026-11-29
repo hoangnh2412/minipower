@@ -55,7 +55,7 @@ CLM có 118 phiếu khảo sát → mức 1. PSS có **383 tài liệu nhưng 0 
 
 ### 2.4. Phân bố PII thật — hiệu chỉnh 3 band mức bảng
 
-Đo 13/10/2026 trên `docs/04-platform/lakehouse/03-bronze/`: 779 file, **658 file đọc được khối COL** (121 file còn lại là file tổng hợp, không có khối COL). Field tính là PII khi có `MSK-L1..L4` / `ENC-L1..L4` / `ANON` / `PSEU`.
+Đo 13/10/2026 trên thư mục tài liệu tầng bronze của dự án (`…/lakehouse/03-bronze/`): 779 file, **658 file đọc được khối COL** (121 file còn lại là file tổng hợp, không có khối COL). Field tính là PII khi có `MSK-L1..L4` / `ENC-L1..L4` / `ANON` / `PSEU`.
 
 | | Số đo |
 |---|---:|
