@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         **Trước khi gửi:** issue này công khai trên GitHub. Không ghi tên dự án, tên khách, tên người —
-        gọi đối tượng bằng X, Y, A, B. Xem [`minipower-router-retro`](https://github.com/hoangnh2412/minipower/blob/main/src/router/skills/minipower-router-retro/SKILL.md).
+        gọi đối tượng bằng X, Y, A, B. Xem [`minipower-router-retro`](https://github.com/hoangnh2412/minipower/blob/main/src/skills/minipower-router-retro/SKILL.md).
 
   - type: textarea
     id: context
@@ -52,7 +52,7 @@ body:
     id: skill-version
     attributes:
       label: "6. Skill@version"
-      placeholder: "minipower-{module}-{capability}@x.y.z"
+      placeholder: "minipower-{loại-việc}-{capability}@x.y.z"
     validations:
       required: true
 

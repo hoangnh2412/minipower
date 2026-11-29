@@ -18,7 +18,7 @@
 | 27 | [CI/CD frontend và release: Definition of Done (DoD) gồm những gì?](#câu-27-cicd-frontend-và-release-definition-of-done-dod-gồm-những-gì) | 8 | 18 |
 | | **Tổng điểm tối đa** | **16** | **36** |
 | | **Tổng ngưỡng đạt (gợi ý)** | **14** | **32** |
-| | *Điểm tối đa trên [form](./14-form-phong-van.md)* | *16* | |
+| | *Điểm tối đa trên [form](14-form-phong-van.md)* | *16* | |
 
 ---
 

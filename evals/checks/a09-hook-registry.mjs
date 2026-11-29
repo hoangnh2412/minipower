@@ -24,8 +24,8 @@ import { readText, relTo, result, REPO_ROOT } from "./lib.mjs"
 const MARKER = /không đăng ký\s*:/i
 const DECLARES_SLOT = /CLI shim\s*@\s*\w+/i
 
-const RULES_REL = ["src", "router", "hooks", "lib", "rules.json"]
-const BIN_REL = ["src", "router", "hooks", "bin"]
+const RULES_REL = ["src", "core", "hooks", "lib", "rules.json"]
+const BIN_REL = ["src", "core", "hooks", "bin"]
 
 export function run(root = REPO_ROOT) {
   const rulesPath = join(root, ...RULES_REL)

@@ -6,7 +6,7 @@
 >
 > **Format mỗi câu:** Mục tiêu đánh giá → Đáp án kỳ vọng → Tiêu chí Mid/Senior (+1 điểm) → Red flags → Pass criteria → Follow-up.
 >
-> **Tham chiếu:** [brainstoming-reactjs.md](../brainstoming-reactjs.md) · [14-form-phong-van.md](./14-form-phong-van.md)
+> **Tham chiếu:** [brainstoming-reactjs.md](../brainstoming-reactjs.md) · [14-form-phong-van.md](14-form-phong-van.md)
 
 ---
 
@@ -27,7 +27,7 @@
 | 18 | [TypeScript với React — patterns cơ bản](#câu-18-typescript-với-react--patterns-cơ-bản) | 10 | 22 |
 | | **Tổng điểm tối đa** | **90** | **198** |
 | | **Tổng ngưỡng đạt (gợi ý)** | **81** | **162** |
-| | *Điểm tối đa trên [form](./14-form-phong-van.md)* | *72* | |
+| | *Điểm tối đa trên [form](14-form-phong-van.md)* | *72* | |
 
 ---
 

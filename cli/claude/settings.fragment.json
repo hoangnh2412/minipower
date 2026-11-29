@@ -5,23 +5,23 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"/ABSOLUTE/PATH/TO/minipower/src/router/hooks/bin/token-guard.js\""
+            "command": "node \"/ABSOLUTE/PATH/TO/minipower/src/core/hooks/bin/token-guard.js\""
           },
           {
             "type": "command",
-            "command": "node \"/ABSOLUTE/PATH/TO/minipower/src/router/hooks/bin/auto-routing.js\""
+            "command": "node \"/ABSOLUTE/PATH/TO/minipower/src/core/hooks/bin/auto-routing.js\""
           },
           {
             "type": "command",
-            "command": "node \"/ABSOLUTE/PATH/TO/minipower/src/router/hooks/bin/profile-guard.js\""
+            "command": "node \"/ABSOLUTE/PATH/TO/minipower/src/core/hooks/bin/profile-guard.js\""
           },
           {
             "type": "command",
-            "command": "node \"/ABSOLUTE/PATH/TO/minipower/src/router/hooks/bin/prereq-gate.js\""
+            "command": "node \"/ABSOLUTE/PATH/TO/minipower/src/core/hooks/bin/prereq-gate.js\""
           },
           {
             "type": "command",
-            "command": "node \"/ABSOLUTE/PATH/TO/minipower/src/router/hooks/bin/decision-staleness.js\""
+            "command": "node \"/ABSOLUTE/PATH/TO/minipower/src/core/hooks/bin/decision-staleness.js\""
           }
         ]
       }

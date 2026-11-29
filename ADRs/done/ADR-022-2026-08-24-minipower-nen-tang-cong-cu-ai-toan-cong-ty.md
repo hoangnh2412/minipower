@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | **Ngày** | 2026-08-24 |
-| **Trạng thái** | 🟢 **DONE — chủ repo xác nhận 2026-08-25.** Đợt §6 thi hành 8/8 bước cùng [ADR-021](../done/ADR-021-2026-08-24-doi-ten-pack-jarvis-thanh-backend.md), verify §5 **5/5 PASS** + 14 test canh invariant (suite 427). **Việc sau-đợt tách riêng, trao đổi sau:** `install.mjs --with` (QĐ-6) · mở rộng ánh xạ MCP tên (QĐ-9) · tích hợp OpenProject cho `sdlc` |
-| **Phạm vi** | **Toàn repo** — định vị sản phẩm, hệ tên, cấu trúc module, đổi `minipower/` → `sdlc/`. ADR **chủ**: [ADR-021](../done/ADR-021-2026-08-24-doi-ten-pack-jarvis-thanh-backend.md) áp dụng hệ tên này cho pack `jarvis` |
-| **Nối tiếp** | **Giữ** [ADR-020](../cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) (ruột `sdlc/` không đổi: 3 mode, gate mềm, hook cứng) · **Giữ** [ADR-011](../done/ADR-011-2026-07-26-minipower-claude-code-plugin.md) (plugin `"name": "minipower"` giữ nguyên — tên plugin không buộc theo tên folder) · **Nền tảng** [ADR-014](../todo/ADR-014-2026-07-28-minipower-spine-tong-hop-wrap-not-build.md) wrap-not-build (→ QĐ-9, QĐ-12) · **Kế thừa bài học** [ADR-001](../done/ADR-001-2026-07-17-danh-gia-minipower-va-chien-luoc-phat-trien.md) §2–3 (parity đa kênh là bẫy; invariant phải có check) |
+| **Trạng thái** | 🟢 **DONE — chủ repo xác nhận 2026-08-25.** Đợt §6 thi hành 8/8 bước cùng [ADR-021](ADR-021-2026-08-24-doi-ten-pack-jarvis-thanh-backend.md), verify §5 **5/5 PASS** + 14 test canh invariant (suite 427). **Việc sau-đợt tách riêng, trao đổi sau:** `install.mjs --with` (QĐ-6) · mở rộng ánh xạ MCP tên (QĐ-9) · tích hợp OpenProject cho `sdlc` |
+| **Phạm vi** | **Toàn repo** — định vị sản phẩm, hệ tên, cấu trúc module, đổi `minipower/` → `sdlc/`. ADR **chủ**: [ADR-021](ADR-021-2026-08-24-doi-ten-pack-jarvis-thanh-backend.md) áp dụng hệ tên này cho pack `jarvis` |
+| **Nối tiếp** | **Giữ** [ADR-020](../cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) (ruột `sdlc/` không đổi: 3 mode, gate mềm, hook cứng) · **Giữ** [ADR-011](ADR-011-2026-07-26-minipower-claude-code-plugin.md) (plugin `"name": "minipower"` giữ nguyên — tên plugin không buộc theo tên folder) · **Nền tảng** [ADR-014](../todo/ADR-014-2026-07-28-minipower-spine-tong-hop-wrap-not-build.md) wrap-not-build (→ QĐ-9, QĐ-12) · **Kế thừa bài học** [ADR-001](ADR-001-2026-07-17-danh-gia-minipower-va-chien-luoc-phat-trien.md) §2–3 (parity đa kênh là bẫy; invariant phải có check) |
 | **Mục đích** | Chốt định vị *"minipower = bộ công cụ AI của toàn công ty"* (Role Intelligence Layer); hệ tên hai tầng thương-hiệu/chức-năng; quy tắc phân loại module để mở rộng không đụng lõi; chuẩn bị dữ liệu cho mô hình nâng cao (Skill Registry, MCP Gateway) mà **không xây nền tảng** |
-| **Ảnh hưởng** | [AGENTS.md](../../AGENTS.md) §0 định vị + danh sách pack + index `contracts/` (QĐ-10) + chữ "ai-skills"→"minipower" · [README.md](../README.md) bản đồ · `minipower/` → `sdlc/` (folder + `install/{claude,cursor,opencode}` 6 hook path + [.github/workflows/minipower-hooks.yml](../../.github/workflows/minipower-hooks.yml) 8 ref bên trong, giữ tên file + `.claude-plugin/` path) · [COORDINATION.md](../../contracts/README.md) → tách `contracts/` ×5 (QĐ-10, kèm test `#12`) · [ADR-021](../done/ADR-021-2026-08-24-doi-ten-pack-jarvis-thanh-backend.md) (bảng tên viết theo hệ này) · ADRs cũ (**chỉ href** — QĐ-11) · [fundamentals/template-skill.md](../../src/toolbox/skills/minipower-toolbox-skill-author/SKILL.md) |
+| **Ảnh hưởng** | [AGENTS.md](../../AGENTS.md) §0 định vị + danh sách pack + index `contracts/` (QĐ-10) + chữ "ai-skills"→"minipower" · [README.md](../README.md) bản đồ · `minipower/` → `sdlc/` (folder + `install/{claude,cursor,opencode}` 6 hook path + [.github/workflows/minipower-hooks.yml](../../.github/workflows/minipower-hooks.yml) 8 ref bên trong, giữ tên file + `.claude-plugin/` path) · [COORDINATION.md](../../contracts/README.md) → tách `contracts/` ×5 (QĐ-10, kèm test `#12`) · [ADR-021](ADR-021-2026-08-24-doi-ten-pack-jarvis-thanh-backend.md) (bảng tên viết theo hệ này) · ADRs cũ (**chỉ href** — QĐ-11) · [fundamentals/template-skill.md](../../src/skills/minipower-toolbox-skill-author/SKILL.md) |
 
 ---
 
@@ -56,7 +56,7 @@
 
 | Tầng | Tên | Vai |
 |---|---|---|
-| Thương hiệu | `minipower` | repo · tiền tố skill · plugin ([plugin.json](../../src/router/.claude-plugin/plugin.json) `"name": "minipower"` giữ) |
+| Thương hiệu | `minipower` | repo · tiền tố skill · plugin ([plugin.json](../../src/.claude-plugin/plugin.json) `"name": "minipower"` giữ) |
 | Module | `sdlc` · `backend` · `frontend` · `autotest` · `design` · `slide`… | folder ngang hàng = đơn vị cài |
 | Skill | `minipower-{module}-{capability}[-{stack}]` | tên đăng ký với loader, = tên thư mục lá |
 
@@ -204,7 +204,7 @@ Repo tài liệu chỉ cần core · repo code cài core + `backend` · máy mar
 
 Số đếm thật (2026-08-24): ~937 lượt "minipower" toàn repo — `minipower/` nội bộ 433 (đa phần link tương đối, đổi tên folder **không gãy**) · ADRs 416 (**chỉ sửa href** — QĐ-11) · install 6 hook path × 3 kênh (có test parity canh) · CI 8 ref · AGENTS/README/fundamentals ~54.
 
-`npm test`/`gen:check` **không phủ** markdown — verify phải gồm ([ADR-021 §6](../done/ADR-021-2026-08-24-doi-ten-pack-jarvis-thanh-backend.md)):
+`npm test`/`gen:check` **không phủ** markdown — verify phải gồm ([ADR-021 §6](ADR-021-2026-08-24-doi-ten-pack-jarvis-thanh-backend.md)):
 
 ```text
 1. Script dò link chạy TRƯỚC (baseline link gãy sẵn có) và SAU (không link gãy mới)
@@ -222,7 +222,7 @@ Số đếm thật (2026-08-24): ~937 lượt "minipower" toàn repo — `minipo
 |---|---|---|
 | 1 | Script dò link (`hooks/bin/link-check.js` + `npm run link:check`) — chạy lấy baseline | In danh sách link gãy hiện có |
 | 2 | `minipower/` → `sdlc/` + sửa install 3 kênh + CI + `.claude-plugin` path + tag `[minipower]` → giữ (tag search, không phải path) | Verify 3–4 §5 xanh |
-| 3 | Thi hành [ADR-021 §8](../done/ADR-021-2026-08-24-doi-ten-pack-jarvis-thanh-backend.md): `jarvis/` → `backend/` + 15 skill `minipower-backend-*` | Bảng §2 ADR-021 khớp thư mục thật |
+| 3 | Thi hành [ADR-021 §8](ADR-021-2026-08-24-doi-ten-pack-jarvis-thanh-backend.md): `jarvis/` → `backend/` + 15 skill `minipower-backend-*` | Bảng §2 ADR-021 khớp thư mục thật |
 | 4 | AGENTS.md: định vị QĐ-1 + danh sách pack mới + **index `contracts/` ở §Tham chiếu** (QĐ-10, thay 3 chỗ đã gỡ) + sửa `SOPs/`→`fundamentals/` (ADR-021 QĐ-8) + đổi chữ "ai-skills"→"minipower" trong tài liệu (folder/remote chủ repo tự đổi sau) | Đọc lại nhất quán |
 | 5 | **Tách COORDINATION.md → `contracts/` ×5 + README index** (QĐ-10); cập nhật ví dụ manifest sang tên pack mới (`sdlc`/`backend`/`frontend`); sửa test `#12` → `contracts/handoff.md`; README.md bản đồ | Link check + gen/test xanh |
 | 6 | Href trong ADRs cũ (QĐ-11) — máy móc, không đụng chữ | Link check xanh trên ADRs |
@@ -246,4 +246,4 @@ Sau đợt này (không thuộc đợt): nâng `install.mjs --with` (QĐ-6) · m
 
 ---
 
-*Liên quan:* [ADR-021](../done/ADR-021-2026-08-24-doi-ten-pack-jarvis-thanh-backend.md) (áp dụng cho pack backend) · [ADR-020](../cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) (ruột sdlc) · [ADR-014](../todo/ADR-014-2026-07-28-minipower-spine-tong-hop-wrap-not-build.md) (wrap-not-build) · [COORDINATION.md](../../contracts/README.md) (nguồn tách `contracts/` — QĐ-10) · [AGENTS.md](../../AGENTS.md)
+*Liên quan:* [ADR-021](ADR-021-2026-08-24-doi-ten-pack-jarvis-thanh-backend.md) (áp dụng cho pack backend) · [ADR-020](../cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) (ruột sdlc) · [ADR-014](../todo/ADR-014-2026-07-28-minipower-spine-tong-hop-wrap-not-build.md) (wrap-not-build) · [COORDINATION.md](../../contracts/README.md) (nguồn tách `contracts/` — QĐ-10) · [AGENTS.md](../../AGENTS.md)

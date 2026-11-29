@@ -1,6 +1,6 @@
 # Form phỏng vấn
 
-> Mẫu ghi nhận kết quả phỏng vấn / chấm điểm. Ánh xạ level: [02-tieu-chi-danh-gia.md](./02-tieu-chi-danh-gia.md) · Rubric: [01-tong-quan.md](./01-tong-quan.md)
+> Mẫu ghi nhận kết quả phỏng vấn / chấm điểm. Ánh xạ level: [02-tieu-chi-danh-gia.md](02-tieu-chi-danh-gia.md) · Rubric: [01-tong-quan.md](01-tong-quan.md)
 
 ---
 
@@ -35,16 +35,16 @@
 
 | Nhóm | File | Junior (max) | Mid (max) | Senior (max) | Cap form | Điểm đạt |
 |------|------|:------------:|:---------:|:------------:|:--------:|----------:|
-| Cơ bản | [03](./03-cau-hoi-co-ban.md) | 72 | 162 | 270 | 72 | |
-| Nâng cao | [04](./04-cau-hoi-nang-cao.md) | — | 90 | 198 | 72 | |
-| Research | [05](./05-cau-hoi-research.md) | — | 16 | 36 | 16 | |
-| Phân tích | [06](./06-cau-hoi-phan-tich.md) | — | — | 20 | 16 | |
-| Teamwork | [07](./07-cau-hoi-teamwork.md) | — | 24 | 54 | 24 | |
-| Quy trình | [08](./08-cau-hoi-quy-trinh.md) | — | 16 | 36 | 16 | |
-| Kiến trúc | [09](./09-cau-hoi-kien-truc.md) | — | 24 | 54 | 24 | |
-| Bảo mật | [10](./10-cau-hoi-bao-mat.md) | — | 30 | 66 | 24 | |
-| Live code | [11](./11-live-code-email.md) | — | 10 | 22 | 16 | |
-| Review code | [12](./12-review-code.md) | — | — | 12 | 15 | |
+| Cơ bản | [03](03-cau-hoi-co-ban.md) | 72 | 162 | 270 | 72 | |
+| Nâng cao | [04](04-cau-hoi-nang-cao.md) | — | 90 | 198 | 72 | |
+| Research | [05](05-cau-hoi-research.md) | — | 16 | 36 | 16 | |
+| Phân tích | [06](06-cau-hoi-phan-tich.md) | — | — | 20 | 16 | |
+| Teamwork | [07](07-cau-hoi-teamwork.md) | — | 24 | 54 | 24 | |
+| Quy trình | [08](08-cau-hoi-quy-trinh.md) | — | 16 | 36 | 16 | |
+| Kiến trúc | [09](09-cau-hoi-kien-truc.md) | — | 24 | 54 | 24 | |
+| Bảo mật | [10](10-cau-hoi-bao-mat.md) | — | 30 | 66 | 24 | |
+| Live code | [11](11-live-code-email.md) | — | 10 | 22 | 16 | |
+| Review code | [12](12-review-code.md) | — | — | 12 | 15 | |
 | **Tổng rubric** | | **72** | **372*** | **768*** | | |
 | **Tổng cap form** | | | | | **285** | |
 
@@ -56,7 +56,7 @@
 
 ## Chi tiết từng câu hỏi
 
-### Cơ bản — [03](./03-cau-hoi-co-ban.md)
+### Cơ bản — [03](03-cau-hoi-co-ban.md)
 
 | Câu | Nội dung | Junior (max) | Mid (max) | Senior (max) | Pass gợi ý (J / M / S) | Điểm đạt |
 |-----|----------|:------------:|:---------:|:------------:|:----------------------:|----------:|
@@ -71,7 +71,7 @@
 | 9 | Caching là gì? Khi nào cache? Trade-off? | 8 | 18 | 30 | 5 / 14 / 24 | |
 | | **Tổng** | **72** | **162** | **270** | **45 / 126 / 216** | |
 
-### Nâng cao — [04](./04-cau-hoi-nang-cao.md)
+### Nâng cao — [04](04-cau-hoi-nang-cao.md)
 
 | Câu | Nội dung | Junior (max) | Mid (max) | Senior (max) | Pass gợi ý (J / M / S) | Điểm đạt |
 |-----|----------|:------------:|:---------:|:------------:|:----------------------:|----------:|
@@ -86,7 +86,7 @@
 | 18 | Xử lý upload file: validation, streaming, bảo mật | — | 10 | 22 | — / 9 / 18 | |
 | | **Tổng** | **—** | **90** | **198** | **— / 81 / 162** | |
 
-### Research — [05](./05-cau-hoi-research.md)
+### Research — [05](05-cau-hoi-research.md)
 
 | Câu | Nội dung | Junior (max) | Mid (max) | Senior (max) | Pass gợi ý (J / M / S) | Điểm đạt |
 |-----|----------|:------------:|:---------:|:------------:|:----------------------:|----------:|
@@ -94,7 +94,7 @@
 | 20 | Làm sao biết một giải pháp trên Internet có đáng tin? | — | 8 | 18 | — / 7 / 16 | |
 | | **Tổng** | **—** | **16** | **36** | **— / 14 / 32** | |
 
-### Phân tích — [06](./06-cau-hoi-phan-tich.md)
+### Phân tích — [06](06-cau-hoi-phan-tich.md)
 
 | Câu | Nội dung | Junior (max) | Mid (max) | Senior (max) | Pass gợi ý (J / M / S) | Điểm đạt |
 |-----|----------|:------------:|:---------:|:------------:|:----------------------:|----------:|
@@ -102,7 +102,7 @@
 | 22 | Có hai cách giải quyết cùng một vấn đề, bạn chọn theo tiêu chí nào? | — | — | 10 | — / — / 7 | |
 | | **Tổng** | **—** | **—** | **20** | **— / — / 14** | |
 
-### Teamwork — [07](./07-cau-hoi-teamwork.md)
+### Teamwork — [07](07-cau-hoi-teamwork.md)
 
 | Câu | Nội dung | Junior (max) | Mid (max) | Senior (max) | Pass gợi ý (J / M / S) | Điểm đạt |
 |-----|----------|:------------:|:---------:|:------------:|:----------------------:|----------:|
@@ -111,7 +111,7 @@
 | 25 | Phối hợp với QA, BA, DevOps như thế nào? | — | 8 | 18 | — / 7 / 16 | |
 | | **Tổng** | **—** | **24** | **54** | **— / 21 / 48** | |
 
-### Quy trình — [08](./08-cau-hoi-quy-trinh.md)
+### Quy trình — [08](08-cau-hoi-quy-trinh.md)
 
 | Câu | Nội dung | Junior (max) | Mid (max) | Senior (max) | Pass gợi ý (J / M / S) | Điểm đạt |
 |-----|----------|:------------:|:---------:|:------------:|:----------------------:|----------:|
@@ -119,7 +119,7 @@
 | 27 | CI/CD và release: Definition of Done (DoD) gồm những gì? | — | 8 | 18 | — / 7 / 16 | |
 | | **Tổng** | **—** | **16** | **36** | **— / 14 / 32** | |
 
-### Kiến trúc — [09](./09-cau-hoi-kien-truc.md)
+### Kiến trúc — [09](09-cau-hoi-kien-truc.md)
 
 | Câu | Nội dung | Junior (max) | Mid (max) | Senior (max) | Pass gợi ý (J / M / S) | Điểm đạt |
 |-----|----------|:------------:|:---------:|:------------:|:----------------------:|----------:|
@@ -128,7 +128,7 @@
 | 30 | Clean Architecture vs Microservices: khi nào chọn gì? | — | 8 | 18 | — / 7 / 16 | |
 | | **Tổng** | **—** | **24** | **54** | **— / 21 / 48** | |
 
-### Bảo mật — [10](./10-cau-hoi-bao-mat.md)
+### Bảo mật — [10](10-cau-hoi-bao-mat.md)
 
 | Câu | Nội dung | Junior (max) | Mid (max) | Senior (max) | Pass gợi ý (J / M / S) | Điểm đạt |
 |-----|----------|:------------:|:---------:|:------------:|:----------------------:|----------:|
@@ -137,14 +137,14 @@
 | 33 | Phân biệt JWT, OAuth2, OpenID Connect | — | 10 | 22 | — / 9 / 18 | |
 | | **Tổng** | **—** | **30** | **66** | **— / 27 / 54** | |
 
-### Live code (email) — [11](./11-live-code-email.md)
+### Live code (email) — [11](11-live-code-email.md)
 
 | Câu | Nội dung | Junior (max) | Mid (max) | Senior (max) | Pass gợi ý (J / M / S) | Điểm đạt |
 |-----|----------|:------------:|:---------:|:------------:|:----------------------:|----------:|
 | — | Thiết kế gửi email (pseudocode) | — | 10 | 22 | — / 9 / 18 | |
 | | **Tổng** | **—** | **10** | **22** | **— / 9 / 18** | |
 
-### Review code — [12](./12-review-code.md)
+### Review code — [12](12-review-code.md)
 
 | Câu | Nội dung | Junior (max) | Mid (max) | Senior (max) | Pass gợi ý (J / M / S) | Điểm đạt |
 |-----|----------|:------------:|:---------:|:------------:|:----------------------:|----------:|

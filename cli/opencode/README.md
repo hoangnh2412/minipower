@@ -1,6 +1,6 @@
 # Cài Minipower — OpenCode (plugins)
 
-Chạy từ **root workspace project docs**. `$REPO` là gốc repo factory; `$MP` là `$REPO/src/router` (hook và agents).
+Chạy từ **root workspace project docs**. `$REPO` là gốc repo factory; `$MP` là `$REPO/src/core` (hook).
 
 OpenCode dùng:
 
@@ -9,22 +9,22 @@ OpenCode dùng:
 | `.cursor/rules/*.mdc` (always-on) | `AGENTS.md` dự án |
 | `.cursor/hooks.json` → `node hooks/bin/*.js` | `.opencode/plugins/minipower.ts` (hook `chat.message`) |
 
-**SSOT logic guard:** [hooks/lib/*.js](../../src/router/hooks/) — dùng chung Cursor/Claude/OpenCode. Plugin OpenCode (`minipower.ts`) là glue mỏng: import thẳng lib `.js` (Bun chạy `.ts` + `.js` trực tiếp, không build).
+**SSOT logic guard:** [hooks/lib/*.js](../../src/core/hooks/) — dùng chung Cursor/Claude/OpenCode. Plugin OpenCode (`minipower.ts`) là glue mỏng: import thẳng lib `.js` (Bun chạy `.ts` + `.js` trực tiếp, không build).
 
 ## Lời nhắc
 
-`AGENTS.md` dự án (mẫu [SAMPLE-agents.md](../../src/router/templates/SAMPLE-agents.md)) giữ slice, sửa DOC và profile. Không có file rule OpenCode lặp các đoạn đó. Hook `profile-guard` vẫn chặn khi thiếu profile.
+`AGENTS.md` dự án (mẫu [SAMPLE-agents.md](../../src/core/templates/SAMPLE-agents.md)) giữ slice, sửa DOC và profile. Không có file rule OpenCode lặp các đoạn đó. Hook `profile-guard` vẫn chặn khi thiếu profile.
 
 ## Plugins (hooks)
 
-Plugin gói **một file entry** (`minipower.ts`) + `lib/parts.ts` (glue OpenCode). Logic guard đến từ [hooks/lib/*.js](../../src/router/hooks/) dùng chung — `minipower.ts` import qua đường dẫn tương đối `../../../hooks/lib/*.js`, resolve theo **realpath** của pack (nên symlink pack, đừng copy rời file).
+Plugin gói **một file entry** (`minipower.ts`) + `lib/parts.ts` (glue OpenCode). Logic guard đến từ [hooks/lib/*.js](../../src/core/hooks/) dùng chung — `minipower.ts` import qua đường dẫn tương đối `../../../hooks/lib/*.js`, resolve theo **realpath** của pack (nên symlink pack, đừng copy rời file).
 
 | Hook OpenCode | Tương đương Cursor | Mục đích |
 |---------------|-------------------|----------|
 | `chat.message` | `beforeSubmitPrompt` → token-guard + auto-routing | Scope, @docs rộng, conflict phase |
 | `chat.message` (message **đầu phiên**) | Claude SessionStart | Decision-log staleness advisory (không chặn) |
 
-Biến môi trường tuỳ chọn: `MINIPOWER_ROOT` (mặc định `minipower/src/router`) — path gợi ý skill trong auto-route.
+Biến môi trường tuỳ chọn: `MINIPOWER_ROOT` (mặc định `minipower/src/core`) — path gợi ý skill trong auto-route.
 
 ### Symlink plugin
 
@@ -32,7 +32,7 @@ Biến môi trường tuỳ chọn: `MINIPOWER_ROOT` (mặc định `minipower/s
 
 ```bash
 REPO=/path/to/minipower
-MP=$REPO/src/router
+MP=$REPO/src/core
 mkdir -p .opencode/plugins
 ln -snf "$REPO/cli/opencode/plugins/minipower.ts" .opencode/plugins/
 ln -snf "$REPO/cli/opencode/plugins/lib" .opencode/plugins/lib
@@ -42,7 +42,7 @@ ln -snf "$REPO/cli/opencode/plugins/lib" .opencode/plugins/lib
 
 ```powershell
 $REPO = "D:\path\to\minipower"
-$MP = "$REPO\src\sdlc"
+$MP = "$REPO\src\core"
 New-Item -ItemType Directory -Force -Path .opencode\plugins
 New-Item -ItemType SymbolicLink -Force -Path .opencode\plugins\minipower.ts `
   -Target "$REPO\cli\opencode\plugins\minipower.ts"
@@ -65,11 +65,11 @@ Chạy trong `chat.message` **sau** token guard:
 | Tag DOC khác phase (vd. DOC-07 + DOC-16) | **Chặn** + gợi ý tách prompt |
 | `Phase:` sai so với file DOC | **Chặn** |
 
-**SSOT:** [auto-routing.js](../../src/router/hooks/lib/auto-routing.js) (`phase_by_doc` trong [rules.json](../../src/router/hooks/lib/rules.json))
+**SSOT:** [auto-routing.js](../../src/core/hooks/lib/auto-routing.js) (`phase_by_doc` trong [rules.json](../../src/core/hooks/lib/rules.json))
 
 ### Decision-log staleness (advisory)
 
-Ở **message đầu tiên mỗi phiên** (mô phỏng SessionStart), plugin gọi `checkDecisionStaleness` từ [hooks/lib/decision-staleness.js](../../src/router/hooks/lib/decision-staleness.js): so ngày DEC (còn hiệu lực) với lịch sử git của DOC trong `Trace:`; DOC đổi sau ngày → chèn cảnh báo vào context. Git thuần qua `child_process`, không cần python. **Không chặn** — lỗi hook không ảnh hưởng luồng. Cùng logic với Cursor/Claude (một file `.js`).
+Ở **message đầu tiên mỗi phiên** (mô phỏng SessionStart), plugin gọi `checkDecisionStaleness` từ [hooks/lib/decision-staleness.js](../../src/core/hooks/lib/decision-staleness.js): so ngày DEC (còn hiệu lực) với lịch sử git của DOC trong `Trace:`; DOC đổi sau ngày → chèn cảnh báo vào context. Git thuần qua `child_process`, không cần python. **Không chặn** — lỗi hook không ảnh hưởng luồng. Cùng logic với Cursor/Claude (một file `.js`).
 
 ## Kiểm tra
 

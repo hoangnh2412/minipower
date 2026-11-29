@@ -4,9 +4,9 @@
 |---|---|
 | **Ngày** | 2026-09-26 |
 | **Trạng thái** | Done — 2026-09-27. T1–T6 xanh. Không còn `src/sdlc/`. Smoke Claude: skill router + `baseline-guard` |
-| **Phạm vi** | Di trú hết nội dung còn lại trong `src/sdlc/` (đã xoá) sang nhà đúng ([`src/router/`](../../src/router/) · pack nghề/kênh · `contracts/`); wire lại CLI/CI/plugin; **xoá folder `src/sdlc/`**; siết [ADR-032](../done/ADR-032-2026-09-03-gop-module-vao-thu-muc-modules.md) QĐ-8 (hooks thôi neo `sdlc/`) |
+| **Phạm vi** | Di trú hết nội dung còn lại trong `src/sdlc/` (đã xoá) sang nhà đúng ([`src/router/`](../../src/core/docs/hubs/router.md) · pack nghề/kênh · `contracts/`); wire lại CLI/CI/plugin; **xoá folder `src/sdlc/`**; siết [ADR-032](ADR-032-2026-09-03-gop-module-vao-thu-muc-modules.md) QĐ-8 (hooks thôi neo `sdlc/`) |
 | **Ngoài phạm vi** | Viết skill nghề mới · làm dày Lark ([ADR-036](../todo/ADR-036-2026-09-26-agent-skill-lark-tasks.md)) · Codex kênh 4 ([ADR-025](../todo/ADR-025-2026-08-26-ho-tro-codex-kenh-cai-thu-tu.md)) · Cursor plugin đầy đủ ([ADR-012](../todo/ADR-012-2026-07-26-minipower-cursor-plugin.md)) · eval runner ([ADR-026](../doing/ADR-026-2026-08-27-phuong-phap-danh-gia-chat-luong-minipower.md)) · Control Plane / agent runtime |
-| **Nối tiếp** | [ADR-033](../doing/ADR-033-2026-09-25-dispatcher-role-channel-ssot-provider.md) QĐ-3 · §5.0b · §5.0d · Đợt **E/F** · [ADR-032](../done/ADR-032-2026-09-03-gop-module-vao-thu-muc-modules.md) QĐ-8 (**siết**) · [ADR-031](../doing/ADR-031-2026-09-01-cli-install-init-thay-llm-thi-hanh.md) (CLI path) · [ADR-011](../done/ADR-011-2026-07-26-minipower-claude-code-plugin.md) (plugin root) · [ADR-034](../done/ADR-034-2026-09-26-minipower-marker-always-on-dispatch.md) · [ADR-035](../done/ADR-035-2026-09-26-memory-mot-file-thay-overview.md) (skeleton memory phẳng — giữ) · [ADR-020](../cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) QĐ-14 (pipeline theo module — harness, không skill fan-out) · [contracts/doc-mode.md](../../contracts/doc-mode.md) · [pack-manifest](../../contracts/pack-manifest.md) |
+| **Nối tiếp** | [ADR-033](../doing/ADR-033-2026-09-25-dispatcher-role-channel-ssot-provider.md) QĐ-3 · §5.0b · §5.0d · Đợt **E/F** · [ADR-032](ADR-032-2026-09-03-gop-module-vao-thu-muc-modules.md) QĐ-8 (**siết**) · [ADR-031](../doing/ADR-031-2026-09-01-cli-install-init-thay-llm-thi-hanh.md) (CLI path) · [ADR-011](ADR-011-2026-07-26-minipower-claude-code-plugin.md) (plugin root) · [ADR-034](ADR-034-2026-09-26-minipower-marker-always-on-dispatch.md) · [ADR-035](ADR-035-2026-09-26-memory-mot-file-thay-overview.md) (skeleton memory phẳng — giữ) · [ADR-020](../cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) QĐ-14 (pipeline theo module — harness, không skill fan-out) · [contracts/doc-mode.md](../../contracts/doc-mode.md) · [pack-manifest](../../contracts/pack-manifest.md) |
 | **Mục đích** | Kết thúc nợ di trú: không còn module/pack tên `sdlc`; máy (hook · gen · install · plugin) neo `router/`; chữ AGENTS/README khớp dispatcher |
 | **Ảnh hưởng** | `src/sdlc/` (**xoá**) · `src/router/` (nhận hooks · skeleton · agents · plugin) · pack nghề `templates/` · `contracts/` (DOC×mode SSOT nếu tách gen) · `cli/minipower.mjs` + fragment · `package.json` · `.github/workflows/minipower-hooks.yml` · `AGENTS.md` · `README.md` · test catalog / module-registry · `link-check.baseline.txt` |
 
@@ -27,7 +27,7 @@ Số liệu đọc repo 2026-09-26:
 | `skills/` còn: `deliberation` · `readiness-gate` · `fan-out` · `as-built` · `planning` · `delivery` · `change-control` · `doc-review` | Trùng / `[KHO]` / identity QC đã gỡ | Router lá · **xoá** (fan-out không chuyển) |
 | `agents/` · `roles/` · `docs/` · `SKILL.md` · `PACK.md` | Persona + hub pack `sdlc` | `router/` · chữ AGENTS |
 
-[ADR-032](../done/ADR-032-2026-09-03-gop-module-vao-thu-muc-modules.md) QĐ-8 **cố ý** giữ `hooks/` trong `src/router/hooks/` vì lúc đó plugin root = `sdlc` và gộp `hooks/` vào `cli/` làm chết kênh Claude. ADR này **siết** QĐ-8: hooks đi theo **plugin root mới = `src/router/`**, không kéo vào `cli/`.
+[ADR-032](ADR-032-2026-09-03-gop-module-vao-thu-muc-modules.md) QĐ-8 **cố ý** giữ `hooks/` trong `src/router/hooks/` vì lúc đó plugin root = `sdlc` và gộp `hooks/` vào `cli/` làm chết kênh Claude. ADR này **siết** QĐ-8: hooks đi theo **plugin root mới = `src/router/`**, không kéo vào `cli/`.
 
 Điều kiện tiên quyết Đợt E (033): *D2 tối thiểu router + analyst* — **đã có** (router 4 lá · analyst/discovery/architecture/pm/… đã có skill thật).
 
@@ -181,4 +181,4 @@ Chốt 2026-09-26: **Trạng thái** Confirm · ADR → `doing/` · index cập 
 
 ---
 
-*Liên quan:* Đợt E/F [ADR-033](../doing/ADR-033-2026-09-25-dispatcher-role-channel-ssot-provider.md) · siết [ADR-032](../done/ADR-032-2026-09-03-gop-module-vao-thu-muc-modules.md) QĐ-8 · plugin [ADR-011](../done/ADR-011-2026-07-26-minipower-claude-code-plugin.md).
+*Liên quan:* Đợt E/F [ADR-033](../doing/ADR-033-2026-09-25-dispatcher-role-channel-ssot-provider.md) · siết [ADR-032](ADR-032-2026-09-03-gop-module-vao-thu-muc-modules.md) QĐ-8 · plugin [ADR-011](ADR-011-2026-07-26-minipower-claude-code-plugin.md).

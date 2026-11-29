@@ -6,7 +6,7 @@
 >
 > **Format mỗi câu:** Mục tiêu đánh giá → Đáp án kỳ vọng → Tiêu chí Senior (+1 điểm) → Red flags → Pass criteria → Follow-up.
 >
-> **Tham chiếu:** [brainstoming-reactjs.md](../brainstoming-reactjs.md) · [14-form-phong-van.md](./14-form-phong-van.md)
+> **Tham chiếu:** [brainstoming-reactjs.md](../brainstoming-reactjs.md) · [14-form-phong-van.md](14-form-phong-van.md)
 
 ---
 
@@ -20,7 +20,7 @@
 | 22 | [Có hai cách giải quyết cùng một vấn đề UI, bạn chọn theo tiêu chí nào?](#câu-22-có-hai-cách-giải-quyết-cùng-một-vấn-đề-ui-bạn-chọn-theo-tiêu-chí-nào) | 10 |
 | | **Tổng điểm tối đa** | **20** |
 | | **Tổng ngưỡng đạt (gợi ý)** | **14** |
-| | *Điểm tối đa trên [form](./14-form-phong-van.md)* | *16* |
+| | *Điểm tối đa trên [form](14-form-phong-van.md)* | *16* |
 
 ---
 

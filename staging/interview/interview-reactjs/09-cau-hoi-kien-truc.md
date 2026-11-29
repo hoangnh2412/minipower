@@ -19,7 +19,7 @@
 | 30 | [Micro-frontend vs SPA monolith: khi nào chọn gì?](#câu-30-micro-frontend-vs-spa-monolith-khi-nào-chọn-gì) | 8 | 18 |
 | | **Tổng điểm tối đa** | **24** | **54** |
 | | **Tổng ngưỡng đạt (gợi ý)** | **21** | **48** |
-| | *Điểm tối đa trên [form](./14-form-phong-van.md)* | *24* | |
+| | *Điểm tối đa trên [form](14-form-phong-van.md)* | *24* | |
 
 ---
 

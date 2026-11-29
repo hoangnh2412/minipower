@@ -3,23 +3,23 @@
   "hooks": {
     "beforeSubmitPrompt": [
       {
-        "command": "node .cursor/skills/minipower-router/hooks/bin/token-guard.js",
+        "command": "node .minipower/core/hooks/bin/token-guard.js",
         "timeout": 5
       },
       {
-        "command": "node .cursor/skills/minipower-router/hooks/bin/auto-routing.js",
+        "command": "node .minipower/core/hooks/bin/auto-routing.js",
         "timeout": 5
       },
       {
-        "command": "node .cursor/skills/minipower-router/hooks/bin/profile-guard.js",
+        "command": "node .minipower/core/hooks/bin/profile-guard.js",
         "timeout": 5
       },
       {
-        "command": "node .cursor/skills/minipower-router/hooks/bin/prereq-gate.js",
+        "command": "node .minipower/core/hooks/bin/prereq-gate.js",
         "timeout": 5
       },
       {
-        "command": "node .cursor/skills/minipower-router/hooks/bin/decision-staleness.js",
+        "command": "node .minipower/core/hooks/bin/decision-staleness.js",
         "timeout": 10
       }
     ]

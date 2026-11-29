@@ -4,7 +4,7 @@
 |---|---|
 | **Ngày** | 2026-07-25 |
 | **Trạng thái** | 🗂️ **Đã gộp (merged)** → [proposal-suite §5](../todo/ADR-008-2026-07-25-minipower-proposal-suite.md). Giữ làm lịch sử — không cập nhật tiếp. |
-| **ADR cha** | [ADR-004-2026-07-25-minipower-proposal-skills.md](../done/ADR-004-2026-07-25-minipower-proposal-skills.md) |
+| **ADR cha** | [ADR-004-2026-07-25-minipower-proposal-skills.md](ADR-004-2026-07-25-minipower-proposal-skills.md) |
 | **Nguồn** | DOC-14 WBS · DOC-15 roadmap · GPKT III.3 |
 | **Skill (dự kiến)** | `minipower/skills/proposal-timeline/SKILL.md` |
 | **Mục đích** | Timeline milestone **KH-facing** + **mermaid Gantt** — distill, không thay `planning` |
@@ -162,7 +162,7 @@ gantt
 
 ## §9. Tham chiếu
 
-- [ADR cha](../done/ADR-004-2026-07-25-minipower-proposal-skills.md)
-- [proposal-technical](../done/ADR-006-2026-07-25-proposal-technical.md) · [proposal-quotation](../done/ADR-005-2026-07-25-proposal-quotation.md)
+- [ADR cha](ADR-004-2026-07-25-minipower-proposal-skills.md)
+- [proposal-technical](ADR-006-2026-07-25-proposal-technical.md) · [proposal-quotation](ADR-005-2026-07-25-proposal-quotation.md)
 - [`SOPs/GiaiPhapKyThuat-KHUNG.md`](../../staging/GiaiPhapKyThuat-KHUNG.md) — III.3
-- [`minipower/skills/planning/SKILL.md`](../../src/pm/skills/minipower-pm-plan/SKILL.md) — upstream DOC-15
+- [`minipower/skills/planning/SKILL.md`](../../src/skills/minipower-plan-project/SKILL.md) — upstream DOC-15

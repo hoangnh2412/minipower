@@ -18,7 +18,7 @@
 | 22 | [Có hai cách giải quyết cùng một vấn đề, bạn chọn theo tiêu chí nào?](#câu-22-có-hai-cách-giải-quyết-cùng-một-vấn-đề-bạn-chọn-theo-tiêu-chí-nào) | 10 |
 | | **Tổng điểm tối đa** | **20** |
 | | **Tổng ngưỡng đạt (gợi ý)** | **14** |
-| | *Điểm tối đa trên [form](./14-form-phong-van.md)* | *16* |
+| | *Điểm tối đa trên [form](14-form-phong-van.md)* | *16* |
 
 ---
 

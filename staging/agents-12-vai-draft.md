@@ -1,7 +1,7 @@
 # Nháp — 12 vai agent (ADR-047)
 
 > **Trạng thái:** nháp lần 12 (2026-11-30) — **chủ repo đã chốt toàn bộ**. Chưa thi hành. Sau khi chốt: phần **cứng** vào `rules.json` (bảng `roles`), phần **lời** thành `src/agents/{vai}/AGENT.md`.
-> Đường dẫn theo cấu trúc dự án khách của [doc-graph](../src/router/doc-graph/convention.md).
+> Đường dẫn theo cấu trúc dự án khách của [doc-graph](../src/core/doc-graph/convention.md).
 
 ---
 

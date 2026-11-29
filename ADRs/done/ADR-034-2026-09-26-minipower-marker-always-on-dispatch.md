@@ -5,10 +5,10 @@
 | **Ngày** | 2026-09-26 |
 | **Trạng thái** | **Done** 2026-09-26. T1–T6 🟢. Chủ repo **chấp nhận dán tay** User Rules (Settings); smoke T5 PASS. Không tự động hóa cloud Cursor. QĐ-6 rename ADR sau |
 | **Phạm vi** | Marker `.minipower/` ở gốc **dự án đích** (file cá nhân hoá + DB, học `.codegraph/`); rule always-on; intent **keyword + LLM**; kế hoạch đa skill **do người xác nhận**. CLI tạo folder: [ADR-031](../doing/ADR-031-2026-09-01-cli-install-init-thay-llm-thi-hanh.md) |
-| **Ngoài phạm vi** | Không viết CLI (031) · không `src/` ([ADR-032](../done/ADR-032-2026-09-03-gop-module-vao-thu-muc-modules.md)) · không tự chạy kế hoạch khi chưa có OK người · **đổi tên repo GitHub** (QĐ-6 — chủ repo 2026-09-26: có chủ đích, **không block 034**; lúc thật sự đổi → ADR mới) |
+| **Ngoài phạm vi** | Không viết CLI (031) · không `src/` ([ADR-032](ADR-032-2026-09-03-gop-module-vao-thu-muc-modules.md)) · không tự chạy kế hoạch khi chưa có OK người · **đổi tên repo GitHub** (QĐ-6 — chủ repo 2026-09-26: có chủ đích, **không block 034**; lúc thật sự đổi → ADR mới) |
 | **Nối tiếp** | ADR-031 CLI · ADR-033 atomic *khi đang thực thi một bước* · ADR-022 QĐ-1: không runtime tự bàn giao — **kế hoạch** do người điều phối |
 | **Mục đích** | Người không nhớ `/minipower-…`. Có `.minipower/` thì prompt thường → chọn đúng agent/skill → **kế hoạch** → người duyệt rồi mới làm |
-| **Ảnh hưởng** | `.minipower/` (mới, dự án đích) · rule always-on (install) · [`router/lib/intent-dispatch.js`](../../src/router/lib/intent-dispatch.js) · [`README.md`](../README.md) § Gọi chung · [`router/rules/dispatch.md`](../../src/router/rules/dispatch.md) |
+| **Ảnh hưởng** | `.minipower/` (mới, dự án đích) · rule always-on (install) · [`router/lib/intent-dispatch.js`](../../src/core/lib/intent-dispatch.js) · [`README.md`](../README.md) § Gọi chung · [`router/rules/dispatch.md`](../../src/core/rules/dispatch.md) |
 
 ---
 
@@ -21,7 +21,7 @@ Minipower 2026-09-26:
 | Mảnh | Hiện trạng |
 |---|---|
 | CLI wire + dựng cây | **ADR-031** — CLI unit 2026-09-26 (`minipower.mjs`) |
-| Dispatcher | [minipower-router](../../src/router/skills/minipower-router/SKILL.md): **route = LLM**; `intent-dispatch` = test vàng / gợi ý |
+| Dispatcher | [minipower-router](../../src/skills/minipower-router/SKILL.md): **route = LLM**; `intent-dispatch` = test vàng / gợi ý |
 | Kích hoạt lá | always-on mdc + `description` Cursor; smoke T4/T5 còn |
 | Marker dự án | `init` ghi `.minipower/` (identity + sqlite); **chưa** smoke workspace thật |
 

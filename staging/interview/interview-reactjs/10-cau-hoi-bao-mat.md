@@ -19,7 +19,7 @@
 | 33 | [CSP, biến môi trường và secrets (`VITE_`, `.env`)?](#câu-33-csp-biến-môi-trường-và-secrets-vite_-env) | 10 | 22 |
 | | **Tổng điểm tối đa** | **30** | **66** |
 | | **Tổng ngưỡng đạt (gợi ý)** | **27** | **54** |
-| | *Điểm tối đa trên [form](./14-form-phong-van.md)* | *24* | |
+| | *Điểm tối đa trên [form](14-form-phong-van.md)* | *24* | |
 
 ---
 

@@ -1,8 +1,8 @@
 # Brainstorming — Phỏng vấn React / Frontend Developer
 
 > Trao đổi yêu cầu **theo vị trí này**.  
-> Bối cảnh chung (nỗi đau, luồng AI, yêu cầu level, phạm vi chung): [brainstoming.md](./brainstoming.md)  
-> **Kết quả làm việc (dự kiến):** [interview-reactjs/](./interview-reactjs/)
+> Bối cảnh chung (nỗi đau, luồng AI, yêu cầu level, phạm vi chung): [brainstoming.md](brainstoming.md)  
+> **Kết quả làm việc (dự kiến):** [interview-reactjs/](interview-reactjs/)
 
 ---
 
@@ -27,7 +27,7 @@
 | **Bảo mật** | XSS, CSRF, token storage, env secrets |
 | **Thực hành** | Live: form/feature nhỏ · Review: component có lỗi (hooks, effect, state, a11y) |
 
-*Áp dụng cùng khung level 9 bậc và format chấm (+1/tiêu chí) như .NET — xem [interview-dotnet/](./interview-dotnet/) làm mẫu cấu trúc.*
+*Áp dụng cùng khung level 9 bậc và format chấm (+1/tiêu chí) như .NET — xem [interview-dotnet/](interview-dotnet/) làm mẫu cấu trúc.*
 
 ---
 
@@ -35,7 +35,7 @@
 
 ### Format chấm điểm (áp dụng chung)
 
-Theo [brainstoming.md](./brainstoming.md): mỗi câu có Junior / Mid / Senior (+ điều kiện tiên quyết), red flags, pass criteria, follow-up.
+Theo [brainstoming.md](brainstoming.md): mỗi câu có Junior / Mid / Senior (+ điều kiện tiên quyết), red flags, pass criteria, follow-up.
 
 **Ví dụ chủ đề mẫu (chưa viết file):** *`useState` vs `useReducer` — khi nào dùng gì?*
 
@@ -67,7 +67,7 @@ Theo [brainstoming.md](./brainstoming.md): mỗi câu có Junior / Mid / Senior 
 2. **brainstoming-reactjs.md** — trao đổi riêng vị trí này (file này)
 3. **interview-reactjs/** — 14 file: câu hỏi, live/review code, HR, form
 
-→ Đã tách xong: [interview-reactjs/README.md](./interview-reactjs/README.md)
+→ Đã tách xong: [interview-reactjs/README.md](interview-reactjs/README.md)
 
 ---
 
@@ -75,8 +75,8 @@ Theo [brainstoming.md](./brainstoming.md): mỗi câu có Junior / Mid / Senior 
 
 | Hạng mục | Trạng thái |
 |----------|------------|
-| Ngân hàng 33 câu + rubric | ✅ [interview-reactjs/](./interview-reactjs/) |
-| Live code + review code | ✅ [11-live-code-product-list.md](./interview-reactjs/11-live-code-product-list.md), [12-review-code.md](./interview-reactjs/12-review-code.md) |
-| AI tự chấm + luồng online | ⏳ Chưa triển khai (dùng chung luồng [brainstoming.md](./brainstoming.md)) |
+| Ngân hàng 33 câu + rubric | ✅ [interview-reactjs/](interview-reactjs/) |
+| Live code + review code | ✅ [11-live-code-product-list.md](interview-reactjs/11-live-code-product-list.md), [12-review-code.md](interview-reactjs/12-review-code.md) |
+| AI tự chấm + luồng online | ⏳ Chưa triển khai (dùng chung luồng [brainstoming.md](brainstoming.md)) |
 
-**Bước tiếp theo (React):** luồng ứng viên → AI chấm → báo cáo HR theo rubric [02](./interview-reactjs/02-tieu-chi-danh-gia.md).
+**Bước tiếp theo (React):** luồng ứng viên → AI chấm → báo cáo HR theo rubric [02](interview-reactjs/02-tieu-chi-danh-gia.md).

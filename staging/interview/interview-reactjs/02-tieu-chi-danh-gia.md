@@ -1,14 +1,14 @@
 # Tiêu chí đánh giá ứng viên
 
 > Pass/fail theo 9 level, meta đánh giá ngầm và red flags tổng hợp.  
-> **Form chấm điểm:** [14-form-phong-van.md](./14-form-phong-van.md)
+> **Form chấm điểm:** [14-form-phong-van.md](14-form-phong-van.md)
 
 ---
 
 ## Pass / Fail theo điểm tổng
 
 > Tối đa **285 điểm**. Dưới **90** = chưa đạt Junior 1.  
-> Đạt level nghĩa là thỏa **yêu cầu tích lũy** đến level đó (xem [01-tong-quan.md](./01-tong-quan.md)).
+> Đạt level nghĩa là thỏa **yêu cầu tích lũy** đến level đó (xem [01-tong-quan.md](01-tong-quan.md)).
 
 | Level | Điểm gợi ý | Điều kiện |
 |-------|------------|-----------|
@@ -28,7 +28,7 @@
 |------------|--------|
 | **Mục tiêu đánh giá** | Kỹ năng/knowledge cần đo |
 | **Đáp án kỳ vọng** | Nội dung trả lời đúng (có thể kèm code mẫu) |
-| **Band rubric** | Tiêu chí +1 điểm theo band **có trong file** (xem [01-tong-quan.md](./01-tong-quan.md)); Senior có điều kiện tiên quyết đạt Mid khi file có cả hai band |
+| **Band rubric** | Tiêu chí +1 điểm theo band **có trong file** (xem [01-tong-quan.md](01-tong-quan.md)); Senior có điều kiện tiên quyết đạt Mid khi file có cả hai band |
 | **Red flags** | Dấu hiệu fail hoặc nghi ngờ học vẹt |
 | **Pass criteria** | Ngưỡng theo band trong file (vd. Junior 5/8 · Mid 14/18 · Senior 24/30 · hoặc Mid 9/10 · Senior 18/22 · hoặc Senior 9/12) |
 | **Follow-up** | Câu hỏi khai thác sâu / phân biệt level |

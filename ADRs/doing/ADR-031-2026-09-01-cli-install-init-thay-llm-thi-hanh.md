@@ -8,7 +8,7 @@
 | **Ngoài phạm vi** | Không đổi logic guard trong `hooks/lib/*.js` · không đổi `rules.json` schema · không thêm hook thứ 7 · không tự động hoá phần **phán đoán** (chọn `project_mode`, viết nội dung DOC) · kênh Codex vẫn thuộc [ADR-025](../todo/ADR-025-2026-08-26-ho-tro-codex-kenh-cai-thu-tu.md) (ADR này chỉ chừa **chỗ cắm dữ liệu**, không mở kênh) · không làm packaging npm/`npx` (QĐ-11 ghi nhận là hướng, chưa quyết) |
 | **Nối tiếp** | [ADR-022](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) QĐ-6 (`install --with <module>` — **ADR này đóng**) · QĐ-8 (`PACK.md` manifest = nguồn danh sách module) · [ADR-025](../todo/ADR-025-2026-08-26-ho-tro-codex-kenh-cai-thu-tu.md) QĐ-6 (parity 4 kênh có máy canh) · [ADR-020](../cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) QĐ-3 ("cứng bằng máy, mềm bằng lời" — nguyên tắc gốc) + QĐ-4 (mọi kênh cùng bộ guard) · [ADR-014](../todo/ADR-014-2026-07-28-minipower-spine-tong-hop-wrap-not-build.md) (wrap-not-build, không nền tảng thứ tư) · [ADR-011](../done/ADR-011-2026-07-26-minipower-claude-code-plugin.md)/[ADR-012](../todo/ADR-012-2026-07-26-minipower-cursor-plugin.md) (kênh plugin — song song, không thay thế) |
 | **Mục đích** | Ghi lại một ranh giới: **việc có logic xác định thì viết thành script, LLM chỉ là kênh giao tiếp tự nhiên giữa người và script**. Cài đặt và khởi tạo phải đúng 100% mỗi lần, không phụ thuộc phiên bản model hay độ dài context |
-| **Ảnh hưởng** | `sdlc/install/minipower.mjs` (**mới** — CLI) · `sdlc/install/{claude,cursor,opencode}/` (README hạ xuống tham chiếu; fragment + rule giữ nguyên vai trò dữ liệu) · `sdlc/install/claude/install.mjs` (**hấp thụ** vào CLI, giữ shim mỏng) · [`sdlc/SKILL.md`](../../src/router/skills/minipower-router/SKILL.md) mục "Thao tác agent khi init" + "Exit init" (viết lại theo QĐ-7/QĐ-9) · [`sdlc/hooks/package.json`](../../src/router/hooks/package.json) (script `install`/`init`) · `sdlc/hooks/test/{install-cli,init-cli}.test.js` (**mới**) + `install-parity.test.js` (mở rộng) · [`AGENTS.md`](../../AGENTS.md) mục Build/Test/Run + Kiến trúc |
+| **Ảnh hưởng** | `sdlc/install/minipower.mjs` (**mới** — CLI) · `sdlc/install/{claude,cursor,opencode}/` (README hạ xuống tham chiếu; fragment + rule giữ nguyên vai trò dữ liệu) · `sdlc/install/claude/install.mjs` (**hấp thụ** vào CLI, giữ shim mỏng) · [`sdlc/SKILL.md`](../../src/skills/minipower-router/SKILL.md) mục "Thao tác agent khi init" + "Exit init" (viết lại theo QĐ-7/QĐ-9) · [`sdlc/hooks/package.json`](../../src/core/hooks/package.json) (script `install`/`init`) · `sdlc/hooks/test/{install-cli,init-cli}.test.js` (**mới**) + `install-parity.test.js` (mở rộng) · [`AGENTS.md`](../../AGENTS.md) mục Build/Test/Run + Kiến trúc |
 
 ---
 
@@ -28,7 +28,7 @@ Chủ repo đọc tài liệu [CodeGraph](https://github.com/colbymchenry/codegr
 | — Cursor | `install/cursor/README.md`: người tự `New-Item -ItemType SymbolicLink` ×3 rule + tự merge `hooks.fragment.json` | người / LLM ❌ |
 | — OpenCode | `install/opencode/README.md`: symlink ×3 + merge `opencode.fragment.json` + đặt plugin `.ts` | người / LLM ❌ |
 | — Codex | chưa có ([ADR-025](../todo/ADR-025-2026-08-26-ho-tro-codex-kenh-cai-thu-tu.md) ⚪, chặn ở Q1–Q3 §6) | — |
-| **Khởi tạo dự án** | [`sdlc/SKILL.md:208`](../../src/router/skills/minipower-router/SKILL.md) "Thao tác agent khi init": 8 bước bằng chữ (copy 2 skeleton, ghi `profile.json` v2, sinh `AGENTS.md`+`CLAUDE.md`, tạo 6 folder `memory/{phase}/`, điền README) + checklist "Exit init" 5 gạch đầu dòng | **LLM 100%** ❌ |
+| **Khởi tạo dự án** | [`sdlc/SKILL.md:208`](../../src/skills/minipower-router/SKILL.md) "Thao tác agent khi init": 8 bước bằng chữ (copy 2 skeleton, ghi `profile.json` v2, sinh `AGENTS.md`+`CLAUDE.md`, tạo 6 folder `memory/{phase}/`, điền README) + checklist "Exit init" 5 gạch đầu dòng | **LLM 100%** ❌ |
 
 Hai việc treo sẵn có đã trỏ đúng về đây, cả hai đều **chưa mở**:
 
@@ -45,7 +45,7 @@ Nguyên tắc thì repo đã có từ [ADR-020 QĐ-3](../cancel/ADR-020-2026-08-
 | P2 | Bước 3–6 của init (copy `project-skeleton/` + `docs-skeleton/`, ghi `profile.json`, sinh 2 file persona, tạo 6 folder memory) **không có một dòng nào cần suy luận** nhưng đang giao cho LLM | Thiếu folder / lệch tên / quên `doc-debt.md` là chuyện xảy ra được và **im lặng**; kết quả init khác nhau giữa hai lần chạy cùng câu trả lời |
 | P3 | "Exit init" là **checklist bằng chữ** trong SKILL.md | Không qua được phép thử của repo: *cái gì FAIL được bằng máy khi làm sai?* — hiện tại: **không gì cả** |
 | P4 | Mỗi kênh mới (Codex là kênh thứ tư) = viết thêm một README quy trình tay + một cách merge riêng | Chi phí thêm kênh tuyến tính; parity giữa kênh dựa vào kỷ luật đọc README, trái ADR-020 QĐ-4 |
-| P5 | Danh sách module (`sdlc`/`backend`/`ops`/`toolbox`, sắp có thứ năm ở [ADR-030](../doing/ADR-030-2026-08-29-mo-module-presales-skill-uoc-luong-ulnl.md)) **chưa có consumer nào đọc `PACK.md`** | `PACK.md` (ADR-022 QĐ-8) mới là manifest chờ người dùng; "ai cần gì cài nấy" vẫn là lời hứa |
+| P5 | Danh sách module (`sdlc`/`backend`/`ops`/`toolbox`, sắp có thứ năm ở [ADR-030](ADR-030-2026-08-29-mo-module-presales-skill-uoc-luong-ulnl.md)) **chưa có consumer nào đọc `PACK.md`** | `PACK.md` (ADR-022 QĐ-8) mới là manifest chờ người dùng; "ai cần gì cài nấy" vẫn là lời hứa |
 | P6 | Ranh giới *LLM hỏi ↔ máy làm* **chưa được viết ở đâu** thành quy tắc | Mỗi lần thêm năng lực lại phải cãi lại từ đầu "cái này để agent làm hay viết script" |
 
 ## §3. Ràng buộc
@@ -67,7 +67,7 @@ Nguyên tắc thì repo đã có từ [ADR-020 QĐ-3](../cancel/ADR-020-2026-08-
 | O1 | **Giữ per-channel** — viết thêm `install/cursor/install.mjs`, `install/opencode/install.mjs` | Thay đổi nhỏ nhất, mỗi script độc lập | 4 script × phần detect/merge/backup/verify **lặp 4 lần** → đúng thứ đã làm 4 bản guard `.py/.ps1/.sh/.ts` lệch nhau trước đây; parity lại dựa kỷ luật | ❌ |
 | O2 | **Một CLI ở `sdlc/install/minipower.mjs`**, kênh hạ xuống **dữ liệu** (fragment + rule + bảng detect) | Một chỗ chứa logic; thêm kênh = thêm một entry dữ liệu, không thêm code; dùng lại nguyên `hooks/` package (test, Node, CI) đã có | Tên hơi lệch: installer cho cả `backend`/`ops` lại sống trong `sdlc/` — chấp nhận, vì `sdlc/` đã là module duy nhất ship hook và `install/` đã là bề mặt cài của cả repo | ✅ chọn |
 | O3 | **Module/thư mục CLI mới ở root** (`installer/` hoặc `bin/`) | Tên sạch nhất theo ADR-022 QĐ-2 | Thêm top-level thứ sáu + package Node thứ hai để bảo trì; trái C1 và "co lại trước khi mở rộng". Không đáng cho ~400 dòng script | ❌ |
-| O4 | Đưa vào `toolbox/` | Đúng nghĩa "công cụ" | Sai người dùng: `toolbox/` là công cụ **làm ra** minipower, chỉ cài trong repo này ([ADR-027](../doing/ADR-027-2026-08-28-module-toolbox-cong-cu-lam-ra-minipower.md)); installer phục vụ **người dùng cuối** ở dự án đích | ❌ |
+| O4 | Đưa vào `toolbox/` | Đúng nghĩa "công cụ" | Sai người dùng: `toolbox/` là công cụ **làm ra** minipower, chỉ cài trong repo này ([ADR-027](ADR-027-2026-08-28-module-toolbox-cong-cu-lam-ra-minipower.md)); installer phục vụ **người dùng cuối** ở dự án đích | ❌ |
 
 *Ghi chú O2:* nếu sau này `sdlc/` tách repo ([cross-repo-bridge](../../contracts/cross-repo-bridge.md)) thì CLI đi cùng `sdlc/` — vẫn đúng, vì hook và skeleton cũng ở đó. Không cần dự phòng thêm.
 
@@ -253,7 +253,7 @@ Icon: 🟢 xong · 🟡 có sẵn, cần giữ xanh · 🔴 chưa có. **Không 
 |---|---|
 | **Tốt** | Cài đặt và khởi tạo **đúng 100% mỗi lần**, không phụ thuộc model/context — đúng điều chủ repo muốn. Cursor/OpenCode lên ngang Claude, hết P1. "Exit init" từ lời nói thành exit code, hết P3 |
 | **Tốt** | Thêm kênh = thêm **entry dữ liệu**: [ADR-025](../todo/ADR-025-2026-08-26-ho-tro-codex-kenh-cai-thu-tu.md) rút gọn còn "đóng 4 ẩn số vòng thực nghiệm N", không phải viết installer riêng (P4) |
-| **Tốt** | `PACK.md` có **consumer thật** đầu tiên (ADR-022 QĐ-8 thôi là lời hứa); module thứ năm của [ADR-030](../doing/ADR-030-2026-08-29-mo-module-presales-skill-uoc-luong-ulnl.md) cài được mà không sửa CLI (P5) |
+| **Tốt** | `PACK.md` có **consumer thật** đầu tiên (ADR-022 QĐ-8 thôi là lời hứa); module thứ năm của [ADR-030](ADR-030-2026-08-29-mo-module-presales-skill-uoc-luong-ulnl.md) cài được mà không sửa CLI (P5) |
 | **Tốt** | Ranh giới *LLM hỏi ↔ script làm* có chỗ đứng cố định trong AGENTS.md — lần sau không phải cãi lại (P6) |
 | **Xấu / chi phí** | Thêm **~400–500 dòng** Node phải bảo trì, và một bề mặt lỗi mới: CLI hỏng thì **cả 4 kênh** hỏng (trước đây hỏng lẻ từng kênh). Giảm thiểu bằng T1/T4/T8 + đường cài tay giữ trong README |
 | **Xấu / chi phí** | `clients.json` mô tả IDE bên ngoài — client đổi format thì lệch âm thầm; phải smoke khi nâng IDE |

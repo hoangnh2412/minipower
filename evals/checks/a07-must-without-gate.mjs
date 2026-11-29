@@ -66,7 +66,7 @@ function escapeRe(s) {
 function shimNames(root) {
   // Vắng rules.json trong `root` đang soát là bình thường (test truyền thư mục
   // tạm) — không phải lỗi đọc, nên không ghi stderr.
-  const f = join(root, "src", "router", "hooks", "lib", "rules.json")
+  const f = join(root, "src", "core", "hooks", "lib", "rules.json")
   if (!existsSync(f)) return []
   const raw = readText(f)
   if (raw === null) return []

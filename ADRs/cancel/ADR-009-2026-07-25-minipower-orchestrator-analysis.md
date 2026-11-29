@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Ngày** | 2026-07-25 |
-| **Trạng thái** | 🟣 **CANCEL** (2026-08-20) — câu hỏi §9 đã được [ADR-017](../cancel/ADR-017-2026-08-20-minipower-toolchain-openproject-github-outline-slack.md) trả lời (Q2 = wrap MCP 4 công cụ · Q3 = cả 7 vai · Q6 = bỏ Calendar/Zoom). Phân loại **L1/L2/L3** (§4) và ranh giới §8 được ADR-017 kế thừa. Giữ làm lịch sử — không cập nhật tiếp.<br>*(nguyên văn)* 📋 **Phân tích — CHƯA quyết.** Kiểu `deliberation` (Premise Check → verdict). Cần người chốt §9 trước khi có bất kỳ ADR triển khai nào. |
+| **Trạng thái** | 🟣 **CANCEL** (2026-08-20) — câu hỏi §9 đã được [ADR-017](ADR-017-2026-08-20-minipower-toolchain-openproject-github-outline-slack.md) trả lời (Q2 = wrap MCP 4 công cụ · Q3 = cả 7 vai · Q6 = bỏ Calendar/Zoom). Phân loại **L1/L2/L3** (§4) và ranh giới §8 được ADR-017 kế thừa. Giữ làm lịch sử — không cập nhật tiếp.<br>*(nguyên văn)* 📋 **Phân tích — CHƯA quyết.** Kiểu `deliberation` (Premise Check → verdict). Cần người chốt §9 trước khi có bất kỳ ADR triển khai nào. |
 | **Phạm vi** | Định hướng toàn `minipower/` — chạm §0 (triết lý bất biến). **Chưa** chạm code. |
-| **Nối tiếp** | [ADR 2026-07-20 định hướng §0/§3.3](../done/ADR-002-2026-07-20-dinh-huong-minipower-ai-ho-tro-ra-quyet-dinh.md) · [gated-fanout](../cancel/ADR-003-2026-07-20-minipower-gated-fanout-execution.md) · [proposal-suite](../todo/ADR-008-2026-07-25-minipower-proposal-suite.md) |
+| **Nối tiếp** | [ADR 2026-07-20 định hướng §0/§3.3](../done/ADR-002-2026-07-20-dinh-huong-minipower-ai-ho-tro-ra-quyet-dinh.md) · [gated-fanout](ADR-003-2026-07-20-minipower-gated-fanout-execution.md) · [proposal-suite](../todo/ADR-008-2026-07-25-minipower-proposal-suite.md) |
 | **Mục đích** | Phản biện ý tưởng "Minipower = orchestrator điều phối các domain agent (Meeting/PM/BA/SA/Sale/QC/DEV…)", gợi ý thuật ngữ thị trường, và xác định: **có đáng làm không / làm ở hình dạng nào**. |
 
 ---
@@ -135,7 +135,7 @@ Ba mức, tăng dần độ "chạm thế giới thật":
 
 Nguyên tắc bất biến khi reshape:
 1. **Agent = role skill-pack**, không phải thực thể tự trị. Tái dùng `roles/` + `rules.json`, **không** thêm runtime agent framework.
-2. **Không agent-tự-bàn-giao-agent.** Con người điều phối giữa các pack qua **ID ổn định** (`{MOD}-FR-`, `DEC-{PHASE}-`, `ADR-`) + memory theo chủ đề — y như [parallel-work](../../src/router/docs/parallel-work.md) đang làm.
+2. **Không agent-tự-bàn-giao-agent.** Con người điều phối giữa các pack qua **ID ổn định** (`{MOD}-FR-`, `DEC-{PHASE}-`, `ADR-`) + memory theo chủ đề — y như [parallel-work](../../src/core/docs/parallel-work.md) đang làm.
 3. **Mọi L2/L3 dừng ở gate.** Không có auto-send/auto-book/auto-create. Gate này khớp sẵn với **action-category** của harness (send/publish/purchase/settings = cần phép).
 4. **Rules-as-data.** "Agent nào có skill nào", trigger, prereq → khai trong `rules.json`, sinh bảng qua `npm run gen`. Không hard-code.
 
@@ -192,7 +192,7 @@ Cụm **connector L3** (Calendar, Zoom/Teams/Meet, Jira/Lark/OpenProject, mail, 
 ## §11. Tham chiếu
 
 - [ADR 2026-07-20 định hướng §0/§3.3/§5](../done/ADR-002-2026-07-20-dinh-huong-minipower-ai-ho-tro-ra-quyet-dinh.md) — triết lý bất biến, roles = lăng kính
-- [ADR gated-fanout](../cancel/ADR-003-2026-07-20-minipower-gated-fanout-execution.md) · [proposal-suite](../todo/ADR-008-2026-07-25-minipower-proposal-suite.md) — precedent ADR gộp cha/con
-- [`minipower/docs/parallel-work.md`](../../src/router/docs/parallel-work.md) — fan-out qua ID, con người điều phối
-- [`minipower/roles/`](../../src/router/roles/) — 7 lăng kính vai trò (nền cho "role skill-pack")
+- [ADR gated-fanout](ADR-003-2026-07-20-minipower-gated-fanout-execution.md) · [proposal-suite](../todo/ADR-008-2026-07-25-minipower-proposal-suite.md) — precedent ADR gộp cha/con
+- [`minipower/docs/parallel-work.md`](../../src/core/docs/parallel-work.md) — fan-out qua ID, con người điều phối
+- [`minipower/roles/`](../../src/core/roles/) — 7 lăng kính vai trò (nền cho "role skill-pack")
 - Anthropic *Building Effective Agents* (orchestrator-workers, routing) · OpenAI *A Practical Guide to Building Agents* (manager vs decentralized) — thuật ngữ §2

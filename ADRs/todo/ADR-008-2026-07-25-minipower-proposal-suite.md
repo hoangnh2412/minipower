@@ -330,5 +330,5 @@ ADR này **gộp và thay** cụm 4 ADR cha–con (2026-07-25), nay giữ ở tr
 
 **Tham chiếu:**
 - [`SOPs/ULNL.md`](../../SOPs/ULNL.md) · [`SOPs/GiaiPhapKyThuat-KHUNG.md`](../../staging/GiaiPhapKyThuat-KHUNG.md)
-- [`minipower/SKILL.md`](../../src/router/skills/minipower-router/SKILL.md) · [`minipower/docs/pipeline.md`](../../src/router/docs/pipeline.md)
-- [`minipower/skills/planning/SKILL.md`](../../src/pm/skills/minipower-pm-plan/SKILL.md) · [`minipower/skills/architecture/SKILL.md`](../../src/architecture/skills/minipower-architecture-sad/SKILL.md) — upstream DOC-14/15, DOC-08
+- [`minipower/SKILL.md`](../../src/skills/minipower-router/SKILL.md) · [`minipower/docs/pipeline.md`](../../src/core/docs/pipeline.md)
+- [`minipower/skills/planning/SKILL.md`](../../src/skills/minipower-plan-project/SKILL.md) · [`minipower/skills/architecture/SKILL.md`](../../src/skills/minipower-architecture-sad/SKILL.md) — upstream DOC-14/15, DOC-08

@@ -25,7 +25,7 @@ flowchart LR
 
 ## 1. Chiều xuống (docs → code) — tại H4
 
-- SA **đóng băng** DOC-08/11/12 → repo code nhận qua **con trỏ có version**: `docs@<tag>` (submodule / rsync / release script). **Tái dùng đúng cơ chế publish đã có** ([backend/README.md — publish](../src/backend/README.md)) — không phát minh cơ chế mới.
+- SA **đóng băng** DOC-08/11/12 → repo code nhận qua **con trỏ có version**: `docs@<tag>` (submodule / rsync / release script). **Tái dùng đúng cơ chế publish đã có** ([backend/README.md — publish](../src/core/docs/hubs/backend.md)) — không phát minh cơ chế mới.
 - Không copy tay từng đoạn spec vào code. Chỉ pin version + đọc.
 
 ## 2. Chiều lên (code → docs) — tại H6
@@ -46,12 +46,12 @@ Back-ref **hai chiều**, không chỉ một hướng:
 
 | Lúc | Ghi ở đâu | Ghi gì |
 |---|---|---|
-| Phát hiện lỗi (retro, [minipower-router-retro](../src/router/skills/minipower-router-retro/SKILL.md)) | GitHub Issue, trường 6 | `{tên-lá}@{version lúc đó}` — version **trước khi sửa** |
-| Nâng skill ([upgrade-from-lesson](../src/toolbox/skills/minipower-toolbox-skill-author/workflows/upgrade-from-lesson.md) chế độ thi hành) | `CHANGELOG.md` của lá | Dòng mới kèm `(#NNN)` — số issue vừa đóng |
+| Phát hiện lỗi (retro, [minipower-router-retro](../src/skills/minipower-router-retro/SKILL.md)) | GitHub Issue, trường 6 | `{tên-lá}@{version lúc đó}` — version **trước khi sửa** |
+| Nâng skill ([upgrade-from-lesson](../src/skills/minipower-toolbox-skill-author/workflows/upgrade-from-lesson.md) chế độ thi hành) | `CHANGELOG.md` của lá | Dòng mới kèm `(#NNN)` — số issue vừa đóng |
 | Đóng issue | Comment trên issue, trước khi đóng | *"đã nâng `{tên-lá}@{version mới}"* |
 
 Nhờ vậy, từ một dòng CHANGELOG lần ra đúng issue gây ra nó; từ một issue đã đóng lần ra đúng version đã sửa — không cần hệ thống trace riêng.
 
 ---
 
-*Liên quan:* [handoff.md](handoff.md) (H4/H6) · [trace-spine.md](trace-spine.md) (`CMP` trace về FR) · [backend/README.md](../src/backend/README.md) (cơ chế publish submodule/rsync) · [minipower-router-retro](../src/router/skills/minipower-router-retro/SKILL.md) + [upgrade-from-lesson](../src/toolbox/skills/minipower-toolbox-skill-author/workflows/upgrade-from-lesson.md) (§4, ADR-044)
+*Liên quan:* [handoff.md](handoff.md) (H4/H6) · [trace-spine.md](trace-spine.md) (`CMP` trace về FR) · [backend/README.md](../src/core/docs/hubs/backend.md) (cơ chế publish submodule/rsync) · [minipower-router-retro](../src/skills/minipower-router-retro/SKILL.md) + [upgrade-from-lesson](../src/skills/minipower-toolbox-skill-author/workflows/upgrade-from-lesson.md) (§4, ADR-044)
