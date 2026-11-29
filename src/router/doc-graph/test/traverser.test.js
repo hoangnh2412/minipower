@@ -8,6 +8,7 @@ import { indexRebuild } from "../lib/indexer.js"
 import {
   chain, impact, neighbors, path, coverage, orphans, stats, search,
   workflowStatus, workflowsByModule, artifactWorkflows, governanceList,
+  impactContext,
 } from "../lib/traverser.js"
 
 function tmp() { return mkdtempSync(join(tmpdir(), "dg-trav-")) }
@@ -291,6 +292,63 @@ test("governanceList", () => {
     const r = governanceList(root)
     assert.ok(r.length >= 1)
     assert.equal(r[0].type, "governance")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── impactContext ───────────────────────────────────────────────────────────
+
+test("impactContext — change type collects artifacts and neighbors", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = impactContext(root, {
+      type: "change",
+      description: "modify FR-001",
+      artifacts: ["T-FR-001"],
+    })
+    assert.equal(r.type, "change")
+    assert.equal(r.description, "modify FR-001")
+    assert.ok(r.changingArtifacts.length >= 1, "should collect the changing artifact")
+    assert.equal(r.changingArtifacts[0].id, "T-FR-001")
+    assert.ok(r.directImpact.length >= 1, "should have direct impact edges")
+    assert.ok(r.relatedContent.length >= 1, "should read file content")
+    assert.equal(r.relatedContent[0].id, "T-FR-001")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("impactContext — new type collects modules summary", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = impactContext(root, {
+      type: "new",
+      description: "add new module X",
+    })
+    assert.equal(r.type, "new")
+    assert.ok(Object.keys(r.modulesSummary).length >= 1, "should have at least one module")
+    assert.ok(r.modulesSummary["T"], "should have module T summary")
+    assert.ok(r.modulesSummary["T"].fr >= 1, "module T should have FR artifacts")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("impactContext — change with nonexistent artifact returns empty", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = impactContext(root, {
+      type: "change",
+      description: "modify unknown",
+      artifacts: ["DOES-NOT-EXIST"],
+    })
+    assert.equal(r.changingArtifacts.length, 0)
+    assert.equal(r.directImpact.length, 0)
+    assert.equal(r.relatedContent.length, 0)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

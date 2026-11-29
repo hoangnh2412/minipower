@@ -18,11 +18,12 @@
  */
 
 import { createInterface } from "node:readline"
-import { indexRebuild, indexIncremental, indexSingleFile } from "../lib/indexer.js"
+import { indexRebuild, indexIncremental, indexSingleFile, impactApply } from "../lib/indexer.js"
 import { check } from "../lib/checker.js"
 import {
   chain, impact, neighbors, path, coverage, orphans, stats, search,
   workflowStatus, workflowsByModule, artifactWorkflows, governanceList,
+  impactContext,
 } from "../lib/traverser.js"
 
 const ROOT = process.env.DOC_GRAPH_ROOT || process.env.MP_PROJECT_ROOT || process.cwd()
@@ -163,6 +164,41 @@ const TOOLS = [
     description: "List governance documents indexed from docs/_governance/.",
     inputSchema: { type: "object", properties: {} },
   },
+  {
+    name: "doc_graph_impact_context",
+    description: "Collect context for impact analysis. Returns structured data for LLM to analyze. Use BEFORE asking LLM about impact.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        type: { type: "string", enum: ["new", "change"], description: "new = new feature/module, change = modifying existing" },
+        description: { type: "string", description: "What is being changed or added" },
+        artifacts: { type: "array", items: { type: "string" }, description: "IDs being changed (for 'change' type)" },
+        new_artifacts: { type: "array", items: { type: "string" }, description: "New artifact IDs (for 'new' type)" },
+      },
+      required: ["type", "description"],
+    },
+  },
+  {
+    name: "doc_graph_impact_apply",
+    description: "After human approves impact analysis, update frontmatter traces in affected files and re-index.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        updates: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              artifactId: { type: "string", description: "Artifact ID to update" },
+              addTraces: { type: "object", description: "Traces to add, e.g. {cascades: ['ORG-FR-003'], impacted_by: ['TEN-FR-001']}" },
+            },
+            required: ["artifactId", "addTraces"],
+          },
+        },
+      },
+      required: ["updates"],
+    },
+  },
 ]
 
 // ── Tool dispatch ────────────────────────────────────────────────────────────
@@ -199,6 +235,10 @@ function handleToolCall(name, args) {
       return artifactWorkflows(ROOT, args.id)
     case "doc_graph_governance":
       return governanceList(ROOT)
+    case "doc_graph_impact_context":
+      return impactContext(ROOT, { type: args.type, description: args.description, artifacts: args.artifacts, newArtifacts: args.new_artifacts })
+    case "doc_graph_impact_apply":
+      return impactApply(ROOT, args.updates)
     default:
       throw new Error(`Unknown tool: ${name}`)
   }

@@ -19,6 +19,7 @@
 import {
   chain, impact, neighbors, path, coverage, orphans, stats, search,
   workflowStatus, workflowsByModule, governanceList,
+  impactContext,
 } from "../lib/traverser.js"
 
 const args = process.argv.slice(2)
@@ -114,6 +115,13 @@ try {
       break
     case "governance":
       out(governanceList(root))
+      break
+    case "impact-context":
+      out(impactContext(root, {
+        type: flag("--type") || "change",
+        description: positional(1) || "",
+        artifacts: flag("--artifacts")?.split(","),
+      }))
       break
     default:
       process.stderr.write(`Unknown command: ${command}\n`)

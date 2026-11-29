@@ -49,7 +49,7 @@ test("MCP initialize", () => {
 
 // ── tools/list ───────────────────────────────────────────────────────────────
 
-test("MCP tools/list returns 14 tools", () => {
+test("MCP tools/list returns 16 tools", () => {
   const root = tmp()
   try {
     const responses = mcpCall(root, [
@@ -58,7 +58,7 @@ test("MCP tools/list returns 14 tools", () => {
     ])
     const toolsResult = responses.find(r => r.id === 2)
     assert.ok(toolsResult)
-    assert.equal(toolsResult.result.tools.length, 14)
+    assert.equal(toolsResult.result.tools.length, 16)
     const names = toolsResult.result.tools.map(t => t.name)
     assert.ok(names.includes("doc_graph_chain"))
     assert.ok(names.includes("doc_graph_impact"))

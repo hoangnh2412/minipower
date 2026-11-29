@@ -6,6 +6,8 @@
  * Logic thuần SQL + BFS, không LLM.
  */
 
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { open, close } from "./store.js"
 
 /**
@@ -325,4 +327,109 @@ function bfs(db, startId, direction, maxDepth) {
   const pathStr = pathParts.join(" → ")
 
   return { nodes: [...nodesMap.values()], edges, path: pathStr }
+}
+
+// ── Impact context (for LLM analysis) ───────────────────────────────────────
+
+/**
+ * Collect context for LLM-based impact analysis.
+ * Deterministic — graph queries only, no LLM.
+ *
+ * @param {string} root
+ * @param {{ type: "new"|"change", description: string, artifacts?: string[], newArtifacts?: string[] }} opts
+ * @returns {object} structured context package for LLM
+ */
+export function impactContext(root, opts) {
+  return withDb(root, db => {
+    const result = {
+      type: opts.type,
+      description: opts.description,
+      changingArtifacts: [],
+      directImpact: [],
+      crossModuleEdges: [],
+      impactHistory: [],
+      modulesSummary: {},
+      relatedContent: [],
+    }
+
+    if (opts.type === "change" && opts.artifacts) {
+      // Collect changing artifacts
+      for (const id of opts.artifacts) {
+        const a = db.prepare("SELECT * FROM artifact WHERE id = ?").get(id)
+        if (a) result.changingArtifacts.push(a)
+      }
+
+      // Direct impact: neighbors + chain (depth 2)
+      for (const id of opts.artifacts) {
+        // outgoing
+        const out = db.prepare("SELECT l.*, a.type as target_type, a.title as target_title, a.module as target_module FROM link l JOIN artifact a ON a.id = l.to_id WHERE l.from_id = ?").all(id)
+        // incoming
+        const inc = db.prepare("SELECT l.*, a.type as source_type, a.title as source_title, a.module as source_module FROM link l JOIN artifact a ON a.id = l.from_id WHERE l.to_id = ?").all(id)
+        result.directImpact.push(...out, ...inc)
+      }
+
+      // Cross-module edges (cascades, impacted_by)
+      result.crossModuleEdges = db.prepare(
+        "SELECT * FROM link WHERE rel IN ('cascades', 'impacted_by') AND (from_id IN (" + opts.artifacts.map(() => "?").join(",") + ") OR to_id IN (" + opts.artifacts.map(() => "?").join(",") + "))"
+      ).all(...opts.artifacts, ...opts.artifacts)
+
+      // Impact history: all cascades/impacted_by in the same modules
+      const modules = [...new Set(result.changingArtifacts.map(a => a.module).filter(Boolean))]
+      if (modules.length) {
+        result.impactHistory = db.prepare(
+          "SELECT l.* FROM link l JOIN artifact a ON a.id = l.from_id WHERE l.rel IN ('cascades', 'impacted_by') AND a.module IN (" + modules.map(() => "?").join(",") + ")"
+        ).all(...modules)
+      }
+    }
+
+    if (opts.type === "new") {
+      // For new features: collect all modules coverage + cross-module edges
+      for (const r of db.prepare("SELECT DISTINCT module FROM artifact WHERE module IS NOT NULL").all()) {
+        const mod = r.module
+        const types = {}
+        for (const t of db.prepare("SELECT type, COUNT(*) as n FROM artifact WHERE module = ? GROUP BY type").all(mod)) {
+          types[t.type] = t.n
+        }
+        result.modulesSummary[mod] = types
+      }
+
+      // All cross-module edges
+      result.crossModuleEdges = db.prepare(
+        "SELECT * FROM link WHERE rel IN ('cascades', 'impacted_by', 'depends')"
+      ).all()
+
+      // New artifacts if provided
+      if (opts.newArtifacts) {
+        for (const id of opts.newArtifacts) {
+          const a = db.prepare("SELECT * FROM artifact WHERE id = ?").get(id)
+          if (a) result.changingArtifacts.push(a)
+        }
+      }
+    }
+
+    // Related content: read file bodies for changing artifacts (first 50 lines after frontmatter)
+    const seen = new Set()
+    for (const a of result.changingArtifacts) {
+      if (!a.file_path || seen.has(a.file_path)) continue
+      seen.add(a.file_path)
+      try {
+        const absPath = join(root, a.file_path)
+        const text = readFileSync(absPath, "utf8")
+        const lines = text.split(/\r?\n/)
+        // Skip frontmatter
+        let start = 0
+        if (lines[0] && lines[0].trim() === "---") {
+          for (let i = 1; i < lines.length; i++) {
+            if (lines[i].trim() === "---") { start = i + 1; break }
+          }
+        }
+        const snippet = lines.slice(start, start + 50).join("\n").trim()
+        if (snippet) {
+          result.relatedContent.push({ id: a.id, file: a.file_path, content: snippet })
+        }
+      } catch { /* file not found — skip */ }
+    }
+
+    return result
+  })
 }

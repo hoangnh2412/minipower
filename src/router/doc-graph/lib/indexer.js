@@ -6,7 +6,7 @@
  * Không periodic scan — chỉ chạy khi trigger.
  */
 
-import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join, relative, sep, basename, extname } from "node:path"
 
 import {
@@ -337,4 +337,121 @@ import { createHash } from "node:crypto"
 function hashFile(absPath) {
   const content = readFileSync(absPath, "utf8")
   return createHash("sha256").update(content, "utf8").digest("hex")
+}
+
+// ── Impact apply ────────────────────────────────────────────────────────────
+
+/**
+ * Apply impact analysis results: update frontmatter traces in affected files.
+ * @param {string} root
+ * @param {Array<{artifactId: string, addTraces: Record<string, string[]>}>} updates
+ * @returns {{ updated: string[], errors: string[] }}
+ */
+export function impactApply(root, updates) {
+  const updated = []
+  const errors = []
+
+  const db = open(root)
+  try {
+    for (const u of updates) {
+      const artifact = db.prepare("SELECT * FROM artifact WHERE id = ?").get(u.artifactId)
+      if (!artifact || !artifact.file_path) {
+        errors.push(`${u.artifactId}: artifact not found or no file_path`)
+        continue
+      }
+
+      const absPath = join(root, artifact.file_path)
+      try {
+        let text = readFileSync(absPath, "utf8")
+        text = mergeFrontmatterTraces(text, u.addTraces)
+        writeFileSync(absPath, text, "utf8")
+
+        // Re-index the file
+        const relPath = artifact.file_path
+        transaction(db, () => { indexOneFile(db, absPath, relPath) })
+        updated.push(u.artifactId)
+      } catch (e) {
+        errors.push(`${u.artifactId}: ${e.message}`)
+      }
+    }
+  } finally {
+    close(db)
+  }
+
+  return { updated, errors }
+}
+
+/**
+ * Merge new traces into existing frontmatter.
+ * If file has no frontmatter, return unchanged.
+ * If traces key already exists, append (deduplicate).
+ */
+function mergeFrontmatterTraces(text, addTraces) {
+  const lines = text.split(/\r?\n/)
+
+  // Find frontmatter boundaries
+  if (lines[0]?.trim() !== "---") {
+    // No frontmatter — can't merge, return unchanged
+    return text
+  }
+
+  let fmEnd = -1
+  for (let i = 1; i < lines.length; i++) {
+    if (lines[i].trim() === "---") { fmEnd = i; break }
+  }
+  if (fmEnd < 0) return text
+
+  const fmLines = lines.slice(1, fmEnd)
+  const bodyLines = lines.slice(fmEnd + 1)
+
+  // Find or create traces section
+  let tracesIdx = fmLines.findIndex(l => /^traces:\s*$/.test(l))
+  if (tracesIdx < 0) {
+    // Add traces: at end of frontmatter
+    fmLines.push("traces:")
+    tracesIdx = fmLines.length - 1
+  }
+
+  // For each trace type to add
+  for (const [rel, ids] of Object.entries(addTraces)) {
+    // Find existing rel under traces
+    let relIdx = -1
+    for (let i = tracesIdx + 1; i < fmLines.length; i++) {
+      const m = fmLines[i].match(/^  (\w[\w-]*):\s*$/)
+      if (m && m[1] === rel) { relIdx = i; break }
+      // If we hit a non-indented line, stop
+      if (fmLines[i] && !fmLines[i].startsWith("  ")) break
+    }
+
+    if (relIdx >= 0) {
+      // Find existing items under this rel
+      const existing = new Set()
+      let insertAt = relIdx + 1
+      for (let i = relIdx + 1; i < fmLines.length; i++) {
+        const item = fmLines[i].match(/^\s{4}- (.+)$/)
+        if (item) {
+          existing.add(item[1].trim())
+          insertAt = i + 1
+        } else break
+      }
+      // Add new items (deduplicate)
+      const newItems = ids.filter(id => !existing.has(id))
+      if (newItems.length) {
+        const newLines = newItems.map(id => `    - ${id}`)
+        fmLines.splice(insertAt, 0, ...newLines)
+      }
+    } else {
+      // Add new rel section after traces:
+      const newLines = [`  ${rel}:`, ...ids.map(id => `    - ${id}`)]
+      // Find end of traces section
+      let insertAt = tracesIdx + 1
+      for (let i = tracesIdx + 1; i < fmLines.length; i++) {
+        if (fmLines[i].startsWith("  ")) insertAt = i + 1
+        else break
+      }
+      fmLines.splice(insertAt, 0, ...newLines)
+    }
+  }
+
+  return ["---", ...fmLines, "---", ...bodyLines].join("\n")
 }
