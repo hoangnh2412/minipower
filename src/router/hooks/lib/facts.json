@@ -28,13 +28,13 @@
   "adr": {
     "by_state": {
       "pending": 0,
-      "todo": 8,
+      "todo": 9,
       "doing": 11,
       "done": 19,
       "cancel": 8
     },
-    "total": 46,
-    "next_code": "ADR-047"
+    "total": 47,
+    "next_code": "ADR-048"
   },
   "checks": {
     "total": 12,
