@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Ngày** | 2026-11-29 |
-| **Trạng thái** | ⚪ Todo — chốt hướng qua trao đổi với chủ repo 2026-11-29 ([issue #1](https://github.com/hoangnh2412/minipower/issues/1)), chốt toàn bộ 2026-11-30, chưa thi hành |
+| **Trạng thái** | 🟡 Doing — chốt hướng qua trao đổi với chủ repo 2026-11-29 ([issue #1](https://github.com/hoangnh2412/minipower/issues/1)), chốt toàn bộ 2026-11-30; thi hành từ 2026-11-30 theo [kế hoạch](../../staging/plan-adr-047.md) |
 | **Phạm vi** | Cách tổ chức skill (bỏ pack nghề, nhóm theo loại việc) · agent theo vai · đơn vị cài · review theo vai · nới triết lý "không agent tự bàn giao" |
 | **Ngoài phạm vi** | Viết skill mới cho vai chưa có skill (Designer, Mobile, DA, DBA, phần Security/SRE) — làm theo từng ADR/issue riêng · đổi kênh `docs`/`tasks`/`chat`/`vcs` |
-| **Nối tiếp** | **Sửa** [ADR-002](../done/ADR-002-2026-07-20-dinh-huong-minipower-ai-ho-tro-ra-quyet-dinh.md) (AI chỉ hỗ trợ, người bàn giao từng bước) · **Sửa** [ADR-022](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) QĐ-2/QĐ-4 (tầng tên `{module}` đổi nghĩa thành loại việc) · **Mở rộng** [ADR-043](../done/ADR-043-2026-10-28-router-triage-plan-nhieu-task-review-cuoi.md) (kế hoạch người OK một lần) · **Gặp** [ADR-045](ADR-045-2026-11-07-be-fe-breakdown-input-cho-pm-plan.md) (chia việc PM ≠ chia việc dev) |
+| **Nối tiếp** | **Sửa** [ADR-002](../done/ADR-002-2026-07-20-dinh-huong-minipower-ai-ho-tro-ra-quyet-dinh.md) (AI chỉ hỗ trợ, người bàn giao từng bước) · **Sửa** [ADR-022](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) QĐ-2/QĐ-4 (tầng tên `{module}` đổi nghĩa thành loại việc) · **Mở rộng** [ADR-043](../done/ADR-043-2026-10-28-router-triage-plan-nhieu-task-review-cuoi.md) (kế hoạch người OK một lần) · **Gặp** [ADR-045](../todo/ADR-045-2026-11-07-be-fe-breakdown-input-cho-pm-plan.md) (chia việc PM ≠ chia việc dev) |
 | **Mục đích** | Ghi lại vì sao skill không còn thuộc về vai, vai trở thành agent, và agent được tự chạy khi người đã duyệt kế hoạch |
 | **Ảnh hưởng (khi accepted)** | Xem [Kỹ thuật] §6 |
 

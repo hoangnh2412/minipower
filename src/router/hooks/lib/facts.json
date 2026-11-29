@@ -28,8 +28,8 @@
   "adr": {
     "by_state": {
       "pending": 0,
-      "todo": 9,
-      "doing": 11,
+      "todo": 8,
+      "doing": 12,
       "done": 19,
       "cancel": 8
     },

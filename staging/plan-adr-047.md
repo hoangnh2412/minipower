@@ -4,7 +4,7 @@
 |------|------|------------|
 | full | 2026-11-30 | đã OK — chưa chạy |
 
-Nguồn: [ADR-047](../ADRs/todo/ADR-047-2026-11-29-trai-phang-skill-theo-loai-viec-agent-theo-vai.md) · [nháp 12 vai](agents-12-vai-draft.md). Khuôn: [TPL-plan](../src/router/templates/TPL-plan.md). Lệnh kiểm chạy bằng **Node ≥ 22**.
+Nguồn: [ADR-047](../ADRs/doing/ADR-047-2026-11-29-trai-phang-skill-theo-loai-viec-agent-theo-vai.md) · [nháp 12 vai](agents-12-vai-draft.md). Khuôn: [TPL-plan](../src/router/templates/TPL-plan.md). Lệnh kiểm chạy bằng **Node ≥ 22**.
 
 ## Luật chạy chung
 
@@ -74,7 +74,7 @@ Nguồn: [ADR-047](../ADRs/todo/ADR-047-2026-11-29-trai-phang-skill-theo-loai-vi
 |---|---|---|
 | `[OK]` | Mô tả | `git mv` ADR-047 từ `todo/` sang `doing/`, sửa dòng index cùng commit |
 | `[OK]` | Điều kiện cần | Kế hoạch này đã OK |
-| `[OK]` | Tiêu chí | file ở `ADRs/doing/` · `grep "todo/ADR-047" -r ADRs/ staging/` = 0 · G3 |
+| `[OK]` | Tiêu chí | file ở `ADRs/doing/` · `grep -rn "](.*todo/ADR-04[7]" ADRs/ staging/` = 0 (chỉ đếm link; `[7]` để lệnh không tự khớp chính dòng này — sửa 2026-11-30, chủ repo OK) · G3 |
 | `[OK]` | Phụ thuộc | — |
 | `[OK]` | Input / Output | ADR-047 · commit trạng thái |
 | `[OK]` | Gate | ⏸ người (Git) |
