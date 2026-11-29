@@ -16,7 +16,7 @@
 
 | Skill | ADR | SOP / nguồn | Deliverable chính |
 |-------|-----|-------------|-------------------|
-| `proposal-technical` | [ADR-006-2026-07-25-proposal-technical.md](../done/ADR-006-2026-07-25-proposal-technical.md) | [`GiaiPhapKyThuat-KHUNG.md`](../../SOPs/GiaiPhapKyThuat-KHUNG.md) | `assets/public/DX-GPKT-vX.Y.md` |
+| `proposal-technical` | [ADR-006-2026-07-25-proposal-technical.md](../done/ADR-006-2026-07-25-proposal-technical.md) | [`GiaiPhapKyThuat-KHUNG.md`](../../staging/GiaiPhapKyThuat-KHUNG.md) | `assets/public/DX-GPKT-vX.Y.md` |
 | `proposal-quotation` | [ADR-005-2026-07-25-proposal-quotation.md](../done/ADR-005-2026-07-25-proposal-quotation.md) | [`ULNL.md`](../../SOPs/ULNL.md) | `quotation-vX.Y.json` + `DX-BaoGia-vX.Y.md` |
 | `proposal-timeline` | [ADR-007-2026-07-25-proposal-timeline.md](../done/ADR-007-2026-07-25-proposal-timeline.md) | DOC-14/15 (+ GPKT III.3) | `DX-Timeline-vX.Y.md` + mermaid gantt |
 

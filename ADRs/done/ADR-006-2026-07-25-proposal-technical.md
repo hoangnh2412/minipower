@@ -5,7 +5,7 @@
 | **Ngày** | 2026-07-25 |
 | **Trạng thái** | 🗂️ **Đã gộp (merged)** → [proposal-suite §4](../todo/ADR-008-2026-07-25-minipower-proposal-suite.md). Giữ làm lịch sử — không cập nhật tiếp. |
 | **ADR cha** | [ADR-004-2026-07-25-minipower-proposal-skills.md](../done/ADR-004-2026-07-25-minipower-proposal-skills.md) |
-| **SOP** | [`SOPs/GiaiPhapKyThuat-KHUNG.md`](../../SOPs/GiaiPhapKyThuat-KHUNG.md) |
+| **SOP** | [`SOPs/GiaiPhapKyThuat-KHUNG.md`](../../staging/GiaiPhapKyThuat-KHUNG.md) |
 | **Skill (dự kiến)** | `minipower/skills/proposal-technical/SKILL.md` |
 | **Mục đích** | Distill/assemble **Đề xuất Giải pháp Kỹ thuật** từ DOC đã có — hybrid code + LLM prose |
 
@@ -144,5 +144,5 @@ Cấu trúc: đúng Phần I–III + checklist cuối khung SOP.
 
 - [ADR cha — proposal skills](../done/ADR-004-2026-07-25-minipower-proposal-skills.md)
 - [proposal-quotation](../done/ADR-005-2026-07-25-proposal-quotation.md) · [proposal-timeline](../done/ADR-007-2026-07-25-proposal-timeline.md)
-- [`SOPs/GiaiPhapKyThuat-KHUNG.md`](../../SOPs/GiaiPhapKyThuat-KHUNG.md)
+- [`SOPs/GiaiPhapKyThuat-KHUNG.md`](../../staging/GiaiPhapKyThuat-KHUNG.md)
 - [`minipower/skills/architecture/SKILL.md`](../../src/architecture/skills/minipower-architecture-sad/SKILL.md) — produce DOC-08 (upstream)

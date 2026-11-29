@@ -70,7 +70,7 @@ test("QĐ-3 — TPL-plan: Gate chỉ bốn giá trị", () => {
 
 test("QĐ-4 — TPL-plan: bộ tiêu chí cơ bản B1–B7 + định nghĩa đo được", () => {
   for (let i = 1; i <= 7; i++) assert.match(TPL, new RegExp(`^\\| B${i} \\|`, "m"), `thiếu B${i}`)
-  assert.match(TPL, /trace:check/)
+  assert.match(TPL, /doc:check/)
   assert.match(TPL, /link:check/)
   assert.match(TPL, /TBD/)
   assert.match(TPL, /không hợp lệ/)

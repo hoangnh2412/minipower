@@ -3,7 +3,7 @@ name: minipower-analyst-cr
 description: Soạn nội dung change request đổi FR/AC với khách. Dùng khi CR yêu cầu, đổi scope sau baseline — không ghi ticket board (pm), không sửa registry (support).
 metadata:
   workflow: github
-  version: 1.1.1
+  version: 1.1.2
 ---
 
 # minipower-analyst-cr
@@ -39,7 +39,7 @@ Chốt baseline **không phải chụp snapshot** — nó là sự kiện có ng
 1. **Đọc [`memory/doc-debt.md`](../../../router/project-skeleton/memory/doc-debt.md)** — đó là danh sách việc, không phải ghi chú.
 2. **Tổng hợp** các DOC còn ở trạng thái *nợ*. Nguồn là artifact đã có: code, FR rời, AC, ADR. Đây là **viết ngược từ cái đã làm** — với hệ đang chạy thì dùng [minipower-architecture-as-built](../../../architecture/skills/minipower-architecture-as-built/SKILL.md); mục vào `docs/` phải **đã có người xác nhận**, và `assets/archive/` không còn nguồn *"nghi ngờ"* lửng.
 3. **Gắn ID** cho mọi FR/UC/AC chưa có (`{MOD}-FR-001`…). Nếu đã dùng ID từ ngày đầu như khuyến nghị thì bước này gần như trống.
-4. **`trace:check`** phải xanh — ID không trỏ sai, không trùng.
+4. **`doc:check`** phải xanh — ID không trỏ sai, không trùng.
 5. **Chốt baseline đầu tiên** → `docs/02-baseline/v1.0/`.
 6. **Ghi DEC** `DEC-CHG-NNN`: vì sao chốt lúc này · nợ nào đã trả · nợ nào cố ý mang theo.
 

@@ -156,7 +156,7 @@ Chi_phí = Tổng_MD × rate_md      # + contingency, VAT (policy ngoài repo)
 
 ## §4. Skill `proposal-technical` (Đề xuất GPKT)
 
-**Nguồn:** [`SOPs/GiaiPhapKyThuat-KHUNG.md`](../../SOPs/GiaiPhapKyThuat-KHUNG.md) · **Skill:** `minipower/skills/proposal-technical/SKILL.md` · **Deliverable:** `assets/public/DX-GPKT-vX.Y.md`.
+**Nguồn:** [`SOPs/GiaiPhapKyThuat-KHUNG.md`](../../staging/GiaiPhapKyThuat-KHUNG.md) · **Skill:** `minipower/skills/proposal-technical/SKILL.md` · **Deliverable:** `assets/public/DX-GPKT-vX.Y.md`.
 
 ### Quyết định (T1–T5)
 
@@ -329,6 +329,6 @@ ADR này **gộp và thay** cụm 4 ADR cha–con (2026-07-25), nay giữ ở tr
 - [merged — proposal-timeline (chi tiết L)](../done/ADR-007-2026-07-25-proposal-timeline.md)
 
 **Tham chiếu:**
-- [`SOPs/ULNL.md`](../../SOPs/ULNL.md) · [`SOPs/GiaiPhapKyThuat-KHUNG.md`](../../SOPs/GiaiPhapKyThuat-KHUNG.md)
+- [`SOPs/ULNL.md`](../../SOPs/ULNL.md) · [`SOPs/GiaiPhapKyThuat-KHUNG.md`](../../staging/GiaiPhapKyThuat-KHUNG.md)
 - [`minipower/SKILL.md`](../../src/router/skills/minipower-router/SKILL.md) · [`minipower/docs/pipeline.md`](../../src/router/docs/pipeline.md)
 - [`minipower/skills/planning/SKILL.md`](../../src/pm/skills/minipower-pm-plan/SKILL.md) · [`minipower/skills/architecture/SKILL.md`](../../src/architecture/skills/minipower-architecture-sad/SKILL.md) — upstream DOC-14/15, DOC-08

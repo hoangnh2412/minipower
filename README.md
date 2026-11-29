@@ -98,7 +98,7 @@ Hai pack cùng lúc → kế hoạch (`minipower-router-plan`), người OK rồ
 
 ### Chạy test (toàn Minipower)
 
-Node ≥ 18. Từ **gốc repo** (ủy quyền `src/router/hooks/` — catalog mọi pack):
+Node ≥ 22. Từ **gốc repo** (ủy quyền `src/router/hooks/` — catalog mọi pack):
 
 ```bash
 npm test              # mọi skill lá · kho SOP · agents · hook
@@ -108,7 +108,7 @@ npm run link:check    # link markdown gãy mới (ngoài baseline)
 
 Cùng lệnh nếu đang ở `src/router/hooks/`. Chạm `rules.json` / `lib/*.js`: `npm run gen` → `npm test` → `npm run gen:check`.
 
-Một file: `node --test test/minipower-catalog.test.js` (cwd `src/router/hooks`). Trace ID trên **dự án đích**: `npm run trace:check`. CI: [minipower-hooks.yml](.github/workflows/minipower-hooks.yml).
+Một file: `node --test test/minipower-catalog.test.js` (cwd `src/router/hooks`). Trace ID trên **dự án đích**: `npm run doc:check`. CI: [minipower-hooks.yml](.github/workflows/minipower-hooks.yml).
 
 ---
 

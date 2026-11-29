@@ -29,7 +29,7 @@ Trợ lý này **phụ thuộc** MCP server Lark. Nếu trong phiên **không** 
 **Chuẩn bị (user tự làm):**
 
 1. Tạo app trên [Feishu Open Platform](https://open.feishu.cn) hoặc [Lark Open Platform](https://open.larksuite.com) — lấy **App ID** + **App Secret**, cấp quyền API theo nhu cầu (IM, task, docx, bitable…).
-2. Cài Node.js ≥ 18.
+2. Cài Node.js ≥ 22.
 3. Thêm vào cấu hình MCP của Cursor/Claude (Settings → MCP), ví dụ:
 
 ```json

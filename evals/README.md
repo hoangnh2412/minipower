@@ -38,7 +38,7 @@ Bốn điều phải sửa trong ADR-026 trước khi viết case:
 npm run check:integrity        # 10 check, in báo cáo
 npm run check:integrity -- --json
 npm run check:integrity:test   # test của chính bộ check
-npm run check                  # gói nhóm A đầy đủ: test + gen:check + link:check + trace:check + <!--f:checks.total-->12<!--/f--> check này
+npm run check                  # gói nhóm A đầy đủ: test + gen:check + link:check + doc:check + <!--f:checks.total-->12<!--/f--> check này
 ```
 
 ## <!--f:checks.total-->12<!--/f--> check hiện có
@@ -78,6 +78,6 @@ Dòng `(N phát hiện / M đã soát)` — **M là phần quan trọng**. `0 ph
 
 - **Case nhóm B.** Runner đã kiểm chứng; chưa viết `case.yaml` / `prompt.md` / grader nào.
 - **A03** (mỗi điều kiện cứng phải có ≥1 test làm nó FAIL) của §7.1 — chưa có test meta nào.
-- **A08** (hai tỷ lệ coverage `TC_FR` / `TC_chain` in từ `trace:check`) — thuộc vùng sở hữu của [#8](https://github.com/hoangnh2412/minipower/issues/8), nên làm cùng lượt S2 thay vì sửa lẻ `lib/trace-check.js`.
+- **A08** (hai tỷ lệ coverage `TC_FR` / `TC_chain` in từ `doc:check`) — thuộc vùng sở hữu của [#8](https://github.com/hoangnh2412/minipower/issues/8), nên làm cùng lượt S2 thay vì sửa lẻ `src/router/doc-graph/`.
 - **A14** — mỗi test phải có một đột biến làm nó đỏ (mutation nhẹ). Đắt nhất, dễ phình to.
 - **A15** — hợp của "vùng sở hữu" các thẻ con phải phủ kín cây file. Phải đọc thẻ từ GitHub nên không thuần offline.

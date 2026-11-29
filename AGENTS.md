@@ -11,7 +11,7 @@ Repo này **là bản thân bộ công cụ** (source of truth của skill), kh�
 - **Mục tiêu:** đưa kỹ năng vị trí và quy trình phòng ban thành skill AI thi hành được, gắn tool công ty đang dùng. Dispatcher mở pack; DOC theo [doc-mode](contracts/doc-mode.md); `backend` Jarvis; `frontend` kit `@platform/core`; `ops` vận hành; `presales` trước ký. Trace UC→FR→AC→Test.
 - **Triết lý bất biến:** `AI = trợ lý ra quyết định · Con người = người quyết định cuối cùng`. **Không** xây đội agent tự chạy / tự bàn giao. AI chỉ chuyển sang *thực thi* (sinh code, sinh artifact cuối) **khi tài liệu tiền đề đã đủ rõ**; trước đó chỉ discovery, đặt câu hỏi, phản biện, phân tích trade-off, gợi ý — **không nhảy giải pháp sớm**.
 - **Định vị:** Minipower là **AI Operating Model** — mô hình vận hành viết thành dạng AI thi hành được. Model là engine (thay được); tri thức, memory và cách làm việc là tài sản (model-agnostic). **Không** phải Prompt Library, **không** marketing "research-backed". Trong kiến trúc công ty, minipower là **Role Intelligence Layer** — nằm giữa AI client và MCP: **giữ cách làm** (quy trình, template, quy tắc truy vết, gate), **không giữ dữ liệu** (tri thức nghiệp vụ → Outline · code → GitLab/CodeGraph · task → OpenProject), **không** phải agent runtime (ADR-022 QĐ-1).
-- **Stack:** tài liệu Markdown thuần cho agent; logic hook là **Node ESM plain (**`src/router/hooks/`**), không build step, không dependency**, yêu cầu **Node ≥ 18**. Nguồn chân lý của mọi bảng sinh-tự-động là `[rules.json](src/router/hooks/lib/rules.json)` ("rules-as-data").
+- **Stack:** tài liệu Markdown thuần cho agent; logic hook là **Node ESM plain (**`src/router/hooks/`**), không build step, không dependency**, yêu cầu **Node ≥ 22**. Nguồn chân lý của mọi bảng sinh-tự-động là `[rules.json](src/router/hooks/lib/rules.json)` ("rules-as-data").
 
 
 
@@ -21,9 +21,9 @@ Repo này **là bản thân bộ công cụ** (source of truth của skill), kh�
   - **Premise gate** — [minipower-router-deliberation](src/router/skills/minipower-router-deliberation/SKILL.md): verdict PROCEED / RESHAPE / STOP ("có đáng làm không").
   - **Execution gate** — [minipower-router-readiness](src/router/skills/minipower-router-readiness/SKILL.md): soát tiền đề trước khi thực thi. Bắt buộc **hỏi trọn gói một lượt** (liệt kê TẤT CẢ thiếu sót cùng lúc, không hỏi nhỏ giọt), ngưỡng "đủ chấp nhận được" do người quyết, cho **hoãn có ghi nợ** vào `memory/open-questions.md` hoặc `memory/doc-debt.md`.
   - **QC gate** — `minipower-*-review` **trong pack nghề** (QĐ-13): verdict PASS / BLOCK baseline do **người** ký, không phải máy khoá.
-  - **QĐ-3 / QĐ-4:** nguyên tắc **"cứng bằng máy, mềm bằng lời"**. <!--f:hard_conditions.total-->10<!--/f--> điều kiện cứng hiện hành — `profile-guard` · `prereq-gate` · `baseline-guard` (baseline + `_legacy`) · `token-guard` · `auto-routing` · `trace:check` (CI) · `link:check` (CI). Không còn `permissions.deny` tĩnh — cưỡng chế dồn vào `baseline-guard`.
+  - **QĐ-3 / QĐ-4:** nguyên tắc **"cứng bằng máy, mềm bằng lời"**. <!--f:hard_conditions.total-->10<!--/f--> điều kiện cứng hiện hành — `profile-guard` · `prereq-gate` · `baseline-guard` (baseline + `_legacy`) · `token-guard` · `auto-routing` · `doc:check` (CI) · `link:check` (CI). Không còn `permissions.deny` tĩnh — cưỡng chế dồn vào `baseline-guard`.
   - **Phép thử trước khi viết chữ "bắt buộc" vào markdown:** *cái gì FAIL được bằng máy khi người dùng làm sai?* Không trả lời được → đừng viết "bắt buộc", viết "khuyến nghị".
-  - Chữ ký (DEC) **không** còn là điều kiện máy kiểm — DEC là **bản ghi** + đầu vào `trace:check`.
+  - Chữ ký (DEC) **không** còn là điều kiện máy kiểm — DEC là **bản ghi** + đầu vào `doc:check`.
 - **Không có chế độ dự án.** Mức của gate máy là **số khai** ở `rules.json → gate_levels` (`prereq`, `legacy_read`), áp cho **mọi** dự án. Tài liệu **xây dần trong quá trình phát triển**, cuối cùng tổng hợp lại — không chọn trước «bộ tài liệu cần»; chỗ chưa điền ghi nợ `memory/doc-debt.md`. **Không cắt cấu trúc folder** (QĐ-2). Đây là nền tạm cho `prereq-gate` tới khi S4 (#10) có hợp đồng input/output theo lá.
 - **Mỗi module một nhịp riêng (QĐ-14).** Fan-out là **pipeline theo module**, không phải barrier: module xong trước đi tiếp trước, không chờ nhau. `prereq-gate` kiểm tiền đề **theo từng module** (QĐ-13) — `ORD` đủ không có nghĩa `INV` đủ. Con người mở đường từng nhánh; **không** có agent bàn giao cho agent.
   - **Handoff H1–H6** ([contracts/handoff.md](contracts/handoff.md)): mỗi boundary có **một producer owner** và **input tối thiểu** là hợp đồng — consumer bắt đầu khi đủ tối thiểu, không chờ "xong hết".
@@ -56,10 +56,10 @@ Repo này **là bản thân bộ công cụ** (source of truth của skill), kh�
 Toàn bộ Minipower (mọi pack skill + hook + catalog): từ **gốc repo** `npm test` (ủy quyền `src/router/hooks`). Cùng bộ lệnh trong `src/router/hooks/`:
 
 - Sinh lại bảng generated: `npm run gen`
-- Test: `npm test` (`node --test`, Node ≥ 18) — gồm catalog lá/agent, không chỉ hook
+- Test: `npm test` (`node --test`, Node ≥ 22) — gồm catalog lá/agent, không chỉ hook
 - Kiểm tra đồng bộ (CI gate): `npm run gen:check` — fail nếu bất kỳ bảng lệch `rules.json`
 - **Vòng lặp bắt buộc khi chạm** `rules.json` **/** `lib/*.js`**:** sửa → `npm run gen` → `npm test` → `npm run gen:check` (cả ba xanh) trước khi coi là xong. CI: [.github/workflows/minipower-hooks.yml](.github/workflows/minipower-hooks.yml).
-- Kiểm trace ID dự án đích (CI): `npm run trace:check` — FAIL khi ID trỏ sai/trùng, WARN khi FR thiếu AC. **Không** phạt vì tài liệu chưa viết.
+- Kiểm trace ID dự án đích (CI): `npm run doc:check` (doc-graph, Node ≥ 22) — FAIL khi ID trỏ sai/trùng, WARN khi FR thiếu AC. **Không** phạt vì tài liệu chưa viết.
 - Kiểm link markdown (CI): `npm run link:check` — FAIL khi có link gãy **mới** ngoài `hooks/link-check.baseline.txt`; sau khi cố ý đổi cấu trúc, soát diff rồi `npm run link:check -- --update-baseline`.
 - Kiểm bump version lá (CI, ADR-044 §8.1): `npm run version:check -- --base <ref>` — **WARN**, chưa chặn. Báo lá nào đổi thư mục mà `metadata.version` không đổi so với `<ref>` (mặc định `HEAD~1`).
 - Cài pipeline: `node cli/minipower.mjs install` (hỏi client/pack). Flag `--client` cho CI. Alias `npm run minipower`. `cli/{cursor,claude,opencode}/` vẫn là dữ liệu fragment.
