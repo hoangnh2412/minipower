@@ -15,7 +15,7 @@
 ## §1. Bối cảnh
 
 - **Tầng máy đã mạnh:** 37 file test trong `src/router/hooks/test/` (109 SKILL.md, đối chiếu `develop` 2026-11-09); CI chạy `gen:check` · `trace:check` · `link:check`; 7 điều kiện cứng có test canh.
-- **Tầng hành vi agent chưa đo gì:** giá trị lõi nằm ở 3 gate mềm — premise ([deliberation](../../src/router/skills/minipower-router-deliberation/SKILL.md)) · execution ([readiness](../../src/router/skills/minipower-router-readiness/SKILL.md)) · QC (`minipower-*-review` trong pack nghề) — và ở việc dispatcher chọn đúng skill. Không có cơ chế nào kiểm *agent thật có làm đúng như skill dạy không*.
+- **Tầng hành vi agent chưa đo gì:** giá trị lõi nằm ở 3 gate mềm — premise ([deliberation](../../src/skills/minipower-router-deliberation/SKILL.md)) · execution ([readiness](../../src/skills/minipower-router-readiness/SKILL.md)) · QC (`minipower-*-review` trong pack nghề) — và ở việc dispatcher chọn đúng skill. Không có cơ chế nào kiểm *agent thật có làm đúng như skill dạy không*.
 - **Sắp refactor lớn:** đổi tên, dời thư mục, sửa `description` hàng loạt. Không có baseline đo trước thì sau refactor không có gì để so.
 - **Bản 2026-08-29 đã lỗi thời:** trỏ `sdlc/`, `readiness-gate`, `doc-review` — nay là `src/router/`, `minipower-router-readiness`, `minipower-{pack}-review`. Plugin root = `src/router` (`plugin.json` `name: "minipower"`).
 - **Bài học định hình (ADR-001 §3.5):** superpowers chết vì eval script **re-implement** logic production rồi hai bản lệch nhau. Mọi scorer ở đây phải chạy artifact thật.
@@ -182,7 +182,7 @@ Việc của Đ0 ở A8 vì thế là **in thêm hai tỷ lệ**, không phải 
 
 Nửa đi dây đã đủ đáng có, vì nó bắt ngay bốn chỗ lệch mà không gì đỏ: `trace:check` được kê là điều kiện cứng chạy ở CI nhưng **không workflow nào gọi nó** · `decision-staleness` là hook thật mà **không được khai** · CI chạy `test` và `version:check` mà **cũng không được khai**. `AGENTS.md` là file agent đọc đầu tiên, và nó đang kê một danh sách bảy món lệch thực tế theo cả hai chiều.
 
-**Số liệu dùng chung — cơ chế mới 2026-11-23.** Chủ repo chốt: số nào suy ra được thì không ai viết tay. [`lib/facts.js`](../../src/router/hooks/lib/facts.js) quét cây repo; `lib/facts.json` là bản sinh cho script đọc; markdown nhận giá trị **tiêm vào** giữa cặp marker `<!--f:đường.dẫn-->giá trị<!--/f-->`, và `gen:check` đỏ nếu lệch. Đã gắn ở README hai pack (sửa 17→20, 9→10), footer `ADRs/README.md`, `AGENTS.md` (số điều kiện cứng), `evals/README.md`. Cơ chế tự chứng minh ngay trong lượt dựng nó: thêm A03 thì mọi chỗ ghi "10 check" tự thành 11 mà không ai chạm tay.
+**Số liệu dùng chung — cơ chế mới 2026-11-23.** Chủ repo chốt: số nào suy ra được thì không ai viết tay. [`lib/facts.js`](../../src/core/hooks/lib/facts.js) quét cây repo; `lib/facts.json` là bản sinh cho script đọc; markdown nhận giá trị **tiêm vào** giữa cặp marker `<!--f:đường.dẫn-->giá trị<!--/f-->`, và `gen:check` đỏ nếu lệch. Đã gắn ở README hai pack (sửa 17→20, 9→10), footer `ADRs/README.md`, `AGENTS.md` (số điều kiện cứng), `evals/README.md`. Cơ chế tự chứng minh ngay trong lượt dựng nó: thêm A03 thì mọi chỗ ghi "10 check" tự thành 11 mà không ai chạm tay.
 
 Ranh giới cố ý: `facts.json` chỉ giữ số **suy ra được**; số **khai** (danh sách điều kiện cứng, Node tối thiểu, trần ngân sách) thuộc `rules.json` — trộn vào một file sinh tự động thì `npm run gen` ghi đè mất phần người khai.
 

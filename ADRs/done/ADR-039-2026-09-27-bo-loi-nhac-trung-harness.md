@@ -6,7 +6,7 @@
 | **Trạng thái** | Done — T1–T4 xanh 2026-09-27 |
 | **Phạm vi** | Lời nhắc agent / rule Cursor-OpenCode đang lặp việc client harness hoặc `AGENTS.md` dự án đã mang. Xoá bản chữ thừa. Giữ hook máy kiểm được |
 | **Ngoài phạm vi** | Skill nghề (deliberation, readiness, SRS, SAD, .NET, kênh MCP, `*-review`) · hook `token-guard` / `profile-guard` / `auto-routing` / `prereq-gate` / `baseline-guard` · SOP Lark IM còn trong `lark-work-assistant` (trùng skill `minipower-chat-lark`, không phải harness — [ADR-036](../todo/ADR-036-2026-09-26-agent-skill-lark-tasks.md)) · persona `src/tasks/agents/minipower-tasks-lark.md` (trùng skill tasks) · mở lại skill `fan-out` |
-| **Nối tiếp** | [ADR-033](../doing/ADR-033-2026-09-25-dispatcher-role-channel-ssot-provider.md) C5 · [ADR-034](ADR-034-2026-09-26-minipower-marker-always-on-dispatch.md) QĐ-4 (route = LLM) · [ADR-037](ADR-037-2026-09-26-xoa-folder-sdlc-dot-e.md) Q4 (fan-out = harness, đã xoá skill) · [ADR-031](../doing/ADR-031-2026-09-01-cli-install-init-thay-llm-thi-hanh.md) (init = CLI) · mẫu [SAMPLE-agents.md](../../src/router/templates/SAMPLE-agents.md) |
+| **Nối tiếp** | [ADR-033](../doing/ADR-033-2026-09-25-dispatcher-role-channel-ssot-provider.md) C5 · [ADR-034](ADR-034-2026-09-26-minipower-marker-always-on-dispatch.md) QĐ-4 (route = LLM) · [ADR-037](ADR-037-2026-09-26-xoa-folder-sdlc-dot-e.md) Q4 (fan-out = harness, đã xoá skill) · [ADR-031](../doing/ADR-031-2026-09-01-cli-install-init-thay-llm-thi-hanh.md) (init = CLI) · mẫu [SAMPLE-agents.md](../../src/core/templates/SAMPLE-agents.md) |
 | **Mục đích** | Một lời nhắc một nhà. Không viết lại cơ chế hay đoạn chữ mà harness đã thực thi |
 | **Ảnh hưởng** | `src/router/agents/` (xoá các file §5a) · `cli/cursor/rules/minipower-token-guard.mdc` · `minipower-doc-editing.mdc` · `minipower-profile.mdc` · `cli/opencode/rules/minipower-profile.md` · `src/router/hooks/gen-agents-doc.js` · `src/router/hooks/lib/rules.json` (`context_chain`, `approval_gates`) · `src/router/hooks/lib/auto-routing.js` (path lá chết) · `src/router/templates/TPL-agent-profile.md` (import Claude) · `src/router/docs/token-guard.md` · href trong skill/role/pipeline/README cài · test gen / soft-layer / rules |
 
@@ -14,7 +14,7 @@
 
 ## §1. Bối cảnh
 
-Đọc repo 2026-09-27, sau khi `src/sdlc/` đã xoá (ADR-037) và `AGENTS.md` dự án được viết theo [SAMPLE-agents.md](../../src/router/templates/SAMPLE-agents.md).
+Đọc repo 2026-09-27, sau khi `src/sdlc/` đã xoá (ADR-037) và `AGENTS.md` dự án được viết theo [SAMPLE-agents.md](../../src/core/templates/SAMPLE-agents.md).
 
 Harness ở đây là client (Cursor / Claude / OpenCode): nó spawn subagent, review một chiều hoặc một module, dedup finding, đọc file, hỏi khi thiếu scope. ADR-033 C5 đã cấm làm lại fan-out / QC loop / retry. Skill `fan-out` không còn.
 

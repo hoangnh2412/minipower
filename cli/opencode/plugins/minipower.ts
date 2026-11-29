@@ -2,16 +2,16 @@
  * Minipower — OpenCode plugin (token guard + auto-routing + prereq gate + profile guard
  * + decision staleness).
  *
- * SSOT logic: src/router/hooks/lib/*.js (dùng chung với Cursor/Claude qua Node).
+ * SSOT logic: src/core/hooks/lib/*.js (dùng chung với Cursor/Claude qua Node).
  * OpenCode chạy Bun → import .js trực tiếp, không build. Chỉ phần glue OpenCode
  * (parts.ts) là .ts riêng nền tảng. Import tính từ file này trong cli/opencode/plugins/.
  */
 
-import { checkAutoRouting } from "../../../src/router/hooks/lib/auto-routing.js"
-import { checkTokenGuard } from "../../../src/router/hooks/lib/token-guard.js"
-import { checkPrereqGate } from "../../../src/router/hooks/lib/prereq-gate.js"
-import { checkProfileGuard } from "../../../src/router/hooks/lib/profile-guard.js"
-import { checkDecisionStaleness } from "../../../src/router/hooks/lib/decision-staleness.js"
+import { checkAutoRouting } from "../../../src/core/hooks/lib/auto-routing.js"
+import { checkTokenGuard } from "../../../src/core/hooks/lib/token-guard.js"
+import { checkPrereqGate } from "../../../src/core/hooks/lib/prereq-gate.js"
+import { checkProfileGuard } from "../../../src/core/hooks/lib/profile-guard.js"
+import { checkDecisionStaleness } from "../../../src/core/hooks/lib/decision-staleness.js"
 import {
   blockParts,
   filePaths,

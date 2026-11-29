@@ -18,10 +18,11 @@
  * lại đúng dấu vết này.
  *
  * Nhận tham chiếu, đọc từ dữ liệu:
- *   (a) **module** = thư mục dưới `src/` — dùng để nhận "hình dạng tên lá". Chỉ
- *       token `minipower-{module}-…` mới được soát, nên `minipower-hooks` (gói
- *       npm), `minipower-catalog` (tên file test), `minipower-maintainer` (vai
- *       trong PACK.md) tự nằm ngoài mà không phải kê tên tay.
+ *   (a) **loại việc** = đoạn thứ hai trong tên mọi lá dưới `src/skills/` (ADR-047)
+ *       — dùng để nhận "hình dạng tên lá". Chỉ token `minipower-{loại}-…` mới
+ *       được soát, nên `minipower-hooks` (gói npm), `minipower-catalog` (tên
+ *       file test), `minipower-agent-business-analyst` (agent theo vai) tự nằm ngoài mà
+ *       không phải kê tên tay.
  *   (b) **tên hợp lệ** = mọi `name:` khai trong BẤT KỲ `SKILL.md` nào, nên lá
  *       lồng trong `providers/` và `patterns/` cũng tính.
  *   (c) token kết thúc bằng `-` là **fragment văn xuôi** (`minipower-backend-*`
@@ -51,7 +52,7 @@ import { walk, readText, relTo, result, REPO_ROOT, isExempt } from "./lib.mjs"
 
 const MARKER = /nhắc có chủ đích\s*:/i
 
-/** `minipower-backend-review-dotnet`. Fragment kết thúc bằng `-` bị bỏ ở dưới. */
+/** `minipower-review-backend-developer-dotnet`. Fragment kết thúc bằng `-` bị bỏ ở dưới. */
 const TOKEN = /minipower-[a-z0-9][a-z0-9-]*/g
 
 /** Mục roadmap — quy ước "chưa có skill thật thì chưa tạo thư mục". */
@@ -75,16 +76,16 @@ const TABLE_SEPARATOR = /^\s*\|[\s:|-]+\|\s*$/
 
 const SKIP_TOP = ["ADRs/", "staging/"]
 
-/** Module = thư mục dưới `src/`. */
-export function moduleNames(root) {
+/** Loại việc = đoạn thứ hai của tên mọi lá `src/skills/minipower-<loại>-…`. */
+export function leafTypes(root) {
   try {
     return new Set(
-      readdirSync(join(root, "src"), { withFileTypes: true })
-        .filter((d) => d.isDirectory() && !d.name.startsWith("_"))
-        .map((d) => d.name),
+      readdirSync(join(root, "src", "skills"), { withFileTypes: true })
+        .filter((d) => d.isDirectory() && d.name.startsWith("minipower-"))
+        .map((d) => d.name.split("-")[1]),
     )
   } catch (e) {
-    process.stderr.write(`[evals] A04: không đọc được src/: ${e.message}\n`)
+    process.stderr.write(`[evals] A04: không đọc được src/skills/: ${e.message}\n`)
     return new Set()
   }
 }
@@ -150,9 +151,9 @@ export function references(src, isShaped) {
 }
 
 export function run(root = REPO_ROOT) {
-  const modules = moduleNames(root)
+  const types = leafTypes(root)
   const declared = declaredNames(root)
-  const isShaped = (t) => modules.has(t.split("-")[1])
+  const isShaped = (t) => types.has(t.split("-")[1])
   const findings = []
   let checked = 0
 

@@ -86,4 +86,4 @@ Không còn mục mở. Chi tiết thi hành viết thành kế hoạch riêng k
 - Test canh pack (`*-pack.test.js`), `link-check.baseline.txt`
 - `ADRs/README.md` — dòng index ADR-047
 
-Chi tiết từng file thuộc kế hoạch thi hành ([minipower-router-plan](../../src/router/skills/minipower-router-plan/SKILL.md)), lập sau khi §5 chốt.
+Chi tiết từng file thuộc kế hoạch thi hành ([minipower-router-plan](../../src/skills/minipower-router-plan/SKILL.md)), lập sau khi §5 chốt.

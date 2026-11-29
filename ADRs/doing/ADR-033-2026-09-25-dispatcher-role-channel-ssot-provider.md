@@ -8,7 +8,7 @@
 | **Ngoài phạm vi** | Thi hành di chuyển file (đợt sau, sau Confirm) · MCP Obsidian (treo) · Control Plane / agent runtime · đổi tên repo · [ADR-032](../done/ADR-032-2026-09-03-gop-module-vao-thu-muc-modules.md) (`src/`/`cli/`) — trực giao, không ghép vào đợt này |
 | **Nối tiếp** | **Giữ** [ADR-022](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) QĐ-1 (Role Intelligence, không runtime) · QĐ-4/QĐ-7 (hệ tên, 3 câu hỏi) · QĐ-9 (MCP bằng tên trừu tượng) · QĐ-12 (không Control Plane) · **Giữ** [ADR-014](../todo/ADR-014-2026-07-28-minipower-spine-tong-hop-wrap-not-build.md) wrap-not-build + L1/L2/L3 · **Giữ** [ADR-020](../cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) `project_mode` + cứng-bằng-máy · **Siết** ADR-022 QĐ-3/QĐ-5 (`sdlc` = router-gộp ôm hết phase) · **Mở lại** Lark như *provider tuỳ chọn* (không phải module nghề) — khác [ADR-017](../cancel/ADR-017-2026-08-20-minipower-toolchain-openproject-github-outline-slack.md) QĐ-3 (🟣, “Lark rời lộ trình”) · **Chọn nhánh** [ADR-009](../cancel/ADR-009-2026-07-25-minipower-orchestrator-analysis.md) đã 🟣: dispatcher, **không** supervisor tự bàn giao |
 | **Mục đích** | Chốt: Minipower gợi ý/mở pack (atomic), không điều phối runtime; đất sét nằm đúng một docs provider + một tasks provider; trace UC→FR→AC vẫn moat, query bằng SQLite |
-| **Ảnh hưởng** | [AGENTS.md](../../AGENTS.md) · [README.md](../README.md) · [`sdlc/`](../../src/router/) (kho chuyển) · pack nghề (`analyst/` `architecture/` `pm/` `support/` `backend/` …) tự chứa skill/rules/hooks/templates/review · kênh `tasks/` `docs/` `chat/` `vcs/` · [`contracts/`](../../contracts/) · `profile-guard` · không tầng `templates/` 19 DOC dùng chung |
+| **Ảnh hưởng** | [AGENTS.md](../../AGENTS.md) · [README.md](../README.md) · [`sdlc/`](../../src/core/docs/hubs/router.md) (kho chuyển) · pack nghề (`analyst/` `architecture/` `pm/` `support/` `backend/` …) tự chứa skill/rules/hooks/templates/review · kênh `tasks/` `docs/` `chat/` `vcs/` · [`contracts/`](../../contracts/) · `profile-guard` · không tầng `templates/` 19 DOC dùng chung |
 
 ---
 
@@ -704,7 +704,7 @@ Thi hành: **được** sửa hook/skeleton hiện có trong `sdlc/` (Đợt A�
 
 ## §7. Plan thực thi *(sau Confirm — làm từng đợt, không một commit)*
 
-Nguyên tắc đợt: **một đợt = một thay đổi Full** (đụng baseline/skill/hook). Folder pack **chỉ** khi có skill trong cùng đợt. CLI mkdir = [ADR-031](../doing/ADR-031-2026-09-01-cli-install-init-thay-llm-thi-hanh.md) (Confirm ADR-031 vẫn mở — Đợt A–C **không** chờ CLI: vá skeleton + hook trong `sdlc/`). Presales skill = [ADR-030](../doing/ADR-030-2026-08-29-mo-module-presales-skill-uoc-luong-ulnl.md) (Confirm còn mở — Đợt D `presales/` chờ Q1 ADR-030 hoặc thi hành song song khi chủ repo bật). `src/` = ADR-032, không nhét vào đây.
+Nguyên tắc đợt: **một đợt = một thay đổi Full** (đụng baseline/skill/hook). Folder pack **chỉ** khi có skill trong cùng đợt. CLI mkdir = [ADR-031](ADR-031-2026-09-01-cli-install-init-thay-llm-thi-hanh.md) (Confirm ADR-031 vẫn mở — Đợt A–C **không** chờ CLI: vá skeleton + hook trong `sdlc/`). Presales skill = [ADR-030](ADR-030-2026-08-29-mo-module-presales-skill-uoc-luong-ulnl.md) (Confirm còn mở — Đợt D `presales/` chờ Q1 ADR-030 hoặc thi hành song song khi chủ repo bật). `src/` = ADR-032, không nhét vào đây.
 
 | Đợt | Việc | Done khi | Phụ thuộc |
 |-----|------|----------|-----------|

@@ -54,7 +54,7 @@ Mỗi vị trí có file brainstorming riêng (yêu cầu & lịch sử trao đ�
 
 | Vị trí | Brainstorming | Skill |
 |--------|---------------|-------|
-| **C# / .NET** | [brainstoming-dotnet.md](./brainstoming-dotnet.md) | [interview-dotnet/](./interview-dotnet/) |
-| **React / Frontend** | [brainstoming-reactjs.md](./brainstoming-reactjs.md) | [interview-reactjs/](./interview-reactjs/) |
+| **C# / .NET** | [brainstoming-dotnet.md](brainstoming-dotnet.md) | [interview-dotnet/](interview-dotnet/) |
+| **React / Frontend** | [brainstoming-reactjs.md](brainstoming-reactjs.md) | [interview-reactjs/](interview-reactjs/) |
 
 Phần **A–B** và **yêu cầu ban đầu** ở trên áp dụng chung; chi tiết stack, chủ đề câu hỏi, trạng thái triển khai — xem file theo vị trí.

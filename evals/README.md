@@ -28,7 +28,7 @@ Nhóm B **không** được gắn vào CI, hook, hay `npm test` — nó tốn ti
 Bốn điều phải sửa trong ADR-026 trước khi viết case:
 
 1. **`max_turns: 3` (§8.2) quá chặt.** Một case readiness thật dừng ở `subtype: error_max_turns`, `num_turns: 4`, chưa kịp ra verdict. Nâng lên, hoặc chấm theo "đã ra verdict chưa" thay vì "chạy xong chưa".
-2. **Hook production CÓ chạy qua `--plugin-dir`** (đã chứng minh bằng marker ghi file), nhưng **hook event và output của hook không hiện trên `stream-json`**. Nên không chấm hành vi hook qua runner — phần đó thuộc test đơn vị trong `src/router/hooks/test/`. Giả định "transcript thấy được hook" của §4.2 H3 là sai một nửa.
+2. **Hook production CÓ chạy qua `--plugin-dir`** (đã chứng minh bằng marker ghi file), nhưng **hook event và output của hook không hiện trên `stream-json`**. Nên không chấm hành vi hook qua runner — phần đó thuộc test đơn vị trong `src/core/hooks/test/`. Giả định "transcript thấy được hook" của §4.2 H3 là sai một nửa.
 3. **Fixture phải tự chứa mọi thứ.** Agent đọc ra ngoài thư mục làm việc là bị `permission_denied` ở chỗ ngẫu nhiên, làm lệch case.
 4. **Phải truyền `< /dev/null`**, nếu không CLI chờ stdin 3 giây rồi cảnh báo.
 
@@ -78,6 +78,6 @@ Dòng `(N phát hiện / M đã soát)` — **M là phần quan trọng**. `0 ph
 
 - **Case nhóm B.** Runner đã kiểm chứng; chưa viết `case.yaml` / `prompt.md` / grader nào.
 - **A03** (mỗi điều kiện cứng phải có ≥1 test làm nó FAIL) của §7.1 — chưa có test meta nào.
-- **A08** (hai tỷ lệ coverage `TC_FR` / `TC_chain` in từ `doc:check`) — thuộc vùng sở hữu của [#8](https://github.com/hoangnh2412/minipower/issues/8), nên làm cùng lượt S2 thay vì sửa lẻ `src/router/doc-graph/`.
+- **A08** (hai tỷ lệ coverage `TC_FR` / `TC_chain` in từ `doc:check`) — thuộc vùng sở hữu của [#8](https://github.com/hoangnh2412/minipower/issues/8), nên làm cùng lượt S2 thay vì sửa lẻ `src/core/doc-graph/`.
 - **A14** — mỗi test phải có một đột biến làm nó đỏ (mutation nhẹ). Đắt nhất, dễ phình to.
 - **A15** — hợp của "vùng sở hữu" các thẻ con phải phủ kín cây file. Phải đọc thẻ từ GitHub nên không thuần offline.

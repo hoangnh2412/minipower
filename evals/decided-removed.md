@@ -29,3 +29,9 @@ A12 **không** soát `ADRs/`, `staging/` và chính sổ này: ADR là bản ghi
 - `legacy_read` — đã gỡ — ADR-047 QĐ-11 (2026-11-30): bỏ số khai mở đọc `_legacy`; `gate_levels` chỉ còn `prereq`.
 - `_legacy` — đã gỡ — ADR-047 QĐ-11 (2026-11-30): bỏ thư mục tài liệu hệ cũ trong `03-modules`; tài liệu hệ cũ ở `assets/archive/`.
 - `pre_tool` — đã gỡ — ADR-047 QĐ-11 (2026-11-30): bỏ slot hook chạy trước lần đọc/ghi file khỏi `install_hooks` và fragment cài đặt.
+- `PACK.md` — đã gỡ — ADR-047 QĐ-1/QĐ-5 (2026-11-30): bỏ manifest từng pack; đầu vào / đầu ra đọc từ `description` + README của lá, đơn vị cài là agent (đợt 4). `contracts/pack-manifest.md` giữ làm bản ghi, trạng thái 🟣 Bỏ.
+- `module-registry` — đã gỡ — ADR-047 QĐ-1/QĐ-5 (2026-11-30): bỏ registry module của CLI cùng `--with` / `--list-modules`; `install` cài mọi lá trừ tiền tố `rules.json → install_exclude_prefixes`.
+- `SKILL_PACKS` — đã gỡ — ADR-047 QĐ-1/QĐ-5 (2026-11-30): bỏ danh sách pack trong `skill-catalog.js` / `facts.js`; lá quét phẳng từ `src/skills/`.
+- `sdlcLinkName` — đã gỡ — ADR-047 QĐ-1/QĐ-5 (2026-11-30): bỏ khoá `cli/clients.json` link cả thư mục router vào `.cursor/skills/minipower-router`; hook Cursor chạy qua link `.minipower/core` → `src/core/`.
+- `src/router/` — đã gỡ — ADR-047 QĐ-1/QĐ-5 (2026-11-30): cây phẳng — lá ở `src/skills/`, hạ tầng (hook, doc-graph, template, skeleton) ở `src/core/`.
+- `pack nghề` — đang gỡ — ADR-047 QĐ-1 (2026-11-30): bỏ pack làm đơn vị tổ chức skill; còn ~110 dòng chữ "pack" chung chung trong lá / contracts / docs — dọn ở task 4.5 (viết lại AGENTS.md + router) rồi chuyển `đã gỡ`.

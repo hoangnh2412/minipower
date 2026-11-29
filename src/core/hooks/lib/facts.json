@@ -1,0 +1,74 @@
+{
+  "leaves": {
+    "by_type": {
+      "analyze": 3,
+      "architecture": 5,
+      "backend": 15,
+      "chat": 1,
+      "discovery": 1,
+      "doc": 2,
+      "docs": 1,
+      "frontend": 9,
+      "ops": 3,
+      "plan": 2,
+      "presales": 2,
+      "review": 6,
+      "router": 10,
+      "tasks": 3,
+      "test": 1,
+      "toolbox": 2,
+      "vcs": 1,
+      "work": 4
+    },
+    "total": 71
+  },
+  "description": {
+    "chars": 16290,
+    "longest": 363
+  },
+  "adr": {
+    "by_state": {
+      "pending": 0,
+      "todo": 8,
+      "doing": 12,
+      "done": 19,
+      "cancel": 8
+    },
+    "total": 47,
+    "next_code": "ADR-048"
+  },
+  "checks": {
+    "total": 12,
+    "ids": [
+      "A03",
+      "A04",
+      "A05",
+      "A06",
+      "A07",
+      "A09",
+      "A10",
+      "A11",
+      "A12",
+      "A13",
+      "A16",
+      "A17"
+    ]
+  },
+  "hard_conditions": {
+    "total": 9,
+    "ids": [
+      "profile-guard",
+      "prereq-gate",
+      "token-guard",
+      "auto-routing",
+      "decision-staleness",
+      "doc:check",
+      "link:check",
+      "test",
+      "version:check"
+    ]
+  },
+  "repo": {
+    "hook_tests": 28
+  }
+}

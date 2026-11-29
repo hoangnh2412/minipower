@@ -1,15 +1,15 @@
 # Shared conventions — quy ước dùng chung (QUY ƯỚC)
 
-**Trạng thái:** 🟡 Đang sống trong `src/router/` (memory · decision-log · versioning · ownership); phần mở rộng prefix DEC theo vai (`DEC-BE-`…) **chưa áp dụng** — bật cùng pack code cắm vào spine.
+**Trạng thái:** 🟡 Đang sống trong `src/core/` (memory · decision-log · versioning · ownership); phần mở rộng prefix DEC theo vai (`DEC-BE-`…) **chưa áp dụng** — bật cùng pack code cắm vào spine.
 
 Mọi pack — bất kể repo — "nói cùng ngôn ngữ". Đây là phần khiến agent ở pack A hiểu output của pack B mà không cần đọc lại từ đầu.
 
 | Primitive | Nguồn (đã có) | Chuẩn chung |
 |-----------|---------------|-------------|
 | `memory/memory.md` | `sdlc` | Đọc **đầu phiên** (cá nhân, gitignore); DEC/open-Q phẳng cạnh đó |
-| `decision-log.md` | [schema](../src/router/docs/decision-log.md) | Prefix ID mở rộng theo vai trò: `DEC-BE-`, `DEC-FE-`, `DEC-QA-`, `DEC-OPS-` (bên cạnh `DEC-DIS/REQ/ARC/PLN/DLV/CHG`) |
-| Versioning | [doc-versioning](../src/router/docs-skeleton/00-governance/doc-versioning.md) | `Version` chỉ sau sign-off; trước đó `—` + Draft — áp cho mọi artifact cần duyệt |
-| Ownership | [parallel-work.md](../src/router/docs/parallel-work.md) | Một module — một owner; một boundary — một producer |
+| `decision-log.md` | [schema](../src/core/docs/decision-log.md) | Prefix ID mở rộng theo vai trò: `DEC-BE-`, `DEC-FE-`, `DEC-QA-`, `DEC-OPS-` (bên cạnh `DEC-DIS/REQ/ARC/PLN/DLV/CHG`) |
+| Versioning | [doc-versioning](../src/core/docs-skeleton/00-governance/doc-versioning.md) | `Version` chỉ sau sign-off; trước đó `—` + Draft — áp cho mọi artifact cần duyệt |
+| Ownership | [parallel-work.md](../src/core/docs/parallel-work.md) | Một module — một owner; một boundary — một producer |
 | Anatomy skill | backend + sdlc | Mọi pack: `SKILL.md` (agent) + `README.md` (người) + `workflows/` + `templates/` |
 
 ## decision-log — schema chung
@@ -34,7 +34,7 @@ Quyết định kiến trúc nặng → nâng lên ADR (DOC-09). Decision-log l�
 | 2 | **Dữ liệu máy không commit** | `memory/memory.md`, `memory/profile.user.json`, `memory/trace.db`, SQLite trong `.minipower/` — chỉ local (đã gitignore trong skeleton) |
 | 3 | **Dữ liệu giả trong artifact** | Log mẫu, screenshot, JSON / dòng ERD minh hoạ: synthetic. Không dùng dữ liệu khách thật; tên người trong ví dụ là `{Author}` / `Nguyễn Văn A (mẫu)` trừ khi đã đồng ý công bố |
 | 4 | **Nguồn ngoài có kiểm soát** | Không copy danh bạ, chat, ticket từ MCP (L1) vào DOC khi người chưa chỉ đúng bản ghi và phạm vi |
-| 5 | **L3 có chủ đích** | Push git, Outline, Lark, OpenProject, GitLab: một bảng L2 + người OK ([cổng L1–L3](../src/tasks/rules/l1-l2-l3-tasks.md)). Không đẩy secret hay PII thật ra ngoài máy |
+| 5 | **L3 có chủ đích** | Push git, Outline, Lark, OpenProject, GitLab: một bảng L2 + người OK ([cổng L1–L3](../src/core/rules/l1-l2-l3-tasks.md)). Không đẩy secret hay PII thật ra ngoài máy |
 | 6 | **Phát hiện secret trong repo** | Báo **vị trí** (file, dòng) — không paste giá trị vào chat / log; gợi ý rotate nếu đã lộ. Thấy secret trong diff → dừng, báo người |
 
 Secret scan là việc CI của repo đích (gitleaks hoặc tương đương) — minipower không thêm hook; cả sáu luật là lời, người soát.
@@ -70,4 +70,4 @@ Secret scan là việc CI của repo đích (gitleaks hoặc tương đương) �
 
 ---
 
-*Liên quan:* [trace-spine.md](trace-spine.md) (ID) · [pack-manifest.md](pack-manifest.md) (khai `memory:` namespace)
+*Liên quan:* [trace-spine.md](trace-spine.md) (ID) · [pack-manifest.md](pack-manifest.md) (đã bỏ — ADR-047)

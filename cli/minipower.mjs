@@ -17,6 +17,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  readlinkSync,
   symlinkSync,
   unlinkSync,
   writeFileSync,
@@ -35,14 +36,10 @@ try {
   DatabaseSync = null
 }
 
-import { CLAUDE_PACK_PLACEHOLDER, claudeSettingsFragment, jsonFile } from "../src/router/hooks/lib/install-fragments.js"
-import {
-  defaultWithPacks,
-  loadModuleRegistry,
-} from "../src/router/hooks/lib/module-registry.js"
-import { resolveSurfaces, validateProfile, validateUserProfile } from "../src/router/hooks/lib/profile-guard.js"
-import { RULES } from "../src/router/hooks/lib/rules.js"
-import { listLeafSkills } from "../src/router/hooks/lib/skill-catalog.js"
+import { CLAUDE_PACK_PLACEHOLDER, claudeSettingsFragment, jsonFile } from "../src/core/hooks/lib/install-fragments.js"
+import { resolveSurfaces, validateProfile, validateUserProfile } from "../src/core/hooks/lib/profile-guard.js"
+import { INSTALL_EXCLUDE_PREFIXES, RULES } from "../src/core/hooks/lib/rules.js"
+import { listLeafSkills } from "../src/core/hooks/lib/skill-catalog.js"
 
 const CLIENT_ORDER = ["cursor", "claude", "opencode"]
 const FACES = ["docs", "tasks", "chat", "code"]
@@ -50,7 +47,8 @@ const NO_MCP = new Set(["local", "none"])
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, "..")
-const ROUTER = join(REPO, "src", "router")
+/** Runtime + skeleton + templates (ADR-047). */
+const CORE = join(REPO, "src", "core")
 const CLIENTS = JSON.parse(readFileSync(join(HERE, "clients.json"), "utf8"))
 
 function die(msg, code = 1) {
@@ -99,14 +97,14 @@ function copyTree(src, dest) {
 function applyLayout(target, surfaces) {
   const picked = new Set(surfaces)
   if (picked.has("docs")) {
-    copyTree(join(ROUTER, "project-skeleton"), target)
-    copyTree(join(ROUTER, "docs-skeleton"), join(target, "docs"))
+    copyTree(join(CORE, "project-skeleton"), target)
+    copyTree(join(CORE, "docs-skeleton"), join(target, "docs"))
   } else {
-    copyTree(join(ROUTER, "project-skeleton", "memory"), join(target, "memory"))
+    copyTree(join(CORE, "project-skeleton", "memory"), join(target, "memory"))
   }
   for (const spec of RULES.project_surfaces) {
     if (spec.id === "docs" || !picked.has(spec.id)) continue
-    const src = join(ROUTER, "surface-skeleton", spec.id)
+    const src = join(CORE, "surface-skeleton", spec.id)
     if (existsSync(src)) copyTree(src, join(target, spec.path))
   }
 }
@@ -157,15 +155,19 @@ function linkPath(src, dest) {
 
 function isOurs(cmd) {
   const s = String(cmd || "")
-  return (
-    s.includes("minipower-sdlc") ||
-    s.includes("minipower-router") ||
-    s.includes(`${join("sdlc", "hooks", "bin")}`) ||
-    s.includes(`${join("router", "hooks", "bin")}`) ||
-    // nhắc tên cũ có chủ đích: phát hiện shim bản cũ để hướng dẫn chạy lại `minipower install`
-    s.includes("minipower/sdlc/hooks") ||
-    s.includes("minipower/src/router/hooks")
-  )
+  // `core/hooks/bin` viết `/`: fragment luôn nối `/hooks/bin/` sau đường dẫn gốc → trên Windows lệnh
+  // Claude là `…\src\core/hooks/bin/…`, bản `join` (dấu `\`) không khớp và cài lại sẽ nhân đôi hook.
+  const current = [".minipower/core", "minipower/src/core/hooks", join("core", "hooks", "bin"), "core/hooks/bin"]
+  const legacy = [
+    "minipower-sdlc",
+    "minipower-router",
+    join("sdlc", "hooks", "bin"),
+    join("router", "hooks", "bin"),
+    // nhắc tên cũ có chủ đích: dọn hook của bản cài cũ khi cài lại
+    "minipower/sdlc/hooks",
+    "minipower/src/router/hooks", // nhắc tên cũ có chủ đích: dọn hook của bản cài cũ khi cài lại
+  ]
+  return [...current, ...legacy].some((p) => s.includes(p))
 }
 
 // Gỡ hook của minipower ở MỌI sự kiện đang có (kể cả sự kiện fragment mới không còn dùng),
@@ -203,24 +205,57 @@ function writeJson(path, obj) {
 }
 
 function resolveClaudeFrag() {
-  const packRoot = JSON.stringify(ROUTER).slice(1, -1)
-  const raw = jsonFile(claudeSettingsFragment()).split(CLAUDE_PACK_PLACEHOLDER).join(packRoot)
+  const coreRoot = JSON.stringify(CORE).slice(1, -1)
+  const raw = jsonFile(claudeSettingsFragment()).split(CLAUDE_PACK_PLACEHOLDER).join(coreRoot)
   return JSON.parse(raw)
 }
 
-function installSkills(target, skillsRel, withPacks, opts = {}) {
-  const skip = new Set(opts.skipSkillNames || [])
-  const destRoot = join(target, skillsRel)
-  const leaves = listLeafSkills().filter((s) => withPacks.includes(s.pack))
+/** Lá cài được: mọi lá trong `src/skills/` trừ tiền tố `rules.json → install_exclude_prefixes`. */
+function installableLeaves() {
+  return listLeafSkills().filter((s) => !INSTALL_EXCLUDE_PREFIXES.some((p) => s.name.startsWith(p)))
+}
+
+/** Đích thật của một link (symlink / junction), bỏ tiền tố `\\?\` của Windows; không phải link → null. */
+function linkTarget(p) {
+  const st = lstatSync(p, { throwIfNoEntry: false })
+  if (!st || !st.isSymbolicLink()) return null
+  return resolve(dirname(p), readlinkSync(p).replace(/^\\\\\?\\/, ""))
+}
+
+function insideRepo(p) {
+  const a = resolve(p)
+  const r = REPO
+  return process.platform === "win32" ? a.toLowerCase().startsWith(r.toLowerCase()) : a.startsWith(r)
+}
+
+/**
+ * Cài lại phải sạch: link `minipower-*` trỏ vào repo này mà không còn trong bộ cài (lá đã đổi tên / bỏ)
+ * thì gỡ. Thư mục thật (người dùng tự tạo hoặc bản copy) không đụng — chỉ cảnh báo để người tự quyết.
+ */
+function pruneStaleSkills(destRoot, keep) {
+  if (!existsSync(destRoot)) return []
   const notes = []
-  for (const s of leaves) {
-    if (skip.has(s.name)) {
-      notes.push(`${s.name}:skip(sdlc-pack-link)`)
-      continue
+  for (const name of readdirSync(destRoot)) {
+    if (!name.startsWith("minipower-") || keep.has(name)) continue
+    const p = join(destRoot, name)
+    const t = linkTarget(p)
+    if (t && insideRepo(t)) {
+      unlinkSync(p)
+      notes.push(`${name}:pruned`)
+    } else if (!t) {
+      process.stderr.write(`[minipower] ${p} không còn trong bộ cài nhưng không phải link của minipower — để nguyên, xoá tay nếu không dùng.\n`)
     }
-    const src = join(REPO, "src", s.pack, "skills", s.name)
+  }
+  return notes
+}
+
+function installSkills(target, skillsRel) {
+  const destRoot = join(target, skillsRel)
+  const leaves = installableLeaves()
+  const notes = pruneStaleSkills(destRoot, new Set(leaves.map((s) => s.name)))
+  for (const s of leaves) {
     const dest = join(destRoot, s.name)
-    notes.push(`${s.name}:${linkPath(src, dest)}`)
+    notes.push(`${s.name}:${linkPath(dirname(s.skillMd), dest)}`)
   }
   return notes
 }
@@ -263,7 +298,7 @@ function installCursorUserRules() {
   }
 }
 
-function installClient(id, target, withPacks, dry, opts = {}) {
+function installClient(id, target, dry, opts = {}) {
   const spec = CLIENTS[id]
   if (!spec) die(`Client không hỗ trợ: ${id}. Có: ${Object.keys(CLIENTS).join(", ")}`)
   if (dry) {
@@ -293,6 +328,9 @@ function installClient(id, target, withPacks, dry, opts = {}) {
     mkdirSync(dirname(hooksPath), { recursive: true })
     const cur = existsSync(hooksPath) ? JSON.parse(readFileSync(hooksPath, "utf8")) : {}
     writeJson(hooksPath, mergeCursor(cur, frag))
+    // lệnh hook Cursor chạy `node .minipower/core/hooks/bin/<shim>.js` từ gốc dự án
+    const coreLink = join(minipowerDir(target), "core")
+    process.stdout.write(`✓ cursor hooks; core ${coreLink} (${linkPath(CORE, coreLink)})\n`)
     const rulesDir = join(HERE, "cursor", "rules")
     if (existsSync(rulesDir)) {
       mkdirSync(join(target, spec.rulesRel), { recursive: true })
@@ -325,14 +363,7 @@ function installClient(id, target, withPacks, dry, opts = {}) {
     process.stdout.write(`✓ opencode config ${cfg}\n`)
   }
 
-  const skipSkillNames =
-    spec.kind === "cursor-hooks" && spec.sdlcLinkName ? [spec.sdlcLinkName] : []
-  const notes = installSkills(target, spec.skillsRel, withPacks, { skipSkillNames })
-  if (spec.kind === "cursor-hooks" && spec.sdlcLinkName) {
-    const sdlcLink = join(target, spec.skillsRel, spec.sdlcLinkName)
-    const how = linkPath(ROUTER, sdlcLink)
-    process.stdout.write(`✓ cursor hooks; router pack ${sdlcLink} (${how})\n`)
-  }
+  const notes = installSkills(target, spec.skillsRel)
   process.stdout.write(`✓ ${id} skills ${notes.length} (${notes.filter((n) => n.endsWith(":copy")).length} copy)\n`)
 }
 
@@ -344,9 +375,8 @@ function parseCsv(raw) {
 }
 
 async function cmdInstall(flags) {
-  if (flags["list-modules"]) {
-    process.stdout.write(jsonFile(loadModuleRegistry(REPO)))
-    return
+  if (flags.with || flags["list-modules"]) {
+    die("--with / --list-modules đã bỏ (ADR-047): install cài mọi lá trong src/skills/ trừ tiền tố rules.json → install_exclude_prefixes.")
   }
 
   if (flags["print-user-rules"]) {
@@ -366,19 +396,16 @@ async function cmdInstall(flags) {
       "prereq-gate.js",
       "decision-staleness.js",
     ]) {
-      if (!existsSync(join(ROUTER, "hooks", "bin", script))) die(`Thiếu shim ${script}`)
+      if (!existsSync(join(CORE, "hooks", "bin", script))) die(`Thiếu shim ${script}`)
       n++
     }
     process.stdout.write(`(--check) ${n} shim có mặt. Không ghi.\n`)
     return
   }
 
-  const registry = loadModuleRegistry(REPO)
-  const known = new Set(registry.map((p) => p.pack))
   const flagged = flags.client && flags.client !== true
   let target = resolve(flags.target && flags.target !== true ? flags.target : process.cwd())
   let clients = flagged ? parseCsv(flags.client) : []
-  let withPacks = flags.with && flags.with !== true ? parseCsv(flags.with) : defaultWithPacks(registry)
   let userRules = flags["no-user-rules"] !== true
 
   if (flags.print) {
@@ -388,24 +415,20 @@ async function cmdInstall(flags) {
   }
 
   if (!flagged) {
-    const asked = await promptInstall(registry)
+    const asked = await promptInstall()
     target = asked.target
     clients = asked.clients
-    withPacks = asked.withPacks
     userRules = asked.userRules
   }
 
   if (!clients.length) die("Thiếu client (cursor / claude / opencode).")
-  for (const p of withPacks) {
-    if (!known.has(p)) die(`Module không có trong registry: ${p}`)
-  }
 
   process.stdout.write(
-    `Repo: ${REPO}\nTarget: ${target}\nClient: ${clients.join(", ")}\nWith: ${withPacks.join(", ")}\n`,
+    `Repo: ${REPO}\nTarget: ${target}\nClient: ${clients.join(", ")}\nSkills: ${installableLeaves().length} lá (trừ ${INSTALL_EXCLUDE_PREFIXES.map((p) => `${p}*`).join(", ")})\n`,
   )
 
   for (const id of clients) {
-    installClient(id, target, withPacks, flags["dry-run"] === true, { userRules })
+    installClient(id, target, flags["dry-run"] === true, { userRules })
   }
   if (!flags["dry-run"]) recordInstalledClients(target, clients)
 }
@@ -494,7 +517,7 @@ function requiredAnswers() {
   ]
 }
 
-async function promptInstall(registry) {
+async function promptInstall() {
   const rl = readline.createInterface({ input: stdin, output: stdout, terminal: Boolean(stdin.isTTY) })
   const iter = rl[Symbol.asyncIterator]()
   try {
@@ -530,26 +553,6 @@ async function promptInstall(registry) {
       stdout.write("Không hợp lệ.\n")
     }
 
-    const defaults = defaultWithPacks(registry)
-    stdout.write("\nPack (Enter = mặc định; all = mọi pack; số hoặc tên)\n")
-    registry.forEach((p, i) => {
-      const d = p.install?.default ? "  ← mặc định" : ""
-      stdout.write(`  ${i + 1}) ${p.pack} (${p.kind})${d}\n`)
-    })
-    let withPacks = defaults
-    const packRaw = await nextLine(iter, "")
-    if (packRaw === "all") withPacks = registry.map((p) => p.pack)
-    else if (packRaw) {
-      const parts = packRaw.split(/[,\s]+/).filter(Boolean)
-      const ids = []
-      for (const p of parts) {
-        const n = Number(p)
-        if (Number.isInteger(n) && n >= 1 && n <= registry.length) ids.push(registry[n - 1].pack)
-        else ids.push(p)
-      }
-      withPacks = [...new Set(ids)]
-    }
-
     let userRules = true
     if (clients.includes("cursor")) {
       stdout.write(
@@ -559,11 +562,11 @@ async function promptInstall(registry) {
       userRules = ur !== "n" && ur !== "no"
     }
 
-    stdout.write(`\n${target}\nclient: ${clients.join(", ")}\npack: ${withPacks.join(", ")}\n`)
+    stdout.write(`\n${target}\nclient: ${clients.join(", ")}\n`)
     stdout.write("Cài? [Y/n]\n")
     const ok = (await nextLine(iter, "Y")).toLowerCase()
     if (ok === "n" || ok === "no") die("Huỷ install.")
-    return { target, clients, withPacks, userRules }
+    return { target, clients, userRules }
   } finally {
     rl.close()
   }
@@ -802,7 +805,7 @@ async function cmdInit(flags) {
   if (!existsSync(join(mp, "clients.json"))) writeFileSync(join(mp, "clients.json"), jsonFile({ clients: [] }))
 
   const debt = join(target, "memory", "doc-debt.md")
-  if (!existsSync(debt)) copyFileSync(join(ROUTER, "project-skeleton", "memory", "doc-debt.md"), debt)
+  if (!existsSync(debt)) copyFileSync(join(CORE, "project-skeleton", "memory", "doc-debt.md"), debt)
 
   writeFactoryLauncher(target)
   printAgentsHint(target, profile)
@@ -815,7 +818,7 @@ function printAgentsHint(target, profile) {
     process.stdout.write("AGENTS.md đã có — giữ nguyên.\n")
     return
   }
-  const sample = join(ROUTER, "templates", "SAMPLE-agents.md")
+  const sample = join(CORE, "templates", "SAMPLE-agents.md")
   const surfaces = profile.surfaces.join(", ")
   const backend = profile.surfaces.includes("backend") ? "Code backend nằm ở `backend/src/`.\n" : ""
   process.stdout.write(`AGENTS.md chưa có. Init không ghi file này.
@@ -899,13 +902,14 @@ function checkInit(target) {
 function usage() {
   process.stdout.write(`minipower — ${REPO}
 
-  install                 hỏi thư mục, client, pack (số + Enter)
-  install --client cursor[,claude] [--with pack,...] [--target DIR]
+  install                 hỏi thư mục, client (số + Enter)
+  install --client cursor[,claude] [--target DIR]
                           [--no-user-rules]   bỏ always-on ~/.cursor/rules/
+                          cài mọi lá src/skills/ trừ rules.json → install_exclude_prefixes
   init                    hỏi từng bước. AGENTS.md: in prompt, người tự tạo
   init --answers FILE.json   tuỳ chọn "surfaces": ["docs","backend"]
   init --check [--target DIR]
-  install --check | --list-modules | --dry-run | --print | --print-user-rules
+  install --check | --dry-run | --print | --print-user-rules
 
 Từ repo factory (lần đầu):
   node cli/minipower.mjs install

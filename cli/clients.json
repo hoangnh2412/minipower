@@ -10,8 +10,7 @@
     "kind": "cursor-hooks",
     "hooksRel": ".cursor/hooks.json",
     "skillsRel": ".cursor/skills",
-    "rulesRel": ".cursor/rules",
-    "sdlcLinkName": "minipower-router"
+    "rulesRel": ".cursor/rules"
   },
   "opencode": {
     "id": "opencode",

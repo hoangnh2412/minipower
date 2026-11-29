@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | **Ngày** | 2026-08-20 |
-| **Trạng thái** | 🟣 **CANCEL** (2026-08-20, cùng ngày viết) — thay bởi [ADR-019](../cancel/ADR-019-2026-08-20-minipower-harness-khong-gate.md): công cụ đổi **Github → Gitlab**, và định vị đổi từ *pipeline có cổng* sang *harness không gate*. **Kế thừa:** ánh xạ vai→công cụ (§1), phân loại L1/L2/L3, ranh giới §4. |
+| **Trạng thái** | 🟣 **CANCEL** (2026-08-20, cùng ngày viết) — thay bởi [ADR-019](ADR-019-2026-08-20-minipower-harness-khong-gate.md): công cụ đổi **Github → Gitlab**, và định vị đổi từ *pipeline có cổng* sang *harness không gate*. **Kế thừa:** ánh xạ vai→công cụ (§1), phân loại L1/L2/L3, ranh giới §4. |
 | **Phạm vi** | Định vị toàn `minipower/` — mở rộng phục vụ **7 vai** (PM · BA · SA · DEV · DevOps · QC · Operation) và chốt **bộ 4 công cụ** làm mặt tích hợp duy nhất. Chạm §0 (ranh giới side-effect) |
-| **Nối tiếp** | [ADR-014](../todo/ADR-014-2026-07-28-minipower-spine-tong-hop-wrap-not-build.md) §5.2 (wrap-not-build) · **thay** [ADR-009](../cancel/ADR-009-2026-07-25-minipower-orchestrator-analysis.md) (cancel) · **thay** [ADR-015](../cancel/ADR-015-2026-07-29-minipower-phe-duyet-jira-lark-publish-outline.md) (cancel → [ADR-018](../cancel/ADR-018-2026-08-20-minipower-phe-duyet-openproject-publish-outline.md)) |
+| **Nối tiếp** | [ADR-014](../todo/ADR-014-2026-07-28-minipower-spine-tong-hop-wrap-not-build.md) §5.2 (wrap-not-build) · **thay** [ADR-009](ADR-009-2026-07-25-minipower-orchestrator-analysis.md) (cancel) · **thay** [ADR-015](ADR-015-2026-07-29-minipower-phe-duyet-jira-lark-publish-outline.md) (cancel → [ADR-018](ADR-018-2026-08-20-minipower-phe-duyet-openproject-publish-outline.md)) |
 | **Mục đích** | Chốt: Minipower phục vụ **mọi vai trong SDLC**, và **mọi tương tác ra hệ ngoài đi qua đúng 4 công cụ** — thay cho cụm Jira/Lark/Calendar/Zoom bàn rải rác ở các ADR trước |
-| **Ảnh hưởng** | [AGENTS.md](../../AGENTS.md) §0 (bổ sung mặt tích hợp) · [ADR-003](../cancel/ADR-003-2026-07-20-minipower-gated-fanout-execution.md) GĐ-C/D/E (đổi đích tích hợp) · [minipower/agents/lark-work-assistant.md](../../src/router/agents/lark-work-assistant.md) (thành legacy — xem §3.3) · [minipower/SKILL.md](../../src/router/skills/minipower-router/SKILL.md) bảng trigger · `rules.json` (khai vai + công cụ, khi có ADR con) |
+| **Ảnh hưởng** | [AGENTS.md](../../AGENTS.md) §0 (bổ sung mặt tích hợp) · [ADR-003](ADR-003-2026-07-20-minipower-gated-fanout-execution.md) GĐ-C/D/E (đổi đích tích hợp) · `minipower/agents/lark-work-assistant.md` (đã xoá — ADR-047) (thành legacy — xem §3.3) · [minipower/SKILL.md](../../src/skills/minipower-router/SKILL.md) bảng trigger · `rules.json` (khai vai + công cụ, khi có ADR con) |
 
 ---
 
@@ -61,22 +61,22 @@ Mức L1/L2/L3 kế thừa từ ADR-009 §4 (phần còn giá trị của ADR đ
 
 | ADR | Vì sao huỷ | Cái gì được kế thừa |
 |---|---|---|
-| [ADR-009 Orchestrator analysis](../cancel/ADR-009-2026-07-25-minipower-orchestrator-analysis.md) | Câu hỏi chặn của nó đã được QĐ-1/2/5 trả lời: **Q2** = có, wrap MCP 4 công cụ · **Q3** = cả 7 vai · **Q6** (riêng tư transcript) = không còn vì bỏ Calendar/Zoom | Phân loại **L1/L2/L3** (§4) và ranh giới "không agent-tự-bàn-giao" (§8) → ADR này §1/§4 |
-| [ADR-015 Phê duyệt Jira/Lark + Outline](../cancel/ADR-015-2026-07-29-minipower-phe-duyet-jira-lark-publish-outline.md) | Toàn bộ neo vào Jira/Lark; **Q1 "Jira hay Lark"** mất nghĩa theo QĐ-3 | Mô hình **3 mặt phẳng** (authoring/approval/publish) → viết lại thành [ADR-018](../cancel/ADR-018-2026-08-20-minipower-phe-duyet-openproject-publish-outline.md) |
+| [ADR-009 Orchestrator analysis](ADR-009-2026-07-25-minipower-orchestrator-analysis.md) | Câu hỏi chặn của nó đã được QĐ-1/2/5 trả lời: **Q2** = có, wrap MCP 4 công cụ · **Q3** = cả 7 vai · **Q6** (riêng tư transcript) = không còn vì bỏ Calendar/Zoom | Phân loại **L1/L2/L3** (§4) và ranh giới "không agent-tự-bàn-giao" (§8) → ADR này §1/§4 |
+| [ADR-015 Phê duyệt Jira/Lark + Outline](ADR-015-2026-07-29-minipower-phe-duyet-jira-lark-publish-outline.md) | Toàn bộ neo vào Jira/Lark; **Q1 "Jira hay Lark"** mất nghĩa theo QĐ-3 | Mô hình **3 mặt phẳng** (authoring/approval/publish) → viết lại thành [ADR-018](ADR-018-2026-08-20-minipower-phe-duyet-openproject-publish-outline.md) |
 
 ### 3.2. Bị sửa phạm vi (vẫn sống)
 
 | ADR | Thay đổi |
 |---|---|
-| [ADR-003 Gated Fan-out](../cancel/ADR-003-2026-07-20-minipower-gated-fanout-execution.md) | **GĐ-C:** phần HTML wireframe **bỏ** (QĐ-4) — DOC-19 chỉ còn đặc tả màn hình/luồng, đã có · **GĐ-D:** data model task đổi từ Lark sang **OpenProject work package**; blocker "chờ SOP Lark" → **chờ SOP OpenProject** · **GĐ-E:** "Lark MCP adapter" → **OpenProject + Github MCP**; "code+UT → update task" đi qua Github PR + OpenProject |
+| [ADR-003 Gated Fan-out](ADR-003-2026-07-20-minipower-gated-fanout-execution.md) | **GĐ-C:** phần HTML wireframe **bỏ** (QĐ-4) — DOC-19 chỉ còn đặc tả màn hình/luồng, đã có · **GĐ-D:** data model task đổi từ Lark sang **OpenProject work package**; blocker "chờ SOP Lark" → **chờ SOP OpenProject** · **GĐ-E:** "Lark MCP adapter" → **OpenProject + Github MCP**; "code+UT → update task" đi qua Github PR + OpenProject |
 | [ADR-014 Spine wrap-not-build](../todo/ADR-014-2026-07-28-minipower-spine-tong-hop-wrap-not-build.md) | §5.2 thu danh sách công cụ còn **4** (bỏ Jira/Lark). Bảng borrow §4 **không đổi** |
-| [ADR-013 Senior/Junior](../cancel/ADR-013-2026-07-26-minipower-senior-junior-execution.md) | Không đổi bản chất; đích cập nhật task đổi sang **OpenProject**, code qua **Github**. Vẫn phụ thuộc ADR-014 |
+| [ADR-013 Senior/Junior](ADR-013-2026-07-26-minipower-senior-junior-execution.md) | Không đổi bản chất; đích cập nhật task đổi sang **OpenProject**, code qua **Github**. Vẫn phụ thuộc ADR-014 |
 | [ADR-008 Proposal Suite](../todo/ADR-008-2026-07-25-minipower-proposal-suite.md) | Không ảnh hưởng — làm được ngay, độc lập toolchain |
 | [ADR-016 Discovery ingest](../todo/ADR-016-2026-08-02-minipower-discovery-tom-tat-tai-lieu-lon.md) | Không ảnh hưởng — thuần nội bộ |
 
 ### 3.3. Artifact thành legacy
 
-[minipower/agents/lark-work-assistant.md](../../src/router/agents/lark-work-assistant.md) (257 dòng, wrap `user-lark-mcp`, đang wire ở bảng trigger router) **mất căn cứ** theo QĐ-3. Chưa xoá — cần người quyết (§6 Q4). Trong lúc chờ, file vẫn chạy được và **không** vi phạm §0 (nó đã theo luật đọc-tự-do/ghi-qua-cổng).
+`minipower/agents/lark-work-assistant.md` (đã xoá — ADR-047) (257 dòng, wrap `user-lark-mcp`, đang wire ở bảng trigger router) **mất căn cứ** theo QĐ-3. Chưa xoá — cần người quyết (§6 Q4). Trong lúc chờ, file vẫn chạy được và **không** vi phạm §0 (nó đã theo luật đọc-tự-do/ghi-qua-cổng).
 
 ---
 
@@ -110,7 +110,7 @@ Mức L1/L2/L3 kế thừa từ ADR-009 §4 (phần còn giá trị của ADR đ
 | **Q1** | Thứ tự mở 7 vai — đồng loạt hay theo wedge? | **Theo wedge** (R1): BA/SA → PM → DEV → QC → DevOps → Operation |
 | **Q2** | OpenProject: dùng **work package hierarchy** sẵn có hay định nghĩa Epic/Story/Task riêng? | Dùng hierarchy sẵn có, map `{MOD}-FR` vào custom field — không phát minh schema |
 | **Q3** | Github: minipower **cùng repo** với code sản phẩm hay repo docs tách riêng? | Tách repo docs, nối bằng pin + back-reference ([COORDINATION.md](../../contracts/README.md) §4) |
-| **Q4** | [lark-work-assistant.md](../../src/router/agents/lark-work-assistant.md): xoá, hay giữ như adapter ngoài lộ trình? | **Gỡ khỏi bảng trigger router**, giữ file làm tham chiếu cho tới khi có bản OpenProject/Slack tương đương |
+| **Q4** | `lark-work-assistant.md` (đã xoá — ADR-047): xoá, hay giữ như adapter ngoài lộ trình? | **Gỡ khỏi bảng trigger router**, giữ file làm tham chiếu cho tới khi có bản OpenProject/Slack tương đương |
 | **Q5** | Slack: chỉ **thông báo một chiều**, hay nhận cả lệnh từ Slack? | Một chiều trước (thông báo + nhắc); nhận lệnh = bề mặt mới, để sau |
 | **Q6** | MCP nào cho từng công cụ — server chính thức hay cộng đồng? Chiến lược suy giảm khi MCP chết? | Ưu tiên server chính thức; thiếu tool → báo thẳng + workaround thủ công, **không** giả lập đã ghi |
 
@@ -120,9 +120,9 @@ Mức L1/L2/L3 kế thừa từ ADR-009 §4 (phần còn giá trị của ADR đ
 
 | ADR con | Nội dung |
 |---|---|
-| [ADR-018](../cancel/ADR-018-2026-08-20-minipower-phe-duyet-openproject-publish-outline.md) | **Đã viết** — phê duyệt trên OpenProject + publish Outline (thay ADR-015) |
+| [ADR-018](ADR-018-2026-08-20-minipower-phe-duyet-openproject-publish-outline.md) | **Đã viết** — phê duyệt trên OpenProject + publish Outline (thay ADR-015) |
 | `…-role-pack-topology` | Khai 7 vai + skill/công cụ của từng vai trong `rules.json`; golden test. Gộp luôn phần topology của ADR-013/ADR-014 B1 (tránh sửa schema ba lần) |
-| `…-github-dev-loop` | Code + unit test → PR Github → cập nhật OpenProject; nối [ADR-013](../cancel/ADR-013-2026-07-26-minipower-senior-junior-execution.md) |
+| `…-github-dev-loop` | Code + unit test → PR Github → cập nhật OpenProject; nối [ADR-013](ADR-013-2026-07-26-minipower-senior-junior-execution.md) |
 | `…-slack-notify` | Báo cáo/nhắc việc một chiều qua Slack |
 | `jarvis-frontend` (pack jarvis) | Skill sinh UI/wireframe — **ngoài repo minipower**, điều kiện của QĐ-4 |
 
@@ -131,7 +131,7 @@ Mức L1/L2/L3 kế thừa từ ADR-009 §4 (phần còn giá trị của ADR đ
 ## §8. Tham chiếu
 
 - [ADR-014](../todo/ADR-014-2026-07-28-minipower-spine-tong-hop-wrap-not-build.md) — wrap-not-build, bảng borrow, điều kiện siết 5.2
-- [ADR-003](../cancel/ADR-003-2026-07-20-minipower-gated-fanout-execution.md) — gated fan-out, lộ trình A→E bị sửa đích ở §3.2
-- [ADR-009](../cancel/ADR-009-2026-07-25-minipower-orchestrator-analysis.md) (cancel) — nguồn của phân loại L1/L2/L3
+- [ADR-003](ADR-003-2026-07-20-minipower-gated-fanout-execution.md) — gated fan-out, lộ trình A→E bị sửa đích ở §3.2
+- [ADR-009](ADR-009-2026-07-25-minipower-orchestrator-analysis.md) (cancel) — nguồn của phân loại L1/L2/L3
 - [COORDINATION.md](../../contracts/README.md) — handoff H1–H6, cross-repo bridge
-- [minipower/docs/parallel-work.md](../../src/router/docs/parallel-work.md) — một-owner-một-module khi fan-out
+- [minipower/docs/parallel-work.md](../../src/core/docs/parallel-work.md) — một-owner-một-module khi fan-out

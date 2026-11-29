@@ -25,7 +25,7 @@
 | 9 | [Caching là gì? Khi nào cache? Trade-off?](#câu-9-caching-là-gì-khi-nào-cache-trade-off) | 8 | 18 | 30 |
 | | **Tổng điểm tối đa** | **72** | **162** | **270** |
 | | **Tổng ngưỡng đạt (gợi ý)** | **45** | **126** | **216** |
-| | *Điểm tối đa trên [form](./14-form-phong-van.md)* | *72* | | |
+| | *Điểm tối đa trên [form](14-form-phong-van.md)* | *72* | | |
 
 ---
 

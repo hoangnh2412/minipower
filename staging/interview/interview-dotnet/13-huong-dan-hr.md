@@ -16,26 +16,26 @@
 |------|----------|
 | Xác định **level mục tiêu** | VD: tuyển Mid 2 → phỏng vấn band Mid, có thể kéo sang Senior 1 nếu mạnh |
 | Chọn **interviewer** | Dev C#/.NET ≥ level ứng viên + 1 bậc |
-| Gửi tài liệu interviewer | Folder [interview/](./) — đọc [01-tong-quan.md](./01-tong-quan.md) + bộ câu hỏi theo level |
+| Gửi tài liệu interviewer | Folder [interview/](./) — đọc [01-tong-quan.md](01-tong-quan.md) + bộ câu hỏi theo level |
 | Thời lượng gợi ý | Junior: 60–90 ph · Mid: 90–120 ph · Senior: 120–150 ph |
-| Chuẩn bị form | [14-form-phong-van.md](./14-form-phong-van.md) — in hoặc copy bảng điểm |
+| Chuẩn bị form | [14-form-phong-van.md](14-form-phong-van.md) — in hoặc copy bảng điểm |
 
 ## 3. Cấu trúc buổi phỏng vấn (gợi ý)
 
 | Phần | Thời gian | Tài liệu | Ghi chú |
 |------|-----------|----------|---------|
 | Giới thiệu & kinh nghiệm | 10 ph | — | HR hoặc tech lead |
-| **Cơ bản** | 25–40% thời gian | [03-cau-hoi-co-ban.md](./03-cau-hoi-co-ban.md) | Junior: bắt buộc; Senior: spot-check |
-| **Nâng cao** | 0–30% | [04-cau-hoi-nang-cao.md](./04-cau-hoi-nang-cao.md) | Bỏ qua nếu tuyển Junior thuần |
-| Research / Phân tích / Teamwork / Quy trình | 20–30% | [05](./05-cau-hoi-research.md)–[08](./08-cau-hoi-quy-trinh.md) | Chọn 2–4 câu phù hợp level |
-| Kiến trúc / Bảo mật | 10–25% | [09](./09-cau-hoi-kien-truc.md), [10](./10-cau-hoi-bao-mat.md) | Mid+ |
-| **Live code** (email) | 25–40 ph | [11-live-code-email.md](./11-live-code-email.md) | Mid+ khuyến nghị |
-| **Review code** | 20–35 ph | [12-review-code.md](./12-review-code.md) | Mid+ khuyến nghị |
+| **Cơ bản** | 25–40% thời gian | [03-cau-hoi-co-ban.md](03-cau-hoi-co-ban.md) | Junior: bắt buộc; Senior: spot-check |
+| **Nâng cao** | 0–30% | [04-cau-hoi-nang-cao.md](04-cau-hoi-nang-cao.md) | Bỏ qua nếu tuyển Junior thuần |
+| Research / Phân tích / Teamwork / Quy trình | 20–30% | [05](05-cau-hoi-research.md)–[08](08-cau-hoi-quy-trinh.md) | Chọn 2–4 câu phù hợp level |
+| Kiến trúc / Bảo mật | 10–25% | [09](09-cau-hoi-kien-truc.md), [10](10-cau-hoi-bao-mat.md) | Mid+ |
+| **Live code** (email) | 25–40 ph | [11-live-code-email.md](11-live-code-email.md) | Mid+ khuyến nghị |
+| **Review code** | 20–35 ph | [12-review-code.md](12-review-code.md) | Mid+ khuyến nghị |
 | Q&A ứng viên | 10 ph | — | |
 
 ### Trọng số theo band (để HR nhắc interviewer)
 
-Xem bảng đầy đủ tại [01-tong-quan.md](./01-tong-quan.md#trọng-số-nhóm-câu-hỏi-theo-level).
+Xem bảng đầy đủ tại [01-tong-quan.md](01-tong-quan.md#trọng-số-nhóm-câu-hỏi-theo-level).
 
 - **Junior:** ~55% cơ bản, không bắt nâng cao/kiến trúc sâu
 - **Mid:** cân bằng cơ bản + nâng cao + research
@@ -45,7 +45,7 @@ Xem bảng đầy đủ tại [01-tong-quan.md](./01-tong-quan.md#trọng-số-n
 
 1. Mỗi câu hỏi có **tiêu chí +1 điểm** (Junior / Mid / Senior)
 2. **Pass từng câu:** thường Junior ≥ 5/8, tổng Mid+Senior theo rubric trong file
-3. **Điểm tổng 285** → map sang 9 level (bảng pass/fail trong [02-tieu-chi-danh-gia.md](./02-tieu-chi-danh-gia.md), form trong [14-form-phong-van.md](./14-form-phong-van.md))
+3. **Điểm tổng 285** → map sang 9 level (bảng pass/fail trong [02-tieu-chi-danh-gia.md](02-tieu-chi-danh-gia.md), form trong [14-form-phong-van.md](14-form-phong-van.md))
 4. **Fail band** nếu thiếu ngưỡng tối thiểu (vd. Junior mà cơ bản < 70% nhóm)
 
 HR **không** cần tự chấm kỹ thuật — chỉ thu form từ interviewer và đối chiếu level đề xuất.
@@ -77,10 +77,10 @@ HR **không** cần tự chấm kỹ thuật — chỉ thu form từ interviewer
 
 | File | Khi nào dùng |
 |------|----------------|
-| [01-tong-quan.md](./01-tong-quan.md) | Hiểu level & trọng số |
-| [02-tieu-chi-danh-gia.md](./02-tieu-chi-danh-gia.md) | Pass/fail & rubric |
-| [14-form-phong-van.md](./14-form-phong-van.md) | Form chấm điểm |
-| [03–10](./03-cau-hoi-co-ban.md) | Câu hỏi lý thuyết |
-| [11](./11-live-code-email.md) | Bài thiết kế email |
-| [12](./12-review-code.md) | Bài review code |
+| [01-tong-quan.md](01-tong-quan.md) | Hiểu level & trọng số |
+| [02-tieu-chi-danh-gia.md](02-tieu-chi-danh-gia.md) | Pass/fail & rubric |
+| [14-form-phong-van.md](14-form-phong-van.md) | Form chấm điểm |
+| [03–10](03-cau-hoi-co-ban.md) | Câu hỏi lý thuyết |
+| [11](11-live-code-email.md) | Bài thiết kế email |
+| [12](12-review-code.md) | Bài review code |
 | [brainstoming.md](../brainstoming.md) | Lịch sử trao đổi yêu cầu (không dùng khi phỏng vấn) |

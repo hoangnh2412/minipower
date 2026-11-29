@@ -25,7 +25,7 @@
 | 18 | [Xử lý upload file: validation, streaming, bảo mật](#câu-18-xử-lý-upload-file-validation-streaming-bảo-mật) | 10 | 22 |
 | | **Tổng điểm tối đa** | **90** | **198** |
 | | **Tổng ngưỡng đạt (gợi ý)** | **81** | **162** |
-| | *Điểm tối đa trên [form](./14-form-phong-van.md)* | *72* | |
+| | *Điểm tối đa trên [form](14-form-phong-van.md)* | *72* | |
 
 ---
 

@@ -1,0 +1,7 @@
+{
+  "name": "minipower",
+  "description": "Minipower — skill lá (skills/) + hook (core/hooks/). Plugin root = src/ (ADR-047). Con người gatekeeper.",
+  "version": "0.1.0",
+  "agents": [],
+  "hooks": "./core/hooks/hooks.json"
+}

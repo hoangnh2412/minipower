@@ -40,7 +40,7 @@ function fixture(files) {
   return root
 }
 
-const HOOKS = "src/router/hooks"
+const HOOKS = "src/core/hooks"
 const RULES = `${HOOKS}/lib/rules.json`
 const BIN = `${HOOKS}/bin`
 
@@ -195,7 +195,7 @@ test("A12 — sổ trống thì soát 0 từ khoá, không coi là sạch", () =
 
 // ── A16 ──────────────────────────────────────────────────────────────────────
 
-const HOOKS_JSON = "src/router/hooks/hooks.json"
+const HOOKS_JSON = "src/core/hooks/hooks.json"
 
 function hooksJson(commands) {
   return JSON.stringify({
@@ -206,12 +206,12 @@ function hooksJson(commands) {
 test("A16 dương — ba kiểu hỏng: thiếu file, cú pháp sai, thoát mã lạ", () => {
   const root = fixture({
     [HOOKS_JSON]: hooksJson([
-      'node "${CLAUDE_PLUGIN_ROOT}/hooks/bin/missing.js"',
-      'node "${CLAUDE_PLUGIN_ROOT}/hooks/bin/broken.js"',
-      'node "${CLAUDE_PLUGIN_ROOT}/hooks/bin/crashes.js"',
+      'node "${CLAUDE_PLUGIN_ROOT}/core/hooks/bin/missing.js"',
+      'node "${CLAUDE_PLUGIN_ROOT}/core/hooks/bin/broken.js"',
+      'node "${CLAUDE_PLUGIN_ROOT}/core/hooks/bin/crashes.js"',
     ]),
-    "src/router/hooks/bin/broken.js": "const = \n",
-    "src/router/hooks/bin/crashes.js": "process.exit(7)\n",
+    "src/core/hooks/bin/broken.js": "const = \n",
+    "src/core/hooks/bin/crashes.js": "process.exit(7)\n",
   })
   const r = a16(root)
   assert.equal(r.findings.length, 3)
@@ -224,11 +224,11 @@ test("A16 dương — ba kiểu hỏng: thiếu file, cú pháp sai, thoát mã 
 test("A16 âm — shim lành: thoát 0 hoặc 2, in JSON đọc được", () => {
   const root = fixture({
     [HOOKS_JSON]: hooksJson([
-      'node "${CLAUDE_PLUGIN_ROOT}/hooks/bin/allow.js"',
-      'node "${CLAUDE_PLUGIN_ROOT}/hooks/bin/block.js"',
+      'node "${CLAUDE_PLUGIN_ROOT}/core/hooks/bin/allow.js"',
+      'node "${CLAUDE_PLUGIN_ROOT}/core/hooks/bin/block.js"',
     ]),
-    "src/router/hooks/bin/allow.js": 'console.log(JSON.stringify({ continue: true }))\n',
-    "src/router/hooks/bin/block.js":
+    "src/core/hooks/bin/allow.js": 'console.log(JSON.stringify({ continue: true }))\n',
+    "src/core/hooks/bin/block.js":
       'console.log(JSON.stringify({ continue: false, user_message: "chặn" }))\nprocess.exit(2)\n',
   })
   const r = a16(root)
@@ -283,7 +283,7 @@ test("A05 âm — eval:run tồn tại nhưng NGOÀI closure CI thì không báo
 
 test("A06 dương — lá 151 dòng vượt ngưỡng 150", () => {
   const root = fixture({
-    "src/x/skills/mp-a/SKILL.md": `---\nname: mp-a\n---\n${"dòng\n".repeat(148)}`,
+    "src/skills/mp-a/SKILL.md": `---\nname: mp-a\n---\n${"dòng\n".repeat(148)}`,
   })
   const r = a06(root)
   assert.equal(r.findings.length, 1)
@@ -293,8 +293,8 @@ test("A06 dương — lá 151 dòng vượt ngưỡng 150", () => {
 
 test("A06 âm — đúng 150 dòng thì im, và marker `dài có chủ đích` miễn cho lá dài", () => {
   const root = fixture({
-    "src/x/skills/mp-b/SKILL.md": "dòng\n".repeat(150),
-    "src/x/skills/mp-c/SKILL.md": `---\ndài có chủ đích: bảng tra điều khoản không chẻ được\n---\n${"dòng\n".repeat(200)}`,
+    "src/skills/mp-b/SKILL.md": "dòng\n".repeat(150),
+    "src/skills/mp-c/SKILL.md": `---\ndài có chủ đích: bảng tra điều khoản không chẻ được\n---\n${"dòng\n".repeat(200)}`,
   })
   const r = a06(root)
   assert.deepEqual(r.findings, [])
@@ -307,7 +307,7 @@ test("A06 âm — đúng 150 dòng thì im, và marker `dài có chủ đích` m
 test("A07 dương — câu quy tắc nói bắt buộc mà không nêu cổng nào", () => {
   const root = fixture({
     [RULES]: JSON.stringify({ install_hooks: [{ shim: "prereq-gate", slot: "prompt" }] }),
-    "src/x/skills/mp-a/SKILL.md": "---\nname: mp-a\n---\n\n- Bước 2 là **bắt buộc** trước khi sinh code.\n",
+    "src/skills/mp-a/SKILL.md": "---\nname: mp-a\n---\n\n- Bước 2 là **bắt buộc** trước khi sinh code.\n",
   })
   const r = a07(root)
   assert.equal(r.findings.length, 1)
@@ -318,7 +318,7 @@ test("A07 dương — câu quy tắc nói bắt buộc mà không nêu cổng n�
 test("A07 âm — bốn phép loại (heading · phủ định · frontmatter · trích) và dòng có cổng thật", () => {
   const root = fixture({
     [RULES]: JSON.stringify({ install_hooks: [{ shim: "prereq-gate", slot: "prompt" }] }),
-    "src/x/skills/mp-b/SKILL.md": [
+    "src/skills/mp-b/SKILL.md": [
       "---",
       "name: mp-b",
       "description: Lá mẫu — trường bắt buộc theo DOC-12.",
@@ -342,8 +342,8 @@ test("A07 âm — bốn phép loại (heading · phủ định · frontmatter ·
 
 test("A04 dương — mục `Sẽ có` được miễn, nhưng miễn HẾT ở heading kế: tên sau đó vẫn bị bắt", () => {
   const root = fixture({
-    "src/ops/skills/mp-x/SKILL.md": "---\nname: minipower-ops-deploy\n---\n",
-    "src/ops/README.md": [
+    "src/skills/minipower-ops-deploy/SKILL.md": "---\nname: minipower-ops-deploy\n---\n",
+    "src/core/docs/hubs/ops.md": [
       "## Sẽ có — viết dần, không tạo folder rỗng",
       "",
       "| Skill dự kiến | Việc |",
@@ -364,8 +364,8 @@ test("A04 dương — mục `Sẽ có` được miễn, nhưng miễn HẾT ở 
 
 test("A04 âm — tám ngữ cảnh hợp lệ: lá đã khai · marker · fragment · không phải module · `không phải` · tự khai chưa có · mục Sẽ có · bảng ❌", () => {
   const root = fixture({
-    "src/ops/skills/mp-x/SKILL.md": "---\nname: minipower-ops-deploy\n---\n",
-    "src/ops/README.md": [
+    "src/skills/minipower-ops-deploy/SKILL.md": "---\nname: minipower-ops-deploy\n---\n",
+    "src/core/docs/hubs/ops.md": [
       "- Lá `minipower-ops-deploy` đã có.",
       "- `minipower-ops-grafana` — nhắc có chủ đích: ví dụ phản diện trong tài liệu.",
       "- Tiền tố `minipower-ops-*` cho mọi lá ops.",
@@ -468,8 +468,8 @@ test("A17 dương — vượt trần mỗi lá, thiếu mệnh đề kích hoạ
   const long = `Lá dài. ${"x".repeat(60)}`
   const root = fixture({
     [RULES]: BUDGET(40, 50),
-    "src/p/skills/a/SKILL.md": leafMd(`${long} Dùng khi cần.`),
-    "src/p/skills/b/SKILL.md": leafMd("Ngắn nhưng không nói khi nào."),
+    "src/skills/a/SKILL.md": leafMd(`${long} Dùng khi cần.`),
+    "src/skills/b/SKILL.md": leafMd("Ngắn nhưng không nói khi nào."),
   })
   const r = a17(root)
   const msgs = r.findings.map((f) => f.message).join(" | ")
@@ -486,8 +486,8 @@ test("A17 âm — trong trần, có mệnh đề kích hoạt, phủ định kh�
   // trần tổng đặt ĐÚNG bằng tổng thật: dưới trần quá 5% là bánh răng bắn (xem test dưới)
   const root = fixture({
     [RULES]: BUDGET(200, dA.length + dB.length),
-    "src/p/skills/a/SKILL.md": leafMd(dA),
-    "src/p/skills/b/SKILL.md": leafMd(dB),
+    "src/skills/a/SKILL.md": leafMd(dA),
+    "src/skills/b/SKILL.md": leafMd(dB),
   })
   const r = a17(root)
   assert.deepEqual(r.findings, [])
@@ -497,7 +497,7 @@ test("A17 âm — trong trần, có mệnh đề kích hoạt, phủ định kh�
 test("A17 — bánh răng: tổng tụt sâu dưới trần thì nhắc hạ trần", () => {
   const root = fixture({
     [RULES]: BUDGET(200, 5000),
-    "src/p/skills/a/SKILL.md": leafMd("Ngắn gọn. Dùng khi cần."),
+    "src/skills/a/SKILL.md": leafMd("Ngắn gọn. Dùng khi cần."),
   })
   const r = a17(root)
   assert.equal(r.findings.length, 1)
@@ -508,8 +508,8 @@ test("A17 — bánh răng: tổng tụt sâu dưới trần thì nhắc hạ tr�
 test("A12 âm — CHANGELOG.md là bản ghi lịch sử, nhắc tên đã gỡ ở đó là đúng", () => {
   const root = fixture({
     "evals/decided-removed.md": "- `oldthing` — đã gỡ — ADR-999\n",
-    "src/p/skills/a/CHANGELOG.md": "## 1.0.1\n\n- Dọn tham chiếu `oldthing` đã chết.\n",
-    "src/p/skills/a/SKILL.md": "Vẫn dùng `oldthing` ở đây.\n",
+    "src/skills/a/CHANGELOG.md": "## 1.0.1\n\n- Dọn tham chiếu `oldthing` đã chết.\n",
+    "src/skills/a/SKILL.md": "Vẫn dùng `oldthing` ở đây.\n",
   })
   const r = a12(root)
   assert.equal(r.findings.length, 1, "chỉ SKILL.md bị bắt, CHANGELOG thì không")

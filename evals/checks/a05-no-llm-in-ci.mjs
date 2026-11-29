@@ -9,7 +9,7 @@
  * Phạm vi, đọc từ DỮ LIỆU chứ không từ danh sách chép tay:
  *   (a) workflow CI dưới `.github/workflows/`;
  *   (b) mọi `*.test.js|mjs|ts` trong cây;
- *   (c) mọi `.js|.mjs` dưới `src/router/hooks/bin/` và `lib/` — code hook;
+ *   (c) mọi `.js|.mjs` dưới `src/core/hooks/bin/` và `lib/` — code hook;
  *   (d) mọi script npm trong **closure của `test` và `check*`**: đọc `scripts`
  *       của mọi `package.json`, lấy gốc là `test` cùng mọi tên khớp `^check`,
  *       cộng cặp `pre*`/`post*` mà npm tự chạy quanh chúng, rồi lần theo
@@ -46,8 +46,8 @@ const LLM = [
 const CI_ROOT = /^check/
 
 const HOOK_DIRS = [
-  ["src", "router", "hooks", "bin"],
-  ["src", "router", "hooks", "lib"],
+  ["src", "core", "hooks", "bin"],
+  ["src", "core", "hooks", "lib"],
 ]
 
 function llmHit(text) {

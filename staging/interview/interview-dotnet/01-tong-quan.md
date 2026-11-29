@@ -1,7 +1,7 @@
 # Tổng quan — Skill phỏng vấn C# Developer
 
 > Khái niệm level, mục tiêu năng lực, trọng số, cấu trúc bộ tài liệu và luồng sử dụng dự kiến.  
-> Lịch sử trao đổi yêu cầu: [../brainstoming.md](../brainstoming.md) · Danh sách file: [README.md](./README.md)
+> Lịch sử trao đổi yêu cầu: [../brainstoming.md](../brainstoming.md) · Danh sách file: [README.md](README.md)
 
 ---
 
@@ -71,7 +71,7 @@ Mỗi file chỉ giữ **band rubric áp dụng** cho level phỏng vấn (khôn
 - **Kỹ thuật (8/10/12):** pass gợi ý **5/8 · 14/18 · 24/30** (tích lũy) hoặc **9/10 · 18/22** (Mid/Senior) hoặc **9/12** (Senior only).
 - **Soft-skill (6/8/10):** pass gợi ý **4/6 · 9/14 · 16/24** hoặc **7/8 · 16/18** hoặc **7/10**.
 
-Chi tiết pass/fail tổng và meta đánh giá: [02-tieu-chi-danh-gia.md](./02-tieu-chi-danh-gia.md) · Form chấm: [14-form-phong-van.md](./14-form-phong-van.md).
+Chi tiết pass/fail tổng và meta đánh giá: [02-tieu-chi-danh-gia.md](02-tieu-chi-danh-gia.md) · Form chấm: [14-form-phong-van.md](14-form-phong-van.md).
 
 ---
 
@@ -149,20 +149,20 @@ Chi tiết pass/fail tổng và meta đánh giá: [02-tieu-chi-danh-gia.md](./02
 
 | # | File | Câu / nội dung |
 |---|------|----------------|
-| 01 | [01-tong-quan.md](./01-tong-quan.md) | Tài liệu này |
-| 02 | [02-tieu-chi-danh-gia.md](./02-tieu-chi-danh-gia.md) | Pass/fail, format chấm, meta, red flags |
-| 03 | [03-cau-hoi-co-ban.md](./03-cau-hoi-co-ban.md) | **Câu 1–9** — Junior/Mid/Senior |
-| 04 | [04-cau-hoi-nang-cao.md](./04-cau-hoi-nang-cao.md) | **Câu 10–18** — Mid/Senior |
-| 05 | [05-cau-hoi-research.md](./05-cau-hoi-research.md) | **Câu 19–20** — Mid/Senior |
-| 06 | [06-cau-hoi-phan-tich.md](./06-cau-hoi-phan-tich.md) | **Câu 21–22** — Senior only |
-| 07 | [07-cau-hoi-teamwork.md](./07-cau-hoi-teamwork.md) | **Câu 23–25** — Mid/Senior |
-| 08 | [08-cau-hoi-quy-trinh.md](./08-cau-hoi-quy-trinh.md) | **Câu 26–27** — Mid/Senior |
-| 09 | [09-cau-hoi-kien-truc.md](./09-cau-hoi-kien-truc.md) | **Câu 28–30** — Mid/Senior |
-| 10 | [10-cau-hoi-bao-mat.md](./10-cau-hoi-bao-mat.md) | **Câu 31–33** — Mid/Senior |
-| 11 | [11-live-code-email.md](./11-live-code-email.md) | Live email — Mid/Senior |
-| 12 | [12-review-code.md](./12-review-code.md) | Review code — Senior only |
-| 13 | [13-huong-dan-hr.md](./13-huong-dan-hr.md) | Hướng dẫn HR |
-| 14 | [14-form-phong-van.md](./14-form-phong-van.md) | Form chấm điểm (285 điểm) |
+| 01 | [01-tong-quan.md](01-tong-quan.md) | Tài liệu này |
+| 02 | [02-tieu-chi-danh-gia.md](02-tieu-chi-danh-gia.md) | Pass/fail, format chấm, meta, red flags |
+| 03 | [03-cau-hoi-co-ban.md](03-cau-hoi-co-ban.md) | **Câu 1–9** — Junior/Mid/Senior |
+| 04 | [04-cau-hoi-nang-cao.md](04-cau-hoi-nang-cao.md) | **Câu 10–18** — Mid/Senior |
+| 05 | [05-cau-hoi-research.md](05-cau-hoi-research.md) | **Câu 19–20** — Mid/Senior |
+| 06 | [06-cau-hoi-phan-tich.md](06-cau-hoi-phan-tich.md) | **Câu 21–22** — Senior only |
+| 07 | [07-cau-hoi-teamwork.md](07-cau-hoi-teamwork.md) | **Câu 23–25** — Mid/Senior |
+| 08 | [08-cau-hoi-quy-trinh.md](08-cau-hoi-quy-trinh.md) | **Câu 26–27** — Mid/Senior |
+| 09 | [09-cau-hoi-kien-truc.md](09-cau-hoi-kien-truc.md) | **Câu 28–30** — Mid/Senior |
+| 10 | [10-cau-hoi-bao-mat.md](10-cau-hoi-bao-mat.md) | **Câu 31–33** — Mid/Senior |
+| 11 | [11-live-code-email.md](11-live-code-email.md) | Live email — Mid/Senior |
+| 12 | [12-review-code.md](12-review-code.md) | Review code — Senior only |
+| 13 | [13-huong-dan-hr.md](13-huong-dan-hr.md) | Hướng dẫn HR |
+| 14 | [14-form-phong-van.md](14-form-phong-van.md) | Form chấm điểm (285 điểm) |
 
 Mỗi file câu hỏi **03–10** có **Mục lục** ở đầu file (link nhảy tới từng câu).
 

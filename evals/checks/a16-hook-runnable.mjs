@@ -15,7 +15,7 @@
  * tương lai — thêm, bớt, đổi tên hook đều được canh mà không phải sửa check.
  *
  * Lưu ý phạm vi: A16 kiểm hook CHẠY ĐƯỢC, không kiểm hook QUYẾT ĐÚNG. Phần
- * quyết định thuộc test đơn vị trong `src/router/hooks/test/`.
+ * quyết định thuộc test đơn vị trong `src/core/hooks/test/`.
  */
 
 import { execFileSync } from "node:child_process"
@@ -23,8 +23,9 @@ import { existsSync } from "node:fs"
 import { join } from "node:path"
 import { readText, relTo, result, REPO_ROOT } from "./lib.mjs"
 
-const HOOKS_JSON_REL = ["src", "router", "hooks", "hooks.json"]
-const PLUGIN_ROOT_REL = ["src", "router"]
+const HOOKS_JSON_REL = ["src", "core", "hooks", "hooks.json"]
+/** Gốc plugin Claude Code = `src/` (ADR-047) — lệnh hook là `${CLAUDE_PLUGIN_ROOT}/core/hooks/bin/…`. */
+const PLUGIN_ROOT_REL = ["src"]
 const PLACEHOLDER = /\$\{CLAUDE_PLUGIN_ROOT\}/g
 
 /** Rút đường dẫn script khỏi một chuỗi `command`. */

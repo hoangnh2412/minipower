@@ -6,7 +6,7 @@
 >
 > **Format mỗi câu:** Mục tiêu đánh giá → Đáp án kỳ vọng → Tiêu chí Mid/Senior (+1 điểm) → Red flags → Pass criteria → Follow-up.
 >
-> **Tham chiếu:** [brainstoming-reactjs.md](../brainstoming-reactjs.md) · [14-form-phong-van.md](./14-form-phong-van.md)
+> **Tham chiếu:** [brainstoming-reactjs.md](../brainstoming-reactjs.md) · [14-form-phong-van.md](14-form-phong-van.md)
 
 ---
 
@@ -20,7 +20,7 @@
 | 20 | [Làm sao biết một giải pháp trên Internet có đáng tin (npm, Stack Overflow, blog)?](#câu-20-làm-sao-biết-một-giải-pháp-trên-internet-có-đáng-tin-npm-stack-overflow-blog) | 8 | 18 |
 | | **Tổng điểm tối đa** | **16** | **36** |
 | | **Tổng ngưỡng đạt (gợi ý)** | **14** | **32** |
-| | *Điểm tối đa trên [form](./14-form-phong-van.md)* | *16* | |
+| | *Điểm tối đa trên [form](14-form-phong-van.md)* | *16* | |
 
 ---
 

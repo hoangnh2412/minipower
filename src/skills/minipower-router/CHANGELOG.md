@@ -1,0 +1,31 @@
+# Changelog — minipower-router
+
+## 1.3.0 · 2026-11-30
+
+- Bảng gợi ý theo loại việc (ADR-047 QĐ-1, đợt 2): cột phải đổi từ thư mục pack cũ sang tiền tố lá (`minipower-analyze-*`, `minipower-plan-*`, `minipower-doc-*`, `minipower-test-*`…); thêm dòng review → `minipower-review-*` của vai chủ artifact (QĐ-6). Dấu hiệu PHỨC (a) đếm theo loại việc.
+- Phân tầng: dòng review là `minipower-review-*` theo vai.
+- Mục Cursor — hooks: hook gọi `node .minipower/core/hooks/bin/*.js`, `.minipower/core` là link tới `src/core/`; bỏ hướng dẫn symlink cả thư mục router cũ vào `.cursor/skills/minipower-router`.
+
+## 1.2.1 · 2026-11-30
+
+- Dời sang `src/skills/` (ADR-047 đợt 2 — cây phẳng); sửa link tương đối theo đường dẫn mới, nội dung không đổi.
+
+## 1.2.0 · 2026-11-30
+
+- Gỡ baseline theo ADR-047 QĐ-11: phân tầng bỏ điều kiện «đụng baseline → Full» và ràng buộc cứng `baseline-guard`.
+
+## 1.1.1 · 2026-11-24
+
+- Bảng gợi ý pack: «maintain legacy» thành «tiếp quản hệ cũ».
+
+## 1.1.0 · 2026-11-24
+
+- Gỡ mục «Chế độ dự án» (bảng sinh từ `project_modes` + bảng chế độ × tầng) — không còn chế độ dự án; mức gate là số khai `rules.json → gate_levels`. Keyword route `project_mode` bỏ khỏi dòng init.
+
+## 1.0.1 · 2026-11-07
+
+- Thêm dòng gợi ý pack cho `minipower-router-retro` (ADR-044).
+
+## 1.0.0 · 2026-11-07
+
+- Phiên bản ban đầu, đóng dấu theo ADR-044 bước 2 (lá đã có mặt trong repo trước thời điểm này).

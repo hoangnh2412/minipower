@@ -18,7 +18,7 @@
 | 20 | [Làm sao biết một giải pháp trên Internet có đáng tin?](#câu-20-làm-sao-biết-một-giải-pháp-trên-internet-có-đáng-tin) | 8 | 18 |
 | | **Tổng điểm tối đa** | **16** | **36** |
 | | **Tổng ngưỡng đạt (gợi ý)** | **14** | **32** |
-| | *Điểm tối đa trên [form](./14-form-phong-van.md)* | *16* | |
+| | *Điểm tối đa trên [form](14-form-phong-van.md)* | *16* | |
 
 ---
 

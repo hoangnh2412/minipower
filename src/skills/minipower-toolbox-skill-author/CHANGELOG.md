@@ -1,0 +1,29 @@
+# Changelog — minipower-toolbox-skill-author
+
+## 1.2.0 · 2026-11-30
+
+- Hướng dẫn tạo lá theo cây phẳng (ADR-047 QĐ-1, đợt 2): lá mới ở `src/skills/minipower-{loại-việc}-{capability}/`, câu 2 của bảng lọc ra **loại việc mới** thay cho module mới; bỏ `PACK.md`, hub `{module}/README.md` và test canh pack — máy kiểm bằng `minipower-catalog.test.js` + `leaf-types.test.js` (hub `src/core/docs/hubs/` + README gốc).
+- Vai không khai trong skill nữa — vai là agent `minipower-agent-{vai}` (QĐ-2, đợt 4); lá review theo vai `minipower-review-{vai}` (QĐ-6). Thêm luật tên theo sản phẩm đầu ra.
+- Cây file tối thiểu là ba file (thêm `CHANGELOG.md`); template `SKILL.md.tpl` có sẵn `metadata.version`, placeholder `{module}` → `{loại-việc}`. Lệnh kiểm `cd src/core/hooks`.
+- `description`: «chọn module theo ADR-022» → «chọn loại việc», «test canh» → «README gốc», «mở module mới» → «mở loại việc mới».
+
+## 1.1.3 · 2026-11-30
+
+- Tham chiếu tới các lá vừa đổi tên / gộp / tách (ADR-047 QĐ-1, đợt 2) đổi sang tên mới; nội dung không đổi.
+- Ví dụ lá "đầy đủ" và ví dụ tên provider con đổi sang lá nhận `minipower-backend-observability-dotnet` sau khi lá health check gộp vào đó (ADR-047 QĐ-10, đợt 2).
+
+## 1.1.2 · 2026-11-30
+
+- Dời sang `src/skills/` (ADR-047 đợt 2 — cây phẳng); sửa link tương đối theo đường dẫn mới, nội dung không đổi.
+
+## 1.1.1 · 2026-11-23
+
+- Dọn tham chiếu `sdlc/` đã chết (ADR-037): đổi sang `src/router/`, đổi tiêu đề `## sdlc khác gì` → `## Skill router khác gì` cùng anchor trỏ tới nó.
+
+## 1.1.0 · 2026-11-07
+
+- Thêm workflow `upgrade-from-lesson` (hai chế độ: đánh giá / thi hành) + `templates/CHANGELOG.md.tpl` (ADR-044 §8.2).
+
+## 1.0.0 · 2026-11-07
+
+- Phiên bản ban đầu, đóng dấu theo ADR-044 bước 2 (lá đã có mặt trong repo trước thời điểm này).

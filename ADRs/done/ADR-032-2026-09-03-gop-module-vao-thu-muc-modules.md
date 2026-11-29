@@ -6,7 +6,7 @@
 | **Trạng thái** | Confirm + thi hành + T1–T5 🟢 2026-09-26. Pack → `src/`, installer → `cli/`, hooks giữ `src/router/hooks/` |
 | **Phạm vi** | Vị trí thư mục ở **gốc repo**: gom 5 module cài được vào `src/`, tách code cài đặt ra `cli/`. Đụng: đường dẫn thư mục · 298 link markdown · hằng `MODULES` + path join trong test · `settings.fragment.json` · CI path filter · `README.md` + `AGENTS.md` |
 | **Ngoài phạm vi** | **Không** đổi tên module · **không** đổi tên skill đăng ký (QĐ-4) · không đổi nội dung skill/hook/template một chữ · không mở module mới ([ADR-030](../doing/ADR-030-2026-08-29-mo-module-presales-skill-uoc-luong-ulnl.md)) · không quyết vị trí `evals/` (đã chốt [ADR-026](../doing/ADR-026-2026-08-27-phuong-phap-danh-gia-chat-luong-minipower.md) Q5) · không viết CLI (việc của [ADR-031](../doing/ADR-031-2026-09-01-cli-install-init-thay-llm-thi-hanh.md) — ADR này chỉ **chừa chỗ** cho nó) |
-| **Nối tiếp** | [ADR-022](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) QĐ-2/QĐ-4 (hệ tên hai tầng — **không** đụng) · [ADR-031](../doing/ADR-031-2026-09-01-cli-install-init-thay-llm-thi-hanh.md) (CLI — `cli/` là nhà của nó) · [ADR-011](../done/ADR-011-2026-07-26-minipower-claude-code-plugin.md) (`--plugin-dir …/sdlc` đã smoke PASS — đường dẫn đổi, **cơ chế không được đổi**) · [ADR-026](../doing/ADR-026-2026-08-27-phuong-phap-danh-gia-chat-luong-minipower.md) Q5 · [ADR-030](../doing/ADR-030-2026-08-29-mo-module-presales-skill-uoc-luong-ulnl.md) |
+| **Nối tiếp** | [ADR-022](ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) QĐ-2/QĐ-4 (hệ tên hai tầng — **không** đụng) · [ADR-031](../doing/ADR-031-2026-09-01-cli-install-init-thay-llm-thi-hanh.md) (CLI — `cli/` là nhà của nó) · [ADR-011](ADR-011-2026-07-26-minipower-claude-code-plugin.md) (`--plugin-dir …/sdlc` đã smoke PASS — đường dẫn đổi, **cơ chế không được đổi**) · [ADR-026](../doing/ADR-026-2026-08-27-phuong-phap-danh-gia-chat-luong-minipower.md) Q5 · [ADR-030](../doing/ADR-030-2026-08-29-mo-module-presales-skill-uoc-luong-ulnl.md) |
 | **Mục đích** | Ghi lại **hình dạng gốc repo**: nhìn vào cây thư mục phải biết ngay thứ nào cài được, thứ nào là code cài đặt, thứ nào chỉ đọc, thứ nào là kho nội bộ |
 | **Ảnh hưởng** | `src/{sdlc,backend,ops,toolbox,presales}/` (đích di trú) · `cli/{claude,cursor,opencode}/` + `cli/minipower.mjs` (nhà của [ADR-031](../doing/ADR-031-2026-09-01-cli-install-init-thay-llm-thi-hanh.md)) · [`README.md`](../README.md) + [`AGENTS.md`](../../AGENTS.md) · `src/router/hooks/test/pack-manifest.test.js` (hằng `MODULES`) + 5 test pack · [`settings.fragment.json`](../../cli/claude/settings.fragment.json) · [`minipower-hooks.yml`](../../.github/workflows/minipower-hooks.yml) · `link-check.baseline.txt` |
 
@@ -42,10 +42,10 @@ Số liệu đọc trực tiếp **2026-09-03**:
 
 | # | Ràng buộc |
 |---|---|
-| C1 | **Hệ tên hai tầng không mở lại** ([ADR-022](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) QĐ-2/QĐ-4): tên skill `minipower-{module}-{capability}` **độc lập với đường dẫn** — đổi thư mục **không** kéo theo đổi tên skill |
-| C2 | Ba (sắp bốn) kênh cài khai **cùng bộ guard** ([ADR-020](../cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) QĐ-4, có test parity) — di trú không được làm lệch kênh nào, và **không được làm chết kênh plugin** đã smoke PASS ([ADR-011](../done/ADR-011-2026-07-26-minipower-claude-code-plugin.md)) |
+| C1 | **Hệ tên hai tầng không mở lại** ([ADR-022](ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) QĐ-2/QĐ-4): tên skill `minipower-{module}-{capability}` **độc lập với đường dẫn** — đổi thư mục **không** kéo theo đổi tên skill |
+| C2 | Ba (sắp bốn) kênh cài khai **cùng bộ guard** ([ADR-020](../cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) QĐ-4, có test parity) — di trú không được làm lệch kênh nào, và **không được làm chết kênh plugin** đã smoke PASS ([ADR-011](ADR-011-2026-07-26-minipower-claude-code-plugin.md)) |
 | C3 | **Co lại trước khi mở rộng**: tổng số mục ở gốc phải **giảm**, không tăng |
-| C4 | ADR đã chốt **không rewrite** — chỉ sửa **href**, giữ nguyên chữ (khuôn [ADR-022](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) QĐ-11) |
+| C4 | ADR đã chốt **không rewrite** — chỉ sửa **href**, giữ nguyên chữ (khuôn [ADR-022](ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) QĐ-11) |
 | C5 | `link:check` về **0 gãy mới**; `link-check.baseline.txt` chỉ đụng bằng `--update-baseline` sau khi soát diff |
 
 ## §4. Phương án
@@ -78,7 +78,7 @@ Số liệu đọc trực tiếp **2026-09-03**:
 "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/bin/token-guard.js\""
 ```
 
-`${CLAUDE_PLUGIN_ROOT}` = thư mục chứa `.claude-plugin/`, tức **`src/sdlc/`**. Đưa `hooks/` sang `cli/hooks/` thì cả 6 shim trỏ vào chỗ không tồn tại ⇒ **kênh plugin chết** — đúng kênh mà [ADR-011](../done/ADR-011-2026-07-26-minipower-claude-code-plugin.md) đã smoke PASS và `plugin-hooks.test.js` đang canh (13 tham chiếu `CLAUDE_PLUGIN_ROOT` trong repo).
+`${CLAUDE_PLUGIN_ROOT}` = thư mục chứa `.claude-plugin/`, tức **`src/sdlc/`**. Đưa `hooks/` sang `cli/hooks/` thì cả 6 shim trỏ vào chỗ không tồn tại ⇒ **kênh plugin chết** — đúng kênh mà [ADR-011](ADR-011-2026-07-26-minipower-claude-code-plugin.md) đã smoke PASS và `plugin-hooks.test.js` đang canh (13 tham chiếu `CLAUDE_PLUGIN_ROOT` trong repo).
 
 Hai đường thoát, cả hai đều đắt hơn cái được:
 
@@ -148,7 +148,7 @@ Chốt xong: ghi ngày vào **Trạng thái** + cập nhật ghi chú index.
 
 | # | Loại | Case | Expect | Trạng thái |
 |---|---|---|---|---|
-| T1 | Smoke | `claude --plugin-dir <repo>/src/sdlc` từ thư mục sạch | Plugin nạp, skill namespaced hiện đủ, **6 hook chạy** (lặp lại smoke [ADR-011](../done/ADR-011-2026-07-26-minipower-claude-code-plugin.md) ở path mới) — **chủ repo tự chạy** | 🟢 2026-09-26 sau cài lại sample |
+| T1 | Smoke | `claude --plugin-dir <repo>/src/sdlc` từ thư mục sạch | Plugin nạp, skill namespaced hiện đủ, **6 hook chạy** (lặp lại smoke [ADR-011](ADR-011-2026-07-26-minipower-claude-code-plugin.md) ở path mới) — **chủ repo tự chạy** | 🟢 2026-09-26 sau cài lại sample |
 | T2 | Smoke | `node cli/claude/install.mjs --print` trên một dự án trống | In JSON trỏ `…/src/router/hooks/bin/*`, 6 shim đủ | 🟢 2026-09-26 |
 | T3 | Regression | `npm test` + `gen:check` + `link:check` 0 gãy mới + grep đường dẫn cũ = 0 hit | xanh | 🟢 `npm test` 583 · `gen:check` · `link:check` 0 MỚI (baseline đổi tiền tố `backend/`·`sdlc/` → `src/…`) |
 | T4 | Regression | Tên skill đăng ký **không đổi một ký tự** (C1, QĐ-4) | `git diff` trên mọi `name:` của SKILL.md = rỗng | 🟢 không đụng `name:` |

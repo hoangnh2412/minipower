@@ -4,7 +4,7 @@
 |---|---|
 | **Ngày** | 2026-07-25 |
 | **Trạng thái** | 🗂️ **Đã gộp (merged)** → [proposal-suite §3](../todo/ADR-008-2026-07-25-minipower-proposal-suite.md). Giữ làm lịch sử — không cập nhật tiếp. |
-| **ADR cha** | [ADR-004-2026-07-25-minipower-proposal-skills.md](../done/ADR-004-2026-07-25-minipower-proposal-skills.md) |
+| **ADR cha** | [ADR-004-2026-07-25-minipower-proposal-skills.md](ADR-004-2026-07-25-minipower-proposal-skills.md) |
 | **SOP** | [`SOPs/ULNL.md`](../../SOPs/ULNL.md) |
 | **Skill (dự kiến)** | `minipower/skills/proposal-quotation/SKILL.md` |
 | **Mục đích** | Báo giá có căn cứ MH/MD — **tool deterministic** + AI gán mã loại |
@@ -200,7 +200,7 @@ Cập nhật `type_code` trên scope → tái chạy calc + regenerate báo giá
 
 ## §10. Tham chiếu
 
-- [ADR cha](../done/ADR-004-2026-07-25-minipower-proposal-skills.md)
-- [proposal-technical](../done/ADR-006-2026-07-25-proposal-technical.md) · [proposal-timeline](../done/ADR-007-2026-07-25-proposal-timeline.md)
+- [ADR cha](ADR-004-2026-07-25-minipower-proposal-skills.md)
+- [proposal-technical](ADR-006-2026-07-25-proposal-technical.md) · [proposal-timeline](ADR-007-2026-07-25-proposal-timeline.md)
 - [`SOPs/ULNL.md`](../../SOPs/ULNL.md)
-- [`minipower/skills/planning/SKILL.md`](../../src/pm/skills/minipower-pm-plan/SKILL.md) — upstream DOC-14
+- [`minipower/skills/planning/SKILL.md`](../../src/skills/minipower-plan-project/SKILL.md) — upstream DOC-14

@@ -4,7 +4,7 @@
 |------|------|------------|
 | full | 2026-11-30 | đã OK — chưa chạy |
 
-Nguồn: [ADR-047](../ADRs/doing/ADR-047-2026-11-29-trai-phang-skill-theo-loai-viec-agent-theo-vai.md) · [nháp 12 vai](agents-12-vai-draft.md). Khuôn: [TPL-plan](../src/router/templates/TPL-plan.md). Lệnh kiểm chạy bằng **Node ≥ 22**.
+Nguồn: [ADR-047](../ADRs/doing/ADR-047-2026-11-29-trai-phang-skill-theo-loai-viec-agent-theo-vai.md) · [nháp 12 vai](agents-12-vai-draft.md). Khuôn: [TPL-plan](../src/core/templates/TPL-plan.md). Lệnh kiểm chạy bằng **Node ≥ 22**.
 
 ## Luật chạy chung
 
@@ -139,9 +139,9 @@ Nguồn: [ADR-047](../ADRs/doing/ADR-047-2026-11-29-trai-phang-skill-theo-loai-v
 
 | Tag | Mục | Nội dung |
 |---|---|---|
-| `[OK]` | Mô tả | Mọi lá `src/*/skills/minipower-*` → `src/skills/minipower-*` (không đổi tên ở task này); `src/router/{hooks,doc-graph,*-skeleton,lib}` → `src/core/…`; DOC template `src/*/templates/` + `src/router/templates/` → `src/core/templates/`; bỏ 17 `PACK.md` và thư mục module rỗng; sửa `package.json` (gốc + hooks), `.github/workflows/minipower-hooks.yml`, `cli/minipower.mjs`, `cli/clients.json`, fragment client |
+| `[OK]` | Mô tả | *(điều chỉnh 2026-11-30, chủ repo OK — xem nhật ký)* Gốc plugin Claude Code = `src/` (`src/.claude-plugin/`, hook khai `core/hooks/hooks.json`); Cursor + kênh settings Claude dùng link `.minipower/core` → `src/core` của repo minipower; bỏ `--with pack` + `module-registry` (tới đợt 4 `install` cài toàn bộ skill); viết lại 7 test canh pack + `pack-manifest.test.js` thành test catalog theo `src/skills/` (dời từ 2.4); 17 README hub → `src/core/docs/hubs/`; 3 persona `tasks/agents/*` → `persona.md` trong lá tương ứng; xoá `router/agents/` (`lark-work-assistant.md` cũ, không ai dùng). Phần gốc: mọi lá `src/*/skills/minipower-*` → `src/skills/minipower-*` (không đổi tên ở task này); `src/router/{hooks,doc-graph,*-skeleton,lib}` → `src/core/…`; DOC template `src/*/templates/` + `src/router/templates/` → `src/core/templates/`; bỏ 17 `PACK.md` và thư mục module rỗng; sửa `package.json` (gốc + hooks), `.github/workflows/minipower-hooks.yml`, `cli/minipower.mjs`, `cli/clients.json`, fragment client |
 | `[OK]` | Điều kiện cần | 1.R ký đạt · `git mv` để giữ lịch sử |
-| `[OK]` | Tiêu chí | `ls src` = `agents core skills` (agents rỗng tới đợt 4) · số lá trong `src/skills/` = số lá trước khi dời · `find src -name PACK.md` = 0 · `node cli/minipower.mjs install --client claude --dry-run` liệt kê đủ số lá · G1 · G2 · G3 (cập nhật link baseline có soát) |
+| `[OK]` | Tiêu chí | `ls src` = `agents core skills` + `.claude-plugin` (agents chỉ có README tới đợt 4) · `ls src/core/hooks/test/*-pack.test.js src/core/hooks/test/pack-manifest.test.js` = 0 · test catalog mới FAIL khi có lá sai tiền tố / thiếu version (thử bằng một lá giả) · `install --client cursor` vào thư mục tạm → hook chạy qua `.minipower/core/hooks/bin` · số lá trong `src/skills/` = số lá trước khi dời · `find src -name PACK.md` = 0 · `node cli/minipower.mjs install --client claude --dry-run` liệt kê đủ số lá · G1 · G2 · G3 (cập nhật link baseline có soát) |
 | `[OK]` | Phụ thuộc | 1.R: không còn file baseline phải dời |
 | `[OK]` | Input / Output | cây cũ · cây `src/{core,skills,agents}` |
 | `[OK]` | Gate | readiness |
@@ -172,9 +172,9 @@ Nguồn: [ADR-047](../ADRs/doing/ADR-047-2026-11-29-trai-phang-skill-theo-loai-v
 
 | Tag | Mục | Nội dung |
 |---|---|---|
-| `[OK]` | Mô tả | `rules.json` (`prereq_by_intent`, `phase_by_doc`, đường dẫn) → tên lá mới; `minipower-router` dispatcher theo loại việc; AGENTS.md (hệ tên `minipower-{loại-việc}-…`, mục Module, danh sách test canh); README gốc; `contracts/pack-manifest.md` → ghi trạng thái bỏ; thay test canh 7 pack (`*-pack.test.js`) bằng test catalog theo `src/skills/` |
+| `[OK]` | Mô tả | `rules.json` (`prereq_by_intent`, `phase_by_doc`, đường dẫn) → tên lá mới; `minipower-router` dispatcher theo loại việc; AGENTS.md (hệ tên `minipower-{loại-việc}-…`, mục Module, danh sách test canh); README gốc; `contracts/pack-manifest.md` → ghi trạng thái bỏ; *(test canh pack đã dời lên 2.1)* |
 | `[OK]` | Điều kiện cần | 2.2, 2.3 xong |
-| `[OK]` | Tiêu chí | `grep -rn "PACK.md"` ngoài `ADRs/` · `staging/` · `CHANGELOG.md` = 0 · `ls src/core/hooks/test/*-pack.test.js` = 0 · test catalog mới FAIL khi có lá sai tiền tố / thiếu version (thử bằng một lá giả) · G1 · G2 · G3 |
+| `[OK]` | Tiêu chí | `grep -rn "PACK.md"` ngoài `ADRs/` · `staging/` · `CHANGELOG.md` = 0 · `grep -rn "src/router/"` ngoài `ADRs/` · `staging/` · `CHANGELOG.md` = 0 · G1 · G2 · G3 |
 | `[OK]` | Phụ thuộc | 2.2 · 2.3: danh sách tên cuối cùng |
 | `[OK]` | Input / Output | tham chiếu cũ · tham chiếu mới |
 | `[OK]` | Gate | — |
@@ -269,7 +269,7 @@ Nguồn: [ADR-047](../ADRs/doing/ADR-047-2026-11-29-trai-phang-skill-theo-loai-v
 |---|---|---|
 | `[OK]` | Mô tả | `src/agents/minipower-agent-{vai}/{AGENT.md, README.md, CHANGELOG.md}` từ phần lời của nháp (bỏ tag); phần cứng đọc từ `rules.json`, sinh vào vùng generated của `AGENT.md`. Agent khung (designer, mobile-developer, data-engineer) vẫn đủ 12 mục |
 | `[OK]` | Điều kiện cần | 3.R ký đạt |
-| `[OK]` | Tiêu chí | 12 thư mục · mỗi `AGENT.md` có đủ 12 tiêu đề mục (sứ mệnh … memory) — test · tên thư mục ≡ `name` trong `rules.json` · `metadata.version` + CHANGELOG mỗi agent · `grep "\[OK\]\|\[REVIEW\]" src/agents` = 0 · G1 · G2 |
+| `[OK]` | Tiêu chí | **Hub `src/core/docs/hubs/*.md` (dời ở 2.1): mỗi file được gộp vào README của agent tương ứng, hoặc có một dòng quyết định giữ / bỏ do chủ repo OK — `ls src/core/docs/hubs` chỉ còn file đã có quyết định giữ** · 12 thư mục · mỗi `AGENT.md` có đủ 12 tiêu đề mục (sứ mệnh … memory) — test · tên thư mục ≡ `name` trong `rules.json` · `metadata.version` + CHANGELOG mỗi agent · `grep "\[OK\]\|\[REVIEW\]" src/agents` = 0 · G1 · G2 |
 | `[OK]` | Phụ thuộc | 3.R: phần cứng 12 vai trong `rules.json` |
 | `[OK]` | Input / Output | nháp 12 vai · 12 agent |
 | `[OK]` | Gate | readiness |
@@ -417,7 +417,7 @@ Nguồn: [ADR-047](../ADRs/doing/ADR-047-2026-11-29-trai-phang-skill-theo-loai-v
 
 ## Nhật ký tự kiểm · Nhật ký review · Ký
 
-Theo khuôn [TPL-plan](../src/router/templates/TPL-plan.md) — điền khi chạy. Bộ đếm review **trần 3 vòng chung cả kế hoạch** theo luật lá; đề xuất `[OK]`: đếm **riêng từng đợt** (mỗi đợt trần 3 vòng), vì sáu đợt là sáu lần ký riêng.
+Theo khuôn [TPL-plan](../src/core/templates/TPL-plan.md) — điền khi chạy. Bộ đếm review **trần 3 vòng chung cả kế hoạch** theo luật lá; đề xuất `[OK]`: đếm **riêng từng đợt** (mỗi đợt trần 3 vòng), vì sáu đợt là sáu lần ký riêng.
 
 ## Nhật ký điều chỉnh phạm vi
 
@@ -428,6 +428,10 @@ Theo khuôn [TPL-plan](../src/router/templates/TPL-plan.md) — điền khi ch�
 | 2026-11-30 | 1.1 | Installer dọn hook của minipower ở **mọi** sự kiện khi cài lại (không chỉ sự kiện fragment khai) + test; không giữ shim rỗng, không logic dự phòng | chủ repo |
 | 2026-11-30 | 1.2 | `token-guard-read` xoá toàn bộ (lib/bin/test), không chỉ bỏ nhánh baseline; doc-graph bỏ luật bỏ qua `_legacy` | chủ repo |
 | 2026-11-30 | 1.4 | Danh sách giữ của tiêu chí (b) bổ sung `link-check` / `link:check`, cả lá `presales-quotation`, `evals/` — chữ "baseline" ở đó mang nghĩa khác | chủ repo |
+| 2026-11-30 | 2.1 | Gốc plugin = `src/`; Cursor / settings Claude dùng `.minipower/core`; bỏ `--with pack` + `module-registry`; dời việc viết lại test canh pack từ 2.4 lên 2.1; hub module → `src/core/docs/hubs/` (đợt 4 gộp về đúng agent — tiêu chí 4.1); persona `tasks-*` → `persona.md` trong lá; xoá `router/agents/` | chủ repo |
+| 2026-11-30 | toàn kế hoạch | **Chủ repo uỷ quyền chạy tự động toàn bộ kế hoạch**, kể cả commit / push / merge từng đợt; chỉ dừng khi có việc bắt buộc chủ repo quyết. Mọi quyết định AI tự đưa ra ghi ở bảng này với nhãn *AI quyết theo khuyến nghị* | chủ repo |
+| 2026-11-30 | 2.3 | Tên lá gộp: giữ `minipower-backend-entityframework-dotnet` (nhận `-migration`, `-auto-migrate`) và `minipower-backend-observability-dotnet` (nhận `healthcheck`, `telemetry`) | AI quyết theo khuyến nghị |
+| 2026-11-30 | 2.2 | Installer cài lại: xoá link skill `minipower-*` trỏ vào repo minipower mà không còn trong bộ cài (tên cũ sau đổi tên); thư mục người dùng tự tạo / bản copy chỉ cảnh báo | AI quyết theo khuyến nghị |
 | 2026-11-30 | 1.R | A12 bỏ qua `staging/` (như `ADRs/`) + test; sổ 6 từ khoá chuyển `đã gỡ` ngay | chủ repo (phương án A) |
 | 2026-11-30 | 1.R | `analyst-cr`: giữ bước ghi DEC cho nợ cố ý mang qua bàn giao, bỏ phần dính baseline | chủ repo (phương án a) |
 | 2026-11-30 | 1.4 | Thêm 6 từ khoá vào `evals/decided-removed.md` để A12 chặn dấu vết quay lại (trạng thái `đang gỡ` → `đã gỡ` ở 1.R) | theo yêu cầu "không để lại dấu vết" |
@@ -444,3 +448,17 @@ Theo khuôn [TPL-plan](../src/router/templates/TPL-plan.md) — điền khi ch�
 | 1.4 | 1 | (a) `grep 02-baseline\|baseline-guard\|_legacy` .md = 0 · (b) `grep baseline` ngoài danh sách giữ = 0 · G3 · G4 | **chưa đạt về hình thức** — còn lại toàn nghĩa khác (sổ đã gỡ, cơ chế nợ link của `link-check`, presales, chú thích evals); 1 chỗ sót thật (`memory.md.example`) đã gỡ ở lần 2 |
 | 1.4 | 2 | như trên, danh sách giữ đã bổ sung | đạt — (a) = 0 · (b) = 0 |
 | 1.R | 1 | `npm run check` xanh · A03 0 phát hiện | đạt — 532/532 · gen · link 0 mới · doc · evals 30/30 · 0 chặn 0 cảnh báo · `version:check` 0 lá quên bump |
+
+## Nhật ký tự kiểm — đợt 2
+
+| Task | Lần | Tiêu chí | Kết quả |
+|---|---|---|---|
+| 2.1 | 1 | `ls src` = `.claude-plugin agents core skills` · 75 lá · `PACK.md` = 0 · test pack = 0 · grep đường dẫn cũ trong code (trừ marker) = 0 · cài thử Cursor + Claude: 69 lá (75 − toolbox 2 − work 4), hook qua `.minipower/core/hooks/bin` · G1 438/438 · G2 · G3 0 mới (nợ link vẫn 15, chỉ 4 khoản đổi đường dẫn) | đạt |
+| 2.1 | 1 | G4 — 65 lá đổi nội dung (link viết lại) | 50 lá bump patch; 15 lá để bump ở 2.2 / 2.3 (đổi tên, gộp) |
+| 2.1 | 1 | Ghi chú | 4 link ADR tới file test / registry đã xoá → chữ "(đã gỡ — ADR-047)", không cộng nợ link; kiểm chứng trường `hooks` của plugin manifest trên tài liệu Claude Code; `isOurs` thêm mẫu `core/hooks/bin` dạng chữ vì lệnh Claude trên Windows lẫn hai kiểu dấu `\` `/` |
+| 2.2 | 1 | `name` ≡ thư mục, ≤ 64 · 14 tên cũ grep = 0 (ngoài ADRs/staging/CHANGELOG) · major bump + CHANGELOG ghi tên cũ · A04 0 · G1 424/424 · G4 | đạt — lần 1 nợ link tăng 15 → 34 do link trong ADR trỏ tên cũ; lần 2: trỏ đích link ADR sang tên mới (giữ chữ hiển thị, như 2.1), nợ link về 15 |
+| 2.2 | 1 | Bổ sung (nhật ký điều chỉnh): installer gỡ link skill `minipower-*` cũ trỏ vào repo khi cài lại + test | đạt |
+| 2.3 | 1 | 6 lá → 2 (71 lá) · description nhóm 1.487 → 477 (giảm 1.010 ≥ 1.000) · 4 tên cũ grep = 0 · A04 / A06 / A17 0 · G1 425/425 · G4 0 WARN | đạt — kèm hạ `description_budget.total_max` 17434 → 16296 theo tổng mới (A17 đòi trần sát tổng) |
+| 2.4 | 1 | `grep PACK.md` = 0 · `grep src/router/` = 0 (trừ 2 dòng marker dọn bản cài cũ) · mẫu `minipower-*-review` = 0 · G1 425/425 · G2 · G3 0 mới · A12 0 (sổ thêm 5 từ khoá `đã gỡ`: `PACK.md`, `module-registry`, `SKILL_PACKS`, `sdlcLinkName`, `src/router/`) | đạt |
+| 2.4 | 2 | Soát thêm: hub backend / frontend còn hướng dẫn cài bằng đường dẫn cũ `backend/skills/` | đã sửa; chữ "pack" chung chung (~110 dòng) → sổ `pack nghề` `đang gỡ`, dọn ở 4.5 (*AI quyết theo khuyến nghị*) |
+| 2.R | 1 | `npm run check` xanh · A04 / A06 / A17 0 · cài thử 3 client: mỗi client 65 lá (71 − toolbox 2 − work 4) · `version:check` 0 quên bump | đạt — ký đạt theo uỷ quyền chạy tự động |

@@ -4,11 +4,11 @@
 |---|---|
 | **Ngày** | 2026-10-22 |
 | **Trạng thái** | 🟡 Doing — chủ repo chốt hướng, QĐ-4 (4 nhãn) và Q2–Q5 ngày 2026-10-22; **thi hành §7 bước 1–7 cùng ngày**, T1–T3 xanh. Còn T4–T5 smoke (chủ repo). Đã chuyển `doing/` 2026-10-22 |
-| **Phạm vi** | Bốn file `staging/{csharp,java,reactjs,flutter}-source-code-reading-skill.md` (7.207 dòng): gộp phần chung thành `reference/` + `templates/` của [minipower-architecture-as-built](../../src/architecture/skills/minipower-architecture-as-built/SKILL.md), phần theo stack thành `patterns/{dotnet,java,react,flutter}/`; hoà bộ nhãn bằng chứng; mở rộng `description` của as-built; rút 4 file khỏi `staging/` |
+| **Phạm vi** | Bốn file `staging/{csharp,java,reactjs,flutter}-source-code-reading-skill.md` (7.207 dòng): gộp phần chung thành `reference/` + `templates/` của [minipower-architecture-as-built](../../src/skills/minipower-architecture-as-built/SKILL.md), phần theo stack thành `patterns/{dotnet,java,react,flutter}/`; hoà bộ nhãn bằng chứng; mở rộng `description` của as-built; rút 4 file khỏi `staging/` |
 | **Ngoài phạm vi** | Lá mới hay module mới (`mobile/`, `java/`) · skill *sửa* code · tích hợp CodeGraph sâu hơn mức as-built đang có · bộ artifact riêng `01-system-context.md…` của các file reading (không đem vào — đầu ra đi về DOC-NN) · 13 mục còn lại trong `staging/` |
 | **Nối tiếp** | [ADR-022](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) QĐ-7 (3 câu hỏi) · [ADR-028](ADR-028-2026-08-28-ha-fundamentals-thanh-kho-tam.md) (`staging/` chỉ rút, mỗi đợt có ADR) · [ADR-029](ADR-029-2026-08-28-skill-architecture-dotnet-thay-foundation-application.md) (tiền lệ rút nhiều file một đợt, nguồn chân lý là code thật) · [ADR-041](ADR-041-2026-10-22-dua-convention-du-an-vao-minipower.md) (khuôn tách chung / riêng) |
 | **Mục đích** | Ghi lại vì sao một phương pháp không chép bốn lần, vì sao nằm trong as-built thay vì lá riêng theo pack, và cách hoà hai bộ nhãn bằng chứng |
-| **Ảnh hưởng (khi accepted)** | `src/architecture/skills/minipower-architecture-as-built/` (SKILL.md · README.md · `reference/reading-method.md` mới · `templates/TPL-flow-map.tpl` mới · `patterns/{dotnet,java,react,flutter}/SKILL.md` mới) · [`role-pack.test.js`](../../src/router/hooks/test/role-pack.test.js) nếu kiểm provider/pattern con · `staging/` (−4 file) · catalog lá **không đổi** (53) |
+| **Ảnh hưởng (khi accepted)** | `src/architecture/skills/minipower-architecture-as-built/` (SKILL.md · README.md · `reference/reading-method.md` mới · `templates/TPL-flow-map.tpl` mới · `patterns/{dotnet,java,react,flutter}/SKILL.md` mới) · `role-pack.test.js` (đã gỡ — ADR-047) nếu kiểm provider/pattern con · `staging/` (−4 file) · catalog lá **không đổi** (53) |
 
 ---
 
@@ -18,7 +18,7 @@ Bốn file reading được nạp vào `staging/` ngày 2026-10-03, không có t
 
 Đo trùng lặp 2026-10-22: **40 heading xuất hiện ở cả bốn file** — mô hình 6 tầng L0–L5, trace theo 5 câu hỏi (Entry · Transformation · Decision · Side Effect · Error/Recovery), chiến lược 3 pass với tỉ lệ effort, bốn nhãn bằng chứng, template Flow Map 16 mục, Call Graph, Data Flow, Dependency Map, Output artifacts, anti-pattern, quy trình 10 bước, Definition of Done. Chỉ phần "ngữ pháp" từng stack khác nhau: entry point, DI, persistence, state, routing, config, test.
 
-Minipower đã có [minipower-architecture-as-built](../../src/architecture/skills/minipower-architecture-as-built/SKILL.md): giữ **cổng người** (một vùng chạm, đầu ra nháp + câu hỏi, không chạy nền, không sửa code), bằng chứng `path:line`, ba nhóm Sự thật / Phỏng đoán / Mâu thuẫn, đích theo DOC-04/08/10/11/12/17, tầng CodeGraph tuỳ chọn. Nhưng as-built **không nói đọc code thế nào** — đúng chỗ bốn file reading lấp.
+Minipower đã có [minipower-architecture-as-built](../../src/skills/minipower-architecture-as-built/SKILL.md): giữ **cổng người** (một vùng chạm, đầu ra nháp + câu hỏi, không chạy nền, không sửa code), bằng chứng `path:line`, ba nhóm Sự thật / Phỏng đoán / Mâu thuẫn, đích theo DOC-04/08/10/11/12/17, tầng CodeGraph tuỳ chọn. Nhưng as-built **không nói đọc code thế nào** — đúng chỗ bốn file reading lấp.
 
 ## §2. Vấn đề
 

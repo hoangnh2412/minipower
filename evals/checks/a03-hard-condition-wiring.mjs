@@ -42,7 +42,7 @@ import { existsSync } from "node:fs"
 import { join } from "node:path"
 import { walk, readText, relTo, result, REPO_ROOT } from "./lib.mjs"
 
-const RULES_REL = ["src", "router", "hooks", "lib", "rules.json"]
+const RULES_REL = ["src", "core", "hooks", "lib", "rules.json"]
 const WORKFLOWS_REL = [".github", "workflows"]
 
 /** Cổng npm đáng khai: `*:check`, hoặc `test`. */

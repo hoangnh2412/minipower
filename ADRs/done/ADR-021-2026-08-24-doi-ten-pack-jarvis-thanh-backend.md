@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | **Ngày** | 2026-08-24 |
-| **Trạng thái** | 🟢 **DONE — chủ repo xác nhận 2026-08-25.** Thi hành trong đợt [ADR-022 §6](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md): 15/15 skill đổi tên đúng bảng §2, `name:` khớp thư mục lá, provider theo quy tắc, **nội dung bất biến** (kiểm 5 PASS); invariant có test canh (`backend-pack.test.js`) |
-| **Phạm vi** | Tên **pack / thư mục / skill** của pack `jarvis/`. **Không** đụng nội dung kỹ thuật .NET, **không** đụng pack lõi (việc `minipower/` → `sdlc/` thuộc [ADR-022](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) QĐ-3; `rules.json` 0 hit `"jarvis"`), **không** đụng framework Jarvis hay repo code của nó |
-| **Nối tiếp** | **Tuân theo hệ tên [ADR-022](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md)** (QĐ-2 hai tầng · QĐ-4 tiền tố `minipower-{module}-…`) · **Giữ** [ADR-020](../cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) · **Giữ** [ADR-011](../done/ADR-011-2026-07-26-minipower-claude-code-plugin.md) (plugin — việc SAU) · **Kế thừa bài học** [ADR-001](../done/ADR-001-2026-07-17-danh-gia-minipower-va-chien-luoc-phat-trien.md) §2.2 + §3.1 (bốn bản cài lệch nhau; parity đa nền tảng là bẫy) |
+| **Trạng thái** | 🟢 **DONE — chủ repo xác nhận 2026-08-25.** Thi hành trong đợt [ADR-022 §6](ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md): 15/15 skill đổi tên đúng bảng §2, `name:` khớp thư mục lá, provider theo quy tắc, **nội dung bất biến** (kiểm 5 PASS); invariant có test canh (`backend-pack.test.js`) |
+| **Phạm vi** | Tên **pack / thư mục / skill** của pack `jarvis/`. **Không** đụng nội dung kỹ thuật .NET, **không** đụng pack lõi (việc `minipower/` → `sdlc/` thuộc [ADR-022](ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) QĐ-3; `rules.json` 0 hit `"jarvis"`), **không** đụng framework Jarvis hay repo code của nó |
+| **Nối tiếp** | **Tuân theo hệ tên [ADR-022](ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md)** (QĐ-2 hai tầng · QĐ-4 tiền tố `minipower-{module}-…`) · **Giữ** [ADR-020](../cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) · **Giữ** [ADR-011](ADR-011-2026-07-26-minipower-claude-code-plugin.md) (plugin — việc SAU) · **Kế thừa bài học** [ADR-001](ADR-001-2026-07-17-danh-gia-minipower-va-chien-luoc-phat-trien.md) §2.2 + §3.1 (bốn bản cài lệch nhau; parity đa nền tảng là bẫy) |
 | **Mục đích** | Tách bạch **tên sản phẩm ngoài** (framework Jarvis) khỏi **tên gói skill trong repo**; đặt tên pack theo **chức năng** (`backend`) và tên skill theo hệ `minipower-backend-*`, để repo mở sang stack khác không phải đổi tên lần hai và gõ `minipower` là thấy toàn bộ |
-| **Ảnh hưởng** | `jarvis/` (→ `backend/`, 15 skill `minipower-backend-*`) · [README.md](../README.md) §bản đồ pack · [AGENTS.md](../../AGENTS.md) §Quy ước đặt tên & thư mục · hợp đồng liên-pack (sau tách theo ADR-022 QĐ-10: `contracts/shared-conventions.md` anatomy · `contracts/pack-manifest.md` §5.3–5.4 · `contracts/README.md` checklist) · [fundamentals/template-skill.md](../../src/toolbox/skills/minipower-toolbox-skill-author/SKILL.md) · `fundamentals/tutorial-index.md`. **Không ảnh hưởng:** ruột pack lõi · 7 điều kiện cứng · `rules.json` · CI hooks |
+| **Ảnh hưởng** | `jarvis/` (→ `backend/`, 15 skill `minipower-backend-*`) · [README.md](../README.md) §bản đồ pack · [AGENTS.md](../../AGENTS.md) §Quy ước đặt tên & thư mục · hợp đồng liên-pack (sau tách theo ADR-022 QĐ-10: `contracts/shared-conventions.md` anatomy · `contracts/pack-manifest.md` §5.3–5.4 · `contracts/README.md` checklist) · [fundamentals/template-skill.md](../../src/skills/minipower-toolbox-skill-author/SKILL.md) · `fundamentals/tutorial-index.md`. **Không ảnh hưởng:** ruột pack lõi · 7 điều kiện cứng · `rules.json` · CI hooks |
 
 ---
 
@@ -16,12 +16,12 @@
 | # | Nội dung |
 |---|---|
 | **QĐ-1** | **"Jarvis" là hai thứ — chỉ đổi một.** Framework .NET tên **Jarvis** giữ nguyên tuyệt đối: package (`Jarvis.Caching`, `Jarvis.DDD.Application`), API (`AddJarvisAuthentication`), repo code, biến CI (`JARVIS_SKILLS_REF`), `vendor/jarvis`. Chỉ đổi thứ chỉ **pack / thư mục / tên skill trong repo `ai-skills`** |
-| **QĐ-2** | **Pack `jarvis/` → `backend/`.** Tên pack theo **chức năng**, không theo framework; một từ, đồng bộ các module tương lai (`autotest`·`design`·`slide` — [ADR-022](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) QĐ-2/QĐ-4, bỏ "code-"). Một pack `backend` chứa được nhiều stack; `-dotnet` hôm nay, `-node`/`-java` mai sau sống cạnh nhau |
+| **QĐ-2** | **Pack `jarvis/` → `backend/`.** Tên pack theo **chức năng**, không theo framework; một từ, đồng bộ các module tương lai (`autotest`·`design`·`slide` — [ADR-022](ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) QĐ-2/QĐ-4, bỏ "code-"). Một pack `backend` chứa được nhiều stack; `-dotnet` hôm nay, `-node`/`-java` mai sau sống cạnh nhau |
 | **QĐ-3** | **15 skill lá mang tiền tố `minipower-backend-`, giữ nguyên hậu tố stack.** `authentication-dotnet` → `minipower-backend-authentication-dotnet`. Gõ "minipower" trong ô search của mọi công cụ → toàn bộ hiện ra, kể cả loader chỉ liệt kê phẳng |
 | **QĐ-4** | **Phân cấp bằng gạch nối, không bằng dấu hai chấm.** `name:` frontmatter là kebab-case; `:` không hợp lệ trong đó. Namespace `plugin:skill` **chỉ Claude Code hiểu** — Cursor, OpenCode, Codex, Antigravity đều quét phẳng. Đóng gói plugin để lấy `minipower:` là **việc SAU**, không nằm trong ADR này |
 | **QĐ-5** | **Chỉ đổi tên, không đổi nội dung.** Sửa: đường dẫn, tên thư mục, `name:` frontmatter, link trỏ tới path cũ. **Không** sửa: `description`, quy tắc trong `SKILL.md`, workflow, template, cơ chế publish (rsync/submodule) |
 | **QĐ-6** | **`frontend/` chưa tạo.** Không tạo thư mục rỗng, không tạo placeholder. Bổ sung khi có skill đầu tiên thật — đúng nguyên tắc *"co lại trước khi mở rộng"* |
-| **QĐ-7** | **ADR đã ban hành: chữ giữ nguyên, href sửa máy móc** ([ADR-022](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) QĐ-11). [ADR-003](../cancel/ADR-003-2026-07-20-minipower-gated-fanout-execution.md) · [ADR-014](../todo/ADR-014-2026-07-28-minipower-spine-tong-hop-wrap-not-build.md) · [ADR-017](../cancel/ADR-017-2026-08-20-minipower-toolchain-openproject-github-outline-slack.md) có nhắc `jarvis` — chữ đó là **bản ghi lịch sử**, để nguyên; chỉ đường dẫn markdown trỏ file đã di chuyển được hàn lại cho hết gãy |
+| **QĐ-7** | **ADR đã ban hành: chữ giữ nguyên, href sửa máy móc** ([ADR-022](ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) QĐ-11). [ADR-003](../cancel/ADR-003-2026-07-20-minipower-gated-fanout-execution.md) · [ADR-014](../todo/ADR-014-2026-07-28-minipower-spine-tong-hop-wrap-not-build.md) · [ADR-017](../cancel/ADR-017-2026-08-20-minipower-toolchain-openproject-github-outline-slack.md) có nhắc `jarvis` — chữ đó là **bản ghi lịch sử**, để nguyên; chỉ đường dẫn markdown trỏ file đã di chuyển được hàn lại cho hết gãy |
 | **QĐ-8** | **`fundamentals/` giữ tên.** [AGENTS.md](../../AGENTS.md) §Quy ước đang khai pack `SOPs/` — thư mục đó **không tồn tại**. Sửa AGENTS.md cho khớp thực tế, không đổi tên thư mục |
 
 ---
@@ -61,13 +61,13 @@ QĐ-1 tách đúng chỗ đau: **cái nào là bao bì thì đổi, cái nào l�
 | `jarvis/skills/telemetry-dotnet/` | `backend/skills/minipower-backend-telemetry-dotnet/` |
 | `jarvis/skills/troubleshooting-dotnet/` | `backend/skills/minipower-backend-troubleshooting-dotnet/` |
 
-**Ràng buộc kiểm được:** `name:` frontmatter **trùng tên thư mục lá** (quy ước sẵn có tại [fundamentals/template-skill.md](../../src/toolbox/skills/minipower-toolbox-skill-author/SKILL.md) §2). Tên dài nhất `minipower-backend-entityframework-dotnet` = **40 ký tự**, dưới ngưỡng 64.
+**Ràng buộc kiểm được:** `name:` frontmatter **trùng tên thư mục lá** (quy ước sẵn có tại [fundamentals/template-skill.md](../../src/skills/minipower-toolbox-skill-author/SKILL.md) §2). Tên dài nhất `minipower-backend-entityframework-dotnet` = **40 ký tự**, dưới ngưỡng 64.
 
 **Provider skill con** (`providers/*/SKILL.md`, `patterns/*/SKILL.md`) theo quy ước cũ là `<skill>-<provider>` — sau đổi tên thành `minipower-backend-healthcheck-dotnet-postgresql` (**47 ký tự**, vẫn dưới 64).
 
 ### §2a. Cây repo sau đổi tên — pack `backend/` mở chi tiết
 
-Toàn cảnh repo để thấy pack này đứng ở đâu; ruột `sdlc/` xem [ADR-022 §2a](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md). Giải phẫu từng skill **giữ nguyên** theo [fundamentals/template-skill.md](../../src/toolbox/skills/minipower-toolbox-skill-author/SKILL.md) — chỉ tên thư mục lá và `name:` đổi:
+Toàn cảnh repo để thấy pack này đứng ở đâu; ruột `sdlc/` xem [ADR-022 §2a](ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md). Giải phẫu từng skill **giữ nguyên** theo [fundamentals/template-skill.md](../../src/skills/minipower-toolbox-skill-author/SKILL.md) — chỉ tên thư mục lá và `name:` đổi:
 
 ```text
 minipower/                                          ← REPO (thương hiệu — ADR-022 QĐ-2)
@@ -167,7 +167,7 @@ Init Jarvis EF + single DB cho MyApp
 
 ## §4. Hợp đồng liên-pack — sửa gì, giữ gì
 
-[ADR-022 QĐ-10](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) tách `COORDINATION.md` thành `contracts/` ×5 **trong cùng đợt** — các sửa dưới áp vào **file đích sau tách** (cột "Vị trí" ghi § của file gốc để đối chiếu). Phân biệt hai trục dễ lẫn:
+[ADR-022 QĐ-10](ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) tách `COORDINATION.md` thành `contracts/` ×5 **trong cùng đợt** — các sửa dưới áp vào **file đích sau tách** (cột "Vị trí" ghi § của file gốc để đối chiếu). Phân biệt hai trục dễ lẫn:
 
 | Trường | Nghĩa | Hành động |
 |---|---|---|
@@ -244,10 +244,10 @@ Khoảng 30 dòng Node thuần, không dependency — cùng kiểu với `hooks/
 **Nói gọn:** cùng một script, khác nhau ở chỗ **có cất vào hộp đồ nghề hay vứt đi sau khi dùng**.
 
 **Đề xuất: giữ lại.** Hai lý do:
-1. Đây không phải lần cuối repo đổi tên/di chuyển file — `frontend/`·`autotest/`·`design/`·`slide/` sẽ thêm vào sau ([ADR-022 §4](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md)), và mọi lần tách/gộp pack đều sinh ra đúng loại link gãy im lặng này.
-2. Đúng nguyên tắc repo đã tự chốt: *"mọi thứ mới phải có SSOT + test/CI, **không dựa vào kỷ luật con người**"* — và [ADR-001 §3.6](../done/ADR-001-2026-07-17-danh-gia-minipower-va-chien-luoc-phat-trien.md) đã ghi bài học *"invariant duy trì bằng kỷ luật thay vì bằng check — ít nhất 2 cái đã lệch rồi"*.
+1. Đây không phải lần cuối repo đổi tên/di chuyển file — `frontend/`·`autotest/`·`design/`·`slide/` sẽ thêm vào sau ([ADR-022 §4](ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md)), và mọi lần tách/gộp pack đều sinh ra đúng loại link gãy im lặng này.
+2. Đúng nguyên tắc repo đã tự chốt: *"mọi thứ mới phải có SSOT + test/CI, **không dựa vào kỷ luật con người**"* — và [ADR-001 §3.6](ADR-001-2026-07-17-danh-gia-minipower-va-chien-luoc-phat-trien.md) đã ghi bài học *"invariant duy trì bằng kỷ luật thay vì bằng check — ít nhất 2 cái đã lệch rồi"*.
 
-**Phản biện công bằng:** thêm script = thêm thứ phải bảo trì, và [ADR-001 §3.3](../done/ADR-001-2026-07-17-danh-gia-minipower-va-chien-luoc-phat-trien.md) cảnh báo đúng chuyện "code chết được test giữ sống". Khác biệt ở đây: script này **có consumer thật** (chạy mỗi lần đổi cấu trúc, và CI), không phải tài liệu nằm im.
+**Phản biện công bằng:** thêm script = thêm thứ phải bảo trì, và [ADR-001 §3.3](ADR-001-2026-07-17-danh-gia-minipower-va-chien-luoc-phat-trien.md) cảnh báo đúng chuyện "code chết được test giữ sống". Khác biệt ở đây: script này **có consumer thật** (chạy mỗi lần đổi cấu trúc, và CI), không phải tài liệu nằm im.
 
 ---
 
@@ -258,7 +258,7 @@ Khoảng 30 dòng Node thuần, không dependency — cùng kiểu với `hooks/
 | **Q1** | Tên skill review — lặp chữ "code" | ✅ **Chốt 2026-08-24: bỏ chữ lặp → `minipower-backend-review-dotnet`** (tiền tố theo ADR-022 QĐ-4). Provider skill giữ quy tắc `<skill>-<provider>` |
 | **Q2** | Skill scaffold `jarvis-dotnet` đặt tên gì | ✅ **Chốt 2026-08-24: tên theo việc nó làm → `minipower-backend-scaffold-dotnet`.** *Nội dung skill vẫn scaffold đúng framework Jarvis, không đổi một chữ (QĐ-5)* |
 | **Q3** | Pack manifest §5.4 khai `pack: frontend-react` vs tên module tương lai | ✅ **Chốt 2026-08-24: đổi thành `frontend`** (hệ tên ADR-022). Sửa tên pack ở §5.3 (`jarvis`→`backend`) và §5.4 (`frontend-react`→`frontend`) — sau tách QĐ-10, hai chỗ này nằm ở `contracts/pack-manifest.md` |
-| **Q4** | Script dò link markdown: giữ lại trong repo hay chạy một lần rồi bỏ | ✅ **Chốt 2026-08-24: giữ lại** — `hooks/bin/link-check.js` + `npm run link:check`, lý do §6a. Là bước 1 của đợt thi hành ([ADR-022 §6](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md)) |
+| **Q4** | Script dò link markdown: giữ lại trong repo hay chạy một lần rồi bỏ | ✅ **Chốt 2026-08-24: giữ lại** — `hooks/bin/link-check.js` + `npm run link:check`, lý do §6a. Là bước 1 của đợt thi hành ([ADR-022 §6](ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md)) |
 
 **Giả định đang áp** (nói nếu sai): việc đổi **tên thư mục repo và remote Git** do chủ repo tự làm. ADR này chỉ đổi **nội dung và cách xưng hô trong tài liệu** — theo quy ước Git của repo, agent không tự thao tác đổi trạng thái Git.
 
@@ -266,7 +266,7 @@ Khoảng 30 dòng Node thuần, không dependency — cùng kiểu với `hooks/
 
 ## §8. Việc phải làm (theo thứ tự)
 
-Các bước dưới lồng trong đợt chung [ADR-022 §6](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) (script dò link = bước 1 của đợt, dùng chung):
+Các bước dưới lồng trong đợt chung [ADR-022 §6](ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) (script dò link = bước 1 của đợt, dùng chung):
 
 | # | Việc | Xong khi |
 |---|---|---|
@@ -274,7 +274,7 @@ Các bước dưới lồng trong đợt chung [ADR-022 §6](../done/ADR-022-202
 | **2** | Đổi tên `jarvis/` → `backend/` + 15 thư mục skill theo bảng §2; cập nhật `name:` frontmatter | Tên thư mục lá ≡ `name:` ở cả 15 skill |
 | **3** | Cập nhật `backend/README.md` — bảng 15 skill, path prompt mẫu | Bảng khớp thư mục thật |
 | **4** | Cập nhật [README.md](../README.md) (6 chỗ) · [AGENTS.md](../../AGENTS.md) (+ QĐ-8) · hợp đồng liên-pack (theo §4 ADR này, trên `contracts/` sau tách) | grep bước 1 §6 sạch |
-| **5** | Cập nhật [fundamentals/template-skill.md](../../src/toolbox/skills/minipower-toolbox-skill-author/SKILL.md) + `tutorial-index.md` | Quy ước đặt tên trong template khớp QĐ-3 |
+| **5** | Cập nhật [fundamentals/template-skill.md](../../src/skills/minipower-toolbox-skill-author/SKILL.md) + `tutorial-index.md` | Quy ước đặt tên trong template khớp QĐ-3 |
 | **6** | Chạy trọn 4 bước verify §6 | Cả 4 xanh |
 
 **Phát hiện phụ trong lúc khảo sát** (không sửa nếu chưa được đồng ý): [README.md:64](../README.md) trỏ `skills/template-skill.md` — path này **không tồn tại**, file thật ở `fundamentals/template-skill.md`. Link gãy có sẵn, và nằm đúng dòng nói về "Skill Jarvis mới" nên sẽ chạm tới ở bước 5.
@@ -292,4 +292,4 @@ Hai quyết định của ADR này thôi hiệu lực; phần còn lại (đổi
 
 ---
 
-*Liên quan:* [ADR-028](../doing/ADR-028-2026-08-28-ha-fundamentals-thanh-kho-tam.md) (điều chỉnh QĐ-8 · QĐ-6) · [ADR-022](../done/ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) (ADR chủ — hệ tên + đợt thi hành + tách `contracts/`) · [AGENTS.md](../../AGENTS.md) §Quy ước đặt tên & thư mục · `contracts/pack-manifest.md` (schema PACK.md, sau tách) · [ADR-011](../done/ADR-011-2026-07-26-minipower-claude-code-plugin.md) (plugin — việc sau) · [ADR-020](../cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) (định hướng hiện hành)
+*Liên quan:* [ADR-028](../doing/ADR-028-2026-08-28-ha-fundamentals-thanh-kho-tam.md) (điều chỉnh QĐ-8 · QĐ-6) · [ADR-022](ADR-022-2026-08-24-minipower-nen-tang-cong-cu-ai-toan-cong-ty.md) (ADR chủ — hệ tên + đợt thi hành + tách `contracts/`) · [AGENTS.md](../../AGENTS.md) §Quy ước đặt tên & thư mục · `contracts/pack-manifest.md` (schema PACK.md, sau tách) · [ADR-011](ADR-011-2026-07-26-minipower-claude-code-plugin.md) (plugin — việc sau) · [ADR-020](../cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) (định hướng hiện hành)

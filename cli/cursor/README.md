@@ -2,17 +2,17 @@
 
 **Always-on mọi workspace (User Rules):** xem [USER-RULES.md](USER-RULES.md) — dán vào Settings. Không thay bằng symlink project.
 
-Chạy từ **root workspace project docs**. `$REPO` là gốc repo factory; `$MP` là `$REPO/src/router` (hook và agents).
+Chạy từ **root workspace project docs**. `$REPO` là gốc repo factory; `$MP` là `$REPO/src/core` (hook).
 
 ## Rules
 
-Lời nhắc phiên (một slice, sửa DOC, đọc `profile.user.json`) ở `AGENTS.md` dự án — mẫu [SAMPLE-agents.md](../../src/router/templates/SAMPLE-agents.md). Không có rule IDE lặp các đoạn đó.
+Lời nhắc phiên (một slice, sửa DOC, đọc `profile.user.json`) ở `AGENTS.md` dự án — mẫu [SAMPLE-agents.md](../../src/core/templates/SAMPLE-agents.md). Không có rule IDE lặp các đoạn đó.
 
 `cli/cursor/rules/` chứa rule always-on (`minipower-always-on.mdc`, `codegraph-when-indexed.mdc`, …). CLI `install` symlink **mọi** `.mdc` vào `.cursor/rules/` project và `~/.cursor/rules/`. Agent phải **verify marker/index trên disk** (`test -d` / `Read`), không suy từ Glob. Xem [USER-RULES.md](USER-RULES.md).
 
 ## Hooks
 
-**Một implementation Node duy nhất** cho cả 3 nền tảng (Cursor/Claude/OpenCode). Logic ở [`hooks/lib/*.js`](../../src/router/hooks/), shim CLI ở [`hooks/bin/*.js`](../../src/router/hooks/bin/). Yêu cầu **Node ≥ 22** trên PATH — không còn cần `python3`, không còn bản `.ps1`/`.sh` riêng.
+**Một implementation Node duy nhất** cho cả 3 nền tảng (Cursor/Claude/OpenCode). Logic ở [`hooks/lib/*.js`](../../src/core/hooks/), shim CLI ở [`hooks/bin/*.js`](../../src/core/hooks/bin/). Yêu cầu **Node ≥ 22** trên PATH — không còn cần `python3`, không còn bản `.ps1`/`.sh` riêng.
 
 > Vì sao đổi: 4 bản cài đặt cũ (`.py`/`.ps1`/`.sh`/`.ts`) đã lệch nhau thành nhiều bug thật (regex có dấu/không dấu, path `/` vs `\`, `DOC-0[0-9]` bỏ sót DOC-10…18). Gộp về một bản Node + golden test (`node --test`) + CI 3 OS. Xem `ADRs/`.
 
@@ -24,7 +24,7 @@ Lời nhắc phiên (một slice, sửa DOC, đọc `profile.user.json`) ở `AG
 | Prereq gate | `bin/prereq-gate.js` | Thiếu DOC tiền đề theo intent × **module** — mức khai `rules.json → gate_levels.prereq` |
 | Decision-log staleness | `bin/decision-staleness.js` | Advisory (không chặn), keyword-gated |
 
-**SSOT map DOC → phase:** [auto-routing.js](../../src/router/hooks/lib/auto-routing.js) (`phase_by_doc` trong [rules.json](../../src/router/hooks/lib/rules.json)).
+**SSOT map DOC → phase:** [auto-routing.js](../../src/core/hooks/lib/auto-routing.js) (`phase_by_doc` trong [rules.json](../../src/core/hooks/lib/rules.json)).
 
 ### Auto-routing (DOC → phase)
 
@@ -35,7 +35,7 @@ Lời nhắc phiên (một slice, sửa DOC, đọc `profile.user.json`) ở `AG
 | Tag DOC khác phase (vd. DOC-07 + DOC-16) | **Chặn** + gợi ý tách prompt |
 | `Phase:` sai so với file DOC | **Chặn** |
 
-Biến môi trường tuỳ chọn: `MINIPOWER_ROOT` (mặc định `minipower/src/router`) — path gợi ý skill trong message hook.
+Biến môi trường tuỳ chọn: `MINIPOWER_ROOT` (mặc định `minipower/src/core`) — path gợi ý skill trong message hook.
 
 ### Decision-log staleness (advisory)
 
@@ -43,13 +43,13 @@ Biến môi trường tuỳ chọn: `MINIPOWER_ROOT` (mặc định `minipower/s
 
 ### Cài đặt
 
-Pack đã được symlink tại `.cursor/skills/minipower-router/` (xem [README chính](../../README.md)) → bin + lib đi kèm sẵn, **không cần symlink script riêng**. Chỉ cần merge một fragment.
+`minipower install --client cursor` tạo link `.minipower/core` → `src/core/` của repo minipower (có `hooks/bin/` + `hooks/lib/`) → **không cần symlink script riêng**. Chỉ cần merge một fragment.
 
-Merge [hooks.fragment.json](hooks/hooks.fragment.json) vào `.cursor/hooks.json` (giữ hook khác nếu đã có). Fragment gọi `node .cursor/skills/minipower-router/hooks/bin/*.js` — giống hệt trên Windows/macOS/Linux.
+Merge [hooks.fragment.json](hooks/hooks.fragment.json) vào `.cursor/hooks.json` (giữ hook khác nếu đã có). Fragment gọi `node .minipower/core/hooks/bin/*.js` — giống hệt trên Windows/macOS/Linux.
 
-**`minipower-router` = symlink cả `src/router/`** (có `hooks/bin/profile-guard.js`), không phải chỉ lá `skills/minipower-router/`. `minipower install` ghi đè link sau `installSkills`; smoke: `test -f .cursor/skills/minipower-router/hooks/bin/profile-guard.js`.
+Smoke: `test -f .minipower/core/hooks/bin/profile-guard.js`. Thư mục lá trong `.cursor/skills/` chỉ chứa skill, không chứa hook.
 
-> Nếu pack **không** nằm ở `.cursor/skills/minipower-router/` (vd. Claude/khác), sửa path trong fragment thành đường dẫn tới `…/src/router/hooks/bin/`.
+> Cài tay không qua CLI: tạo link `.minipower/core` → `…/minipower/src/core/`, hoặc sửa path trong fragment thành đường dẫn tới `…/src/core/hooks/bin/`.
 
 ### Kiểm tra
 
@@ -63,7 +63,7 @@ Merge [hooks.fragment.json](hooks/hooks.fragment.json) vào `.cursor/hooks.json`
 
 ```bash
 REPO=/path/to/minipower
-MP=$REPO/src/router
+MP=$REPO/src/core
 
 echo '{"prompt":"@docs/03-modules/"}' | node "$MP/hooks/bin/token-guard.js"
 # Kỳ vọng: exit 2, {"continue":false,...}

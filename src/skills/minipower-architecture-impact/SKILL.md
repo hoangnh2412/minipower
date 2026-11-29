@@ -1,0 +1,26 @@
+---
+name: minipower-architecture-impact
+description: Đánh giá impact thay đổi theo góc nhìn kỹ thuật — thành phần/API/data model liên quan, rủi ro, giải pháp đề xuất, viết cho SA. Dùng khi đánh giá impact kỹ thuật trước khi sửa DOC-08/11/12. Không viết SAD đầy đủ, không convention .NET, không góc nhìn nghiệp vụ (analyze-impact).
+metadata:
+  workflow: github
+  version: 0.1.2
+---
+
+# minipower-architecture-impact
+
+Impact **góc nhìn kỹ thuật** — người đọc SA. Góc nghiệp vụ = [minipower-analyze-impact](../minipower-analyze-impact/SKILL.md); hai skill độc lập, chạy trước hoặc sau nhau tuỳ ai khởi xướng.
+
+## Output — đúng 4 phần, ngắn gọn, không dài dòng
+
+1. **Tóm tắt hiểu yêu cầu** — diễn giải lại thay đổi đang xét (restate + suy diễn ngắn ở góc kỹ thuật), người xác nhận trước khi phân tích tiếp.
+2. **Thành phần/API/data model liên quan** — `DOC-08`/`11`/`12`, ADR, component, API endpoint, bảng dữ liệu bị đụng.
+3. **Rủi ro kỹ thuật** — breaking change, hiệu năng, bảo mật, migration dữ liệu.
+4. **Giải pháp đề xuất** — hướng xử lý kỹ thuật ở mức tóm tắt, chưa phải SAD đầy đủ.
+
+## Ranh giới
+
+- Không viết SAD đầy đủ (`DOC-08`→`12`) — đó là [minipower-architecture-sad](../minipower-architecture-sad/SKILL.md).
+- Không convention/layer .NET — đó là [minipower-backend-architecture-dotnet](../minipower-backend-architecture-dotnet/SKILL.md).
+- Không góc nhìn nghiệp vụ — đó là [minipower-analyze-impact](../minipower-analyze-impact/SKILL.md).
+
+Hướng dẫn người: [README.md](README.md).

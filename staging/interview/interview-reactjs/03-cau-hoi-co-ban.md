@@ -6,7 +6,7 @@
 >
 > **Format mỗi câu:** Mục tiêu đánh giá → Đáp án kỳ vọng → Tiêu chí Junior/Mid/Senior (+1 điểm) → Red flags → Pass criteria → Follow-up.
 >
-> **Tham chiếu:** [brainstoming-reactjs.md](../brainstoming-reactjs.md) · [14-form-phong-van.md](./14-form-phong-van.md)
+> **Tham chiếu:** [brainstoming-reactjs.md](../brainstoming-reactjs.md) · [14-form-phong-van.md](14-form-phong-van.md)
 
 ---
 
@@ -27,7 +27,7 @@
 | 9 | [Fetch data cơ bản (`useEffect`, loading/error)](#câu-9-fetch-data-cơ-bản-useeffect-loadingerror) | 8 | 18 | 30 |
 | | **Tổng điểm tối đa** | **72** | **162** | **270** |
 | | **Tổng ngưỡng đạt (gợi ý)** | **45** | **126** | **216** |
-| | *Điểm tối đa trên [form](./14-form-phong-van.md)* | *72* | | |
+| | *Điểm tối đa trên [form](14-form-phong-van.md)* | *72* | | |
 
 ---
 
@@ -447,7 +447,7 @@ useEffect(() => {
 | Trade-off imperative animation + effect | +1 |
 | Document “effect checklist” | +1 |
 | Mentor nhận diện infinite loop | +1 |
-| Liên hệ [12-review-code](./12-review-code.md) lỗi effect | +1 |
+| Liên hệ [12-review-code](12-review-code.md) lỗi effect | +1 |
 
 **Pass criteria:** Junior 5/8 · Mid 14/18 · Senior 24/30
 
@@ -560,7 +560,7 @@ function EmailField() {
 | Trade-off a11y custom component | +1 |
 | Security: không tin client validate alone | +1 |
 | ADR form approach | +1 |
-| Review [11-live-code](./11-live-code-product-list.md) pattern | +1 |
+| Review [11-live-code](11-live-code-product-list.md) pattern | +1 |
 | Mentor junior nhận warning controlled | +1 |
 
 **Pass criteria:** Junior 5/8 · Mid 14/18 · Senior 24/30
@@ -659,7 +659,7 @@ function EmailField() {
 | Refactor index → id migration | +1 |
 | Trade-off composite key `(type-id)` | +1 |
 | Multi-tenant list collision awareness | +1 |
-| Document trong [12-review-code](./12-review-code.md) | +1 |
+| Document trong [12-review-code](12-review-code.md) | +1 |
 | Mentor demo bug index key | +1 |
 | Architectural list component API | +1 |
 
@@ -872,7 +872,7 @@ export function Card() {
 | Design system (Storybook, tokens) | +1 |
 | Critical CSS / performance | +1 |
 | Migration global → Modules plan | +1 |
-| Trade-off [06-cau-hoi-phan-tich](./06-cau-hoi-phan-tich.md) CSS vs CSS-in-JS | +1 |
+| Trade-off [06-cau-hoi-phan-tich](06-cau-hoi-phan-tich.md) CSS vs CSS-in-JS | +1 |
 | Team ADR chọn stack | +1 |
 | Linaria/Vanilla Extract zero-runtime | +1 |
 | Component library (MUI/Chakra) theming | +1 |

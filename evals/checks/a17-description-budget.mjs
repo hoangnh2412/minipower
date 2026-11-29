@@ -26,7 +26,7 @@
  *
  * KHÔNG soát độ trùng giữa các description. Đã đo: 8 cặp trùng ≥ 35% từ, nhưng
  * phần lớn là **song song có chủ đích** — `backend-plan-dotnet` ↔
- * `frontend-plan-react` (66%, ADR-045 cố ý tạo cặp), `analyst-impact` ↔
+ * `frontend-plan-react` (66%, ADR-045 cố ý tạo cặp), `analyze-impact` ↔
  * `architecture-impact` (58%, góc nhìn BA vs SA). Bắt chúng là ~70% báo oan.
  * Rủi ro thật — AI chọn sai lá trong một cặp song song — là câu hỏi **định
  * tuyến**, phải đo bằng câu người thật gõ, không đo bằng độ trùng chữ.
@@ -39,7 +39,8 @@ import { existsSync, readFileSync } from "node:fs"
 import { basename, join } from "node:path"
 import { walk, readText, relTo, result, REPO_ROOT } from "./lib.mjs"
 
-const RULES_REL = ["src", "router", "hooks", "lib", "rules.json"]
+const RULES_REL = ["src", "core", "hooks", "lib", "rules.json"]
+const RULES_FILE = RULES_REL.join("/")
 
 /** Mệnh đề kích hoạt — "khi nào dùng lá này". */
 const ACTIVATION = /dùng khi|dùng cho|use when/i
@@ -67,9 +68,9 @@ export function descriptions(root) {
   for (const f of walk(join(root, "src"), { exts: ["SKILL.md"] })) {
     if (basename(f) !== "SKILL.md") continue
     const rel = relTo(root, f)
-    // chỉ lá đăng ký: src/{pack}/skills/{tên}/SKILL.md — không tính provider/pattern lồng
+    // chỉ lá đăng ký: src/skills/{tên}/SKILL.md (ADR-047) — không tính provider/pattern lồng
     const parts = rel.split("/")
-    if (parts.length !== 5 || parts[2] !== "skills") continue
+    if (parts.length !== 4 || parts[1] !== "skills") continue
     let text
     try {
       text = readFileSync(f, "utf8")
@@ -79,7 +80,7 @@ export function descriptions(root) {
     }
     const fm = text.match(/^---\n([\s\S]*?)\n---/)
     const m = fm && fm[1].match(/^description:\s*(.*)$/m)
-    out.push({ file: rel, name: parts[3], desc: m ? m[1].trim() : "" })
+    out.push({ file: rel, name: parts[2], desc: m ? m[1].trim() : "" })
   }
   return out
 }
@@ -91,7 +92,7 @@ export function run(root = REPO_ROOT) {
 
   if (b === null) {
     return result("A17", "ngân sách description", [
-      { file: "src/router/hooks/lib/rules.json", message: "thiếu `description_budget` — check không có trần để so" },
+      { file: RULES_FILE, message: "thiếu `description_budget` — check không có trần để so" },
     ], 0)
   }
 
@@ -118,12 +119,12 @@ export function run(root = REPO_ROOT) {
   if (totalMax > 0) {
     if (total > totalMax) {
       findings.push({
-        file: "src/router/hooks/lib/rules.json",
+        file: RULES_FILE,
         message: `tổng description ${total} ký tự, quá trần ${totalMax} — đây là chi phí trả MỖI LƯỢT, và công cụ nền cắt phần vượt`,
       })
     } else if (total < totalMax * (1 - SLACK)) {
       findings.push({
-        file: "src/router/hooks/lib/rules.json",
+        file: RULES_FILE,
         message: `tổng còn ${total} ký tự, dưới trần ${totalMax} hơn ${Math.round(SLACK * 100)}% — hạ \`total_max\` xuống ${total} để bánh răng không nhả`,
       })
     }
