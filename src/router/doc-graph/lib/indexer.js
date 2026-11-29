@@ -36,7 +36,7 @@ function walk(dir, fileFilter, out = []) {
   let entries
   try {
     entries = readdirSync(dir, { withFileTypes: true })
-  } catch {
+  } catch { // cố ý im lặng: thư mục không đọc được (quyền, không tồn tại) → bỏ qua
     return out
   }
   for (const e of entries) {
@@ -86,9 +86,7 @@ function indexMarkdownFile(db, absPath, relPath) {
   for (const l of result.links) {
     try {
       upsertLink(db, l)
-    } catch {
-      // FK violation: target artifact not yet indexed — skip silently.
-      // Will be picked up on next full index or when target file is indexed.
+    } catch { // cố ý im lặng: FK violation — target artifact chưa index; deferred link sẽ bắt ở full rebuild
     }
   }
 
@@ -121,8 +119,7 @@ function indexWorkflowFile(db, absPath, relPath) {
   for (const i of result.impacts) {
     try {
       upsertImpact(db, i)
-    } catch {
-      // FK on artifact_id may fail if artifact not yet indexed — skip
+    } catch { // cố ý im lặng: FK violation — artifact chưa index; deferred ở full rebuild
     }
   }
 
@@ -285,10 +282,10 @@ function indexAll(db, root) {
   // Pass 2: links + workflow impacts (FK targets now exist)
   for (const d of deferred) {
     for (const l of d.links) {
-      try { upsertLink(db, l) } catch { /* target still missing — skip */ }
+      try { upsertLink(db, l) } catch { /* cố ý im lặng: FK target chưa tồn tại trong pass 2 */ }
     }
     for (const i of d.wfImpacts) {
-      try { upsertImpact(db, i) } catch { /* artifact missing — skip */ }
+      try { upsertImpact(db, i) } catch { /* cố ý im lặng: artifact chưa tồn tại */ }
     }
   }
 

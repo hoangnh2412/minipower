@@ -382,7 +382,7 @@
       "kind": "hook"
     },
     {
-      "id": "trace:check",
+      "id": "doc:check",
       "kind": "ci"
     },
     {

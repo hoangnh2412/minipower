@@ -61,7 +61,7 @@
       "baseline-guard",
       "token-guard",
       "auto-routing",
-      "trace:check",
+      "doc:check",
       "link:check"
     ]
   },

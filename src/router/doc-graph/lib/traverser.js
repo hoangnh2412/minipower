@@ -427,7 +427,7 @@ export function impactContext(root, opts) {
         if (snippet) {
           result.relatedContent.push({ id: a.id, file: a.file_path, content: snippet })
         }
-      } catch { /* file not found — skip */ }
+      } catch { /* cố ý im lặng: file trên disk có thể đã xoá/di chuyển sau index — bỏ qua snippet */ }
     }
 
     return result
