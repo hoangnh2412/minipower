@@ -1,0 +1,420 @@
+# Kế hoạch — thi hành ADR-047 tới khi hoàn thành (trải phẳng skill, 12 vai agent)
+
+| Tầng | Ngày | Trạng thái |
+|------|------|------------|
+| full | 2026-11-30 | đã OK — chưa chạy |
+
+Nguồn: [ADR-047](../ADRs/todo/ADR-047-2026-11-29-trai-phang-skill-theo-loai-viec-agent-theo-vai.md) · [nháp 12 vai](agents-12-vai-draft.md). Khuôn: [TPL-plan](../src/router/templates/TPL-plan.md). Lệnh kiểm chạy bằng **Node ≥ 22**.
+
+## Luật chạy chung
+
+- `[OK]` **Sáu đợt, tuần tự.** Đợt sau chỉ bắt đầu khi đợt trước: tự kiểm đạt, review cuối đợt 0 góp ý *phải sửa*, người ký đạt, và đã commit (Gate `⏸ người`).
+- `[OK]` **Mỗi đợt một branch** tách từ `develop`: `feat/adr-047-w{n}-{slug}`. Commit, push, merge đều `⏸ người`.
+- `[OK]` **Tiêu chí chung mọi task (G1–G4)**, cộng B1–B7 của TPL:
+  - G1 — `npm test` xanh, không đỏ mới.
+  - G2 — `npm run gen:check` xanh.
+  - G3 — `npm run link:check` 0 link gãy MỚI (đổi cấu trúc có chủ đích thì soát diff rồi `--update-baseline`, ghi vào nhật ký).
+  - G4 — lá `minipower-*` nào đổi thư mục thì `metadata.version` tăng đúng mức (patch / minor / major) + một mục `CHANGELOG.md`; `npm run version:check` 0 WARN cho lá đã chạm.
+- `[OK]` **Không thêm việc ngoài kế hoạch.** Thấy việc mới → ghi nhật ký, báo người, không tự thêm task (luật `minipower-router-plan`).
+- `[OK]` **Review cuối mỗi đợt:** repo minipower chưa có lá review cho chính nó → `Lá: (chưa có — self-check)` bằng `npm run check` + đọc chéo tiêu chí. Đây là nợ ghi rõ, không phải review thật.
+
+## Tổng quan
+
+| Tag | # | Việc | Lá | Vùng | Phụ thuộc | ∥ | Gate |
+|---|---|---|---|---|---|---|---|
+| `[OK]` | 0.1 | Chuyển ADR-047 sang Doing | — | `ADRs/` | — | | ⏸ người |
+| | | **Đợt 1 — Gỡ baseline + `_legacy` (QĐ-11)** | | | | | |
+| `[OK]` | 1.1 | Gỡ hook `baseline-guard` khỏi code, fragment, rules | `minipower-router-implement` | hooks · cli | 0.1 | | readiness |
+| `[OK]` | 1.2 | Gỡ phần baseline / `_legacy` trong `token-guard*`, `decision-staleness`, `gate_levels` | `minipower-router-implement` | hooks | 1.1 | | — |
+| `[OK]` | 1.3 | Gỡ `02-baseline/` + `baseline-history.md` khỏi skeleton | `minipower-router-implement` | skeleton | 1.1 | ∥ | — |
+| `[OK]` | 1.4 | Lọc lời "baseline / _legacy" theo nghĩa snapshot đã ký | `minipower-toolbox-skill-author` | md toàn repo | 1.2 · 1.3 | | — |
+| `[OK]` | 1.R | Review đợt 1 | *(chưa có — self-check)* | | 1.1–1.4 | | review · ⏸ người |
+| | | **Đợt 2 — Trải phẳng vật lý + đổi tên + gộp skill (QĐ-1, QĐ-10 phần 1)** | | | | | |
+| `[OK]` | 2.1 | Dời cấu trúc repo: `src/skills/` · `src/core/` · bỏ `PACK.md` | `minipower-router-implement` | `src/` · cli · CI | 1.R | | readiness |
+| `[OK]` | 2.2 | Đổi tên 13 lá mang tên vai + gộp / tách lá review | `minipower-toolbox-skill-author` | `src/skills/` | 2.1 | | — |
+| `[OK]` | 2.3 | Gộp lá backend theo sản phẩm đầu ra | `minipower-toolbox-skill-author` | `src/skills/minipower-backend-*` | 2.1 | ∥ | — |
+| `[OK]` | 2.4 | Cập nhật tham chiếu: rules.json, router, AGENTS.md, contracts, test canh | `minipower-router-implement` | toàn repo | 2.2 · 2.3 | | — |
+| `[OK]` | 2.R | Review đợt 2 | *(chưa có — self-check)* | | 2.1–2.4 | | review · ⏸ người |
+| | | **Đợt 3 — Cây dự án mới + init + lệnh chuyển (§16 nháp)** | | | | | |
+| `[OK]` | 3.1 | Cây dự án theo doc-graph + template mới | `minipower-router-implement` | skeleton · templates | 2.R | | readiness |
+| `[OK]` | 3.2 | `rules.json`: bề mặt, đường dẫn DOC, 12 vai (phần cứng) | `minipower-router-implement` | `rules.json` | 3.1 | | — |
+| `[OK]` | 3.3 | doc-graph: `_index.md`, `assets/links`, biên bản họp, `doc:links`, bảng tổng tài liệu | `minipower-router-implement` | `src/core/doc-graph/` | 3.1 | ∥ | — |
+| `[OK]` | 3.4 | `init` mới + `init --check` | `minipower-router-implement` | `cli/` | 3.2 | | — |
+| `[OK]` | 3.5 | Lệnh chuyển dự án cũ `migrate` | `minipower-router-implement` | `cli/` | 3.4 | | — |
+| `[OK]` | 3.6 | Bỏ `brainstorm/`: deliberation ghi vào workflow | `minipower-toolbox-skill-author` | deliberation · templates · docs | 3.1 | ∥ | — |
+| `[OK]` | 3.R | Review đợt 3 | *(chưa có — self-check)* | | 3.1–3.6 | | review · ⏸ người |
+| | | **Đợt 4 — 12 agent + điều phối + lớp kiểm (QĐ-2, QĐ-4, QĐ-5)** | | | | | |
+| `[OK]` | 4.1 | Viết 12 `AGENT.md` | `minipower-toolbox-skill-author` | `src/agents/` | 3.R | ∥ ×12 | readiness |
+| `[OK]` | 4.2 | Installer: `.agents/` + file trỏ từng client + `install --agents` / `--check` | `minipower-router-implement` | `cli/` | 4.1 | | — |
+| `[OK]` | 4.3 | `role-write-guard` (chặn trước) + kiểm vùng ghi sau bước | `minipower-router-implement` | hooks · cli | 4.2 | | — |
+| `[OK]` | 4.4 | `minipower-router-plan` ghi `workflow.yaml` + `workflow:check` | `minipower-toolbox-skill-author` | router-plan · doc-graph | 4.1 | ∥ | — |
+| `[OK]` | 4.5 | Router trỏ agent; `members.json`; viết lại triết lý trong AGENTS.md | `minipower-router-implement` | router · AGENTS.md · contracts | 4.3 · 4.4 | | ⏸ người |
+| `[OK]` | 4.R | Review đợt 4 | *(chưa có — self-check)* | | 4.1–4.5 | | review · ⏸ người |
+| | | **Đợt 5 — Review theo vai (QĐ-6)** | | | | | |
+| `[OK]` | 5.1 | Viết lại 6 lá review theo vai chủ / vai tiêu thụ + từ ngữ mới | `minipower-toolbox-skill-author` | `src/skills/minipower-review-*` | 4.R | ∥ ×6 | readiness |
+| `[OK]` | 5.2 | Router-plan: fan-out review theo vai (Light / Full) | `minipower-toolbox-skill-author` | router-plan | 5.1 | | — |
+| `[OK]` | 5.R | Review đợt 5 | *(chưa có — self-check)* | | 5.1–5.2 | | review · ⏸ người |
+| | | **Đợt 6 — Skill mới + skill tuỳ chọn + bài học (QĐ-7, QĐ-8, QĐ-9, QĐ-10 phần 2)** | | | | | |
+| `[OK]` | 6.1 | Lá mới `minipower-meeting-note` | `minipower-toolbox-skill-author` | `src/skills/` | 5.R | ∥ | readiness |
+| `[OK]` | 6.2 | Skill tuỳ chọn theo provider | `minipower-router-implement` | `rules.json` · cli | 5.R | ∥ | — |
+| `[OK]` | 6.3 | Retro phân loại bài học + platform gap; agent đọc bài học `open` | `minipower-toolbox-skill-author` | router-retro · agents | 5.R | ∥ | — |
+| `[OK]` | 6.4 | Viết lại `minipower-test-strategy` cho autotest; PM báo cáo gọi `doc:links` | `minipower-toolbox-skill-author` | test-strategy · work-report | 5.R | ∥ | — |
+| `[OK]` | 6.R | Review đợt 6 + review tổng | *(chưa có — self-check)* | | 6.1–6.4 | | review · ⏸ người |
+| `[OK]` | 7.1 | Đóng ADR-047 (Done) + đóng issue #1 `completed` | `minipower-toolbox-backlog` | `ADRs/` · GitHub | 6.R | | ⏸ người |
+
+`∥` trong đợt 4–6: các task / lá khác thư mục, không ghi chung file → chạy subagent song song theo gói giao việc của TPL.
+
+---
+
+## Chi tiết task
+
+### Task 0.1 — Chuyển ADR-047 sang Doing
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | `git mv` ADR-047 từ `todo/` sang `doing/`, sửa dòng index cùng commit |
+| `[OK]` | Điều kiện cần | Kế hoạch này đã OK |
+| `[OK]` | Tiêu chí | file ở `ADRs/doing/` · `grep "todo/ADR-047" -r ADRs/ staging/` = 0 · G3 |
+| `[OK]` | Phụ thuộc | — |
+| `[OK]` | Input / Output | ADR-047 · commit trạng thái |
+| `[OK]` | Gate | ⏸ người (Git) |
+
+### Đợt 1 — Gỡ baseline + `_legacy`
+
+#### Task 1.1 — Gỡ hook `baseline-guard`
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | Xoá `hooks/lib/baseline-guard.js`, `hooks/bin/baseline-guard.js`, `hooks/test/baseline-guard.test.js`; gỡ khai báo trong `cli/claude/settings.fragment.json`, `cli/cursor/hooks/hooks.fragment.json`, `cli/opencode/plugins/minipower.ts`; gỡ `baseline-guard` khỏi `hard_conditions` + `install_hooks` trong `rules.json`; `npm run gen` |
+| `[OK]` | Điều kiện cần | Task 0.1 xong |
+| `[OK]` | Tiêu chí | `grep -rn "baseline-guard" src cli evals --include=*.js --include=*.mjs --include=*.json --include=*.ts` = 0 · `hard_conditions.length` = 9 · test parity fragment (`install-fragments`, `install-parity`, `plugin-hooks`) xanh · G1 · G2 |
+| `[OK]` | Phụ thuộc | 0.1: ADR ở Doing |
+| `[OK]` | Input / Output | hook hiện có · repo không còn hook |
+| `[OK]` | Gate | readiness |
+
+#### Task 1.2 — Gỡ phần baseline / `_legacy` trong các hook còn lại
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | `token-guard-read`: bỏ nhánh `02-baseline`; `token-guard`: bỏ `02-baseline` / `_legacy` / `baseline` khỏi mẫu nhận diện việc Full; `decision-staleness`: bỏ tham chiếu baseline; `rules.json` bỏ `gate_levels.legacy_read`; sửa test tương ứng |
+| `[OK]` | Điều kiện cần | 1.1 xong |
+| `[OK]` | Tiêu chí | `grep -rnE "02-baseline\|_legacy\|legacy_read" src/router/hooks` = 0 · `gate_levels` chỉ còn `prereq` · G1 · G2 |
+| `[OK]` | Phụ thuộc | 1.1: `rules.json` đã gỡ hook (tránh hai task ghi cùng file song song) |
+| `[OK]` | Input / Output | hook · hook đã gọn |
+| `[OK]` | Gate | — |
+
+#### Task 1.3 — Gỡ cây baseline khỏi skeleton
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | Xoá `docs-skeleton/02-baseline/`, `docs-skeleton/00-governance/baseline-history.md`, thư mục `_legacy` trong skeleton nếu có; sửa `skeleton.test.js` |
+| `[OK]` | Điều kiện cần | 1.1 xong |
+| `[OK]` | Tiêu chí | `find src/router/docs-skeleton -name "*baseline*" -o -name "_legacy"` = 0 · `node cli/minipower.mjs init` vào thư mục tạm + `init --check` OK · G1 |
+| `[OK]` | Phụ thuộc | 1.1: hook không còn trỏ tới thư mục sắp xoá |
+| `[OK]` | Input / Output | skeleton · skeleton đã gọn |
+| `[OK]` | Gate | — |
+
+#### Task 1.4 — Lọc lời theo nghĩa
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | Duyệt ~60 file markdown nhắc "baseline": bỏ nghĩa *snapshot đã ký* (AGENTS.md — QC gate, phân tầng; contracts; skill `analyst-cr` / `analyst-srs`; template DOC-03 / 06 / 14 / 15 / 16 / 18; `src/router/docs/*`; cli README); thay bằng "người duyệt + thời gian duyệt" khi câu cần giữ ý. Giữ: số liệu baseline của `observability`, `link-check.baseline.txt`, lá `presales-quotation` (nghĩa khác) |
+| `[OK]` | Điều kiện cần | 1.2, 1.3 xong |
+| `[OK]` | Tiêu chí | `grep -rniE "02-baseline\|baseline-guard\|_legacy" --include=*.md . ` ngoài `ADRs/` · `staging/` · `CHANGELOG.md` = 0 · `grep -rni "baseline"` ngoài danh sách giữ (`observability`, `link-check.baseline`, `presales-quotation/references`, `ADRs/`, `staging/`, `CHANGELOG.md`) = 0 · G3 · G4 |
+| `[OK]` | Phụ thuộc | 1.2 · 1.3: code đã gỡ, lời theo sau |
+| `[OK]` | Input / Output | danh sách file từ grep · lời đã sửa |
+| `[OK]` | Gate | — |
+
+#### Task 1.R — Review đợt 1
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | `npm run check` (test + gen + link + doc + evals); đọc chéo tiêu chí 1.1–1.4; evals A03 khớp danh sách điều kiện cứng mới |
+| `[OK]` | Tiêu chí | `npm run check` xanh · A03 0 phát hiện · 0 góp ý *phải sửa* · người ký đạt |
+| `[OK]` | Gate | review · ⏸ người (commit + merge) |
+
+### Đợt 2 — Trải phẳng vật lý + đổi tên + gộp skill
+
+#### Task 2.1 — Dời cấu trúc repo
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | Mọi lá `src/*/skills/minipower-*` → `src/skills/minipower-*` (không đổi tên ở task này); `src/router/{hooks,doc-graph,*-skeleton,lib}` → `src/core/…`; DOC template `src/*/templates/` + `src/router/templates/` → `src/core/templates/`; bỏ 17 `PACK.md` và thư mục module rỗng; sửa `package.json` (gốc + hooks), `.github/workflows/minipower-hooks.yml`, `cli/minipower.mjs`, `cli/clients.json`, fragment client |
+| `[OK]` | Điều kiện cần | 1.R ký đạt · `git mv` để giữ lịch sử |
+| `[OK]` | Tiêu chí | `ls src` = `agents core skills` (agents rỗng tới đợt 4) · số lá trong `src/skills/` = số lá trước khi dời · `find src -name PACK.md` = 0 · `node cli/minipower.mjs install --client claude --dry-run` liệt kê đủ số lá · G1 · G2 · G3 (cập nhật link baseline có soát) |
+| `[OK]` | Phụ thuộc | 1.R: không còn file baseline phải dời |
+| `[OK]` | Input / Output | cây cũ · cây `src/{core,skills,agents}` |
+| `[OK]` | Gate | readiness |
+
+#### Task 2.2 — Đổi tên lá mang tên vai + gộp / tách lá review
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | Theo bảng đổi tên ở nháp §0.11: `analyst-*` → `analyze-*` · `pm-*` → `plan-*` · `qa-strategy` → `test-strategy` · `analyst-review` + `discovery-review` → `review-business-analyst` · `architecture-review` → `review-solution-architect` (tách chiều bảo mật) · lá mới `review-devsecops` (nhận chiều bảo mật) · `qa-review` → `review-quality-control` · `backend-review-dotnet` → `review-backend-developer-dotnet` · `frontend-review-react` → `review-frontend-developer-react` · `support-registry` → `doc-registry` · `support-publish` → `doc-publish` |
+| `[OK]` | Điều kiện cần | 2.1 xong |
+| `[OK]` | Tiêu chí | `name:` ≡ tên thư mục, mọi lá ≤ 64 ký tự · mỗi lá đổi tên bump **major** + CHANGELOG ghi tên cũ · `grep -rn` từng tên cũ ngoài `ADRs/` · `staging/` · `CHANGELOG.md` = 0 · A04 (tên skill nhắc tới phải có thật) 0 phát hiện · G1 · G4 |
+| `[OK]` | Phụ thuộc | 2.1: lá đã ở `src/skills/` |
+| `[OK]` | Input / Output | lá cũ · lá tên mới |
+| `[OK]` | Gate | — |
+
+#### Task 2.3 — Gộp lá backend theo sản phẩm đầu ra
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | `backend-entityframework-dotnet` + `-migration` + `-auto-migrate` → một lá nhiều workflow; `backend-healthcheck-dotnet` + `-observability-dotnet` + `-telemetry-dotnet` → một lá nhiều workflow. Nội dung giữ nguyên, chỉ dời vào `workflows/` · `reference/`. Tên lá mới chủ repo chốt ở readiness |
+| `[OK]` | Điều kiện cần | 2.1 xong · chủ repo chốt 2 tên lá gộp |
+| `[OK]` | Tiêu chí | 6 lá cũ → 2 lá · tổng ký tự description của nhóm giảm ≥ 1.000 so với trước · A17 (ngân sách description) 0 phát hiện · A06 (SKILL.md ≤ 150 dòng) 0 phát hiện · `grep` 6 tên cũ ngoài `ADRs/` · `staging/` · `CHANGELOG.md` = 0 · G1 · G4 |
+| `[OK]` | Phụ thuộc | 2.1: cùng cây mới. Không ghi chung file với 2.2 → `∥` |
+| `[OK]` | Input / Output | 6 lá · 2 lá |
+| `[OK]` | Gate | — |
+
+#### Task 2.4 — Cập nhật tham chiếu toàn repo
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | `rules.json` (`prereq_by_intent`, `phase_by_doc`, đường dẫn) → tên lá mới; `minipower-router` dispatcher theo loại việc; AGENTS.md (hệ tên `minipower-{loại-việc}-…`, mục Module, danh sách test canh); README gốc; `contracts/pack-manifest.md` → ghi trạng thái bỏ; thay test canh 7 pack (`*-pack.test.js`) bằng test catalog theo `src/skills/` |
+| `[OK]` | Điều kiện cần | 2.2, 2.3 xong |
+| `[OK]` | Tiêu chí | `grep -rn "PACK.md"` ngoài `ADRs/` · `staging/` · `CHANGELOG.md` = 0 · `ls src/core/hooks/test/*-pack.test.js` = 0 · test catalog mới FAIL khi có lá sai tiền tố / thiếu version (thử bằng một lá giả) · G1 · G2 · G3 |
+| `[OK]` | Phụ thuộc | 2.2 · 2.3: danh sách tên cuối cùng |
+| `[OK]` | Input / Output | tham chiếu cũ · tham chiếu mới |
+| `[OK]` | Gate | — |
+
+#### Task 2.R — Review đợt 2
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Tiêu chí | `npm run check` xanh · A04 · A06 · A17 0 phát hiện · cài thử vào thư mục tạm cho cả 3 client, đếm đủ lá · 0 góp ý *phải sửa* · người ký đạt |
+| `[OK]` | Gate | review · ⏸ người |
+
+### Đợt 3 — Cây dự án mới + init + lệnh chuyển
+
+#### Task 3.1 — Cây dự án theo doc-graph + template mới
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | Skeleton mới: `assets/{client,survey,meeting-note,links,archive}` · `workflows/` · `docs/_shared/` (mỗi tài liệu một folder có `_index.md`) · `docs/_governance/` · `delivery/` · `memory/agents/` (README, có commit); bỏ `assets/public`, `assets/internal`, `brainstorm/`, cây `00–06`; surface thêm `design/` · `data/` · `ops/` (cây con theo nháp §11). Template mới trong `src/core/templates/`: `TPL-doc-index` · `TPL-link` · `TPL-meeting-note` · `TPL-lesson` · `TPL-platform-gap` · `TPL-handover` |
+| `[OK]` | Điều kiện cần | 2.R ký đạt |
+| `[OK]` | Tiêu chí | `skeleton.test.js` kiểm đủ các folder trên và **không** có `00-governance`…`06-changes`, `brainstorm`, `assets/public`, `assets/internal` · 6 template tồn tại, mỗi template có frontmatter khớp nháp · G1 · G3 |
+| `[OK]` | Phụ thuộc | 2.R: skeleton đã ở `src/core/` |
+| `[OK]` | Input / Output | skeleton cũ · skeleton mới + 6 template |
+| `[OK]` | Gate | readiness |
+
+#### Task 3.2 — `rules.json`: bề mặt, đường dẫn DOC, 12 vai
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | `project_surfaces` thêm `design` · `data` · `ops`; đường dẫn DOC theo cây mới; bảng `roles` = 12 vai với phần cứng của nháp (id, name, title, skills, writes, reads, inputs, hands_to, review_owns, review_consumes, mcp); bỏ `phase_order` nếu không còn consumer; `npm run gen` |
+| `[OK]` | Điều kiện cần | 3.1 xong |
+| `[OK]` | Tiêu chí | `roles.length` = 12 · mọi tên trong `roles[].skills` có trong catalog (test mới, FAIL khi sai) · mọi `hands_to` trỏ id vai có thật · không hai vai trùng một mẫu `writes` ngoài `assets/**` / `workflows/**` (test mới) · `profile-guard` nhận 12 id mới, từ chối id cũ · G1 · G2 |
+| `[OK]` | Phụ thuộc | 3.1: đường dẫn cây mới để khai `writes` |
+| `[OK]` | Input / Output | `rules.json` · `rules.json` mới + bảng generated |
+| `[OK]` | Gate | — |
+
+#### Task 3.3 — doc-graph mở rộng
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | Index `assets/links/` + `assets/meeting-note/`; nhận ID `LNK-NNN` · `MTG-…`; rel `derived_from`; parse `_index.md`; lệnh `doc:links` (8 tiêu chí nháp §0.7, chỉ cảnh báo, không mở URL); sinh `docs/_shared/doc-registry.md` từ các `_index.md` |
+| `[OK]` | Điều kiện cần | 3.1 xong |
+| `[OK]` | Tiêu chí | test fixture cho **từng** tiêu chí của `doc:links` (8 ca, mỗi ca 1 cảnh báo đúng loại) · test: chạy `doc:links` không có lệnh mạng nào (grep `fetch\|http` trong code lệnh = 0) · `doc_graph_impact(LNK-…)` trả về artifact `derived_from` · bảng tổng sinh lại giống hệt khi chạy hai lần · G1 |
+| `[OK]` | Phụ thuộc | 3.1: khuôn `TPL-link`, `TPL-doc-index`. Khác thư mục với 3.2 / 3.4 → `∥` |
+| `[OK]` | Input / Output | doc-graph · doc-graph + lệnh `doc:links` |
+| `[OK]` | Gate | — |
+
+#### Task 3.4 — `init` mới
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | Hỏi 12 vai (chọn nhiều), ghi `profile.user.json`; bỏ câu "Phase hiện tại"; dựng cây mới; `init --check` soát cây mới; gợi ý AGENTS.md thêm mục "Đội và vai" |
+| `[OK]` | Điều kiện cần | 3.2 xong |
+| `[OK]` | Tiêu chí | `init --answers` vào thư mục tạm → `init --check` OK · `init --check` FAIL trên cây cũ (test) · `install-cli.test.js` xanh · G1 |
+| `[OK]` | Phụ thuộc | 3.2: danh sách vai + bề mặt |
+| `[OK]` | Input / Output | `cli/minipower.mjs` · init mới |
+| `[OK]` | Gate | — |
+
+#### Task 3.5 — Lệnh chuyển dự án cũ
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | `minipower migrate`: mặc định chạy thử (in kế hoạch dời), `--apply` mới ghi; đổi id vai cũ → mới (DEV → hỏi người: backend / frontend / mobile); dời cây `00–06` theo bảng nháp §16; dời `brainstorm/` vào `workflows/` dạng research; không xoá file nào không có đích |
+| `[OK]` | Điều kiện cần | 3.4 xong |
+| `[OK]` | Tiêu chí | fixture "dự án cũ" → `migrate` chạy thử 0 file bị ghi · `migrate --apply` → `init --check` OK · số file trước = số file sau (không mất file) · vai DEV không có câu trả lời → dừng, không đoán · G1 |
+| `[OK]` | Phụ thuộc | 3.4: định nghĩa cây đích qua `init --check` |
+| `[OK]` | Input / Output | dự án cũ · dự án cây mới |
+| `[OK]` | Gate | — |
+
+#### Task 3.6 — Bỏ `brainstorm/`
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | `minipower-router-deliberation` ghi `workflows/WF-NNN-slug/00-deliberation.md`, STOP → `status: stopped` + lý do; sửa `SAMPLE-agents.md`, `src/core/docs/pipeline.md`, `contracts/shared-conventions.md`, các tài liệu còn nhắc `brainstorm/` |
+| `[OK]` | Điều kiện cần | 3.1 xong |
+| `[OK]` | Tiêu chí | `grep -rn "brainstorm/"` ngoài `ADRs/` · `staging/` · `CHANGELOG.md` · lệnh `migrate` = 0 · deliberation bump minor · G3 · G4 |
+| `[OK]` | Phụ thuộc | 3.1: cây `workflows/`. Khác file với 3.2–3.5 → `∥` |
+| `[OK]` | Input / Output | lá + tài liệu · lá ghi vào workflow |
+| `[OK]` | Gate | — |
+
+#### Task 3.R — Review đợt 3
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Tiêu chí | `npm run check` xanh · init → migrate → check chạy trọn trên 2 fixture (mới, cũ) · 0 góp ý *phải sửa* · người ký đạt |
+| `[OK]` | Gate | review · ⏸ người |
+
+### Đợt 4 — 12 agent + điều phối + lớp kiểm
+
+#### Task 4.1 — Viết 12 `AGENT.md`
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | `src/agents/minipower-agent-{vai}/{AGENT.md, README.md, CHANGELOG.md}` từ phần lời của nháp (bỏ tag); phần cứng đọc từ `rules.json`, sinh vào vùng generated của `AGENT.md`. Agent khung (designer, mobile-developer, data-engineer) vẫn đủ 12 mục |
+| `[OK]` | Điều kiện cần | 3.R ký đạt |
+| `[OK]` | Tiêu chí | 12 thư mục · mỗi `AGENT.md` có đủ 12 tiêu đề mục (sứ mệnh … memory) — test · tên thư mục ≡ `name` trong `rules.json` · `metadata.version` + CHANGELOG mỗi agent · `grep "\[OK\]\|\[REVIEW\]" src/agents` = 0 · G1 · G2 |
+| `[OK]` | Phụ thuộc | 3.R: phần cứng 12 vai trong `rules.json` |
+| `[OK]` | Input / Output | nháp 12 vai · 12 agent |
+| `[OK]` | Gate | readiness |
+
+#### Task 4.2 — Installer theo agent
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | `install --agents a,b` (mặc định đọc vai trong `profile.user.json`): link `.agents/{agent}/` về repo; sinh file trỏ `.claude/agents/{agent}.md` (Cursor dùng chung) và `.opencode/agents/{agent}.md`; cài skill của agent + skill dùng chung; `install --check` báo file trỏ lệch; chạy lại khi vai đổi → in đề xuất gỡ, không tự gỡ; bỏ `--with pack` |
+| `[OK]` | Điều kiện cần | 4.1 xong |
+| `[OK]` | Tiêu chí | cài vào thư mục tạm cho 1 vai → đúng 1 thư mục `.agents/…` + 2 file trỏ + đúng số skill của vai · sửa tay file trỏ → `install --check` FAIL · đổi vai → có đề xuất gỡ, 0 file bị xoá · file trỏ chứa dòng trỏ tới `AGENT.md`, không chép nội dung · G1 |
+| `[OK]` | Phụ thuộc | 4.1: agent có thật để link |
+| `[OK]` | Input / Output | `cli/` · installer theo agent |
+| `[OK]` | Gate | — |
+
+#### Task 4.3 — Kiểm vùng ghi
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | Hook `role-write-guard --role {vai}`: đọc `writes` + `_index.md`; khai trong file trỏ Claude Code (`hooks`) và `permissions` OpenCode; lệnh kiểm sau bước (`git diff --name-only` đối chiếu vùng ghi) cho mọi client; tắt agent gọi agent ở Claude Code (`disallowedTools: [Agent]`) và OpenCode (quyền `subagent`) |
+| `[OK]` | Điều kiện cần | 4.2 xong · kiểm chứng trường `hooks` của Claude Code và `permissions` của OpenCode trên bản client hiện hành |
+| `[OK]` | Tiêu chí | test: ghi ngoài vùng → chặn; ghi file mục được `_index.md` giao → cho; `_index.md` bởi vai khác PM → chặn · test lệnh kiểm sau bước: file ngoài vùng → FAIL, trong vùng → OK · `hard_conditions` thêm `role-write-guard` + kiểm sau bước, A03 khớp · G1 · G2 |
+| `[OK]` | Phụ thuộc | 4.2: file trỏ để gắn hook / permissions |
+| `[OK]` | Input / Output | hooks · 2 lớp kiểm |
+| `[OK]` | Gate | — |
+
+#### Task 4.4 — `workflow.yaml` + `workflow:check`
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | `minipower-router-plan` ghi kế hoạch vào `workflows/WF-NNN-slug/workflow.yaml`: mỗi bước có `owner`, `inputs`, `acceptance`, `approvals` (danh sách: `approved_by`, `approved_at`, `content`); lệnh `workflow:check`: lần chạy ở bước không có trong kế hoạch · sai `owner` · workflow / `review` / `deliver` / production thiếu `approved_by` hoặc `approved_at` → FAIL |
+| `[OK]` | Điều kiện cần | 4.1 xong |
+| `[OK]` | Tiêu chí | test fixture: mỗi lỗi trên ra đúng một FAIL · thiếu `content` không FAIL (đúng chốt) · router-plan bump major (đổi output: từ chat sang file) · G1 · G4 |
+| `[OK]` | Phụ thuộc | 4.1: id vai cho `owner`. Khác file với 4.2–4.3 → `∥` |
+| `[OK]` | Input / Output | router-plan · workflow.yaml + lệnh kiểm |
+| `[OK]` | Gate | — |
+
+#### Task 4.5 — Router trỏ agent + viết lại triết lý
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | `minipower-router` dispatcher gợi ý **agent**; `members.json.example` dùng 12 id vai; `profile-guard` cảnh báo khi vai trong `profile.user.json` lệch `members.json`; AGENTS.md: viết lại "Triết lý bất biến" theo QĐ-4 (agent tự giao việc trong kế hoạch đã duyệt), mục fan-out, mục gate; `contracts/handoff.md` theo vai mới |
+| `[OK]` | Điều kiện cần | 4.3, 4.4 xong · chủ repo đọc lại đoạn triết lý mới trước khi ghi |
+| `[OK]` | Tiêu chí | `grep -n "Không\*\* xây đội agent tự chạy"` AGENTS.md = 0 · `grep -rn "không có \"agent bàn giao cho agent\""` = 0 · router test gợi ý đúng agent cho 12 intent mẫu · G1 · G2 · G3 |
+| `[OK]` | Phụ thuộc | 4.3 · 4.4: cơ chế kiểm đã chạy thật trước khi viết lời |
+| `[OK]` | Input / Output | router · AGENTS.md · contracts |
+| `[OK]` | Gate | ⏸ người (đoạn triết lý) |
+
+#### Task 4.R — Review đợt 4
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Tiêu chí | `npm run check` xanh · chạy thử trọn một workflow `feature` mẫu trên fixture bằng Claude Code: agent chính gọi ≥ 3 agent vai theo `workflow.yaml`, `workflow:check` OK, lớp kiểm sau bước bắt được một lần ghi ngoài vùng cố ý · 0 góp ý *phải sửa* · người ký đạt |
+| `[OK]` | Gate | review · ⏸ người |
+
+### Đợt 5 — Review theo vai
+
+#### Task 5.1 — Viết lại 6 lá review
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | `review-business-analyst` · `-solution-architect` · `-devsecops` · `-quality-control` · `-backend-developer-dotnet` · `-frontend-developer-react`: mỗi lá một workflow / loại artifact, tách tiêu chí **vai chủ** và **vai tiêu thụ** theo `review_owns` / `review_consumes`; output dùng từ ngữ mới: góp ý · phải sửa / nên sửa / ghi chú · đạt / chưa đạt |
+| `[OK]` | Điều kiện cần | 4.R ký đạt |
+| `[OK]` | Tiêu chí | mỗi mục `review_consumes` của vai có workflow tương ứng trong lá review của vai đó — test · A10 (hai nguồn chân lý) 0 phát hiện: một tiêu chí chỉ ở một lá · `grep -nE "\bBLOCK\b\|\bWARN\b\|\bNOTE\b\|\bPASS\b\|finding"` trong 6 lá = 0 · mỗi lá bump major · G1 · G4 |
+| `[OK]` | Phụ thuộc | 4.R: `review_owns` / `review_consumes` chốt trong `rules.json` |
+| `[OK]` | Input / Output | 6 lá tên mới · 6 lá theo vai |
+| `[OK]` | Gate | readiness |
+
+#### Task 5.2 — Fan-out review theo vai
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | `minipower-router-plan`: bước review tự chọn lá review theo artifact — Light = vai chủ, Full = vai chủ + vai tiêu thụ (đọc `rules.json`); mỗi vai một subagent; agent chính gộp góp ý trùng theo `{DOC}#{section/ID}` |
+| `[OK]` | Điều kiện cần | 5.1 xong |
+| `[OK]` | Tiêu chí | test: artifact `fr.md`, Light → 1 lá; Full → lá vai chủ + đủ lá vai tiêu thụ theo `rules.json` · G1 · G4 |
+| `[OK]` | Phụ thuộc | 5.1: 6 lá review |
+| `[OK]` | Input / Output | router-plan · router-plan có fan-out |
+| `[OK]` | Gate | — |
+
+#### Task 5.R — Review đợt 5
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Tiêu chí | `npm run check` xanh · review thử một `fr.md` mẫu ở Full → góp ý gắn đúng vai, không trùng · 0 góp ý *phải sửa* · người ký đạt |
+| `[OK]` | Gate | review · ⏸ người |
+
+### Đợt 6 — Skill mới + skill tuỳ chọn + bài học
+
+#### Task 6.1 — Lá `minipower-meeting-note`
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | Lá dùng chung: ghi biên bản theo `TPL-meeting-note`, tách quyết định → `decision-log`, câu hỏi → `open-questions`, link → `assets/links/`, việc → giao PM |
+| `[OK]` | Điều kiện cần | 5.R ký đạt |
+| `[OK]` | Tiêu chí | lá có `name` / `description` / `metadata.version` / CHANGELOG · description ≤ ngưỡng `per_leaf_max` · có trong danh sách skill dùng chung của cả 12 agent · G1 |
+| `[OK]` | Phụ thuộc | 5.R |
+| `[OK]` | Gate | readiness |
+
+#### Task 6.2 — Skill tuỳ chọn theo provider
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | `rules.json` vai có `skills_optional` kèm điều kiện provider; installer chỉ cài `tasks-*` / `chat-*` / `docs-*` / `vcs-*` khớp `profile.json`; agent nói rõ khi cần skill chưa cài |
+| `[OK]` | Điều kiện cần | 5.R ký đạt |
+| `[OK]` | Tiêu chí | dự án `tasks_provider: openproject` → cài đúng `minipower-tasks-openproject`, 0 lá tasks khác · tổng ký tự description của agent PM giảm ≥ 400 · G1 · G2 |
+| `[OK]` | Phụ thuộc | 5.R. Khác file với 6.1 / 6.3 / 6.4 → `∥` |
+| `[OK]` | Gate | — |
+
+#### Task 6.3 — Bài học + platform gap
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | `minipower-router-retro`: phân loại bài học về 4 nơi (vai · dự án · skill minipower · platform), ghi theo `TPL-lesson` / `TPL-platform-gap`, vòng đời `open → retired`; 12 `AGENT.md` thêm bước "đọc bài học `open` của vai trước mỗi việc" |
+| `[OK]` | Điều kiện cần | 5.R ký đạt |
+| `[OK]` | Tiêu chí | retro bump minor · 12 agent có câu đọc bài học (test) · G1 · G4 |
+| `[OK]` | Phụ thuộc | 5.R. `∥` |
+| `[OK]` | Gate | — |
+
+#### Task 6.4 — Test autotest + PM gọi `doc:links`
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | Viết lại `minipower-test-strategy` cho kiểm thử tự động (không còn ca thủ công); `minipower-work-report` gọi `doc:links` và đưa cảnh báo vào báo cáo |
+| `[OK]` | Điều kiện cần | 5.R ký đạt |
+| `[OK]` | Tiêu chí | `grep -niE "thủ công\|manual"` trong test-strategy chỉ còn ở câu "ca không tự động được → ghi lý do" · test-strategy bump major · work-report bump minor · G1 · G4 |
+| `[OK]` | Phụ thuộc | 5.R. `∥` |
+| `[OK]` | Gate | — |
+
+#### Task 6.R — Review đợt 6 + review tổng
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Tiêu chí | `npm run check` xanh · đối chiếu từng QĐ-1…11 của ADR-047 với một bằng chứng trong repo (file / test / lệnh), 11/11 có bằng chứng · cài mới một dự án fixture cho 3 client, chạy trọn workflow mẫu · 0 góp ý *phải sửa* · người ký đạt |
+| `[OK]` | Gate | review · ⏸ người |
+
+### Task 7.1 — Đóng ADR-047 + issue #1
+
+| Tag | Mục | Nội dung |
+|---|---|---|
+| `[OK]` | Mô tả | `git mv` ADR-047 sang `done/` + dòng index; bình luận kết quả lên issue #1 rồi đóng `completed` qua `minipower-toolbox-backlog` |
+| `[OK]` | Tiêu chí | ADR ở `ADRs/done/` · issue #1 đóng kèm lý do · G3 |
+| `[OK]` | Gate | ⏸ người (Git + GitHub) |
+
+---
+
+## Nhật ký tự kiểm · Nhật ký review · Ký
+
+Theo khuôn [TPL-plan](../src/router/templates/TPL-plan.md) — điền khi chạy. Bộ đếm review **trần 3 vòng chung cả kế hoạch** theo luật lá; đề xuất `[OK]`: đếm **riêng từng đợt** (mỗi đợt trần 3 vòng), vì sáu đợt là sáu lần ký riêng.
