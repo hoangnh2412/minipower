@@ -10,7 +10,7 @@ flowchart LR
     SAD["DOC-08 SAD"]
     API["DOC-12 API"]
     DM["DOC-11 data model"]
-    TM["05-traceability/trace-matrix.md"]
+    TM["doc-graph — chuỗi trace"]
   end
   subgraph CODE["repo code (Jarvis)"]
     SCAF["scaffold + CMP-*"]
@@ -31,7 +31,7 @@ flowchart LR
 ## 2. Chiều lên (code → docs) — tại H6
 
 - Repo code giữ `traceability/from-docs.md`: bảng map `{MOD}-FR → PR/file/{MOD}-CMP`.
-- Đây là đầu nối để **trace-matrix** của `sdlc` "nhìn thấy" code — khép kín `FR → Code → Test → Deploy`.
+- Đây là đầu nối để **doc-graph** của repo docs "nhìn thấy" code — khép kín `FR → Code → Test → Deploy`.
 
 ## 3. Pin version
 

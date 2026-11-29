@@ -1,5 +1,9 @@
 # Changelog — minipower-router-plan
 
+## 1.1.1 · 2026-11-30
+
+- Ví dụ kế hoạch trong README trỏ theo cây dự án doc-graph (`docs/{module}/{feature}/`) — ADR-047 đợt 3; luật không đổi.
+
 ## 1.1.0 · 2026-11-30
 
 - Bỏ manifest pack (ADR-047 QĐ-1, đợt 2): đầu vào / đầu ra của lá đọc từ `description` + README của lá; TPL-plan mục *Input tối thiểu* trỏ thêm boundary ở `contracts/handoff.md`.

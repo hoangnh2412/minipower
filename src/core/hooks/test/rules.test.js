@@ -9,7 +9,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { existsSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { dirname, join } from "node:path"
 import {
@@ -33,6 +32,8 @@ import {
   stripDiacritics,
   docLabel,
   docScope,
+  docForPath,
+  DOC_PATHS,
   stateForPhase,
   roleForPhase,
   matchIntents,
@@ -111,34 +112,17 @@ test("phase_meta (N2) — mọi phase có state+role, role trỏ ROLES hợp l�
   for (const phase of PHASE_ORDER) {
     const meta = PHASE_META[phase]
     assert.ok(meta && meta.state && meta.role, `phase ${phase} thiếu state/role`)
-    // role có thể là "DEV / QC / DevOps" — mỗi token phải là role hợp lệ.
+    // role có thể là nhiều vai nối bằng " / " — mỗi token phải là id vai hợp lệ.
     for (const id of meta.role.split("/").map((s) => s.trim())) {
       assert.ok(roleIds.has(id), `phase ${phase}: role lạ "${id}"`)
     }
   }
   assert.equal(stateForPhase("architecture"), "Design")
-  assert.equal(roleForPhase("architecture"), "SA")
+  assert.equal(roleForPhase("architecture"), "solution-architect")
   assert.equal(stateForPhase("phase-khong-ton-tai"), "phase-khong-ton-tai")
 })
 
-test("roles (N3) — id duy nhất, phase hợp lệ, file .md", () => {
-  const ids = ROLES.map((r) => r.id)
-  assert.equal(new Set(ids).size, ids.length, "role id trùng")
-  const phases = new Set(PHASE_ORDER)
-  for (const r of ROLES) {
-    assert.ok(r.file.endsWith(".md"), `role ${r.id} file lạ`)
-    for (const p of r.phase.split(",").map((s) => s.trim())) {
-      assert.ok(phases.has(p), `role ${r.id}: phase lạ "${p}"`)
-    }
-  }
-})
-
-test("role files (N3) — mỗi role trong rules.json có file thật", () => {
-  const rolesDir = join(HOOKS, "..", "roles")
-  for (const r of ROLES) {
-    assert.ok(existsSync(join(rolesDir, r.file)), `thiếu file roles/${r.file}`)
-  }
-})
+// roles (12 vai, ADR-047 QĐ-3) — test riêng ở roles.test.js.
 
 test("prereq_by_intent (N1) — requires trỏ DOC hợp lệ, keyword không dấu", () => {
   assert.ok(PREREQ_BY_INTENT.length >= 3)
@@ -178,7 +162,7 @@ test("doc_scope (QĐ-13) — phủ đủ DOC-01..19, chỉ project|module, khớ
     assert.ok(s, `thiếu doc_scope ${key}`)
     assert.ok(s === "project" || s === "module", `doc_scope ${key} lạ: "${s}"`)
   }
-  // DOC sống trong docs/03-modules/{mod}/ — ADR-020 §2b + parallel-work quy tắc 1.
+  // DOC sống trong từng module (docs/{module}/{feature}/, design/{module}/) — rules.json → doc_paths.
   for (const d of ["04", "05", "06", "07", "16", "19"]) {
     assert.equal(docScope(d), "module", `DOC-${d} phải là module-scoped`)
   }
@@ -195,6 +179,36 @@ test("doc_scope — intent trộn hai cấp vẫn diễn đạt được (lý do
   const da = PREREQ_BY_INTENT.find((it) => it.id === "design-architecture")
   const scopes = new Set(da.requires.map(docScope))
   assert.deepEqual([...scopes].sort(), ["module", "project"])
+})
+
+test("docForPath (ADR-047 đợt 3) — đường dẫn → DOC suy ngược doc_paths, không bảng tay", () => {
+  for (const [doc, pattern] of Object.entries(DOC_PATHS)) {
+    const sample = pattern.replace("{module}", "billing").replace("*", "dat-hang") + (pattern.endsWith("/") ? "01-muc.md" : "")
+    assert.equal(docForPath(sample), doc, `${sample} → DOC-${doc}`)
+    assert.equal(docForPath(sample.split("/").join("\\")), doc, `${sample} (dấu \\)`)
+    // neo đầu: mẫu là đường dẫn tương đối gốc dự án — nằm sâu hơn / trong URL không khớp
+    assert.equal(docForPath(`frontend/src/${sample}`), null, `frontend/src/${sample}`)
+    assert.equal(docForPath(`https://example.com/${sample}`), null, `URL …/${sample}`)
+  }
+  assert.equal(docForPath("D:/proj/docs/_shared/sad/01.md"), null, "path tuyệt đối phải đưa về tương đối trước")
+  assert.equal(docForPath("docs/_shared/brd/_index.md"), "03", "đầu mục thuộc chính tài liệu đó")
+  assert.equal(docForPath("docs/_template/feature/fr.md"), null, "folder `_` không phải module")
+  assert.equal(docForPath("docs/billing/fr.md"), null, "fr.md phải nằm trong folder feature")
+  assert.equal(docForPath("docs/_shared/brd"), null, "folder trần, chưa xuống file")
+  assert.equal(docForPath("design/README.md"), null, "design/ cần folder module")
+  assert.equal(docForPath(""), null)
+  assert.equal(docForPath(undefined), null)
+})
+
+test("link_review_days — số nguyên dương (doc:links đọc khoá này)", () => {
+  assert.ok(Number.isInteger(RULES.link_review_days) && RULES.link_review_days > 0, `${RULES.link_review_days}`)
+})
+
+test("roles.writes — sổ CR: BA viết CR-*.md, PM giữ cr-register.md (ADR-047 đợt 3)", () => {
+  const writes = (id) => ROLES.find((r) => r.id === id).writes
+  assert.ok(writes("business-analyst").includes("docs/_shared/changes/CR-*.md"))
+  assert.ok(writes("business-analyst").includes("docs/_shared/changes/CR-*/**"), "CR dạng folder (migrate giữ nguyên)")
+  assert.ok(writes("project-manager").includes("docs/_shared/changes/cr-register.md"))
 })
 
 test("gate_levels — số khai, chỉ nhận mức máy hiểu", () => {
@@ -221,7 +235,7 @@ test("approval_source_kinds (QĐ-12) — đúng 3 loại tách rời", () => {
 test("project_surfaces (ADR-038) — docs mặc định, code opt-in, path = id", () => {
   assert.deepEqual(
     PROJECT_SURFACES.map((s) => s.id),
-    ["docs", "backend", "frontend", "mobile", "autotest"],
+    ["docs", "backend", "frontend", "mobile", "autotest", "design", "data", "ops"],
   )
   assert.equal(PROJECT_SURFACES.find((s) => s.id === "docs").default, true)
   for (const s of PROJECT_SURFACES) {

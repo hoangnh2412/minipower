@@ -49,7 +49,7 @@ test("MCP initialize", () => {
 
 // ── tools/list ───────────────────────────────────────────────────────────────
 
-test("MCP tools/list returns 16 tools", () => {
+test("MCP tools/list returns 18 tools", () => {
   const root = tmp()
   try {
     const responses = mcpCall(root, [
@@ -58,12 +58,14 @@ test("MCP tools/list returns 16 tools", () => {
     ])
     const toolsResult = responses.find(r => r.id === 2)
     assert.ok(toolsResult)
-    assert.equal(toolsResult.result.tools.length, 16)
+    assert.equal(toolsResult.result.tools.length, 18)
     const names = toolsResult.result.tools.map(t => t.name)
     assert.ok(names.includes("doc_graph_chain"))
     assert.ok(names.includes("doc_graph_impact"))
     assert.ok(names.includes("doc_graph_stats"))
     assert.ok(names.includes("doc_graph_workflow_status"))
+    assert.ok(names.includes("doc_graph_links"))
+    assert.ok(names.includes("doc_graph_doc_index"))
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -140,6 +142,66 @@ test("MCP tools/call — unknown tool returns error", () => {
     ])
     const r = responses.find(r => r.id === 2)
     assert.ok(r.result.isError)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── tools/call — link khách + đầu mục tài liệu ───────────────────────────────
+
+test("MCP tools/call — doc_graph_impact(LNK-…) trả artifact derived_from", () => {
+  const root = tmp()
+  try {
+    write(root, "assets/links/LNK-012-quy-trinh.md", [
+      "---", "id: LNK-012", "kind: link", "url: https://docs.google.com/document/d/abc",
+      "used_by: [HSO-BR-001]", "status: active", "---", "",
+    ].join("\n"))
+    write(root, "docs/hso/br.md", [
+      "---", "id: HSO-BR-001", "kind: BR", "module: HSO",
+      "traces:", "  derived_from: [LNK-012]", "---", "# BR",
+    ].join("\n"))
+
+    const responses = mcpCall(root, [
+      { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
+      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "doc_graph_index", arguments: { mode: "rebuild" } } },
+      { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "doc_graph_impact", arguments: { id: "LNK-012" } } },
+    ])
+    const r = responses.find(x => x.id === 3)
+    assert.ok(!r.result.isError)
+    const data = JSON.parse(r.result.content[0].text)
+    assert.deepEqual(data.nodes.map(n => n.id).sort(), ["HSO-BR-001", "LNK-012"])
+    assert.equal(data.edges[0].rel, "derived_from")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("MCP tools/call — doc_graph_links + doc_graph_doc_index", () => {
+  const root = tmp()
+  try {
+    write(root, "assets/links/LNK-001-a.md", [
+      "---", "id: LNK-001", "kind: link", "url: https://docs.google.com/document/d/abc",
+      "owner_external: Khách", "used_by: []", "status: active", "added_by: business-analyst",
+      "last_checked: 2999-01-01", "---", "",
+    ].join("\n"))
+    write(root, "docs/_shared/vision/_index.md", [
+      "---", "kind: doc-index", "title: Tầm nhìn", "sections:",
+      "  - file: 01-boi-canh.md", "    title: Bối cảnh", "    status: todo", "---", "",
+    ].join("\n"))
+
+    const responses = mcpCall(root, [
+      { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
+      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "doc_graph_index", arguments: { mode: "rebuild" } } },
+      { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "doc_graph_links", arguments: {} } },
+      { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "doc_graph_doc_index", arguments: { doc: "vision" } } },
+    ])
+    const links = JSON.parse(responses.find(x => x.id === 3).result.content[0].text)
+    assert.deepEqual(links.findings.map(f => f.code), ["link-orphan"])
+    assert.equal(links.groups[0].added_by, "business-analyst")
+
+    const di = JSON.parse(responses.find(x => x.id === 4).result.content[0].text)
+    assert.equal(di.title, "Tầm nhìn")
+    assert.deepEqual(di.sections.map(s => [s.file, s.status]), [["01-boi-canh.md", "todo"]])
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

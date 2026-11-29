@@ -23,9 +23,9 @@ Khuôn cố định: *"Trong tình huống X, làm Y thay vì Z."* Không viết
 
 ## Bước 4 — Ghi sổ dự án (người OK)
 
-1. Đọc `docs/00-governance/lessons.md` (nếu dự án không có bề mặt `docs` → bỏ qua bước này, báo người, đi thẳng bước 5).
+1. Đọc `docs/_governance/lessons.md` (nếu dự án không có bề mặt `docs` → bỏ qua bước này, báo người, đi thẳng bước 5).
 2. Số `LSN` tiếp theo = số lớn nhất đang có + 1.
-3. Thêm dòng: `LSN-NNN` · ngày hôm nay · `tên-lá@version` (đọc `metadata.version` catalog) · bài học (bước 3) · loại (bước 2) · trạng thái `ghi nhận`.
+3. Thêm mục theo khuôn `TPL-lesson`, mới nhất lên trên: tiêu đề `## LSN-NNN · {ngày hôm nay} · open` · `Bối cảnh` (việc đang làm) · `Sai` (điểm chưa tốt, bước 1) · `Làm đúng` (bài học, bước 3) · `Skill liên quan: tên-lá version` (đọc `metadata.version` catalog) · `Đã đưa vào skill: chưa`. Loại (bước 2) đi vào nháp issue (bước 5).
 4. Giữ **ngữ cảnh thật** — không cần ẩn danh ở bước này.
 5. `memory/profile.json.docs_provider == "outline"` → publish theo SOP [minipower-docs-outline](../../minipower-docs-outline/SKILL.md) (L3, cần người OK riêng cho hành động publish).
 
@@ -49,7 +49,7 @@ Khuôn cố định: *"Trong tình huống X, làm Y thay vì Z."* Không viết
 
 ## Bước 6 — Người duyệt (L2)
 
-Người chọn: **OK** (qua bước 7) · **sửa** (quay lại bước 5 với góc sửa) · **bỏ** (dừng ở bước 4, không đăng — ghi trạng thái `không đăng (lý do)` vào dòng `LSN`).
+Người chọn: **OK** (qua bước 7) · **sửa** (quay lại bước 5 với góc sửa) · **bỏ** (dừng ở bước 4, không đăng — ghi `Đã đưa vào skill: chưa — không đăng (lý do)` vào mục `LSN`).
 
 `prereq` vẫn đăng được nếu người muốn (không có luật cấm loại nào) — AI chỉ nhắc thêm: nên ghi nợ vào `memory/open-questions.md` hoặc `memory/doc-debt.md` song song, vì nguyên nhân nằm ở dự án, đăng issue không tự sửa việc đó.
 
@@ -57,7 +57,7 @@ Người chọn: **OK** (qua bước 7) · **sửa** (quay lại bước 5 với
 
 1. Không có namespace MCP `feedback` trong catalog → dừng, báo rõ **chưa đăng được**, hướng dẫn người thêm server MCP GitHub (trỏ `hoangnh2412/minipower` — xem `FEEDBACK.repo` trong `rules.json`), không thử `gh` CLI.
 2. Có MCP → tạo issue bằng `lesson.yml`, nhãn mặc định `lesson` + `kind:*` + `priority:*` + `impact:*` theo nội dung đã duyệt + `skill:<tên-lá>` (động).
-3. Báo số `#NNN` cho người, cập nhật dòng `LSN` trong sổ dự án: trạng thái → `đã đăng #NNN`.
+3. Báo số `#NNN` cho người, cập nhật mục `LSN` trong sổ dự án: `Đã đưa vào skill: chưa — issue #NNN`.
 
 ## Bước 8 — Hỏi một lượt
 

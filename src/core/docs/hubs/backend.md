@@ -92,7 +92,7 @@ Bản đồ Minipower: [README.md](../../../../README.md).
 
 ## Dự án đích dùng thế nào
 
-Mẫu đã chạy thật (dự án e-invoice, 2026-10 — ADR-041 QĐ-9): dự án giữ convention **riêng** trong `docs/00-governance/` (ví dụ tên sản phẩm, họ mã lỗi đối tác, ngưỡng warning) và trỏ về skill minipower cho phần chung:
+Mẫu đã chạy thật (dự án e-invoice, 2026-10 — ADR-041 QĐ-9): dự án giữ convention **riêng** trong `docs/_governance/` (ví dụ tên sản phẩm, họ mã lỗi đối tác, ngưỡng warning) và trỏ về skill minipower cho phần chung:
 
 | Việc ở dự án | Skill | Ghi chú |
 |---|---|---|

@@ -1,5 +1,9 @@
 # Changelog — minipower-ops-incident
 
+## 1.1.0 · 2026-11-30
+
+- Thư mục đích theo cây dự án doc-graph (ADR-047 đợt 3): `docs/_shared/incidents/`, mỗi sự cố một file `YYYY-MM-DD-slug.md`.
+
 ## 1.0.1 · 2026-11-30
 
 - Dời sang `src/skills/` (ADR-047 đợt 2 — cây phẳng); sửa link tương đối theo đường dẫn mới, nội dung không đổi.

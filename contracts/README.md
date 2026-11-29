@@ -27,7 +27,7 @@ Tách từ `COORDINATION.md` (draft v0.1) ngày 2026-08-25 — **mỗi chủ đ�
 
 ## Việc còn lại
 
-- [ ] Mở rộng trace spine trong `sdlc`: thêm `CMP/TEST/DEPLOY` vào trace-matrix template
+- [ ] Mở rộng trace spine: nối `CMP/TEST/DEPLOY` vào chuỗi trace của doc-graph (`doc_graph_chain`)
 - [ ] Ghi boundary H4/H6 vào `architecture/` + `ops/` / `qa/`
 - [ ] `traceability/from-docs.md` mẫu ở phía repo code
 

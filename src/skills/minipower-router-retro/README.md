@@ -21,7 +21,7 @@ Nói thẳng trong Agent, ngay sau lúc gặp vấn đề:
 Chỗ minipower-backend-orgs-dotnet vừa làm chưa tốt — nó seed org mẫu dù SKILL.md ghi rõ "không seed org".
 ```
 
-Agent chạy 8 bước ở [SKILL.md](SKILL.md): điểm lỗi có trích dẫn → đoán nguyên nhân (`skill`/`prereq`/`model`/`other`) → rút bài học một câu → ghi vào `docs/00-governance/lessons.md` → nháp GitHub Issue ẩn danh → bạn duyệt → đăng qua MCP `feedback` → hỏi nâng ngay hay gom lại.
+Agent chạy 8 bước ở [SKILL.md](SKILL.md): điểm lỗi có trích dẫn → đoán nguyên nhân (`skill`/`prereq`/`model`/`other`) → rút bài học một câu → ghi vào `docs/_governance/lessons.md` → nháp GitHub Issue ẩn danh → bạn duyệt → đăng qua MCP `feedback` → hỏi nâng ngay hay gom lại.
 
 ## Ví dụ — một vòng retro
 
@@ -37,13 +37,13 @@ Bài học: trong tình huống "init catalog org", làm "chỉ tạo bảng r�
 "seed sẵn dữ liệu mẫu".
 ```
 
-**Agent (bước 4, người OK):** ghi `LSN-003` vào `lessons.md` với `Skill@version: minipower-backend-orgs-dotnet@1.0.0`.
+**Agent (bước 4, người OK):** ghi mục `## LSN-003 · {ngày} · open` vào `lessons.md` (khuôn `TPL-lesson`) với `Skill liên quan: minipower-backend-orgs-dotnet 1.0.0`, `Đã đưa vào skill: chưa`.
 
 **Agent (bước 5):** in nháp issue theo [lesson.yml](../../../.github/ISSUE_TEMPLATE/lesson.yml) — bối cảnh đổi tên dự án thành "X", skill ghi rõ, loại `skill`, ưu tiên `p2` (sai nhưng dễ thấy sau khi đọc README).
 
 **Bạn (bước 6):** OK.
 
-**Agent (bước 7):** đăng qua MCP `feedback` → `#NNN`, cập nhật dòng `LSN-003`.
+**Agent (bước 7):** đăng qua MCP `feedback` → `#NNN`, cập nhật mục `LSN-003`: `Đã đưa vào skill: chưa — issue #NNN`.
 
 **Bạn (bước 8):** chọn "gom lại" → issue giữ `status:batched`, chờ đợt nâng sau.
 
@@ -54,6 +54,6 @@ Sổ `lessons.md` vẫn ghi đủ (bước 1–4). Agent in nháp issue đầy �
 ## Liên quan
 
 - [lesson.yml](../../../.github/ISSUE_TEMPLATE/lesson.yml) — khuôn issue 11 trường
-- `docs/00-governance/lessons.md` (project-skeleton) — sổ bài học của dự án
+- `docs/_governance/lessons.md` (docs-skeleton) — sổ bài học của dự án
 - [minipower-toolbox-skill-author](../minipower-toolbox-skill-author/README.md) — nơi nâng skill thật khi bạn chọn "nâng ngay"
 - Pack hub: [router/README.md](../../core/docs/hubs/router.md)

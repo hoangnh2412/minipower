@@ -1,13 +1,15 @@
 {
   "name": "minipower",
   "private": true,
-  "description": "Minipower — test/gen/link từ gốc repo (logic ở src/core/hooks).",
+  "description": "Minipower — test/gen/link từ gốc repo (logic ở src/core/hooks, doc-graph ở src/core/doc-graph).",
   "scripts": {
-    "test": "npm test --prefix src/core/hooks",
+    "test": "npm test --prefix src/core/hooks && npm test --prefix src/core/doc-graph",
     "gen": "npm run gen --prefix src/core/hooks",
     "gen:check": "npm run gen:check --prefix src/core/hooks",
     "link:check": "npm run link:check --prefix src/core/hooks",
     "doc:check": "npm run doc:check --prefix src/core/hooks",
+    "doc:links": "npm run doc:links --prefix src/core/hooks",
+    "doc:registry": "npm run doc:registry --prefix src/core/hooks",
     "version:check": "npm run version:check --prefix src/core/hooks",
     "check:integrity": "node evals/checks/run.mjs",
     "check:integrity:test": "node --test \"evals/**/*.test.mjs\"",

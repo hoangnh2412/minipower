@@ -10,7 +10,7 @@ Tài liệu hướng dẫn **framework** Minipower (không nhầm với `{projec
 | [parallel-work.md](parallel-work.md) | Multi-BA/SA/PM, sync, xung đột, dev tối thiểu | Lead team, dự án nhiều module |
 | [token-guard.md](token-guard.md) | Hook chặn đọc/sửa lan man trên `docs/` | Làm việc trên repo `docs/` dự án |
 | [decision-log.md](decision-log.md) | Lưu "tại sao": quyết định + phương án bị loại, recall, staleness | Chốt quyết định, lưu tri thức, người mới join |
-| [../docs-skeleton/00-governance/doc-versioning.md](../docs-skeleton/00-governance/doc-versioning.md) | Version & Change Log sau sign-off | Soạn / review DOC |
+| [../docs-skeleton/_governance/doc-versioning.md](../docs-skeleton/_governance/doc-versioning.md) | `version` tăng khi đổi nội dung; duyệt ghi `approved_by` / `approved_at` | Soạn / review DOC |
 
 **Khác:**
 

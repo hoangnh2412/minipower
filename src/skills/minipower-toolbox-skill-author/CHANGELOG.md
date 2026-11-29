@@ -1,5 +1,9 @@
 # Changelog — minipower-toolbox-skill-author
 
+## 1.3.0 · 2026-11-30
+
+- Workflow `upgrade-from-lesson` bước 8: cập nhật mục `LSN` ở `docs/_governance/lessons.md` (ADR-047 đợt 3 — cây dự án theo doc-graph) theo khuôn `TPL-lesson` — tiêu đề `open` → `retired`, `Đã đưa vào skill: x.y.z` — thay cho cột trạng thái của bảng cũ.
+
 ## 1.2.0 · 2026-11-30
 
 - Hướng dẫn tạo lá theo cây phẳng (ADR-047 QĐ-1, đợt 2): lá mới ở `src/skills/minipower-{loại-việc}-{capability}/`, câu 2 của bảng lọc ra **loại việc mới** thay cho module mới; bỏ `PACK.md`, hub `{module}/README.md` và test canh pack — máy kiểm bằng `minipower-catalog.test.js` + `leaf-types.test.js` (hub `src/core/docs/hubs/` + README gốc).

@@ -8,7 +8,7 @@
  *
  * Nguồn hành vi: install/cursor/hooks/minipower-auto-routing.py (289 dòng — bản trưởng thành nhất)
  * Đối chiếu:     .ps1 (191 dòng, bản dựng lại) và opencode/plugins/lib/auto-routing.ts (207 dòng)
- * SSOT map: rules.json phase_by_doc + lá trong auto-routing.js (ADR-039 QĐ-6)
+ * SSOT map: rules.json phase_by_doc + doc_paths (đường dẫn → DOC) + lá trong auto-routing.js (ADR-039 QĐ-6)
  *
  * Khác biệt API so với .py (cố ý):
  *   - .py trả prompt đã ghép sẵn; ở đây trả `prefix` + để caller ghép (theo bản .ts).
@@ -21,6 +21,9 @@ import test from "node:test"
 import assert from "node:assert/strict"
 
 import { checkAutoRouting } from "../lib/auto-routing.js"
+import { DOC_PATHS, PHASE_BY_DOC } from "../lib/rules.js"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 
 const ROOT = "ai-skills/sdlc"
 const opts = { root: ROOT }
@@ -64,7 +67,7 @@ test("auto-routing: map DOC → phase (rules.json phase_by_doc)", async (t) => {
     ["DOC-13", "requirements"], // bẫy: nằm ngoài dải 04–07 nhưng vẫn là requirements (NFR)
     ["DOC-14", "planning"],
     ["DOC-15", "planning"],
-    ["DOC-16", "delivery"], // DOC-16 nằm trong docs/03-modules/ nhưng phase là delivery
+    ["DOC-16", "delivery"], // DOC-16 sống trong module (docs/{module}/*/tc.md) nhưng phase là delivery
     ["DOC-17", "delivery"],
     ["DOC-18", "change-control"],
   ]
@@ -127,9 +130,9 @@ test("auto-routing: ENRICH — một phase, prompt chưa khai Phase", async (t) 
   })
 
   await t.test("[N2] context có State + Role theo phase", () => {
-    const r = route("sửa DOC-08") // architecture → Design / SA
+    const r = route("sửa DOC-08") // architecture → Design / solution-architect
     assert.match(r.context, /State: Design/)
-    assert.match(r.context, /Role: SA/)
+    assert.match(r.context, /Role: solution-architect/)
   })
 
   await t.test("opts.root đổi được đường dẫn skill", () => {
@@ -210,20 +213,20 @@ test("auto-routing: nhận dạng tham chiếu DOC", async (t) => {
   })
 
   await t.test("attachment filePaths", () => {
-    const r = route("sửa giúp", ["docs/03-modules/billing/DOC-06-srs.md"])
+    const r = route("sửa giúp", ["docs/billing/dat-hang/fr.md"])
     assert.equal(r.action, "enrich")
     assert.equal(r.phase, "requirements")
   })
 
   await t.test("attachment dấu Windows", () => {
-    const r = route("sửa giúp", ["docs\\03-modules\\billing\\DOC-06-srs.md"])
+    const r = route("sửa giúp", ["docs\\billing\\dat-hang\\fr.md"])
     assert.equal(r.action, "enrich")
     assert.equal(r.phase, "requirements")
   })
 
   await t.test("@ file DOC được chèn vào prefix (chỉ khi là đường dẫn)", () => {
-    const r = route("sửa giúp", ["docs/03-modules/billing/DOC-06-srs.md"])
-    assert.match(r.prefix, /^@docs\/03-modules\/billing\/DOC-06-srs\.md$/m)
+    const r = route("sửa giúp", ["docs/billing/dat-hang/fr.md"])
+    assert.match(r.prefix, /^@docs\/billing\/dat-hang\/fr\.md$/m)
   })
 
   await t.test("nhắc trần DOC-06 KHÔNG sinh dòng @DOC-06 (không phải path)", () => {
@@ -233,15 +236,15 @@ test("auto-routing: nhận dạng tham chiếu DOC", async (t) => {
   })
 
   await t.test("đường dẫn Windows được chuẩn hoá sang / trong prefix", () => {
-    const r = route("sửa giúp", ["docs\\03-modules\\billing\\DOC-06-srs.md"])
-    assert.match(r.prefix, /^@docs\/03-modules\/billing\/DOC-06-srs\.md$/m)
+    const r = route("sửa giúp", ["docs\\billing\\dat-hang\\fr.md"])
+    assert.match(r.prefix, /^@docs\/billing\/dat-hang\/fr\.md$/m)
     assert.doesNotMatch(r.prefix, /\\/)
   })
 
   await t.test("không chèn lại @doc nếu prompt đã có", () => {
-    const p = "sửa @docs/03-modules/billing/DOC-06-srs.md"
-    const r = route(p, ["docs/03-modules/billing/DOC-06-srs.md"])
-    const hits = (r.prefix.match(/DOC-06-srs\.md/g) || []).length
+    const p = "sửa @docs/billing/dat-hang/fr.md"
+    const r = route(p, ["docs/billing/dat-hang/fr.md"])
+    const hits = (r.prefix.match(/dat-hang\/fr\.md/g) || []).length
     assert.equal(hits, 0)
   })
 })
@@ -311,7 +314,7 @@ test("auto-routing: BLOCK — nhiều phase", async (t) => {
   })
 
   await t.test("attachment + prompt khác phase → block", () => {
-    const r = route("sửa DOC-08", ["docs/03-modules/billing/DOC-06-srs.md"])
+    const r = route("sửa DOC-08", ["docs/billing/dat-hang/fr.md"])
     assert.equal(r.action, "block")
   })
 })
@@ -336,5 +339,67 @@ test("auto-routing: đầu vào không hợp lệ", async (t) => {
   await t.test("file không phải DOC → bỏ qua", () => {
     const r = route("sửa giúp", ["src/auth.js", "README.md"])
     assert.equal(r.action, "allow")
+  })
+})
+
+test("auto-routing: file cây doc-graph → DOC qua rules.json doc_paths (ADR-047 đợt 3)", async (t) => {
+  await t.test("mọi mẫu doc_paths → đúng phase của DOC đó (không bảng tay)", () => {
+    for (const [doc, pattern] of Object.entries(DOC_PATHS)) {
+      const sample = pattern.replace("{module}", "billing").replace("*", "dat-hang") + (pattern.endsWith("/") ? "01-muc.md" : "")
+      const r = route("sửa giúp", [sample])
+      assert.equal(r.action, "enrich", `DOC-${doc} ← ${sample}`)
+      assert.equal(r.phase, PHASE_BY_DOC[doc], `DOC-${doc} ← ${sample}`)
+    }
+  })
+
+  await t.test("đường dẫn trong prompt (@ file của Claude Code) → nhận phase, không chèn lại @", () => {
+    const r = route("sửa @docs/_shared/brd/01-tom-tat.md cho gọn")
+    assert.equal(r.action, "enrich")
+    assert.equal(r.phase, "discovery")
+    assert.doesNotMatch(r.prefix, /01-tom-tat\.md/)
+  })
+
+  await t.test("_index.md, đính kèm tuyệt đối trong gốc dự án → đưa về tương đối rồi nhận", () => {
+    const proj = join(tmpdir(), "mp-ar-proj")
+    const abs = join(proj, "docs", "_shared", "sad", "_index.md")
+    const r = checkAutoRouting("sửa đầu mục", [abs], { ...opts, projectRoot: proj })
+    assert.equal(r.phase, "architecture")
+    assert.ok(r.prefix.split("\n").includes(`@${abs.replace(/\\/g, "/")}`), r.prefix)
+    const outside = checkAutoRouting("sửa đầu mục", [join(tmpdir(), "khac", "docs", "_shared", "sad", "_index.md")], { ...opts, projectRoot: proj })
+    assert.equal(outside.action, "allow", "file ngoài gốc dự án không phải tài liệu của dự án")
+  })
+
+  await t.test("không chặn oan: URL figma.com/design/…, design/ sâu trong code FE (neo đầu đường dẫn)", () => {
+    const figma = "https://www.figma.com/design/AbC123xyz/Checkout?node-id=1-2"
+    assert.equal(route(`Phase: architecture — vẽ luồng theo ${figma}`).action, "allow")
+    assert.equal(route(`đối chiếu màn hình ${figma}`).action, "allow")
+    const withSad = route(`cập nhật theo ${figma}`, ["docs/_shared/sad/01-tong-quan.md"])
+    assert.equal(withSad.action, "enrich")
+    assert.equal(withSad.phase, "architecture")
+    const fe = route("sửa nút", ["frontend/src/design/button/Button.tsx", "docs/_shared/api/01-auth.md"])
+    assert.equal(fe.action, "enrich")
+    assert.equal(fe.phase, "architecture")
+  })
+
+  await t.test("folder bắt đầu bằng _ không phải module; file feature ngoài doc_paths → bỏ qua", () => {
+    assert.equal(route("sửa giúp", ["docs/_template/feature/fr.md"]).action, "allow")
+    assert.equal(route("sửa giúp", ["docs/billing/dat-hang/sad.md"]).action, "allow")
+    assert.equal(route("sửa giúp", ["design/README.md"]).action, "allow")
+  })
+
+  await t.test("delivery theo đường dẫn → đúng lá (tc.md → test-strategy, deploy → ops-deploy)", () => {
+    const tc = route("sửa giúp", ["docs/billing/dat-hang/tc.md"])
+    assert.equal(tc.phase, "delivery")
+    assert.match(tc.prefix, /minipower-test-strategy\/SKILL\.md/)
+    assert.doesNotMatch(tc.prefix, /skills\/delivery\//)
+    const dep = route("sửa giúp", ["docs/_shared/deploy/01-moi-truong.md"])
+    assert.match(dep.prefix, /minipower-ops-deploy\/SKILL\.md/)
+  })
+
+  await t.test("hai file khác phase → block; DOC-NN trong prompt vẫn nhận cạnh file cây mới", () => {
+    assert.equal(route("sửa giúp", ["docs/_shared/brd/01-a.md", "docs/billing/dat-hang/fr.md"]).action, "block")
+    const r = route("sửa DOC-07", ["docs/billing/dat-hang/fr.md"])
+    assert.equal(r.action, "enrich")
+    assert.equal(r.phase, "requirements")
   })
 })

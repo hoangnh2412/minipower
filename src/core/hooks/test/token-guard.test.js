@@ -19,10 +19,13 @@
  *           → Bản JS dùng /DOC-\d{2}/.
  *   [FIX-4] 'module:' — .sh match chữ thường, .ps1 đòi 'Module:' hoa.
  *           → Bản JS không phân biệt hoa thường.
- *   [FIX-6] @docs / @docs/03-modules: neo $ (chỉ cuối prompt) bỏ sót tag giữa
+ *   [FIX-6] @docs / @docs/_shared: neo $ (chỉ cuối prompt) bỏ sót tag giữa
  *           câu. → Neo ranh giới tag (sau đó là khoảng trắng / dấu câu / EOS).
  *   [FIX-7] Cursor @ folder → attachments[].file_path, prompt có thể không còn
  *           chữ "@docs". → checkTokenGuard(prompt, filePaths).
+ *
+ * Cây doc-graph (ADR-047 đợt 3): module = docs/<module>/ (không bắt đầu bằng _),
+ * tài liệu dùng chung = docs/_shared/. Mẫu cây cũ 00–06 đã bỏ.
  *
  * Thứ tự quyết định (giữ nguyên từ .sh):
  *   rỗng → allow · bypass → allow · block(@thư mục)
@@ -58,57 +61,43 @@ test("token-guard: BLOCK — @ cả thư mục", async (t) => {
     assert.equal(action("@docs\\"), "block")
   })
 
-  await t.test("@docs/03-modules đứng một mình", () => {
-    assert.equal(action("@docs/03-modules/"), "block")
-    assert.equal(action("@docs/03-modules"), "block")
-    assert.equal(action("@docs\\03-modules\\"), "block") // [FIX-2]
+  await t.test("@docs/_shared đứng một mình — cả bộ tài liệu dùng chung", () => {
+    assert.equal(action("@docs/_shared/"), "block")
+    assert.equal(action("@docs/_shared"), "block")
+    assert.equal(action("@docs\\_shared\\"), "block") // [FIX-2]
   })
 
-  await t.test("@docs / @docs/03-modules giữa câu [FIX-6]", () => {
-    assert.equal(action("@docs/03-modules đang có những modules, features nào?"), "block")
-    assert.equal(action("liệt kê giúp @docs/03-modules nhé"), "block")
+  await t.test("@docs / @docs/_shared giữa câu [FIX-6]", () => {
+    assert.equal(action("@docs đang có những modules, features nào?"), "block")
+    assert.equal(action("liệt kê giúp @docs/_shared nhé"), "block")
     assert.equal(action("xem @docs rồi tóm tắt"), "block")
     assert.equal(action("tóm tắt @docs/, rồi tiếp"), "block")
   })
 
-  await t.test("KHÔNG block khi @ trỏ vào file cụ thể", () => {
-    assert.equal(action("@docs/03-modules/billing/DOC-06-srs.md"), "allow")
-    assert.equal(
-      action("Phase: requirements — sửa @docs/03-modules/billing/DOC-06-srs.md giúp"),
-      "allow",
-    )
+  await t.test("KHÔNG block khi @ trỏ vào folder một tài liệu / module hoặc file cụ thể", () => {
+    assert.equal(action("@docs/billing/invoice/fr.md"), "allow")
+    assert.equal(action("Phase: requirements — sửa @docs/billing/invoice/fr.md giúp"), "allow")
+    assert.equal(action("@docs/_shared/brd/03-muc-tieu-nghiep-vu.md"), "allow")
+    assert.equal(action("@docs/_shared/brd/"), "allow")
   })
 
-  await t.test("attachment folder docs/03-modules [FIX-7]", () => {
+  await t.test("attachment folder docs/ · docs/_shared [FIX-7]", () => {
     // Cursor @ picker: prompt chỉ còn câu hỏi, path nằm trong attachments.
-    assert.equal(
-      action("đang có những modules, features nào?", [
-        "/Volumes/proj/docs/03-modules",
-      ]),
-      "block",
-    )
-    assert.equal(action("liệt kê modules", ["docs/03-modules/"]), "block")
+    assert.equal(action("đang có những modules, features nào?", ["/Volumes/proj/docs"]), "block")
+    assert.equal(action("liệt kê tài liệu", ["docs/_shared/"]), "block")
     assert.equal(action("tóm tắt", ["/home/u/proj/docs"]), "block")
-    assert.equal(action("tóm tắt", ["docs\\03-modules"]), "block") // Windows
+    assert.equal(action("tóm tắt", ["docs\\_shared"]), "block") // Windows
   })
 
-  await t.test("attachment file DOC cụ thể → không block folder [FIX-7]", () => {
-    assert.equal(
-      action("sửa giúp", ["docs/03-modules/billing/DOC-06-srs.md"]),
-      "allow",
-    )
-    assert.equal(
-      action("sửa giúp", [
-        "/Volumes/proj/docs/03-modules/billing/DOC-06-srs.md",
-      ]),
-      "allow",
-    )
+  await t.test("attachment file cụ thể → không block folder [FIX-7]", () => {
+    assert.equal(action("sửa giúp", ["docs/billing/invoice/fr.md"]), "allow")
+    assert.equal(action("sửa giúp", ["/Volumes/proj/docs/billing/invoice/fr.md"]), "allow")
   })
 
-  await t.test("thông điệp block gợi ý @ 1 file cụ thể", () => {
+  await t.test("thông điệp block gợi ý @ 1 file cụ thể theo cây mới", () => {
     const r = checkTokenGuard("@docs/")
     assert.equal(r.action, "block")
-    assert.match(r.message, /@docs\/03-modules\/\{module-id\}\/DOC-06-srs\.md/)
+    assert.match(r.message, /@docs\/\{module\}\/\{feature\}\/fr\.md/)
   })
 })
 
@@ -142,7 +131,7 @@ test("token-guard: WARN — thiếu scope", async (t) => {
     assert.equal(action("Phase: requirements — sửa mô tả, Module: billing"), "warn")
   })
 
-  await t.test("thiếu Module/platform → warn", () => {
+  await t.test("thiếu Module / docs/_shared → warn", () => {
     assert.equal(action("Phase: requirements — sửa DOC-06"), "warn")
   })
 
@@ -163,8 +152,8 @@ test("token-guard: WARN — thiếu scope", async (t) => {
   })
 
   await t.test("có @ file đích → bỏ qua kiểm tra scope", () => {
-    assert.equal(action("Phase: requirements — sửa @docs/03-modules/billing/DOC-06-srs.md"), "allow")
-    assert.equal(action("sửa @docs/04-platform/DOC-08-sad.md"), "allow")
+    assert.equal(action("Phase: requirements — sửa @docs/billing/invoice/fr.md"), "allow")
+    assert.equal(action("minipower sửa @docs/_shared/sad/04-cac-goc-nhin-kien-truc.md"), "allow")
   })
 
   await t.test("thông điệp warn nêu đúng 3 thứ cần thêm", () => {
@@ -173,6 +162,7 @@ test("token-guard: WARN — thiếu scope", async (t) => {
     assert.match(r.message, /Phase/)
     assert.match(r.message, /Module/)
     assert.match(r.message, /DOC-XX/)
+    assert.match(r.message, /docs\/_shared/)
   })
 })
 
@@ -183,13 +173,18 @@ test("token-guard: nhận dạng scope target", async (t) => {
     assert.equal(action("Phase: requirements — sửa DOC-06, MODULE: billing"), "allow")
   })
 
-  await t.test("đường dẫn 03-modules/{module}", () => {
-    assert.equal(action("Phase: requirements — sửa DOC-06 trong 03-modules/billing"), "allow")
-    assert.equal(action("Phase: requirements — sửa DOC-06 trong 03-modules\\billing"), "allow")
+  await t.test("đường dẫn docs/{module}", () => {
+    assert.equal(action("Phase: requirements — sửa DOC-06 trong docs/billing"), "allow")
+    assert.equal(action("Phase: requirements — sửa DOC-06 trong docs\\billing"), "allow")
   })
 
   await t.test("folder đặc biệt bắt đầu bằng _ KHÔNG tính là module", () => {
-    assert.equal(action("Phase: requirements — sửa DOC-06 trong 03-modules/_template"), "warn")
+    assert.equal(action("Phase: requirements — sửa DOC-06 trong docs/_template"), "warn")
+    assert.equal(action("Phase: requirements — sửa DOC-06 trong docs/_governance"), "warn")
+  })
+
+  await t.test("file ngay dưới docs/ KHÔNG tính là module", () => {
+    assert.equal(action("Phase: requirements — sửa DOC-06 trong docs/README.md"), "warn")
   })
 
   await t.test("ID có prefix module (BIL-FR-012) tính là module", () => {
@@ -197,9 +192,15 @@ test("token-guard: nhận dạng scope target", async (t) => {
     assert.equal(action("Phase: architecture — sửa PAY-ADR-003 trong DOC-09"), "allow")
   })
 
-  await t.test("04-platform tính là scope target", () => {
-    assert.equal(action("Phase: architecture — sửa DOC-08 trong 04-platform"), "allow")
-    assert.equal(action("Phase: architecture — sửa DOC-08 @docs/04-platform"), "allow")
+  await t.test("docs/_shared (tài liệu dùng chung) tính là scope target", () => {
+    assert.equal(action("Phase: architecture — sửa DOC-08 trong docs/_shared/sad"), "allow")
+    assert.equal(action("Phase: architecture — sửa DOC-08 @docs/_shared/sad/"), "allow")
+  })
+
+  await t.test("mẫu cây cũ không còn là scope target", () => {
+    // nhắc tên cũ có chủ đích: cây 00–06 đã gỡ (ADR-047 đợt 3) — không được nhận diện nữa
+    assert.equal(action("Phase: requirements — sửa DOC-06 trong 03-modules/billing"), "warn")
+    assert.equal(action("Phase: architecture — sửa DOC-08 trong 04-platform"), "warn") // nhắc tên cũ có chủ đích: như dòng trên
   })
 })
 

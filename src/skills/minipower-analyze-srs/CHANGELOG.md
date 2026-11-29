@@ -1,5 +1,9 @@
 # Changelog — minipower-analyze-srs
 
+## 2.1.0 · 2026-11-30
+
+- Chỗ ghi kết quả theo cây dự án doc-graph (ADR-047 đợt 3): `docs/{module}/{feature}/` — `br` · `uc` · `fr` · `ac` · `nfr` (khuôn `_template/feature/`); NFR xuyên hệ thống ở `docs/_shared/nfr/`; prototype ở `design/{module}/`. Exit kiểm trace bằng `doc_graph_coverage` thay cho bảng trace viết tay.
+
 ## 2.0.0 · 2026-11-30
 
 - Đổi tên từ `minipower-analyst-srs` (ADR-047 QĐ-1 — tên theo loại việc). Ai gọi lá theo tên cũ phải đổi sang tên mới. <!-- nhắc có chủ đích: tên cũ, bản ghi đổi tên -->

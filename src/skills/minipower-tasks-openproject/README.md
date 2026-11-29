@@ -14,7 +14,7 @@ Persona (tuỳ phiên): [agents/minipower-tasks-openproject.md](persona.md).
 
 ## WP loại gì, log giờ đâu
 
-Luật phân rã việc là của `pm/` ([work-breakdown](../minipower-plan-project/reference/work-breakdown.md)); [reference/openproject-mapping.md](reference/openproject-mapping.md) chỉ ánh xạ sang type / status / parent / time entry của OpenProject. Convention riêng của dự án (custom field, project id) nằm ở `docs/00-governance/` của dự án.
+Luật phân rã việc là của `pm/` ([work-breakdown](../minipower-plan-project/reference/work-breakdown.md)); [reference/openproject-mapping.md](reference/openproject-mapping.md) chỉ ánh xạ sang type / status / parent / time entry của OpenProject. Convention riêng của dự án (custom field, project id) nằm ở `docs/_governance/` của dự án.
 
 ## Cài MCP (máy người)
 

@@ -15,7 +15,7 @@ Bộ **câu hỏi–trả lời thiết lập sẵn** cho người dùng khi:
 | **`FAQ.md`** (file này) | FAQ **cố định** do maintainer/PM thiết lập |
 | `memory/open-questions.md` | Câu hỏi dự án **chưa trả lời** — sổ nợ tiền đề đội |
 | `memory/memory.md` | Sổ **cá nhân** (gitignore) — hiện trạng tôi + nhắc việc |
-| `brainstorm/` | Ghi chú phiên làm việc, phân tích thô |
+| `workflows/` | Sản phẩm từng bước của một công việc, phân tích chưa chốt |
 | `docs/` | Artifact chính thức của dự án |
 
 **Không** ghi Q&A elicitation với khách hàng, assumption, hay nội dung chưa chốt vào file này.
@@ -35,60 +35,53 @@ Mỗi mục một cặp **H / Đ** — câu hỏi đại diện (user có thể 
 
 ## Danh sách
 
-### H: Trong quá trình discovery, brainstorm, architecture tôi cần tạo file để lưu trữ tạm thời. Nếu chưa rõ lưu vào đâu thì làm thế nào?
+### H: Trong quá trình discovery, phân tích, thiết kế tôi cần tạo file để lưu tạm. Nếu chưa rõ lưu vào đâu thì làm thế nào?
 
-**Đ:** **Mặc định:** ghi vào `brainstorm/YYYY-MM-DD.md` hoặc `YYYY-MM-DD-<mo-ta>.md`.
+**Đ:** **Mặc định:** ghi vào file bước của workflow đang làm — `workflows/WF-NNN-slug/NN-step-name.md`. Phiên phân tích tự do, chưa gắn việc nào → mở workflow loại `research`.
 
 ```text
-assets/  →  brainstorm/  →  docs/
- (thô)      (làm việc)      (chính thức)
+assets/  →  workflows/  →  docs/
+ (thô)      (làm việc)     (chính thức)
 ```
 
 **Cây quyết định:**
 
 ```text
-Có phải file gốc từ khách / họp?
-  ├─ Có → assets/public/ hoặc assets/internal/ (không sửa bản gốc)
+Có phải file gốc từ khách / họp / link online?
+  ├─ Có → assets/client/ · assets/survey/ · assets/meeting-note/ · assets/links/ (không sửa bản gốc)
   └─ Không
-       ├─ Đã chốt đủ để ghi DOC?
-       │    ├─ Có → docs/ (01-project, 03-modules, 04-platform, …)
-       │    └─ Chưa → brainstorm/
+       ├─ Đã chốt đủ để ghi tài liệu?
+       │    ├─ Có → docs/ (_shared/<tài liệu>/ hoặc {module}/{feature}/)
+       │    └─ Chưa → workflows/WF-NNN-slug/ (file bước)
        └─ Chỉ tiến độ / nhắc việc của tôi?
             └─ memory/memory.md (+ link DEC / open-questions nếu cần đội)
 ```
 
 | Bạn đang có gì? | Lưu vào |
 |-----------------|---------|
-| File **nhận từ ngoài** (email khách, biên bản, checklist gốc) | `assets/public/` hoặc `assets/internal/` — **không sửa file gốc** |
-| Ghi chú phiên, phân tích, so sánh phương án, draft chưa chốt | `brainstorm/YYYY-MM-DD*.md` |
+| File **nhận từ ngoài** (email khách, spec, checklist gốc) | `assets/client/` hoặc `assets/survey/` — **không sửa file gốc** |
+| Biên bản họp (với khách hoặc nội bộ) | `assets/meeting-note/` — khuôn `TPL-meeting-note` |
+| Link online của khách (Google Docs, Figma, …) | `assets/links/LNK-NNN-slug.md` — khuôn `TPL-link` |
+| Phân tích, so sánh phương án, draft chưa chốt | file bước trong `workflows/WF-NNN-slug/` |
+| Kết quả cân nhắc "có đáng làm không" | `workflows/WF-NNN-slug/00-deliberation.md` |
 | Hiện trạng / tiến độ / nhắc việc **cá nhân** | `memory/memory.md` (gitignore) |
 | Câu hỏi dự án **chưa** trả lời (đội) | `memory/open-questions.md` |
 | Quyết định + phương án bị loại | `memory/decision-log.md` |
+| Bài học của vai | `memory/agents/{vai}/lessons.md` |
 | Nội dung **đủ rõ** cho artifact chính thức | `docs/` |
 
 **Theo phase (chốt vào docs — không còn folder memory theo phase):**
 
 | Phase | Làm việc tạm | Chốt vào |
 |-------|--------------|----------|
-| Discovery / brainstorm | `brainstorm/` | `docs/01-project/` (DOC-01–03) |
-| Requirements | `brainstorm/` | `docs/03-modules/` (DOC-04–07) |
-| Architecture | `brainstorm/` (+ TBD trong open-questions nếu thiếu FR) | `docs/04-platform/` (DOC-08–12 / ADR) |
-
-**Đặt tên file `brainstorm/`:**
-
-```text
-brainstorm/
-├── 2026-07-25.md
-├── 2026-07-25-phan-tich-stakeholder.md
-└── 2026-07-25-so-sanh-kien-truc-02.md
-```
-
-**Không** tạo folder con trong `brainstorm/` — mọi file nằm phẳng ở đó.
+| Discovery | `workflows/` | `docs/_shared/vision/` · `stakeholder/` · `brd/` (DOC-01–03) |
+| Requirements | `workflows/` | `docs/{module}/{feature}/` — `br` · `uc` · `fr` · `ac` · `nfr` (DOC-04–07) |
+| Architecture | `workflows/` (+ TBD trong open-questions nếu thiếu FR) | `docs/_shared/sad/` · `adr/` · `db/` · `api/` · `integration/` · `nfr/` · `docs/{module}/{feature}/sad.md` |
 
 **Không nên:**
 
-- Nhồi DEC / SRS dài vào `memory/memory.md` — chỉ hiện trạng + nhắc việc + link
+- Nhồi DEC / FR dài vào `memory/memory.md` — chỉ hiện trạng + nhắc việc + link
 - Tạo folder tùy ý (`notes/`, `temp/`, `drafts/`) hay `memory/{phase}/`
-- Sửa file trong `assets/` — copy sang `brainstorm/` rồi phân tích
+- Sửa file trong `assets/` — phân tích trong file bước của workflow
 
 *(Thêm mục H/Đ theo dự án bên dưới.)*

@@ -7,7 +7,7 @@
 | **Phạm vi** | `minipower/` — cơ chế **cổng ký** và **publish tài liệu**. Không đổi nội dung/luồng phase |
 | **Nối tiếp** | **Thay** [ADR-015](ADR-015-2026-07-29-minipower-phe-duyet-jira-lark-publish-outline.md) (cancel — neo vào Jira/Lark) · [ADR-017](ADR-017-2026-08-20-minipower-toolchain-openproject-github-outline-slack.md) QĐ-2 (toolchain) · [ADR-003](ADR-003-2026-07-20-minipower-gated-fanout-execution.md) §0 (approval-gate) |
 | **Mục đích** | Biến "chữ ký" từ tick-markdown thành **event duyệt trên OpenProject**, rồi bump version + publish lên **Outline**, báo **Slack** |
-| **Ảnh hưởng** (khi làm) | `approval-gate.md` — chữ ký = event ngoài + back-ref DEC · [doc-versioning.md](../../src/core/docs-skeleton/00-governance/doc-versioning.md) — version bump kích bởi approval event · `doc-registry.md` — đổi vai thành **bảng ánh xạ** DOC↔OpenProject↔Outline · [parallel-work.md](../../src/core/docs/parallel-work.md) — phân vai Author vs Approver |
+| **Ảnh hưởng** (khi làm) | `approval-gate.md` — chữ ký = event ngoài + back-ref DEC · [doc-versioning.md](../../src/core/docs-skeleton/_governance/doc-versioning.md) — version bump kích bởi approval event · `doc-registry.md` — đổi vai thành **bảng ánh xạ** DOC↔OpenProject↔Outline · [parallel-work.md](../../src/core/docs/parallel-work.md) — phân vai Author vs Approver |
 
 ---
 
@@ -91,7 +91,7 @@ flowchart LR
 |---|---|---|
 | `approval_gates` (rules.json) | 7 cổng, ký = DEC markdown | Mỗi cổng ↔ **một loại work package** OpenProject. Danh sách cổng **không đổi** |
 | [doc-review](../../src/core/docs/parallel-work.md) | QC trước sign-off | Chạy **trước** khi tạo WP; report là bằng chứng để duyệt |
-| [doc-versioning](../../src/core/docs-skeleton/00-governance/doc-versioning.md) | Version sau sign-off | Giữ nguyên; "sign-off" = approve event OpenProject |
+| [doc-versioning](../../src/core/docs-skeleton/_governance/doc-versioning.md) | Version sau sign-off | Giữ nguyên; "sign-off" = approve event OpenProject |
 | `doc-registry.md` | Nơi ký | **Bảng ánh xạ** DOC↔WP#↔Outline URL↔version |
 | DEC (decision-log) | Chữ ký nội-repo | **Back-reference** "approved via WP#" |
 
@@ -125,7 +125,7 @@ flowchart LR
 ## §7. Nếu chốt — việc sẽ làm
 
 1. Phân vai **Author (BA module) vs Approver (Lead BA)** vào [parallel-work.md](../../src/core/docs/parallel-work.md) + [roles/BA.md](../../src/core/roles/BA.md).
-2. Ghi luồng "Review → approve event → bump version → publish → notify" vào [doc-versioning.md](../../src/core/docs-skeleton/00-governance/doc-versioning.md); `doc-registry.md` thêm cột WP# / Outline URL.
+2. Ghi luồng "Review → approve event → bump version → publish → notify" vào [doc-versioning.md](../../src/core/docs-skeleton/_governance/doc-versioning.md); `doc-registry.md` thêm cột WP# / Outline URL.
 3. Cập nhật `approval-gate.md`: chữ ký = approve event ngoài + back-ref DEC (bảng `approval_gates` vẫn sinh từ rules.json).
 4. Guardrail MCP OpenProject/Outline/Slack — **sau** khi chốt Q1–Q3; đọc tự do, ghi qua cổng người.
 5. Cập nhật [ADR-003](ADR-003-2026-07-20-minipower-gated-fanout-execution.md) §4: nhánh approval+publish đã tách khỏi phần chờ SOP.
@@ -139,5 +139,5 @@ flowchart LR
 | [ADR-017](ADR-017-2026-08-20-minipower-toolchain-openproject-github-outline-slack.md) | Toolchain 4 công cụ, wrap MCP |
 | [ADR-015](ADR-015-2026-07-29-minipower-phe-duyet-jira-lark-publish-outline.md) (cancel) | Bản gốc của mô hình 3 mặt phẳng |
 | `approval-gate.md` | 7 cổng người-chốt |
-| [doc-versioning.md](../../src/core/docs-skeleton/00-governance/doc-versioning.md) | Version chỉ-sau-sign-off |
+| [doc-versioning.md](../../src/core/docs-skeleton/_governance/doc-versioning.md) | Version chỉ-sau-sign-off |
 | [COORDINATION.md](../../contracts/README.md) §4 | Cross-repo bridge — pin + back-reference |

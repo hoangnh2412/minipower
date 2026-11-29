@@ -76,7 +76,7 @@ Chạy trong `chat.message` **sau** token guard:
 1. Khởi động lại OpenCode — plugin load không lỗi (xem log).
 2. Dự án mới (chưa có `memory/profile.json`): `/minipower-router Init project HRM` → hook `profile-guard` chặn việc minipower cho đến khi init xong. Lời nhắc profile nằm ở `AGENTS.md` mục 0.
 3. Prompt thiếu scope: `/minipower-router` + `đồng bộ requirements` (không @ file) → cảnh báo token guard trong context.
-4. `@docs/` hoặc `@docs/03-modules/` không kèm file → bị chặn.
+4. `@docs/` hoặc `@docs/_shared/` không kèm file → bị chặn.
 5. Tag DOC-07 + DOC-16 cùng lúc → bị chặn (auto-routing).
 
 ## Bypass

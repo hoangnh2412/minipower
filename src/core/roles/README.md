@@ -6,19 +6,24 @@ Mỗi file gồm: **Goal · Deliverables · Checklist · Câu hỏi cần hỏi*
 
 ## Chỉ mục vai trò
 
-**Dữ liệu** ở [hooks/lib/rules.json](../hooks/lib/rules.json) (`roles`). Bảng dưới **sinh tự động** (`npm run gen`).
+**Dữ liệu** ở [hooks/lib/rules.json](../hooks/lib/rules.json) (`roles` — 12 vai, ADR-047 QĐ-3). Bảng dưới **sinh tự động** (`npm run gen`). Các file vai cũ trong thư mục này (`BA.md`, `PM.md`, …) giữ làm đầu vào khi viết agent ở đợt 4.
 
 <!-- BEGIN generated: roles-index (nguồn: hooks/lib/rules.json — chạy `npm run gen`) -->
 
-| Vai trò | Chức danh | Phase liên quan | File |
-|---------|-----------|-----------------|------|
-| **BA** | Business Analyst | discovery, requirements | [BA.md](BA.md) |
-| **PM** | Project Manager | planning | [PM.md](PM.md) |
-| **SA** | Solution Architect | architecture | [SA.md](SA.md) |
-| **DEV** | Developer | delivery | [DEV.md](DEV.md) |
-| **QC** | Quality Control | delivery | [QC.md](QC.md) |
-| **DevOps** | DevOps | delivery | [DevOps.md](DevOps.md) |
-| **Support** | Support / Maintenance | change-control | [Support.md](Support.md) |
+| Vai | Chức danh | Agent |
+|-----|-----------|-------|
+| **presales** | Presales / Solution Consultant | `minipower-agent-presales` |
+| **business-analyst** | Business Analyst (+ Product Owner) | `minipower-agent-business-analyst` |
+| **designer** | UI/UX Designer (prototype HTML/CSS/JS) | `minipower-agent-designer` |
+| **project-manager** | Project Manager (+ Scrum Master, quản lý tài liệu dự án) | `minipower-agent-project-manager` |
+| **solution-architect** | Solution Architect (gồm thiết kế dữ liệu) | `minipower-agent-solution-architect` |
+| **backend-developer** | Backend Developer (.NET / Jarvis) | `minipower-agent-backend-developer` |
+| **frontend-developer** | Frontend Developer (React / @platform/core) | `minipower-agent-frontend-developer` |
+| **mobile-developer** | Mobile Developer | `minipower-agent-mobile-developer` |
+| **data-engineer** | Data Engineer | `minipower-agent-data-engineer` |
+| **quality-control** | QC — Test Automation | `minipower-agent-quality-control` |
+| **devsecops** | DevSecOps (DevOps + Security + SRE + thực thi CSDL) | `minipower-agent-devsecops` |
+| **support** | Support / Maintenance | `minipower-agent-support` |
 
 <!-- END generated: roles-index -->
 

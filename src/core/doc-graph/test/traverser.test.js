@@ -8,7 +8,7 @@ import { indexRebuild } from "../lib/indexer.js"
 import {
   chain, impact, neighbors, path, coverage, orphans, stats, search,
   workflowStatus, workflowsByModule, artifactWorkflows, governanceList,
-  impactContext,
+  impactContext, docIndex,
 } from "../lib/traverser.js"
 
 function tmp() { return mkdtempSync(join(tmpdir(), "dg-trav-")) }
@@ -349,6 +349,63 @@ test("impactContext — change with nonexistent artifact returns empty", () => {
     assert.equal(r.changingArtifacts.length, 0)
     assert.equal(r.directImpact.length, 0)
     assert.equal(r.relatedContent.length, 0)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── Link khách: impact(LNK-…) → artifact derived_from ───────────────────────
+
+test("impact(LNK-012) — trả artifact khai derived_from link đó", () => {
+  const root = tmp()
+  try {
+    write(root, "assets/links/LNK-012-quy-trinh.md", [
+      "---", "id: LNK-012", "kind: link", "url: https://docs.google.com/document/d/abc",
+      "used_by: [HSO-BR-001, HSO-FR-003]", "status: active", "---", "",
+    ].join("\n"))
+    write(root, "docs/hso/duyet/br.md", fm("HSO-BR-001", "BR", "HSO", "duyet", { derived_from: ["LNK-012"] }))
+    write(root, "docs/hso/duyet/fr.md", fm("HSO-FR-003", "FR", "HSO", "duyet", { derived_from: ["LNK-012"] }))
+    write(root, "docs/hso/duyet/ac.md", fm("HSO-AC-001", "AC", "HSO", "duyet"))   // không dùng link
+    indexRebuild(root)
+
+    const r = impact(root, "LNK-012")
+    const ids = r.nodes.map(n => n.id).sort()
+    assert.deepEqual(ids, ["HSO-BR-001", "HSO-FR-003", "LNK-012"])
+    assert.ok(r.edges.every(e => e.rel === "derived_from" && e.to_id === "LNK-012"))
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── Doc index ────────────────────────────────────────────────────────────────
+
+test("docIndex — một tài liệu (2 cách gọi tên) + liệt kê mọi tài liệu", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/_shared/guide/user-guide/_index.md", [
+      "---", "kind: doc-index", "title: Hướng dẫn sử dụng", "writer_default: business-analyst",
+      "sections:",
+      "  - file: 01-gioi-thieu.md", "    title: Giới thiệu", "    writer: project-manager", "    status: done",
+      "  - file: 02-dang-nhap.md", "    title: Đăng nhập", "    status: todo",
+      "---", "",
+    ].join("\n"))
+    write(root, "docs/_shared/vision/_index.md", [
+      "---", "kind: doc-index", "title: Tầm nhìn", "sections:", "  - file: 01-boi-canh.md", "---", "",
+    ].join("\n"))
+    indexRebuild(root)
+
+    const a = docIndex(root, "guide/user-guide")
+    const b = docIndex(root, "docs/_shared/guide/user-guide/")
+    assert.equal(a.title, "Hướng dẫn sử dụng")
+    assert.deepEqual(a.sections.map(s => s.file), ["01-gioi-thieu.md", "02-dang-nhap.md"])
+    assert.deepEqual(b, a)
+    assert.equal(docIndex(root, "khong-co"), null)
+
+    const all = docIndex(root)
+    assert.deepEqual(all.map(d => [d.doc, d.section_count]), [
+      ["docs/_shared/guide/user-guide", 2],
+      ["docs/_shared/vision", 1],
+    ])
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

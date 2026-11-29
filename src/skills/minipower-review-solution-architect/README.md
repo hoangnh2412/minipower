@@ -9,5 +9,5 @@ Atomic pack `architecture/`. Không agent bàn giao agent (ADR-033 QĐ-1 · ADR-
 ## Prompt mẫu
 
 ```text
-Review ERD docs/03-modules/core/catalog/DOC-11-erd.md theo chiều ERD — liệt kê finding theo {DOC}#{section}, không sửa file.
+Review ERD docs/catalog/product/sad.md theo chiều ERD — liệt kê finding theo {DOC}#{section}, không sửa file.
 ```

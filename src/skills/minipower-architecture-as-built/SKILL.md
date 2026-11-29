@@ -3,7 +3,7 @@ name: minipower-architecture-as-built
 description: Đọc source để khai quật hệ đang chạy thành tài liệu as-built — trace một luồng theo 6 tầng / 5 câu hỏi, bằng chứng path:line với 4 nhãn, pattern theo stack .NET · Java · React · Flutter, CodeGraph tuỳ chọn. Dùng khi tiếp quản, legacy, hệ cũ không tài liệu, đọc source, reverse-engineer, hiểu luồng, trace flow, codebase lạ — người trigger.
 metadata:
   workflow: github
-  version: 1.0.5
+  version: 1.0.6
 ---
 
 # minipower-architecture-as-built
@@ -88,7 +88,7 @@ Flow Map nháp distill về: luồng → **DOC-05**, rule lộ trong `if` / vali
 
 ## Sự cố vận hành
 
-Hệ đang chạy thì sự cố là đầu vào thật. Chỗ đứng: `docs/06-changes/incident/` — template [TPL-incident-report](../../core/templates/TPL-incident-report.md) và [TPL-postmortem](../../core/templates/TPL-postmortem.md).
+Hệ đang chạy thì sự cố là đầu vào thật. Chỗ đứng: `docs/_shared/incidents/` — template [TPL-incident-report](../../core/templates/TPL-incident-report.md) và [TPL-postmortem](../../core/templates/TPL-postmortem.md).
 
 Postmortem hay lộ ra business rule không ai biết — đó là **đầu vào tốt** cho as-built.
 

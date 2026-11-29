@@ -26,25 +26,31 @@ Mỗi file là khung copy-paste khi sinh artifact. Tham chiếu tiêu chuẩn/ng
 
 ## Template phụ trợ (ngoài bộ DOC-01→19)
 
-Dùng khi vận hành/quản trị, **không** đánh số DOC — không vào trace-matrix (N5, ADR 2026-07-20 §3.5).
+Dùng khi vận hành/quản trị, **không** đánh số DOC (N5, ADR 2026-07-20 §3.5).
 
 | Template | File | Khi nào dùng |
 |----------|------|--------------|
 | Agent profile | [TPL-agent-profile.md](TPL-agent-profile.md) | Schema profile **v3** + khung `AGENTS.md` (mục 0–8). Bản đã điền: [SAMPLE-agents.md](SAMPLE-agents.md) |
 | Kế hoạch nhiều task | [TPL-plan.md](TPL-plan.md) | Yêu cầu PHỨC chạm ≥ 2 skill (ADR-043): task có tiêu chí đo được, sống trên chat, người OK rồi mới chạy |
 | RFC | [TPL-rfc.md](TPL-rfc.md) | Đề xuất thay đổi cần lấy ý kiến trước khi quyết; chốt → ADR (DOC-09) |
-| Meeting Minutes | [TPL-meeting-minutes.md](TPL-meeting-minutes.md) | Biên bản họp — quyết định + action item |
+| Đầu mục tài liệu | [TPL-doc-index.md](TPL-doc-index.md) | `docs/_shared/<tài liệu>/_index.md` — tài liệu có mục nào, ai viết, hạn; PM ghi (ADR-047) |
+| Biên bản họp | [TPL-meeting-note.md](TPL-meeting-note.md) | `assets/meeting-note/` — mục tiêu, quyết định, việc cần làm, câu hỏi mở, link, tài liệu bị ảnh hưởng |
+| Link online | [TPL-link.md](TPL-link.md) | `assets/links/LNK-NNN-slug.md` — mỗi link khách một file: nguồn, bên giữ, quyền, lần kiểm gần nhất |
+| Bài học | [TPL-lesson.md](TPL-lesson.md) | Một mục `LSN-NNN` trong `lessons.md` của vai / dự án — vòng đời `open → retired` |
+| Khoảng trống platform | [TPL-platform-gap.md](TPL-platform-gap.md) | Một mục `PG-NNN` trong `memory/agents/{vai}/platform-gaps.md` — platform chưa có, đã tự viết |
+| Bàn giao vai | [TPL-handover.md](TPL-handover.md) | `memory/agents/{vai}/handover-YYYY-MM-DD.md` — khi vai đổi người |
 | Incident Report | [TPL-incident-report.md](TPL-incident-report.md) | Ghi nhận sự cố vận hành (SEV1–3) |
 | Postmortem | [TPL-postmortem.md](TPL-postmortem.md) | Phân tích blameless sau sự cố nghiêm trọng/lặp lại |
 | Trace SQLite | [trace.sql](trace.sql) | Khuôn `memory/trace.sql` / DB `trace.db` (ADR-033) — không chứa body |
 
-## Governance & traceability (`docs-skeleton/`)
+## Governance (`docs-skeleton/_governance/`)
 
 | File | Mô tả |
 |------|-------|
-| [business-glossary.md](../docs-skeleton/00-governance/business-glossary.md) | SSOT trạng thái & thuật ngữ — DOC Status, sign-off registry, DOC-16 catalog (Layer/Path/Priority) |
-| [doc-versioning.md](../docs-skeleton/00-governance/doc-versioning.md) | Version, header, Change Log; đồng bộ `doc-registry` |
-| [doc-registry.md](../docs-skeleton/05-traceability/doc-registry.md) | Đăng ký DOC theo module — Author, Status, sign-off |
-| [trace-matrix.md](../docs-skeleton/05-traceability/trace-matrix.md) | Trace FR↔UC↔AC↔TC — single source of truth |
+| [business-glossary.md](../docs-skeleton/_governance/business-glossary.md) | SSOT trạng thái & thuật ngữ — DOC Status, DOC-16 catalog (Layer/Path/Priority) |
+| [doc-versioning.md](../docs-skeleton/_governance/doc-versioning.md) | Version, header, Change Log |
+| [lessons.md](../docs-skeleton/_governance/lessons.md) | Sổ bài học cả dự án (retro) |
+
+Bảng tổng tài liệu `docs/_shared/doc-registry.md` sinh tự động từ các `_index.md`; chuỗi UC → FR → AC → TC do doc-graph đi — không còn bảng registry / trace viết tay.
 
 **Cấu trúc folder dự án:** copy [docs-skeleton](../docs-skeleton/README.md) → `{project-root}/docs/`.

@@ -1,0 +1,126 @@
+/**
+ * 12 vai (ADR-047 QĐ-3) — phần cứng của agent trong `rules.json → roles`.
+ *
+ * Luật vai nằm trong `roleProblems()` — hàm thuần trên danh sách vai + catalog lá, nên
+ * chứng minh được nó FAIL thật bằng vai giả (test cuối file), không chỉ "xanh trên repo thật".
+ */
+
+import test from "node:test"
+import assert from "node:assert/strict"
+
+import { ROLES } from "../lib/rules.js"
+import { listLeafSkills } from "../lib/skill-catalog.js"
+
+const FIELDS = [
+  "id",
+  "name",
+  "title",
+  "skills",
+  "skills_planned",
+  "writes",
+  "reads",
+  "inputs",
+  "hands_to",
+  "review_owns",
+  "review_consumes",
+  "mcp",
+]
+
+/** Mẫu `writes` nhiều vai được ghi chung: đầu vào thô và file bước workflow. */
+const SHARED_WRITE = /^(?:assets|workflows)\//
+
+/**
+ * Mọi vi phạm luật vai, mỗi vi phạm một chuỗi `<id>: <lỗi>`.
+ * @param {typeof ROLES} roles
+ * @param {Set<string>} catalog tên mọi lá trong `src/skills/`
+ */
+function roleProblems(roles, catalog) {
+  const out = []
+  const ids = new Set(roles.map((r) => r.id))
+  const writer = new Map()
+  for (const r of roles) {
+    const bad = (msg) => out.push(`${r.id}: ${msg}`)
+    for (const f of FIELDS) if (!(f in r)) bad(`thiếu trường ${f}`)
+    if (!/^[a-z]+(-[a-z]+)*$/.test(r.id)) bad("id phải kebab-case viết đầy đủ")
+    if (r.name !== `minipower-agent-${r.id}`) bad(`name "${r.name}" phải là minipower-agent-${r.id}`)
+    for (const s of r.skills || []) if (!catalog.has(s)) bad(`skill "${s}" không có trong catalog`)
+    for (const s of r.skills_planned || []) {
+      if (catalog.has(s)) bad(`skill "${s}" đã có lá thật — chuyển từ skills_planned sang skills`)
+    }
+    for (const h of r.hands_to || []) if (!ids.has(h)) bad(`hands_to "${h}" không phải id vai`)
+    for (const w of r.writes || []) {
+      if (SHARED_WRITE.test(w)) continue
+      if (writer.has(w)) bad(`writes "${w}" trùng với vai ${writer.get(w)}`)
+      else writer.set(w, r.id)
+    }
+  }
+  if (ids.size !== roles.length) out.push("id vai trùng")
+  return out
+}
+
+const catalog = new Set(listLeafSkills().map((s) => s.name))
+
+test("roles — đúng 12 vai của ADR-047 QĐ-3", () => {
+  // khoá có chủ đích: QĐ-3 chốt đúng bộ 12 vai — thêm / bớt vai là đổi quyết định, không phải đổi dữ liệu
+  assert.equal(ROLES.length, 12)
+  assert.deepEqual(
+    ROLES.map((r) => r.id),
+    [
+      "presales",
+      "business-analyst",
+      "designer",
+      "project-manager",
+      "solution-architect",
+      "backend-developer",
+      "frontend-developer",
+      "mobile-developer",
+      "data-engineer",
+      "quality-control",
+      "devsecops",
+      "support",
+    ],
+  )
+})
+
+test("roles — luật vai: đủ trường · name · skill có lá thật · hands_to có thật · không trùng writes", () => {
+  assert.deepEqual(roleProblems(ROLES, catalog), [])
+})
+
+test("roles — luật vai FAIL thật: skill giả, hands_to giả, writes trùng, planned đã có lá", () => {
+  const base = ROLES.find((r) => r.id === "business-analyst")
+  const fake = [
+    { ...base, id: "vai-gia", name: "minipower-agent-vai-gia", skills: ["minipower-fixture-khong-co-that"] },
+    {
+      ...base,
+      id: "vai-gia-hai",
+      name: "minipower-agent-sai-ten",
+      skills: [],
+      skills_planned: ["minipower-analyze-srs"],
+      hands_to: ["khong-co-vai-nay"],
+      writes: ["docs/_shared/brd/**", "assets/links/**"],
+    },
+  ]
+  const problems = roleProblems([...fake, ...ROLES], catalog)
+  const has = (re) => problems.some((p) => re.test(p))
+  assert.ok(has(/^vai-gia: skill "minipower-fixture-khong-co-that" không có trong catalog/), JSON.stringify(problems))
+  assert.ok(has(/^vai-gia-hai: name/), "phải bắt name lệch id")
+  assert.ok(has(/^vai-gia-hai: skill "minipower-analyze-srs" đã có lá thật/), "phải bắt planned đã có lá")
+  assert.ok(has(/^vai-gia-hai: hands_to "khong-co-vai-nay"/), "phải bắt hands_to giả")
+  assert.ok(has(/writes "docs\/_shared\/brd\/\*\*" trùng/), "phải bắt writes trùng")
+  assert.ok(!has(/assets\/links/), "assets/** được nhiều vai ghi chung — không báo")
+})
+
+test("roles — PM nắm đầu mục: chỉ project-manager ghi docs/_shared/*/_index.md", () => {
+  const owners = ROLES.filter((r) => r.writes.some((w) => w.endsWith("/_index.md"))).map((r) => r.id)
+  assert.deepEqual(owners, ["project-manager"])
+  const pm = ROLES.find((r) => r.id === "project-manager")
+  assert.ok(pm.writes.includes("docs/_shared/*/_index.md"))
+})
+
+test("roles — vai khung chưa có skill chuyên môn vẫn có agent, skill dự kiến nằm ở skills_planned", () => {
+  for (const id of ["designer", "mobile-developer", "data-engineer"]) {
+    const r = ROLES.find((x) => x.id === id)
+    assert.deepEqual(r.skills, [], `${id}: vai khung chưa có skill thật`)
+    assert.ok(r.skills_planned.length > 0, `${id}: phải ghi skill dự kiến`)
+  }
+})

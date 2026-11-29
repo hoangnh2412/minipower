@@ -2,7 +2,7 @@
   "user_name": "",
   "honorific": "anh",
   "agent_pronoun": "em",
-  "roles": ["BA"],
+  "roles": ["business-analyst"],
   "minipower_experience": "new",
   "os_username": ""
 }

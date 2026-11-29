@@ -14,17 +14,22 @@
  *   - `opts.root` thay cho đọc thẳng process.env → test không phụ thuộc global state.
  *     Ưu tiên: opts.root → process.env.MINIPOWER_ROOT → thư mục core
  *     (lib → hooks → core), kể cả khi chạy qua symlink.
+ *   - `opts.projectRoot` = gốc dự án đích (mặc định như profile-guard: MP_PROJECT_ROOT → cwd) —
+ *     file đính kèm tuyệt đối đưa về tương đối gốc này rồi mới so với `doc_paths`.
  */
 
 import { dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { shouldBypass } from "./bypass.js"
+import { projectRoot } from "./profile-guard.js"
+import { projectRelative, promptPaths } from "./project-paths.js"
 
 const PACK_ROOT = dirname(dirname(dirname(fileURLToPath(import.meta.url))))
 const DISPATCH = "/minipower-router"
 // [R3] Map DOC→phase và nhãn phase sinh từ rules.json (SSOT) — không hardcode.
 // [N2] state/role gợi ý theo phase (project-state awareness).
-import { PHASE_BY_DOC, PHASE_LABEL, stateForPhase, roleForPhase } from "./rules.js"
+// Cây doc-graph (ADR-047 đợt 3): file không mang chữ DOC-NN → đường dẫn → DOC qua `doc_paths`.
+import { PHASE_BY_DOC, PHASE_LABEL, docForPath, stateForPhase, roleForPhase } from "./rules.js"
 
 // [FIX-8] Không phân biệt hoa thường; separator `-` hoặc khoảng trắng;
 //         số 1–2 chữ số (DOC 4 → 04). Tránh khớp tiếp chữ số (doc 100).
@@ -53,22 +58,14 @@ const DELIVERY_BY_DOC = {
   "17": "skills/minipower-ops-deploy/SKILL.md",
 }
 
-function docNumsFromLabels(labels) {
-  const nums = []
-  for (const label of labels || []) {
-    const match = String(label).match(DOC_IN_NAME)
-    if (!match) continue
-    const num = normalizeDocNum(match[1])
-    if (num && !nums.includes(num)) nums.push(num)
-  }
-  return nums
-}
+/** @typedef {{label:string, doc:string}} DocRef nhãn hiển thị (path / `DOC-NN`) + số DOC đã nhận */
 
-function leafRels(phase, labels) {
+/** @param {string} phase @param {DocRef[]} refs */
+function leafRels(phase, refs) {
   if (phase === "delivery") {
     const rels = []
-    for (const num of docNumsFromLabels(labels)) {
-      const rel = DELIVERY_BY_DOC[num]
+    for (const { doc } of refs || []) {
+      const rel = DELIVERY_BY_DOC[doc]
       if (rel && !rels.includes(rel)) rels.push(rel)
     }
     return rels
@@ -76,8 +73,8 @@ function leafRels(phase, labels) {
   return LEAF[phase] ? [LEAF[phase]] : []
 }
 
-function skillPaths(phase, root, labels) {
-  const rels = leafRels(phase, labels)
+function skillPaths(phase, root, refs) {
+  const rels = leafRels(phase, refs)
   if (rels.length) {
     // nhắc tên cũ có chủ đích: MINIPOWER_ROOT của bản cài cũ còn trỏ router/ hoặc sdlc/ — vẫn về src/
     const src = root.replace(/[/\\](core|router|sdlc)$/, "")
@@ -106,23 +103,31 @@ function addDocRef(byPhase, seen, docNumRaw, label) {
   const phase = PHASE_BY_DOC[docNum]
   if (!phase) return
   seen.add(docNum)
-  ;(byPhase[phase] ||= []).push(label)
+  ;(byPhase[phase] ||= []).push({ label, doc: docNum })
 }
 
-function addEntry(byPhase, seen, path) {
+/**
+ * Tên file mang `DOC-NN` (template, file cũ) → số đó; còn lại đường dẫn tương đối gốc dự án → `doc_paths`.
+ * URL và file nằm ngoài dự án không bao giờ khớp `doc_paths` (neo đầu `docs/` · `design/`).
+ */
+function addEntry(byPhase, seen, path, projRoot) {
   if (!path || !path.trim()) return
   const match = basename(path).match(DOC_IN_NAME)
-  if (!match) return
-  addDocRef(byPhase, seen, match[1], path)
+  if (match) addDocRef(byPhase, seen, match[1], path)
+  else {
+    const doc = docForPath(projectRelative(path, projRoot))
+    if (doc) addDocRef(byPhase, seen, doc, path)
+  }
 }
 
-function collectByPhase(prompt, filePaths) {
+function collectByPhase(prompt, filePaths, projRoot) {
   const byPhase = {}
   const seen = new Set()
 
-  for (const path of filePaths) addEntry(byPhase, seen, path || "")
+  for (const path of filePaths) addEntry(byPhase, seen, path || "", projRoot)
 
-  for (const match of prompt.matchAll(DOC_IN_PROMPT)) addEntry(byPhase, seen, match[0])
+  for (const match of prompt.matchAll(DOC_IN_PROMPT)) addEntry(byPhase, seen, match[0], projRoot)
+  for (const path of promptPaths(prompt)) addEntry(byPhase, seen, path, projRoot)
   for (const match of prompt.matchAll(DOC_BARE_IN_PROMPT)) {
     const num = normalizeDocNum(match[1])
     if (num) addDocRef(byPhase, seen, num, `DOC-${num}`)
@@ -144,7 +149,8 @@ function buildRoutePrefix(prompt, phase, skills, docLabels) {
     if (!prompt.includes(skill)) lines.push(`@${skill}`)
   }
   for (const doc of docLabels) {
-    if (!doc || !/[/\\]DOC[\s-]\d{1,2}/i.test(doc)) continue
+    // chỉ nhãn là đường dẫn file (attachment / path trong prompt) — `DOC-06` trần thì không
+    if (!doc || !/[/\\]/.test(doc)) continue
     const docNorm = doc.replace(/\\/g, "/")
     if (!prompt.includes(docNorm)) lines.push(`@${docNorm}`)
   }
@@ -153,7 +159,7 @@ function buildRoutePrefix(prompt, phase, skills, docLabels) {
 
 function handleSinglePhase(byPhase, explicit, prompt, root) {
   const detected = Object.keys(byPhase)[0]
-  const files = byPhase[detected].join(", ")
+  const files = byPhase[detected].map((r) => r.label).join(", ")
   const label = PHASE_LABEL[detected] || detected
 
   if (explicit && explicit !== detected) {
@@ -176,7 +182,7 @@ function handleSinglePhase(byPhase, explicit, prompt, root) {
 
   if (!explicit) {
     const skills = skillPaths(detected, root, byPhase[detected])
-    const prefix = buildRoutePrefix(prompt, detected, skills, byPhase[detected])
+    const prefix = buildRoutePrefix(prompt, detected, skills, byPhase[detected].map((r) => r.label))
     const role = roleForPhase(detected)
     const context = [
       "Minipower auto-route (DOC -> phase).",
@@ -197,14 +203,14 @@ function handleMultiPhase(byPhase, explicit, root) {
 
   for (const phase of sorted) {
     lines.push(`• ${PHASE_LABEL[phase] || phase}:`)
-    for (const path of byPhase[phase]) lines.push(`  - ${path}`)
+    for (const { label } of byPhase[phase]) lines.push(`  - ${label}`)
     lines.push("")
   }
 
   lines.push("Gợi ý — tách thành từng prompt (mỗi prompt 1 phase):", "")
 
   sorted.forEach((phase, idx) => {
-    const sample = byPhase[phase][0]
+    const sample = byPhase[phase][0].label
     lines.push(
       `${idx + 1}) Phase: ${phase}`,
       `   ${DISPATCH}`,
@@ -227,7 +233,7 @@ function handleMultiPhase(byPhase, explicit, root) {
 /**
  * @param {string|null|undefined} prompt
  * @param {string[]|null|undefined} filePaths
- * @param {{root?:string}} [opts]
+ * @param {{root?:string, projectRoot?:string}} [opts]
  * @returns {RouteResult}
  */
 export function checkAutoRouting(prompt, filePaths, opts) {
@@ -236,7 +242,7 @@ export function checkAutoRouting(prompt, filePaths, opts) {
   if (!p.trim() && files.length === 0) return { action: "allow" }
   if (shouldBypass(p)) return { action: "allow" }
 
-  const byPhase = collectByPhase(p, files)
+  const byPhase = collectByPhase(p, files, projectRoot(opts && opts.projectRoot))
   const phases = Object.keys(byPhase)
   if (phases.length === 0) return { action: "allow" }
 

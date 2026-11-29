@@ -11,7 +11,7 @@
  *
  * Target (đường dẫn tính từ gốc repo):
  *   src/skills/minipower-router-readiness/SKILL.md — bảng tiền đề theo intent (N1)
- *   src/core/roles/README.md        — chỉ mục vai trò (N3)
+ *   src/core/roles/README.md        — chỉ mục 12 vai: id · chức danh · agent (ADR-047 QĐ-3)
  *   contracts/doc-mode.md           — DOC × loại việc (tiền tố skill)
  *   src/core/hooks/hooks.json, cli/claude/settings.fragment.json,
  *   cli/cursor/hooks/hooks.fragment.json — wiring hook (SSOT: rules.json install_hooks)
@@ -89,9 +89,9 @@ function docModeTable() {
 
 
 function rolesTable() {
-  const rows = ["| Vai trò | Chức danh | Phase liên quan | File |", "|---------|-----------|-----------------|------|"]
+  const rows = ["| Vai | Chức danh | Agent |", "|-----|-----------|-------|"]
   for (const r of ROLES) {
-    rows.push(`| **${r.id}** | ${r.title} | ${r.phase} | [${r.file}](${r.file}) |`)
+    rows.push(`| **${r.id}** | ${r.title} | \`${r.name}\` |`)
   }
   return rows.join("\n")
 }

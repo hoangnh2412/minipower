@@ -1,5 +1,9 @@
 # Changelog — minipower-review-solution-architect
 
+## 2.0.1 · 2026-11-30
+
+- Đường dẫn convention riêng của dự án và prompt mẫu trỏ theo cây dự án doc-graph (`docs/_governance/`, `docs/{module}/{feature}/sad.md`) — ADR-047 đợt 3; tiêu chí không đổi.
+
 ## 2.0.0 · 2026-11-30
 
 - Đổi tên từ `minipower-architecture-review` (ADR-047 QĐ-1 — lá review mang tên vai đầy đủ). Ai gọi lá theo tên cũ phải đổi sang tên mới. <!-- nhắc có chủ đích: tên cũ, bản ghi đổi tên -->

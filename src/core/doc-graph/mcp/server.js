@@ -20,10 +20,11 @@
 import { createInterface } from "node:readline"
 import { indexRebuild, indexIncremental, indexSingleFile, impactApply } from "../lib/indexer.js"
 import { check } from "../lib/checker.js"
+import { checkLinks } from "../lib/links.js"
 import {
   chain, impact, neighbors, path, coverage, orphans, stats, search,
   workflowStatus, workflowsByModule, artifactWorkflows, governanceList,
-  impactContext,
+  impactContext, docIndex,
 } from "../lib/traverser.js"
 
 const ROOT = process.env.DOC_GRAPH_ROOT || process.env.MP_PROJECT_ROOT || process.cwd()
@@ -33,7 +34,7 @@ const ROOT = process.env.DOC_GRAPH_ROOT || process.env.MP_PROJECT_ROOT || proces
 const TOOLS = [
   {
     name: "doc_graph_index",
-    description: "Build or rebuild the doc-graph index from docs/ and workflows/ markdown files.",
+    description: "Build or rebuild the doc-graph index from docs/, workflows/, assets/links/ and assets/meeting-note/ files.",
     inputSchema: {
       type: "object",
       properties: {
@@ -165,6 +166,21 @@ const TOOLS = [
     inputSchema: { type: "object", properties: {} },
   },
   {
+    name: "doc_graph_links",
+    description: "Review the client link register (assets/links/) against 8 machine criteria: stale last_checked, orphan, used_by/derived_from pointing to missing IDs, approved artifact without snapshot, duplicate url, revoked/no-access link still in use, missing required fields. Warnings only, grouped by added_by. Reads project files directly; never opens any URL.",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "doc_graph_doc_index",
+    description: "Section index of a shared document (docs/_shared/<doc>/_index.md): sections, writer, due, status. Omit doc to list all documents.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        doc: { type: "string", description: "Document folder, e.g. guide/user-guide or docs/_shared/guide/user-guide. Omit to list all." },
+      },
+    },
+  },
+  {
     name: "doc_graph_impact_context",
     description: "Collect context for impact analysis. Returns structured data for LLM to analyze. Use BEFORE asking LLM about impact.",
     inputSchema: {
@@ -235,6 +251,10 @@ function handleToolCall(name, args) {
       return artifactWorkflows(ROOT, args.id)
     case "doc_graph_governance":
       return governanceList(ROOT)
+    case "doc_graph_links":
+      return checkLinks(ROOT)
+    case "doc_graph_doc_index":
+      return docIndex(ROOT, args.doc)
     case "doc_graph_impact_context":
       return impactContext(ROOT, { type: args.type, description: args.description, artifacts: args.artifacts, newArtifacts: args.new_artifacts })
     case "doc_graph_impact_apply":

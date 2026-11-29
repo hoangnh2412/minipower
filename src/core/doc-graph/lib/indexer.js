@@ -1,7 +1,7 @@
 /**
  * Doc-Graph — Indexer.
  *
- * Walk docs/ + workflows/, gọi parser, upsert vào SQLite.
+ * Walk assets/links/ + assets/meeting-note/ + docs/ + workflows/, gọi parser, upsert vào SQLite.
  * 3 chế độ: full rebuild, incremental, single-file.
  * Không periodic scan — chỉ chạy khi trigger.
  */
@@ -17,11 +17,19 @@ import {
   upsertWorkflow, deleteWorkflow,
   upsertStep, deleteStepsByWorkflow,
   upsertImpact, deleteImpactsByWorkflow,
+  upsertDocIndex, insertDocSection, deleteDocIndexByFile,
 } from "./store.js"
 
-import { parseMarkdown, parseWorkflow } from "./parser.js"
+import { parseMarkdown, parseWorkflow, parseDocIndex, DOC_INDEX_FILE } from "./parser.js"
 
 const SKIP_DIR = new Set(["_template", "node_modules", ".git", ".codegraph"])
+
+/**
+ * Thư mục được index, theo thứ tự. `assets/` chỉ index sổ link + biên bản họp
+ * (phần còn lại là tài nguyên thô); đứng trước `docs/` để ở chế độ incremental
+ * artifact `LNK-…` đã có khi cạnh `derived_from` từ `docs/` được ghi.
+ */
+const INDEXED_DIRS = ["assets/links", "assets/meeting-note", "docs", "workflows"]
 
 // ── Walk ─────────────────────────────────────────────────────────────────────
 
@@ -32,7 +40,7 @@ const SKIP_DIR = new Set(["_template", "node_modules", ".git", ".codegraph"])
  * @param {string[]} out
  * @returns {string[]}
  */
-function walk(dir, fileFilter, out = []) {
+export function walk(dir, fileFilter, out = []) {
   let entries
   try {
     entries = readdirSync(dir, { withFileTypes: true })
@@ -54,28 +62,59 @@ function isMd(name) { return name.toLowerCase().endsWith(".md") }
 function isWorkflowYaml(name) { return name === "workflow.yaml" }
 function isMdOrWorkflow(name) { return isMd(name) || isWorkflowYaml(name) }
 
+/**
+ * Mọi file thuộc phạm vi index (đường dẫn tuyệt đối).
+ * @param {string} root
+ * @returns {string[]}
+ */
+export function listIndexedFiles(root) {
+  const files = []
+  for (const dir of collectDirs(root)) files.push(...walk(dir, isMdOrWorkflow))
+  return files
+}
+
+/**
+ * Phân loại + parse 1 file theo luật index — một chỗ duy nhất, indexer và `doc:links` cùng dùng.
+ *   workflow.yaml                   → workflow
+ *   _index.md có `kind: doc-index`  → doc-index (đầu mục tài liệu, không phải artifact)
+ *   file dưới assets/               → markdown, chỉ đọc frontmatter
+ *   còn lại                         → markdown (frontmatter + regex)
+ * @param {string} absPath
+ * @param {string} relPath - tương đối gốc dự án, dấu `/`
+ * @returns {{ kind: "workflow"|"doc-index"|"markdown", result: object }}
+ */
+export function parseIndexedFile(absPath, relPath) {
+  const name = basename(absPath)
+  if (isWorkflowYaml(name)) return { kind: "workflow", result: parseWorkflow(absPath, relPath) }
+  if (name === DOC_INDEX_FILE) {
+    const docIndex = parseDocIndex(absPath, relPath)
+    if (docIndex) return { kind: "doc-index", result: docIndex }
+  }
+  const frontmatterOnly = relPath.startsWith("assets/")
+  return { kind: "markdown", result: parseMarkdown(absPath, relPath, { frontmatterOnly }) }
+}
+
 // ── Index one file ───────────────────────────────────────────────────────────
 
 /**
- * Index 1 file: parse → upsert artifacts/links/workflow vào DB.
+ * Index 1 file: parse → upsert artifacts/links/workflow/doc-index vào DB.
  * @param {object} db
  * @param {string} absPath
  * @param {string} relPath
- * @returns {{ artifacts: number, links: number, type: "markdown"|"workflow" }}
+ * @returns {{ artifacts: number, links: number, type: "markdown"|"workflow"|"doc-index" }}
  */
 function indexOneFile(db, absPath, relPath) {
-  if (isWorkflowYaml(basename(absPath))) {
-    return indexWorkflowFile(db, absPath, relPath)
-  }
-  return indexMarkdownFile(db, absPath, relPath)
+  const parsed = parseIndexedFile(absPath, relPath)
+  if (parsed.kind === "workflow") return indexWorkflowFile(db, parsed.result, relPath)
+  if (parsed.kind === "doc-index") return indexDocIndexFile(db, parsed.result, relPath)
+  return indexMarkdownFile(db, parsed.result, relPath)
 }
 
-function indexMarkdownFile(db, absPath, relPath) {
-  const result = parseMarkdown(absPath, relPath)
-
+function indexMarkdownFile(db, result, relPath) {
   // Delete old data for this file
   deleteLinksByFile(db, relPath)
   deleteArtifactsByFile(db, relPath)
+  deleteDocIndexByFile(db, relPath)
 
   // Insert artifacts
   for (const a of result.artifacts) {
@@ -101,9 +140,21 @@ function indexMarkdownFile(db, absPath, relPath) {
   return { artifacts: result.artifacts.length, links: result.links.length, type: "markdown" }
 }
 
-function indexWorkflowFile(db, absPath, relPath) {
-  const result = parseWorkflow(absPath, relPath)
+function indexDocIndexFile(db, result, relPath) {
+  // File có thể từng là markdown thường → xoá artifact cũ của nó
+  deleteLinksByFile(db, relPath)
+  deleteArtifactsByFile(db, relPath)
+  deleteDocIndexByFile(db, relPath)
 
+  upsertDocIndex(db, result.index)
+  for (const s of result.sections) insertDocSection(db, s)
+
+  upsertFile(db, { path: relPath, module: null, hash: result.hash, artifact_count: 0 })
+
+  return { artifacts: 0, links: 0, type: "doc-index" }
+}
+
+function indexWorkflowFile(db, result, relPath) {
   if (!result.workflow.id) return { artifacts: 0, links: 0, type: "workflow" }
 
   // Delete old workflow data
@@ -204,6 +255,7 @@ export function indexIncremental(root) {
         transaction(db, () => {
           deleteLinksByFile(db, f.path)
           deleteArtifactsByFile(db, f.path)
+          deleteDocIndexByFile(db, f.path)
           deleteFile(db, f.path)
         })
         deleted++
@@ -233,6 +285,7 @@ export function indexSingleFile(root, filePath) {
       transaction(db, () => {
         deleteLinksByFile(db, relPath)
         deleteArtifactsByFile(db, relPath)
+        deleteDocIndexByFile(db, relPath)
         deleteFile(db, relPath)
       })
       return { indexed: false, deleted: true }
@@ -255,11 +308,7 @@ function indexAll(db, root) {
   const errors = []
   let indexed = 0
 
-  const dirs = collectDirs(root)
-  const allFiles = []
-  for (const dir of dirs) {
-    allFiles.push(...walk(dir, isMdOrWorkflow))
-  }
+  const allFiles = listIndexedFiles(root)
 
   // 2-pass: artifacts first (so FK targets exist), then links.
   /** @type {{relPath:string, links:object[], wfImpacts:object[]}[]} */
@@ -296,8 +345,15 @@ function indexAll(db, root) {
  * Index artifacts only (no links). Returns deferred links for pass 2.
  */
 function indexOneFileArtifactsOnly(db, absPath, relPath) {
-  if (isWorkflowYaml(basename(absPath))) {
-    const result = parseWorkflow(absPath, relPath)
+  const parsed = parseIndexedFile(absPath, relPath)
+
+  if (parsed.kind === "doc-index") {
+    indexDocIndexFile(db, parsed.result, relPath)
+    return null
+  }
+
+  if (parsed.kind === "workflow") {
+    const result = parsed.result
     if (!result.workflow.id) return null
     deleteImpactsByWorkflow(db, result.workflow.id)
     deleteStepsByWorkflow(db, result.workflow.id)
@@ -308,24 +364,25 @@ function indexOneFileArtifactsOnly(db, absPath, relPath) {
     return { relPath, links: [], wfImpacts: result.impacts }
   }
 
-  const result = parseMarkdown(absPath, relPath)
+  const result = parsed.result
   deleteLinksByFile(db, relPath)
   deleteArtifactsByFile(db, relPath)
+  deleteDocIndexByFile(db, relPath)
   for (const a of result.artifacts) upsertArtifact(db, a)
   upsertFile(db, { path: relPath, module: result.artifacts[0]?.module ?? null, hash: result.hash, artifact_count: result.artifacts.length })
   return { relPath, links: result.links, wfImpacts: [] }
 }
 
 /**
- * Collect directories to index: docs/ + workflows/ (if they exist).
- * Does NOT index assets/ or delivery/.
+ * Collect directories to index: INDEXED_DIRS (if they exist).
+ * Does NOT index the rest of assets/ (client, survey, archive) or delivery/.
  */
 function collectDirs(root) {
   const dirs = []
-  const docsDir = join(root, "docs")
-  if (existsSync(docsDir)) dirs.push(docsDir)
-  const wfDir = join(root, "workflows")
-  if (existsSync(wfDir)) dirs.push(wfDir)
+  for (const rel of INDEXED_DIRS) {
+    const abs = join(root, ...rel.split("/"))
+    if (existsSync(abs)) dirs.push(abs)
+  }
   return dirs
 }
 

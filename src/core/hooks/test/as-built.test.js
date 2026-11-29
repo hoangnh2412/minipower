@@ -49,7 +49,9 @@ test("Q4 — index codegraph local + gitignore, không commit", () => {
 
 test("#9 — as-built KHÔNG được vào tầng cứng (không hook nào gọi)", () => {
   for (const sub of ["lib", "bin"]) {
-    for (const f of readdirSync(join(HOOKS, sub))) {
+    // Chỉ soát code hook: rules.json là dữ liệu — bảng `roles` liệt kê skill của vai SA
+    // (gồm as-built), không phải hook gọi as-built.
+    for (const f of readdirSync(join(HOOKS, sub)).filter((x) => x.endsWith(".js"))) {
       const text = readFileSync(join(HOOKS, sub, f), "utf8")
       assert.ok(
         !/as-built|codegraph/i.test(text),
@@ -67,9 +69,9 @@ test("#9 — router nối trigger as-built", () => {
   assert.match(router, /as-built/, "bảng routing phải có dòng as-built")
 })
 
-test("#9 — docs/06-changes/incident/ có chỗ đứng + trỏ đủ 2 template", () => {
-  const p = join(CORE, "docs-skeleton", "06-changes", "incident", "README.md")
-  assert.ok(existsSync(p), "thiếu docs-skeleton/06-changes/incident/")
+test("#9 — docs/_shared/incidents/ có chỗ đứng + trỏ đủ 2 template", () => {
+  const p = join(CORE, "docs-skeleton", "_shared", "incidents", "README.md")
+  assert.ok(existsSync(p), "thiếu docs-skeleton/_shared/incidents/")
   const text = readFileSync(p, "utf8")
   assert.match(text, /TPL-incident-report/, "phải trỏ template incident")
   assert.match(text, /TPL-postmortem/, "phải trỏ template postmortem")

@@ -26,7 +26,7 @@ Sau [ADR-020](../ADRs/cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-ba
 |---|---|
 | **Đơn vị bàn giao** | Một module, không phải cả dự án. "Input tối thiểu" ở bảng trên đọc là *"tối thiểu **cho module đang bàn giao**"* |
 | **Ai mở cổng** | **Người**. Không hook nào phán module đã đủ để qua boundary — `prereq-gate` chỉ nhắc khi thiếu DOC tiền đề *của đúng module đó* (QĐ-13) ở mức khai `rules.json → gate_levels.prereq`; người quyết đi tiếp |
-| **Không có vạch đích chung** | Không boundary nào chờ "mọi module xong". Tổng hợp (trace-matrix, BRD đầy đủ) là **bước riêng** do lead làm khi cần |
+| **Không có vạch đích chung** | Không boundary nào chờ "mọi module xong". Tổng hợp (chuỗi trace qua doc-graph, BRD đầy đủ) là **bước riêng** do lead làm khi cần |
 | **Tài liệu chưa đủ** | Hạ *input tối thiểu* là quyết định của người, **không** bỏ boundary. Cái hụt ghi `memory/doc-debt.md` |
 
 **Hệ quả cho repo consumer (Jarvis):** nhận bàn giao theo module, không chờ trọn bộ docs. Thiếu gì thì nêu tên module + DOC cụ thể, đừng trả lại cả lô.
@@ -47,7 +47,7 @@ BA:   BILL-FR-021, BILL-AC-005        (repo docs, H2→)
 SA:   DOC-08 §billing, DOC-12 /billing/retry, ADR-005   (H4 freeze + pin)
 BE:   BILL-CMP-003 (RetryHandler) — PR nhắc BILL-FR-021 (repo code, H4→)
 QA:   BILL-TEST-004 → BILL-AC-005     (H5)
-Ops:  BILL-DEPLOY-001 theo DOC-17     (H6, back-ref về trace-matrix)
+Ops:  BILL-DEPLOY-001 theo DOC-17     (H6, back-ref về doc-graph)
 ```
 
 Mọi mắt xích trace ngược về `BILL-FR-021`/`BILL-AC-005` → khép kín [trace-spine.md](trace-spine.md).

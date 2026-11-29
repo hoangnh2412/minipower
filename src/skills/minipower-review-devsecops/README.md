@@ -9,5 +9,5 @@ Không agent bàn giao agent (ADR-033 QĐ-1 · ADR-043).
 ## Prompt mẫu
 
 ```text
-Review bảo mật thiết kế docs/03-modules/core/catalog/DOC-11-erd.md — liệt kê finding theo {DOC}#{section}, không sửa file.
+Review bảo mật thiết kế docs/catalog/product/sad.md (phần ERD) — liệt kê finding theo {DOC}#{section}, không sửa file.
 ```

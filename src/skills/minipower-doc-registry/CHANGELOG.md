@@ -1,5 +1,9 @@
 # Changelog — minipower-doc-registry
 
+## 2.0.1 · 2026-11-30
+
+- Link template họp `TPL-meeting-minutes` → `TPL-meeting-note` (ADR-047 đợt 3 — khuôn biên bản họp mới).
+
 ## 2.0.0 · 2026-11-30
 
 - Đổi tên từ `minipower-support-registry` (ADR-047 QĐ-1 — tên theo loại việc). Ai gọi lá theo tên cũ phải đổi sang tên mới. <!-- nhắc có chủ đích: tên cũ, bản ghi đổi tên -->

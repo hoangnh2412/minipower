@@ -1,17 +1,19 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync, rmSync } from "node:fs"
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, symlinkSync, writeFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
-import { INSTALL_EXCLUDE_PREFIXES } from "../lib/rules.js"
+import { INSTALL_EXCLUDE_PREFIXES, ROLES } from "../lib/rules.js"
 import { CORE, listLeafSkills } from "../lib/skill-catalog.js"
 
 const HOOKS = dirname(dirname(fileURLToPath(import.meta.url)))
 const CLI = join(HOOKS, "..", "..", "..", "cli", "minipower.mjs")
 const node = process.execPath
+/** stdin cho `init` tương tác: 8 câu trước câu vai (tên, tóm tắt, 4 provider, tên người, danh xưng) để Enter; câu vai không có mặc định. */
+const initStdin = (rolesAnswer) => [...Array(8).fill(""), rolesAnswer, ...Array(12).fill("")].join("\n") + "\n"
 
 function run(args, cwd, envExtra = {}) {
   const home = envExtra.MINIPOWER_CURSOR_HOME || mkdtempSync(join(tmpdir(), "mp-curhome-"))
@@ -154,14 +156,13 @@ test("init --answers + --check", () => {
     JSON.stringify({
       project_name: "sample",
       project_summary: "demo",
-      current_phase: "discovery",
       docs_provider: "local",
       tasks_provider: "none",
       chat_provider: "none",
       code_provider: "local",
       user_name: "Test",
       honorific: "anh",
-      roles: ["BA"],
+      roles: ["business-analyst"],
       minipower_experience: "new",
       os_username: "test",
     }),
@@ -174,14 +175,181 @@ test("init --answers + --check", () => {
     const p = JSON.parse(readFileSync(join(dir, "memory", "profile.json"), "utf8"))
     assert.equal(p.version, 3)
     assert.deepEqual(p.surfaces, ["docs"])
+    assert.equal(Object.hasOwn(p, "current_phase"), false, "ADR-047 đợt 3: profile.json không còn current_phase")
     assert.ok(existsSync(join(dir, "docs")))
     assert.ok(!existsSync(join(dir, "backend")))
     assert.ok(existsSync(join(dir, "memory", "doc-debt.md")))
+    for (const rel of NEW_TREE) assert.ok(existsSync(join(dir, ...rel.split("/"))), `init phải dựng ${rel}/`)
+    const user = JSON.parse(readFileSync(join(dir, "memory", "profile.user.json"), "utf8"))
+    assert.deepEqual(user.roles, ["business-analyst"], "vai của người ngồi máy này ghi ở profile.user.json")
     const check = run(["init", "--check", "--target", dir])
     assert.match(check, /OK/)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+/** Cây doc-graph `init --check` soát (ADR-047 đợt 3, nháp §16). */
+const NEW_TREE = [
+  "assets/client",
+  "assets/survey",
+  "assets/meeting-note",
+  "assets/links",
+  "assets/archive",
+  "workflows",
+  "docs/_shared",
+  "docs/_governance",
+  "delivery",
+  "memory/agents",
+]
+
+test("init --check FAIL khi thiếu một nhánh cây mới", () => {
+  const dir = mkdtempSync(join(tmpdir(), "mp-newtree-"))
+  try {
+    run(["init", "--answers", answersFile(dir), "--target", dir])
+    for (const rel of NEW_TREE) {
+      const p = join(dir, ...rel.split("/"))
+      const moved = `${p}.tam`
+      renameSync(p, moved)
+      try {
+        assert.throws(() => run(["init", "--check", "--target", dir]), new RegExp(`FAIL ${rel}/`), rel)
+      } finally {
+        renameSync(moved, p)
+      }
+    }
+    assert.match(run(["init", "--check", "--target", dir]), /OK/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("init --check FAIL khi còn cây cũ — từng nhánh, kèm gợi ý migrate", () => {
+  const dir = mkdtempSync(join(tmpdir(), "mp-oldtree-"))
+  try {
+    run(["init", "--answers", answersFile(dir), "--target", dir])
+    // nhắc tên cũ có chủ đích: lệnh chuyển cây cũ — mỗi nhánh cây cũ phải bị init --check bắt
+    const OLD = ["docs/00-governance", "docs/03-modules", "docs/06-changes", "docs/05-traceability", "brainstorm", "assets/public", "assets/internal"]
+    for (const rel of OLD) {
+      const p = join(dir, ...rel.split("/"))
+      mkdirSync(p, { recursive: true })
+      writeFileSync(join(p, "x.md"), "# cũ\n")
+      try {
+        assert.throws(
+          () => run(["init", "--check", "--target", dir]),
+          (e) => e.message.includes(`FAIL ${rel} — cây cũ`) && /minipower migrate/.test(e.message),
+          rel,
+        )
+      } finally {
+        rmSync(p, { recursive: true, force: true })
+      }
+    }
+    assert.match(run(["init", "--check", "--target", dir]), /OK/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("init hỏi vai: đủ 12 vai `id — title` từ rules.json, không còn câu Phase hiện tại", () => {
+  const dir = mkdtempSync(join(tmpdir(), "mp-ask-roles-"))
+  try {
+    const out = execFileSync(node, [CLI, "init", "--target", dir], {
+      encoding: "utf8",
+      input: initStdin("2 3"),
+      stdio: ["pipe", "pipe", "pipe"],
+    })
+    for (const r of ROLES) assert.ok(out.includes(`) ${r.id} — ${r.title}`), `thiếu vai ${r.id}`)
+    assert.doesNotMatch(out, /Phase hiện tại/)
+    const p = JSON.parse(readFileSync(join(dir, "memory", "profile.json"), "utf8"))
+    assert.equal(Object.hasOwn(p, "current_phase"), false)
+    const u = JSON.parse(readFileSync(join(dir, "memory", "profile.user.json"), "utf8"))
+    assert.deepEqual(u.roles, [ROLES[1].id, ROLES[2].id])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("init hỏi vai: không có mặc định — Enter trống hỏi lại, hết đầu vào thì dừng, không ghi gì", async (t) => {
+  await t.test("Enter trống rồi chọn → nhận vai đã chọn", () => {
+    const dir = mkdtempSync(join(tmpdir(), "mp-ask-roles-"))
+    try {
+      const out = execFileSync(node, [CLI, "init", "--target", dir], {
+        encoding: "utf8",
+        input: initStdin("\n4"),
+        stdio: ["pipe", "pipe", "pipe"],
+      })
+      assert.match(out, /Chọn ít nhất một vai/)
+      assert.ok(!ROLES.some((r) => out.includes(`${r.id} — ${r.title}  ← mặc định`)), "câu vai không được có mặc định")
+      const u = JSON.parse(readFileSync(join(dir, "memory", "profile.user.json"), "utf8"))
+      assert.deepEqual(u.roles, [ROLES[3].id])
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+  await t.test("toàn Enter tới hết đầu vào → dừng, chưa ghi profile", () => {
+    const dir = mkdtempSync(join(tmpdir(), "mp-ask-roles-"))
+    try {
+      assert.throws(
+        () =>
+          execFileSync(node, [CLI, "init", "--target", dir], {
+            encoding: "utf8",
+            input: Array(20).fill("").join("\n") + "\n",
+            stdio: ["pipe", "pipe", "pipe"],
+          }),
+        /chưa chọn vai/,
+      )
+      assert.equal(existsSync(join(dir, "memory", "profile.json")), false)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+})
+
+test("gợi ý AGENTS.md — mục Đội và vai đọc members.json, chỉ id vai, không tên người", async (t) => {
+  await t.test("có members.json → liệt kê vai của đội, nêu vai lạ", () => {
+    const dir = mkdtempSync(join(tmpdir(), "mp-team-"))
+    try {
+      mkdirSync(join(dir, "memory", "tasks-config"), { recursive: true })
+      writeFileSync(
+        join(dir, "memory", "tasks-config", "members.json"),
+        JSON.stringify({
+          people: [
+            { open_id: "ou_A", name: "Người Giả A", roles: ["business-analyst", "project-manager"] },
+            { open_id: "ou_B", name: "Người Giả B", roles: ["project-manager", "vai-la"] },
+          ],
+        }),
+      )
+      const out = run(["init", "--answers", answersFile(dir), "--target", dir])
+      assert.match(out, /Mục "Đội và vai"/)
+      assert.match(out, /vai của đội: business-analyst, project-manager, vai-la/)
+      assert.match(out, /vai không thuộc rules\.json → roles .*: vai-la/)
+      assert.doesNotMatch(out, /Người Giả/, "không chép tên người vào prompt AGENTS.md")
+      assert.ok(!existsSync(join(dir, "AGENTS.md")))
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  await t.test("chưa có members.json → nói rõ chưa khai, không đoán", () => {
+    const dir = mkdtempSync(join(tmpdir(), "mp-noteam-"))
+    try {
+      const out = run(["init", "--answers", answersFile(dir), "--target", dir])
+      assert.match(out, /vai của đội: chưa có memory\/tasks-config\/members\.json/)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  await t.test("members.json hỏng → dừng trước khi ghi gì", () => {
+    const dir = mkdtempSync(join(tmpdir(), "mp-badteam-"))
+    try {
+      mkdirSync(join(dir, "memory", "tasks-config"), { recursive: true })
+      writeFileSync(join(dir, "memory", "tasks-config", "members.json"), "{ hỏng")
+      assert.throws(() => run(["init", "--answers", answersFile(dir), "--target", dir]), /members\.json/)
+      assert.ok(!existsSync(join(dir, "memory", "profile.json")), "không dựng cây dở khi members.json hỏng")
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
 })
 
 test("init --check thiếu .minipower → FAIL", () => {
@@ -196,7 +364,7 @@ test("init --check thiếu .minipower → FAIL", () => {
 test("init hỏi lựa chọn qua stdin (không LLM)", () => {
   const dir = mkdtempSync(join(tmpdir(), "mp-ask-"))
   try {
-    const input = Array(20).fill("").join("\n") + "\n"
+    const input = initStdin("1")
     execFileSync(node, [CLI, "init", "--target", dir], {
       encoding: "utf8",
       input,
@@ -221,14 +389,13 @@ function answersFile(dir, extra = {}) {
     JSON.stringify({
       project_name: "sample",
       project_summary: "demo",
-      current_phase: "discovery",
       docs_provider: "local",
       tasks_provider: "none",
       chat_provider: "none",
       code_provider: "local",
       user_name: "Test",
       honorific: "anh",
-      roles: ["DEV"],
+      roles: ["backend-developer"],
       minipower_experience: "new",
       os_username: "test",
       ...extra,
@@ -243,7 +410,11 @@ test("init surfaces docs+backend+frontend — không tạo mobile/autotest, khô
     const out = run(["init", "--answers", answersFile(dir, { surfaces: ["frontend", "backend", "docs"] }), "--target", dir])
     const p = JSON.parse(readFileSync(join(dir, "memory", "profile.json"), "utf8"))
     assert.deepEqual(p.surfaces, ["docs", "backend", "frontend"])
-    assert.ok(existsSync(join(dir, "docs", "01-project")))
+    assert.ok(existsSync(join(dir, "docs", "_shared", "brd", "_index.md")))
+    assert.ok(existsSync(join(dir, "docs", "_template", "feature", "fr.md")))
+    assert.ok(existsSync(join(dir, "workflows", "README.md")))
+    assert.ok(existsSync(join(dir, "memory", "agents", "README.md")))
+    assert.ok(!existsSync(join(dir, "brainstorm"))) // nhắc tên cũ có chủ đích: lệnh chuyển cây cũ — canh init không dựng lại cây cũ
     assert.ok(existsSync(join(dir, "assets")))
     assert.match(readFileSync(join(dir, "backend", "README.md"), "utf8"), /scaffold/)
     assert.ok(existsSync(join(dir, "backend", "src", "README.md")))
@@ -274,7 +445,7 @@ test("init surfaces backend — không dựng cây docs", () => {
     assert.ok(existsSync(join(dir, ".minipower", "identity.json")))
     assert.ok(!existsSync(join(dir, "docs")))
     assert.ok(!existsSync(join(dir, "assets")))
-    assert.ok(!existsSync(join(dir, "brainstorm")))
+    assert.ok(!existsSync(join(dir, "brainstorm"))) // nhắc tên cũ có chủ đích: lệnh chuyển cây cũ — canh init không dựng lại cây cũ
     assert.match(run(["init", "--check", "--target", dir]), /OK/)
   } finally {
     rmSync(dir, { recursive: true, force: true })
@@ -302,14 +473,13 @@ test("init --check FAIL khi shim trỏ sdlc/install", () => {
     JSON.stringify({
       project_name: "sample",
       project_summary: "demo",
-      current_phase: "discovery",
       docs_provider: "local",
       tasks_provider: "none",
       chat_provider: "none",
       code_provider: "local",
       user_name: "Test",
       honorific: "anh",
-      roles: ["BA"],
+      roles: ["business-analyst"],
       minipower_experience: "new",
       os_username: "test",
     }),
@@ -417,5 +587,49 @@ test("install chạy lại gỡ link skill cũ của minipower, giữ thư mục
   } finally {
     rmSync(dir, { recursive: true, force: true })
     rmSync(home, { recursive: true, force: true })
+  }
+})
+
+test("init --check: cây cũ nhận đúng tên (không theo mẫu số, không phân biệt hoa thường), in TRƯỚC nhánh mới thiếu", () => {
+  const dir = mkdtempSync(join(tmpdir(), "mp-oldname-"))
+  try {
+    run(["init", "--answers", answersFile(dir), "--target", dir])
+    mkdirSync(join(dir, "docs", "01-auth", "dang-nhap"), { recursive: true })
+    writeFileSync(join(dir, "docs", "01-auth", "dang-nhap", "fr.md"), "# FR\n")
+    assert.match(run(["init", "--check", "--target", dir]), /OK/, "docs/01-auth/ là module của cây mới")
+
+    // nhắc tên cũ có chủ đích: lệnh chuyển cây cũ — viết hoa khác vẫn là cây cũ
+    mkdirSync(join(dir, "docs", "03-Modules", "ORD"), { recursive: true })
+    rmSync(join(dir, "memory", "agents"), { recursive: true, force: true })
+    let err = ""
+    try {
+      run(["init", "--check", "--target", dir])
+    } catch (e) {
+      err = String(e.stderr)
+    }
+    const fails = err.split("\n").filter((l) => l.startsWith("FAIL"))
+    // nhắc tên cũ có chủ đích: lệnh chuyển cây cũ
+    assert.match(fails[0] || "", /^FAIL docs\/03-Modules — cây cũ/, `dòng đầu phải là cây cũ:\n${err}`)
+    assert.ok(fails.some((l) => l === "FAIL memory/agents/"), err)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("init: đối số vị trí / flag lạ / thiếu giá trị → dừng, không ghi gì", () => {
+  const dir = mkdtempSync(join(tmpdir(), "mp-init-args-"))
+  try {
+    const a = answersFile(dir)
+    for (const [args, err] of [
+      [["init", dir, "--answers", a], /không nhận đối số vị trí/],
+      [["init", "--answers", a, "--targte", dir], /flag lạ --targte/],
+      [["init", "--answers", a, "--target"], /--target cần giá trị/],
+      [["init", "--check", "yes", "--target", dir], /--check không nhận giá trị/],
+    ]) {
+      assert.throws(() => run(args, dir), err, args.join(" "))
+    }
+    assert.deepEqual(readdirSync(dir), ["a.json"], "không file nào được ghi")
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
   }
 })

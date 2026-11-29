@@ -3,7 +3,7 @@ name: minipower-architecture-sad
 description: Viết SAD ADR integration data model API spec DOC-08 đến 12. Dùng khi architecture, SAD, OpenAPI — không vibe-code .NET.
 metadata:
   workflow: github
-  version: 1.0.2
+  version: 1.1.0
 ---
 
 # minipower-architecture-sad
@@ -14,7 +14,7 @@ Trước ký, giải pháp mức bán là [minipower-architecture-solution-lite]
 
 **Tiên quyết:** DOC-06 + DOC-13 của module. Thiếu → [minipower-analyze-srs](../minipower-analyze-srs/SKILL.md).
 
-**Template:** [DOC-08–12](../../core/templates/) · **Folder:** `docs/04-platform/`
+**Template:** [DOC-08–12](../../core/templates/) · **Folder:** `docs/_shared/` — `sad/` (08) · `adr/` (09, mỗi ADR một file `ADR-NNN-slug.md`) · `integration/` (10) · `db/` (11) · `api/` (12), mỗi mục một file theo `_index.md`; ERD / API / component của một feature → `docs/{module}/{feature}/sad.md`
 
 | DOC | Nội dung |
 |-----|----------|

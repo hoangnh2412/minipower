@@ -43,13 +43,13 @@ Yêu cầu ở trên. Tầng full.
 | 6 | Scaffold code .NET | `minipower-backend-scaffold-dotnet` | TEN, ORG | #5 | | ⏸ người |
 | 7 | Review code | `minipower-review-backend-developer-dotnet` | TEN, ORG | #6 | | review |
 
-#2 và #3 độc lập (khác module, khác folder `03-modules/`) → hai agent con chạy song song, báo về agent chính. #4 chờ cả hai.
+#2 và #3 độc lập (khác module, khác folder `docs/{module}/`) → hai agent con chạy song song, báo về agent chính. #4 chờ cả hai.
 
 **Chi tiết task #2**
 
 | Mục | Nội dung |
 |---|---|
-| Mô tả | Từ DOC-03 mục TEN, viết UC, FR, BR, AC vào `docs/03-modules/TEN/` theo DOC-05/06/07 |
+| Mô tả | Từ DOC-03 mục TEN, viết UC, FR, BR, AC vào `docs/ten/{feature}/` (`uc` · `fr` · `br` · `ac`) theo DOC-05/06/07 |
 | Điều kiện cần | DOC-03 có mục TEN đã review (#1 PROCEED) · dải ID `TEN-` chưa dùng · template DOC-05/06/07 có sẵn |
 | Tiêu chí hoàn thành | Cơ bản B1–B5 · mỗi UC trong DOC-03 mục TEN có ≥ 1 FR · mỗi FR có ≥ 1 AC Given/When/Then · 0 FR thiếu Priority · `doc:check` 0 WARN cho TEN · 0 AC mâu thuẫn BR cùng module (đọc chéo) |
 | Phụ thuộc | #1: cần verdict PROCEED và scope TEN chốt trong DOC-03 |
@@ -71,7 +71,7 @@ Gói báo về rút gọn:
 
 ```text
 Task #2/7 · Kết quả: DỪNG (c)
-Output: docs/03-modules/TEN/DOC-05, DOC-06, DOC-07 (nháp)
+Output: docs/ten/{feature}/uc.md, fr.md, ac.md (nháp)
 Tiêu chí: đạt 5/6 — còn "mỗi FR có ≥ 1 AC" (FR-007)
 Đề xuất cho người: chọn sửa FR-007 theo BR-002, hoặc bỏ FR-007
 ```

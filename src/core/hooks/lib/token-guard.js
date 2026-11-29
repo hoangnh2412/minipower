@@ -16,9 +16,13 @@
  *   [FIX-3] hasDoc = /DOC-\d{2}/ — phủ DOC-01…DOC-18 (Q8=A). Bản cũ /DOC-0[0-9]/
  *           bỏ sót DOC-10…DOC-18 → cảnh báo sai ở 9/18 tài liệu.
  *   [FIX-4] module: không phân biệt hoa thường (đã có sẵn ở .ts).
- *   [FIX-6] @docs / @docs/03-modules: tag giữa câu (không chỉ cuối prompt).
+ *   [FIX-6] @docs / @docs/_shared: tag giữa câu (không chỉ cuối prompt).
  *   [FIX-7] Cursor @ folder → path nằm trong attachments, không còn chữ
  *           "@docs/…" trong prompt. Soi cả filePaths (giống auto-routing).
+ *
+ * Cây doc-graph (ADR-047 đợt 3): module = `docs/<module>/` (không bắt đầu bằng `_`);
+ * tài liệu dùng chung = `docs/_shared/`. "Quá rộng" = @ cả `docs/` (mọi module) hoặc cả
+ * `docs/_shared/` (mọi tài liệu dùng chung) mà chưa xuống file.
  */
 
 import { shouldBypass } from "./bypass.js"
@@ -52,11 +56,19 @@ function normPath(path) {
     .toLowerCase()
 }
 
-/** Attachment là folder docs/ hoặc docs/03-modules (chưa xuống file). [FIX-7] */
+/** Attachment là folder docs/ hoặc docs/_shared (chưa xuống file). [FIX-7] */
 function isBroadDocsAttachment(path) {
   const n = normPath(path)
-  return /(?:^|\/)docs$/.test(n) || /(?:^|\/)docs\/03-modules$/.test(n)
+  return /(?:^|\/)docs$/.test(n) || /(?:^|\/)docs\/_shared$/.test(n)
 }
+
+/** `docs/<module>` — segment không bắt đầu bằng '_' (loại _shared, _governance, _template), không phải file. */
+const MODULE_SEG = /(?<![\w-])docs[/\\](?!_)[A-Za-z0-9][\w-]*(?![\w.-])/
+/** Tài liệu dùng chung cấp dự án — scope target thay cho module. */
+const SHARED_SEG = /(?<![\w-])_shared(?![\w-])/i
+/** @ (hoặc attachment) trỏ tới một file `.md` cụ thể dưới docs/. */
+const AT_FILE = /@docs[/\\]\S+\.md\b/i
+const DOCS_FILE = /(?:^|[/\\])docs[/\\].+\.md$/i
 
 /**
  * @param {string|null|undefined} prompt
@@ -74,44 +86,30 @@ export function checkTokenGuard(prompt, filePaths) {
 
   const hasPhase = HAS_PHASE.test(p)
 
-  // Nhận diện module theo 4 cách. Đường dẫn 03-modules/<seg>: <seg> phải là module
-  // thật — 1+ ký tự, KHÔNG bắt đầu bằng '_' (loại folder đặc biệt như _template).
-  // [FIX-5] Bản .py/.sh/.ts cũ dùng char class có ']' thừa (`[^_/\\[\s:]]`) → luôn
-  //         fail → nhận diện module qua đường dẫn CHƯA BAO GIỜ chạy. Viết lại bằng
-  //         negative lookahead cho rõ.
-  const MODULE_SEG = /03-modules[/\\](?!_)[^/\\\s:]+/
+  // Nhận diện module theo 4 cách: khai "Module:", đường dẫn docs/<module> trong prompt
+  // hoặc attachment, ID có prefix module. <module> KHÔNG bắt đầu bằng '_'.
   let hasModule = /module:\s*[a-z0-9_-]+/i.test(lower)
-  if (!hasModule && /@docs[/\\]03-modules[/\\](?!_)[^/\\\s:]+/.test(p)) hasModule = true
   if (!hasModule && MODULE_SEG.test(p)) hasModule = true
   if (!hasModule && files.some((f) => MODULE_SEG.test(f))) hasModule = true
   if (!hasModule && /\b[A-Z][A-Z0-9]{1,5}-(FR|UC|BR|AC|NFR|ADR)-[0-9]{2,}\b/.test(p)) hasModule = true
 
-  const hasPlatform =
-    lower.includes("04-platform") ||
-    /@docs[/\\]04-platform/.test(p) ||
-    files.some((f) => /04-platform/i.test(f))
+  const hasShared = SHARED_SEG.test(p) || files.some((f) => SHARED_SEG.test(f))
   const hasDoc = /DOC-\d{2}/.test(p) || files.some((f) => /DOC-\d{2}/i.test(f)) // [FIX-3]
-  const hasAtFile =
-    /@docs[/\\]03-modules[/\\][^/\\\s]+[/\\]DOC-/.test(p) ||
-    /@docs[/\\]04-platform[/\\]DOC-/.test(p) ||
-    files.some(
-      (f) =>
-        /03-modules[/\\][^/\\\s]+[/\\]DOC-/i.test(f) || /04-platform[/\\]DOC-/i.test(f),
-    )
+  const hasAtFile = AT_FILE.test(p) || files.some((f) => DOCS_FILE.test(String(f)))
 
   // BLOCK — @ cả thư mục (chưa trỏ vào file cụ thể). Tag có thể ở BẤT KỲ
   // vị trí trong prompt (Cursor cho @ giữa câu). Neo theo ranh giới tag:
-  // sau @docs hoặc @docs/03-modules chỉ còn khoảng trắng / dấu câu / hết chuỗi
-  // — không phải segment path tiếp (vd. billing/, DOC-…). [FIX-6]
+  // sau @docs hoặc @docs/_shared chỉ còn khoảng trắng / dấu câu / hết chuỗi
+  // — không phải segment path tiếp (vd. billing/, brd/…). [FIX-6]
   // Cursor @ picker: path vào attachments, prompt có thể không còn chữ "@docs". [FIX-7]
   const broadInPrompt =
     /@docs[/\\]?(?=[\s]|[,.;:!?…]|$)/.test(p) ||
-    /@docs[/\\]03-modules[/\\]?(?=[\s]|[,.;:!?…]|$)/.test(p)
+    /@docs[/\\]_shared[/\\]?(?=[\s]|[,.;:!?…]|$)/.test(p)
   if (broadInPrompt || files.some(isBroadDocsAttachment)) {
     return {
       action: "block",
       message:
-        "Bạn đang @ cả thư mục docs/modules. Hãy @ 1 file, vd: @docs/03-modules/{module-id}/DOC-06-srs.md",
+        "Bạn đang @ cả thư mục docs/ (hoặc docs/_shared/). Hãy @ 1 file, vd: @docs/{module}/{feature}/fr.md",
     }
   }
 
@@ -130,12 +128,12 @@ export function checkTokenGuard(prompt, filePaths) {
   const looksLikeMinipower = lower.includes("minipower") || hasPhase
   const looksLikeEdit = EDIT_VERBS.test(norm) // [FIX-1]
   if (looksLikeMinipower && looksLikeEdit && !hasAtFile) {
-    const hasScopeTarget = hasModule || hasPlatform
+    const hasScopeTarget = hasModule || hasShared
     if (!hasPhase || !hasDoc || !hasScopeTarget) {
       return {
         action: "warn",
         message:
-          "Thiếu scope: thêm Phase + Module (hoặc 04-platform) + DOC-XX, hoặc @ 1 file đích. Ví dụ: Phase: requirements — Module: {module-id}, DOC-06 §2",
+          "Thiếu scope: thêm Phase + Module (hoặc docs/_shared) + DOC-XX, hoặc @ 1 file đích. Ví dụ: Phase: requirements — Module: {module}, DOC-06 §2",
       }
     }
   }

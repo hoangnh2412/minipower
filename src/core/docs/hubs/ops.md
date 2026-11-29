@@ -24,4 +24,4 @@ Các skill case dùng `minipower-ops-metrics` làm tầng lấy số liệu; h�
 ## Liên quan
 
 - [backend](backend.md) — cài OTEL/telemetry/healthcheck vào app .NET (phía **code**; `ops` đứng phía **vận hành**)
-- [router](router.md) — incident report / postmortem sống ở `docs/06-changes/incident/` của dự án đích
+- [router](router.md) — incident report / postmortem sống ở `docs/_shared/incidents/` của dự án đích

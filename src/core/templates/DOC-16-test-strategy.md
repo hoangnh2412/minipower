@@ -4,7 +4,7 @@
 |-----------|------|---------|------------|
 | — | YYYY-MM-DD | | Draft |
 
-> Quy tắc versioning: [`doc-versioning.md`](../docs-skeleton/00-governance/doc-versioning.md).
+> Quy tắc versioning: [`doc-versioning.md`](../docs-skeleton/_governance/doc-versioning.md).
 
 **Module:** `{module-id}` · **MOD prefix:** `{MOD}`
 
@@ -23,7 +23,7 @@
 ---
 
 ## 2. Danh mục test case
-> Business glossary — [Trạng thái thực thi TC](../docs-skeleton/00-governance/business-glossary.md#3-doc-16--trạng-thái-thực-thi-tc) · [Cột catalog](../docs-skeleton/00-governance/business-glossary.md#7-doc-16--cột-catalog) · [Layer, Path, Priority](../docs-skeleton/00-governance/business-glossary.md#8-doc-16--layer-path-priority).
+> Business glossary — [Trạng thái thực thi TC](../docs-skeleton/_governance/business-glossary.md#2-doc-16--trạng-thái-thực-thi-tc) · [Cột catalog](../docs-skeleton/_governance/business-glossary.md#5-doc-16--cột-catalog) · [Layer, Path, Priority](../docs-skeleton/_governance/business-glossary.md#6-doc-16--layer-path-priority).
 
 ### 2.1 [Nhóm chức năng — ví dụ: Happy path chính]
 
@@ -84,12 +84,12 @@
 ---
 
 ## 7. Mức độ nghiêm trọng lỗi ▸ full
-→ [DOC-16 — Defect severity](../docs-skeleton/00-governance/business-glossary.md#9-doc-16--defect-severity).
+→ [DOC-16 — Defect severity](../docs-skeleton/_governance/business-glossary.md#7-doc-16--defect-severity).
 
 ---
 
 ## 8. Nhật ký thay đổi ▸ full
-> Quy tắc versioning: [`doc-versioning.md`](../docs-skeleton/00-governance/doc-versioning.md).
+> Quy tắc versioning: [`doc-versioning.md`](../docs-skeleton/_governance/doc-versioning.md).
 
 | Phiên bản | Thay đổi | Tác giả |
 |-----------|----------|---------|

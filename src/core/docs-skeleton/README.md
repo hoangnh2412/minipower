@@ -1,37 +1,42 @@
 # Hồ sơ tài liệu dự án — Skeleton
 
-Khung folder **generic** — không gắn ngành, module hay dự án cụ thể.
-
-**Skill pack:** [../README.md](../docs/hubs/router.md) · skill con: [../skills/](../../skills/)
-
-## Cách dùng
-
-1. **Khởi tạo dự án** — copy [`project-skeleton/`](../project-skeleton/) → `{project}/` và [`docs-skeleton/`](./) → `{project}/docs/` (xem [SKILL.md](../SKILL.md))
-2. **Tạo module** — copy `03-modules/_template/` → `03-modules/{module-id}/`
-3. **Sinh nội dung** — copy từ [`../templates/`](../templates/README.md) vào file tương ứng
-4. **Quy ước ID** — `{MOD}-{TYPE}-{NNN}` (MOD = mã module viết hoa, 3–6 ký tự)
-
-| Mục | Giá trị ban đầu |
-|-----|-----------------|
-| **Module list** | *(điền trong `01-project/DOC-03-brd.md`)* |
+Khung `docs/` **generic** của dự án khách — không gắn ngành, module hay dự án cụ thể. Cấu trúc theo quy ước [doc-graph](../doc-graph/convention.md): tài liệu sống ở `docs/`, doc-graph index frontmatter để đi chuỗi UC → FR → AC → TC, không cần bảng trace viết tay.
 
 ## Cấu trúc
 
-| Folder | DOC | Mô tả |
-|--------|-----|-------|
-| [`00-governance/`](00-governance/) | 15, 18 | Plan, CR register, [business glossary](00-governance/business-glossary.md), [doc versioning](00-governance/doc-versioning.md), [sổ bài học](00-governance/lessons.md) (ADR-044) |
-| [`01-project/`](01-project/) | 01–03 | Vision, stakeholder, BRD |
-| [`03-modules/`](03-modules/) | 04–07, 16 | Theo từng module / bounded context |
-| [`04-platform/`](04-platform/) | 08–14, 17 | Kiến trúc, tích hợp, NFR, deploy |
-| [`05-traceability/`](05-traceability/) | — | Overview, trace matrix, doc registry |
-| [`06-changes/`](06-changes/) | 18 | CR + delta từng thay đổi |
-
-## Luồng sửa một module
-
 ```text
-03-modules/{module-id}/ (+ 04-platform/ nếu cần) — sửa tại chỗ, tăng version
-→ 05-traceability/trace-matrix.md
-→ regression FR bị ảnh hưởng → approve
+docs/
+├── _shared/                  # tài liệu dùng chung — PM nắm đầu mục, các vai viết nội dung
+│   ├── vision/ · stakeholder/ · brd/            # DOC-01 · 02 · 03
+│   ├── sad/ · integration/ · db/ · api/ · nfr/  # DOC-08 · 10 · 11 · 12 · 13
+│   ├── wbs/ · project-plan/                     # DOC-14 · 15
+│   ├── deploy/ · runbook/                       # DOC-17 · vận hành
+│   ├── guide/user-guide/ · guide/admin-guide/   # hướng dẫn bàn giao
+│   ├── adr/ · changes/ · incidents/ · presales/ # mỗi mục một file, không cần _index
+│   └── doc-registry.md                          # bảng tổng — sinh tự động từ các _index.md
+├── _governance/              # quy tắc riêng dự án: lessons · business-glossary · doc-versioning
+├── _template/feature/        # khuôn một feature: br · uc · fr · ac · nfr · sad · tc
+└── {module}/                 # mỗi module một folder (không bắt đầu bằng `_`)
+    └── {feature}/            # copy từ _template/feature/
+        └── br.md · uc.md · fr.md · ac.md · nfr.md · sad.md · tc.md
 ```
 
-CR (`06-changes/CR-xxx/`) chỉ mở khi người yêu cầu.
+| Folder | Nội dung | Ai ghi |
+|--------|----------|--------|
+| `_shared/<tài liệu>/` | Mỗi tài liệu một folder, mỗi mục một file `NN-slug.md`; đầu mục ở `_index.md` (khuôn `TPL-doc-index`) | `_index.md`: PM · file mục: vai được giao, chưa giao thì `writer_default` |
+| `_shared/doc-registry.md` | Bảng tổng mọi tài liệu — **không ghi tay** | máy (sinh từ `_index.md`) |
+| `_governance/` | [Sổ bài học](_governance/lessons.md) · [business glossary](_governance/business-glossary.md) · [doc versioning](_governance/doc-versioning.md) · `*-convention.md` riêng dự án | người (agent đề xuất) |
+| `{module}/{feature}/` | Artifact theo feature, frontmatter `id` · `kind` · `module` · `feature` · `version` · `status` · `traces` | theo `kind`: BA (br/uc/fr/ac/nfr) · SA (sad) · QC (tc) |
+
+DOC-NN sống ở đâu: `rules.json → doc_paths` (vd DOC-06 → `docs/{module}/*/fr.md`, DOC-03 → `docs/_shared/brd/`). Prototype (DOC-19) ở `design/{module}/`, ngoài `docs/`.
+
+## Cách dùng
+
+1. **Tạo module** — tạo folder `docs/{module}/` (viết thường, không tiền tố). Mã module viết hoa (`{MOD}`, 3–6 ký tự) dùng trong ID.
+2. **Tạo feature** — copy `_template/feature/` → `docs/{module}/{feature}/`, chỉ giữ file cần dùng.
+3. **Quy ước ID** — `{MOD}-{BR|UC|FR|AC|NFR|CMP|TC}-NNN`; sau khi sửa file gọi `doc_graph_index` để index lại.
+4. **Tài liệu dùng chung** — PM thêm / gán mục trong `_index.md`; vai được giao viết file mục cạnh nó.
+
+## Thay đổi
+
+Sửa tại chỗ: cập nhật nội dung, tăng `version` trong frontmatter, `doc_graph_impact` để báo các vai bị kéo theo. CR (`_shared/changes/`) chỉ mở khi người yêu cầu.

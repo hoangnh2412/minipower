@@ -1,5 +1,9 @@
 # Changelog — minipower-router-deliberation
 
+## 1.1.0 · 2026-11-30
+
+- Kết quả ghi vào `workflows/WF-NNN-slug/00-deliberation.md` thay cho thư mục nháp theo ngày (ADR-047 đợt 3 — cây dự án theo doc-graph). Verdict STOP → `workflow.yaml` của workflow đó `status: stopped` + `stop_reason`, giữ bản ghi. Assumption / decision vẫn ghi `memory/decision-log.md` / `memory/open-questions.md`.
+
 ## 1.0.5 · 2026-11-30
 
 - Tham chiếu tới các lá vừa đổi tên / gộp / tách (ADR-047 QĐ-1, đợt 2) đổi sang tên mới; nội dung không đổi.

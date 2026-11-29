@@ -218,9 +218,47 @@ export function deleteImpactsByWorkflow(db, workflowId) {
   db.prepare("DELETE FROM workflow_impact WHERE workflow_id = ?").run(workflowId)
 }
 
+// ── Doc index (_index.md) ────────────────────────────────────────────────────
+
+const UPSERT_DOC_INDEX = `INSERT INTO doc_index (doc, title, writer_default, file_path)
+  VALUES (?, ?, ?, ?)
+  ON CONFLICT(doc) DO UPDATE SET
+    title=excluded.title, writer_default=excluded.writer_default, file_path=excluded.file_path`
+
+export function upsertDocIndex(db, d) {
+  db.prepare(UPSERT_DOC_INDEX).run(d.doc, d.title ?? "", d.writer_default ?? null, d.file_path)
+}
+
+const INSERT_DOC_SECTION = `INSERT INTO doc_section
+  (doc, seq, file, title, writer, due, status)
+  VALUES (?, ?, ?, ?, ?, ?, ?)`
+
+export function insertDocSection(db, s) {
+  db.prepare(INSERT_DOC_SECTION).run(
+    s.doc, s.seq, s.file, s.title ?? "", s.writer ?? null, s.due ?? null, s.status ?? null,
+  )
+}
+
+export function getDocIndex(db, doc) {
+  return db.prepare("SELECT * FROM doc_index WHERE doc = ?").get(doc) ?? null
+}
+
+export function getDocSections(db, doc) {
+  return db.prepare("SELECT * FROM doc_section WHERE doc = ? ORDER BY seq").all(doc)
+}
+
+export function deleteDocIndexByFile(db, filePath) {
+  db.prepare(
+    "DELETE FROM doc_section WHERE doc IN (SELECT doc FROM doc_index WHERE file_path = ?)",
+  ).run(filePath)
+  db.prepare("DELETE FROM doc_index WHERE file_path = ?").run(filePath)
+}
+
 // ── Bulk ─────────────────────────────────────────────────────────────────────
 
 export function clearAll(db) {
+  db.exec("DELETE FROM doc_section")
+  db.exec("DELETE FROM doc_index")
   db.exec("DELETE FROM workflow_impact")
   db.exec("DELETE FROM workflow_step")
   db.exec("DELETE FROM workflow")

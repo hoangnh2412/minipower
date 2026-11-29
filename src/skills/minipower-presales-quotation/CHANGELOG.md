@@ -1,5 +1,10 @@
 # Changelog — minipower-presales-quotation
 
+## 1.0.2 · 2026-11-30
+
+- Ví dụ đo PII (`references/vi-du-vna-lakehouse.md`) bỏ đường dẫn theo cây tài liệu cũ, chỉ giữ tên thư mục tầng bronze (ADR-047 đợt 3); số liệu không đổi.
+- Ví dụ `examples/estimate-vna-lakehouse.json`: chứng cứ khảo sát nguồn dời từ cây cũ sang `assets/survey/lakehouse/` (cây dự án mới); số liệu không đổi.
+
 ## 1.0.1 · 2026-11-30
 
 - Dời sang `src/skills/` (ADR-047 đợt 2 — cây phẳng); sửa link tương đối theo đường dẫn mới, nội dung không đổi.

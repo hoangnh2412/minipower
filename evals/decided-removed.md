@@ -35,3 +35,10 @@ A12 **không** soát `ADRs/`, `staging/` và chính sổ này: ADR là bản ghi
 - `sdlcLinkName` — đã gỡ — ADR-047 QĐ-1/QĐ-5 (2026-11-30): bỏ khoá `cli/clients.json` link cả thư mục router vào `.cursor/skills/minipower-router`; hook Cursor chạy qua link `.minipower/core` → `src/core/`.
 - `src/router/` — đã gỡ — ADR-047 QĐ-1/QĐ-5 (2026-11-30): cây phẳng — lá ở `src/skills/`, hạ tầng (hook, doc-graph, template, skeleton) ở `src/core/`.
 - `pack nghề` — đang gỡ — ADR-047 QĐ-1 (2026-11-30): bỏ pack làm đơn vị tổ chức skill; còn ~110 dòng chữ "pack" chung chung trong lá / contracts / docs — dọn ở task 4.5 (viết lại AGENTS.md + router) rồi chuyển `đã gỡ`.
+- `03-modules` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu doc-graph thay cây 00–06; lệnh `migrate` nhắc tên có chủ đích.
+- `01-project/` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu doc-graph thay cây 00–06; lệnh `migrate` nhắc tên có chủ đích.
+- `00-governance` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu doc-graph thay cây 00–06; lệnh `migrate` nhắc tên có chủ đích.
+- `04-platform` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu doc-graph thay cây 00–06; lệnh `migrate` nhắc tên có chủ đích.
+- `05-traceability` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu doc-graph thay cây 00–06; lệnh `migrate` nhắc tên có chủ đích.
+- `06-changes` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu doc-graph thay cây 00–06; lệnh `migrate` nhắc tên có chủ đích.
+- `brainstorm/` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu doc-graph thay cây 00–06 và thư mục nháp `brainstorm/` — kết quả deliberation ghi `workflows/WF-NNN-slug/00-deliberation.md`; lệnh `migrate` nhắc tên có chủ đích.

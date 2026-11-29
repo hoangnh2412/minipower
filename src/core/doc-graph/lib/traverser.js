@@ -290,6 +290,33 @@ export function governanceList(root) {
   })
 }
 
+// ── Doc index queries ────────────────────────────────────────────────────────
+
+/**
+ * Đầu mục tài liệu dùng chung (từ `_index.md`).
+ * @param {string} root
+ * @param {string} [doc] - thư mục tài liệu: `docs/_shared/guide/user-guide` hoặc `guide/user-guide`.
+ *   Bỏ trống → liệt kê mọi tài liệu kèm số mục.
+ * @returns {object|object[]|null}
+ */
+export function docIndex(root, doc) {
+  return withDb(root, db => {
+    if (doc) {
+      const key = doc.replace(/\\/g, "/").replace(/\/+$/, "")
+      const d = db.prepare("SELECT * FROM doc_index WHERE doc = ? OR doc = ?")
+        .get(key, `docs/_shared/${key}`)
+      if (!d) return null
+      d.sections = db.prepare("SELECT * FROM doc_section WHERE doc = ? ORDER BY seq").all(d.doc)
+      return d
+    }
+    return db.prepare(
+      `SELECT d.*, COUNT(s.file) AS section_count FROM doc_index d
+       LEFT JOIN doc_section s ON s.doc = d.doc
+       GROUP BY d.doc ORDER BY d.doc`,
+    ).all()
+  })
+}
+
 // ── Internal BFS ─────────────────────────────────────────────────────────────
 
 function bfs(db, startId, direction, maxDepth) {

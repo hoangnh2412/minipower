@@ -3,7 +3,7 @@ name: minipower-analyze-srs
 description: Viết use case FR BR AC SRS NFR prototype DOC-04 đến 07 13 19. Dùng khi requirements, SRS, acceptance criteria, business rules — không viết code, không SAD.
 metadata:
   workflow: github
-  version: 2.0.0
+  version: 2.1.0
 ---
 
 # minipower-analyze-srs
@@ -14,7 +14,7 @@ Không viết code. Không SAD. Không board task trong SRS (QĐ-8).
 
 **ID:** `{MOD}-UC-001`, `{MOD}-FR-001`, `{MOD}-BR-001`, `{MOD}-AC-001`, `{MOD}-NFR-001`. AC phải trỏ FR.
 
-**Template:** [DOC-04–07, 13, 19](../../core/templates/) · **Folder:** `docs/03-modules/{module-id}/` · NFR: `docs/04-platform/DOC-13-nfr.md`
+**Template:** [DOC-04–07, 13, 19](../../core/templates/) · **Folder:** `docs/{module}/{feature}/` — `br.md` · `uc.md` · `fr.md` · `ac.md` · `nfr.md` (khuôn `docs/_template/feature/`, frontmatter `id` / `kind` / `traces`) · NFR xuyên hệ thống: `docs/_shared/nfr/` (vai solution-architect) · Prototype DOC-19: `design/{module}/`
 
 Trước khi đề xuất slice DOC-06, chạy [minipower-router-readiness](../minipower-router-readiness/SKILL.md) — liệt kê tiền đề thiếu một lượt (module index, UC, BR, ghi nợ/BYPASS). Không nhảy soạn FR khi skeleton trống.
 
@@ -34,7 +34,7 @@ Trước khi đề xuất slice DOC-06, chạy [minipower-router-readiness](../m
 
 **NFR:** Performance · SLA · Security · Audit · HA/DR
 
-**Exit:** FR đã duyệt · AC trace FR · `05-traceability/trace-matrix.md`
+**Exit:** FR đã duyệt · AC trace FR (`traces` trong frontmatter) · `doc_graph_coverage` không còn FR thiếu AC
 
 CR nội dung đổi FR/AC: [minipower-analyze-cr](../minipower-analyze-cr/SKILL.md). Ticket: [minipower-plan-cr-track](../minipower-plan-cr-track/SKILL.md).
 

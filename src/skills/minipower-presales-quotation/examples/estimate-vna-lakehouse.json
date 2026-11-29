@@ -235,7 +235,7 @@
       "reuse_pct": 0.2,
       "auto_pct": 0.65,
       "vai_tro": "DM",
-      "ghi_chu": "Nâng mức 3→1: DDL xác nhận trong docs/04-platform/lakehouse/ddl/ (cập nhật 2026-10-14)"
+      "ghi_chu": "Nâng mức 3→1: DDL xác nhận trong assets/survey/lakehouse/ddl/ (cập nhật 2026-10-14)"
     },
     {
       "stt": 99,
@@ -247,7 +247,7 @@
       "reuse_pct": 0.2,
       "auto_pct": 0.65,
       "vai_tro": "DM",
-      "ghi_chu": "Nâng mức 3→1: DDL xác nhận trong docs/04-platform/lakehouse/ddl/ (cập nhật 2026-10-14)"
+      "ghi_chu": "Nâng mức 3→1: DDL xác nhận trong assets/survey/lakehouse/ddl/ (cập nhật 2026-10-14)"
     },
     {
       "stt": 100,
@@ -259,7 +259,7 @@
       "reuse_pct": 0.15,
       "auto_pct": 0.65,
       "vai_tro": "DM",
-      "ghi_chu": "Nâng mức 3→1: DDL xác nhận trong docs/04-platform/lakehouse/ddl/ (cập nhật 2026-10-14)"
+      "ghi_chu": "Nâng mức 3→1: DDL xác nhận trong assets/survey/lakehouse/ddl/ (cập nhật 2026-10-14)"
     },
     {
       "stt": 101,
@@ -271,7 +271,7 @@
       "reuse_pct": 0.1,
       "auto_pct": 0.65,
       "vai_tro": "DM",
-      "ghi_chu": "Nâng mức 3→1: DDL xác nhận trong docs/04-platform/lakehouse/ddl/ (cập nhật 2026-10-14)"
+      "ghi_chu": "Nâng mức 3→1: DDL xác nhận trong assets/survey/lakehouse/ddl/ (cập nhật 2026-10-14)"
     },
     {
       "stt": 102,
@@ -281,7 +281,7 @@
       "code": "BRZ_1_5",
       "qty": 18,
       "auto_pct": 0.65,
-      "ghi_chu": "max 250 field · cấm copy bảng DIH (04-bronze §1.7) · Nâng mức 3→1: DDL xác nhận trong docs/04-platform/lakehouse/ddl/ (cập nhật 2026-10-14)",
+      "ghi_chu": "max 250 field · cấm copy bảng DIH (04-bronze §1.7) · Nâng mức 3→1: DDL xác nhận trong assets/survey/lakehouse/ddl/ (cập nhật 2026-10-14)",
       "vai_tro": "DM"
     },
     {
@@ -308,7 +308,7 @@
       "reuse_pct": 0.2,
       "auto_pct": 0.65,
       "vai_tro": "DM",
-      "ghi_chu": "Nâng mức 3→1: DDL xác nhận trong docs/04-platform/lakehouse/ddl/ (cập nhật 2026-10-14)"
+      "ghi_chu": "Nâng mức 3→1: DDL xác nhận trong assets/survey/lakehouse/ddl/ (cập nhật 2026-10-14)"
     },
     {
       "stt": 105,
@@ -320,7 +320,7 @@
       "reuse_pct": 0.2,
       "auto_pct": 0.65,
       "vai_tro": "DM",
-      "ghi_chu": "Nâng mức 3→1: DDL xác nhận trong docs/04-platform/lakehouse/ddl/ (cập nhật 2026-10-14)"
+      "ghi_chu": "Nâng mức 3→1: DDL xác nhận trong assets/survey/lakehouse/ddl/ (cập nhật 2026-10-14)"
     },
     {
       "stt": 106,
@@ -332,7 +332,7 @@
       "reuse_pct": 0.15,
       "auto_pct": 0.65,
       "vai_tro": "DM",
-      "ghi_chu": "Nâng mức 3→1: DDL xác nhận trong docs/04-platform/lakehouse/ddl/ (cập nhật 2026-10-14)"
+      "ghi_chu": "Nâng mức 3→1: DDL xác nhận trong assets/survey/lakehouse/ddl/ (cập nhật 2026-10-14)"
     },
     {
       "stt": 107,
@@ -342,7 +342,7 @@
       "code": "BRZ_1_5",
       "qty": 1,
       "auto_pct": 0.65,
-      "ghi_chu": "max 125 field · Nâng mức 3→1: DDL xác nhận trong docs/04-platform/lakehouse/ddl/ (cập nhật 2026-10-14)",
+      "ghi_chu": "max 125 field · Nâng mức 3→1: DDL xác nhận trong assets/survey/lakehouse/ddl/ (cập nhật 2026-10-14)",
       "vai_tro": "DM"
     },
     {
@@ -354,7 +354,7 @@
       "qty": 12,
       "reuse_pct": 0.15,
       "auto_pct": 0.65,
-      "ghi_chu": "3×b1 + 2×b2 + 5×b3 + 2×b4, gộp về band 2 trung bình · Nâng mức 3→1: DDL xác nhận trong docs/04-platform/lakehouse/ddl/ (cập nhật 2026-10-14)",
+      "ghi_chu": "3×b1 + 2×b2 + 5×b3 + 2×b4, gộp về band 2 trung bình · Nâng mức 3→1: DDL xác nhận trong assets/survey/lakehouse/ddl/ (cập nhật 2026-10-14)",
       "vai_tro": "DM"
     },
     {
@@ -923,7 +923,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/CLM-tong-quan.md) — Đã chốt — inventory §9 tong-quan"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/CLM-tong-quan.md) — Đã chốt — inventory §9 tong-quan"
     },
     {
       "stt": 207,
@@ -933,7 +933,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/PSS-tong-quan.md) — DDL + inventory §9 (Đề xuất)"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/PSS-tong-quan.md) — DDL + inventory §9 (Đề xuất)"
     },
     {
       "stt": 208,
@@ -943,7 +943,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/MRO-tong-quan.md) — Schema xác nhận trực tiếp — Phạm vi tích hợp"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/MRO-tong-quan.md) — Schema xác nhận trực tiếp — Phạm vi tích hợp"
     },
     {
       "stt": 209,
@@ -953,7 +953,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/AQD-tong-quan.md) — DDL AQD — Đúng 377 bảng"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/AQD-tong-quan.md) — DDL AQD — Đúng 377 bảng"
     },
     {
       "stt": 210,
@@ -963,7 +963,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/PMS-tong-quan.md) — DDL PMS — Đúng 219 bảng"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/PMS-tong-quan.md) — DDL PMS — Đúng 219 bảng"
     },
     {
       "stt": 211,
@@ -973,7 +973,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/SkyHR-tong-quan.md) — DDL SkyHR — Đúng 150 bảng theo danh mục khảo sát"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/SkyHR-tong-quan.md) — DDL SkyHR — Đúng 150 bảng theo danh mục khảo sát"
     },
     {
       "stt": 212,
@@ -983,7 +983,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/TIMS-tong-quan.md) — TIMS_Datalake_Description.xlsx"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/TIMS-tong-quan.md) — TIMS_Datalake_Description.xlsx"
     },
     {
       "stt": 213,
@@ -993,7 +993,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/DCSCM-tong-quan.md) — DDL + inventory §9 (Đề xuất)"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/DCSCM-tong-quan.md) — DDL + inventory §9 (Đề xuất)"
     },
     {
       "stt": 214,
@@ -1003,7 +1003,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/LMS-tong-quan.md) — Schema QLKHO+QLNS phê duyệt 2 giai đoạn"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/LMS-tong-quan.md) — Schema QLKHO+QLNS phê duyệt 2 giai đoạn"
     },
     {
       "stt": 215,
@@ -1013,7 +1013,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/PRA-tong-quan.md) — Revera workbook PRA-tong-quan.xlsx"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/PRA-tong-quan.md) — Revera workbook PRA-tong-quan.xlsx"
     },
     {
       "stt": 216,
@@ -1023,7 +1023,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/CARGOSPOT-tong-quan.md) — DDL CARGO-SPOT.sql — Đúng 24 bảng"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/CARGOSPOT-tong-quan.md) — DDL CARGO-SPOT.sql — Đúng 24 bảng"
     },
     {
       "stt": 217,
@@ -1033,7 +1033,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/CMS-tong-quan.md) — DDL CMS (3 file DDL) — Đúng 22 bảng"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/CMS-tong-quan.md) — DDL CMS (3 file DDL) — Đúng 22 bảng"
     },
     {
       "stt": 218,
@@ -1043,7 +1043,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/CRA-tong-quan.md) — Revera workbook CRA-tong-quan.xlsx"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/CRA-tong-quan.md) — Revera workbook CRA-tong-quan.xlsx"
     },
     {
       "stt": 219,
@@ -1053,7 +1053,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/GAS-tong-quan.md) — DDL GAS — Đúng 16 bảng"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/GAS-tong-quan.md) — DDL GAS — Đúng 16 bảng"
     },
     {
       "stt": 220,
@@ -1063,7 +1063,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/DCSFM-tong-quan.md) — DDL + inventory §9 (Đề xuất)"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/DCSFM-tong-quan.md) — DDL + inventory §9 (Đề xuất)"
     },
     {
       "stt": 221,
@@ -1073,7 +1073,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/REPORT-PRO-tong-quan.md) — DDL REPORT-PRO-DDL.sql — Đúng 8 bảng"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/REPORT-PRO-tong-quan.md) — DDL REPORT-PRO-DDL.sql — Đúng 8 bảng"
     },
     {
       "stt": 222,
@@ -1083,7 +1083,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/SPS-tong-quan.md) — DDL SPS — Đúng 5 bảng"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/SPS-tong-quan.md) — DDL SPS — Đúng 5 bảng"
     },
     {
       "stt": 223,
@@ -1093,7 +1093,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/BSM-tong-quan.md) — DDL BSM — Đúng 2 bảng"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/BSM-tong-quan.md) — DDL BSM — Đúng 2 bảng"
     },
     {
       "stt": 224,
@@ -1103,7 +1103,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/NetZero-tong-quan.md) — HLD + DDL NetZero_DDL.sql đối chiếu"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/NetZero-tong-quan.md) — HLD + DDL NetZero_DDL.sql đối chiếu"
     },
     {
       "stt": 225,
@@ -1113,7 +1113,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/AVES-tong-quan.md) — DDL AVES-FULL-DDL.sql có 1.530 CREATE TABLE nhưng chưa chỉ tên 50 bảng phạm vi — GIẢ ĐỊNH theo số người phụ trách nêu 2026-10-14"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/AVES-tong-quan.md) — DDL AVES-FULL-DDL.sql có 1.530 CREATE TABLE nhưng chưa chỉ tên 50 bảng phạm vi — GIẢ ĐỊNH theo số người phụ trách nêu 2026-10-14"
     },
     {
       "stt": 226,
@@ -1123,7 +1123,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/ANCM-tong-quan.md) — Khoảng 20 bảng — người phụ trách nêu 2026-10-14, không DDL"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/ANCM-tong-quan.md) — Khoảng 20 bảng — người phụ trách nêu 2026-10-14, không DDL"
     },
     {
       "stt": 227,
@@ -1133,7 +1133,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/ETL-tong-quan.md) — Khoảng 2 bảng — người phụ trách nêu 2026-10-14, không DDL"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/ETL-tong-quan.md) — Khoảng 2 bảng — người phụ trách nêu 2026-10-14, không DDL"
     },
     {
       "stt": 228,
@@ -1143,7 +1143,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/MVT-tong-quan.md) — Khoảng 2 bảng — người phụ trách nêu 2026-10-14, không DDL"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/MVT-tong-quan.md) — Khoảng 2 bảng — người phụ trách nêu 2026-10-14, không DDL"
     },
     {
       "stt": 229,
@@ -1153,7 +1153,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/ACARS-tong-quan.md) — Nguồn file, chưa có danh mục file/số bảng"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/ACARS-tong-quan.md) — Nguồn file, chưa có danh mục file/số bảng"
     },
     {
       "stt": 230,
@@ -1163,7 +1163,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/AGS-tong-quan.md) — Nguồn file HDF5, chưa có số bảng"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/AGS-tong-quan.md) — Nguồn file HDF5, chưa có số bảng"
     },
     {
       "stt": 231,
@@ -1173,7 +1173,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/SCHEDULE-MANAGEMENT-tong-quan.md) — Nguồn file, chưa có danh mục file/số bảng"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/SCHEDULE-MANAGEMENT-tong-quan.md) — Nguồn file, chưa có danh mục file/số bảng"
     },
     {
       "stt": 232,
@@ -1183,7 +1183,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/LIDO-FLIGHT4D-tong-quan.md) — Qua TOSS (View/API), chưa rõ số bảng — hệ thống chưa phát triển xong"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/LIDO-FLIGHT4D-tong-quan.md) — Qua TOSS (View/API), chưa rõ số bảng — hệ thống chưa phát triển xong"
     },
     {
       "stt": 233,
@@ -1193,7 +1193,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/OPS++-tong-quan.md) — Chưa phát triển xong, chưa có danh sách bảng"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/OPS++-tong-quan.md) — Chưa phát triển xong, chưa có danh sách bảng"
     },
     {
       "stt": 234,
@@ -1203,7 +1203,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/RPS-tong-quan.md) — Chưa phát triển xong, chưa có danh sách bảng"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/RPS-tong-quan.md) — Chưa phát triển xong, chưa có danh sách bảng"
     },
     {
       "stt": 235,
@@ -1213,7 +1213,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, docs/04-platform/lakehouse/02-tong-quan-nguon/TOSS-tong-quan.md) — Chưa phát triển xong, chưa có danh sách bảng"
+      "ghi_chu": "ĐO THẬT (cập nhật 2026-10-14, assets/survey/lakehouse/02-tong-quan-nguon/TOSS-tong-quan.md) — Chưa phát triển xong, chưa có danh sách bảng"
     },
     {
       "stt": 236,
@@ -2264,7 +2264,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (docs/04-platform/lakehouse/02-tong-quan-nguon/CENTRALHUB-tong-quan.md, cập nhật 2026-10-14) — công khảo sát đã thực hiện để XÁC ĐỊNH nguồn này không đưa vào phạm vi. Hồ sơ ghi nhận hệ thống trong danh mục nguồn — Không tích hợp vào Lakehouse, không có bảng nào đưa vào tầng Bronze. Kết luận: KHÔNG tích hợp — không có dòng Tổng quan/Bronze/ERD/Data Catalog đi kèm."
+      "ghi_chu": "ĐO THẬT (assets/survey/lakehouse/02-tong-quan-nguon/CENTRALHUB-tong-quan.md, cập nhật 2026-10-14) — công khảo sát đã thực hiện để XÁC ĐỊNH nguồn này không đưa vào phạm vi. Hồ sơ ghi nhận hệ thống trong danh mục nguồn — Không tích hợp vào Lakehouse, không có bảng nào đưa vào tầng Bronze. Kết luận: KHÔNG tích hợp — không có dòng Tổng quan/Bronze/ERD/Data Catalog đi kèm."
     },
     {
       "stt": 331,
@@ -2274,7 +2274,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (docs/04-platform/lakehouse/02-tong-quan-nguon/CREWTRIP-tong-quan.md, cập nhật 2026-10-14) — công khảo sát đã thực hiện để XÁC ĐỊNH nguồn này không đưa vào phạm vi. Hồ sơ ghi nhận hệ thống trong danh mục nguồn — Không tích hợp vào Lakehouse. Kết luận: KHÔNG tích hợp — không có dòng Tổng quan/Bronze/ERD/Data Catalog đi kèm."
+      "ghi_chu": "ĐO THẬT (assets/survey/lakehouse/02-tong-quan-nguon/CREWTRIP-tong-quan.md, cập nhật 2026-10-14) — công khảo sát đã thực hiện để XÁC ĐỊNH nguồn này không đưa vào phạm vi. Hồ sơ ghi nhận hệ thống trong danh mục nguồn — Không tích hợp vào Lakehouse. Kết luận: KHÔNG tích hợp — không có dòng Tổng quan/Bronze/ERD/Data Catalog đi kèm."
     },
     {
       "stt": 332,
@@ -2284,7 +2284,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (docs/04-platform/lakehouse/02-tong-quan-nguon/NETLINES-tong-quan.md, cập nhật 2026-10-14) — công khảo sát đã thực hiện để XÁC ĐỊNH nguồn này không đưa vào phạm vi. Hồ sơ ghi nhận hệ thống trong danh mục nguồn — Không tích hợp vào Lakehouse. Kết luận: KHÔNG tích hợp — không có dòng Tổng quan/Bronze/ERD/Data Catalog đi kèm."
+      "ghi_chu": "ĐO THẬT (assets/survey/lakehouse/02-tong-quan-nguon/NETLINES-tong-quan.md, cập nhật 2026-10-14) — công khảo sát đã thực hiện để XÁC ĐỊNH nguồn này không đưa vào phạm vi. Hồ sơ ghi nhận hệ thống trong danh mục nguồn — Không tích hợp vào Lakehouse. Kết luận: KHÔNG tích hợp — không có dòng Tổng quan/Bronze/ERD/Data Catalog đi kèm."
     },
     {
       "stt": 333,
@@ -2294,7 +2294,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (docs/04-platform/lakehouse/02-tong-quan-nguon/PSS-LOGFILE-tong-quan.md, cập nhật 2026-10-14) — công khảo sát đã thực hiện để XÁC ĐỊNH nguồn này không đưa vào phạm vi. Hồ sơ ghi nhận hệ thống trong danh mục nguồn — Không tích hợp vào Lakehouse (tách biệt với PSS). Kết luận: KHÔNG tích hợp — không có dòng Tổng quan/Bronze/ERD/Data Catalog đi kèm."
+      "ghi_chu": "ĐO THẬT (assets/survey/lakehouse/02-tong-quan-nguon/PSS-LOGFILE-tong-quan.md, cập nhật 2026-10-14) — công khảo sát đã thực hiện để XÁC ĐỊNH nguồn này không đưa vào phạm vi. Hồ sơ ghi nhận hệ thống trong danh mục nguồn — Không tích hợp vào Lakehouse (tách biệt với PSS). Kết luận: KHÔNG tích hợp — không có dòng Tổng quan/Bronze/ERD/Data Catalog đi kèm."
     },
     {
       "stt": 334,
@@ -2304,7 +2304,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (docs/04-platform/lakehouse/02-tong-quan-nguon/QUALTRICS-tong-quan.md, cập nhật 2026-10-14) — công khảo sát đã thực hiện để XÁC ĐỊNH nguồn này không đưa vào phạm vi. Hồ sơ ghi nhận hệ thống trong danh mục nguồn — Không tích hợp vào Lakehouse trực tiếp từ Qualtrics. Kết luận: KHÔNG tích hợp — không có dòng Tổng quan/Bronze/ERD/Data Catalog đi kèm."
+      "ghi_chu": "ĐO THẬT (assets/survey/lakehouse/02-tong-quan-nguon/QUALTRICS-tong-quan.md, cập nhật 2026-10-14) — công khảo sát đã thực hiện để XÁC ĐỊNH nguồn này không đưa vào phạm vi. Hồ sơ ghi nhận hệ thống trong danh mục nguồn — Không tích hợp vào Lakehouse trực tiếp từ Qualtrics. Kết luận: KHÔNG tích hợp — không có dòng Tổng quan/Bronze/ERD/Data Catalog đi kèm."
     },
     {
       "stt": 335,
@@ -2314,7 +2314,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (docs/04-platform/lakehouse/02-tong-quan-nguon/RODB-tong-quan.md, cập nhật 2026-10-14) — công khảo sát đã thực hiện để XÁC ĐỊNH nguồn này không đưa vào phạm vi. Hồ sơ ghi nhận hệ thống trong danh mục nguồn — Không tích hợp vào Lakehouse. Kết luận: KHÔNG tích hợp — không có dòng Tổng quan/Bronze/ERD/Data Catalog đi kèm."
+      "ghi_chu": "ĐO THẬT (assets/survey/lakehouse/02-tong-quan-nguon/RODB-tong-quan.md, cập nhật 2026-10-14) — công khảo sát đã thực hiện để XÁC ĐỊNH nguồn này không đưa vào phạm vi. Hồ sơ ghi nhận hệ thống trong danh mục nguồn — Không tích hợp vào Lakehouse. Kết luận: KHÔNG tích hợp — không có dòng Tổng quan/Bronze/ERD/Data Catalog đi kèm."
     },
     {
       "stt": 336,
@@ -2324,7 +2324,7 @@
       "code": "KS_HT1",
       "qty": 1,
       "vai_tro": "BA",
-      "ghi_chu": "ĐO THẬT (docs/04-platform/lakehouse/02-tong-quan-nguon/WORLD-TRACER-tong-quan.md, cập nhật 2026-10-14) — công khảo sát đã thực hiện để XÁC ĐỊNH nguồn này không đưa vào phạm vi. Hồ sơ ghi nhận hệ thống trong danh mục nguồn — Không tích hợp vào Lakehouse. Kết luận: KHÔNG tích hợp — không có dòng Tổng quan/Bronze/ERD/Data Catalog đi kèm."
+      "ghi_chu": "ĐO THẬT (assets/survey/lakehouse/02-tong-quan-nguon/WORLD-TRACER-tong-quan.md, cập nhật 2026-10-14) — công khảo sát đã thực hiện để XÁC ĐỊNH nguồn này không đưa vào phạm vi. Hồ sơ ghi nhận hệ thống trong danh mục nguồn — Không tích hợp vào Lakehouse. Kết luận: KHÔNG tích hợp — không có dòng Tổng quan/Bronze/ERD/Data Catalog đi kèm."
     },
     {
       "stt": 337,

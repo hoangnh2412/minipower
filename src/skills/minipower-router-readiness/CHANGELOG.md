@@ -1,5 +1,9 @@
 # Changelog — minipower-router-readiness
 
+## 1.0.5 · 2026-11-30
+
+- Nhận diện module qua đường dẫn `docs/{module}/` của cây dự án doc-graph (ADR-047 đợt 3); luật không đổi.
+
 ## 1.0.4 · 2026-11-30
 
 - Dời sang `src/skills/` (ADR-047 đợt 2 — cây phẳng); sửa link tương đối theo đường dẫn mới, nội dung không đổi.
