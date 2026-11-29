@@ -264,17 +264,59 @@ function indexAll(db, root) {
     allFiles.push(...walk(dir, isMdOrWorkflow))
   }
 
+  // 2-pass: artifacts first (so FK targets exist), then links.
+  /** @type {{relPath:string, links:object[], wfImpacts:object[]}[]} */
+  const deferred = []
+
+  // Pass 1: artifacts + workflows (no links)
   for (const absPath of allFiles) {
     const relPath = relative(root, absPath).split(sep).join("/")
     try {
-      transaction(db, () => { indexOneFile(db, absPath, relPath) })
+      transaction(db, () => {
+        const d = indexOneFileArtifactsOnly(db, absPath, relPath)
+        if (d) deferred.push(d)
+      })
       indexed++
     } catch (e) {
       errors.push(`${relPath}: ${e.message}`)
     }
   }
 
+  // Pass 2: links + workflow impacts (FK targets now exist)
+  for (const d of deferred) {
+    for (const l of d.links) {
+      try { upsertLink(db, l) } catch { /* target still missing — skip */ }
+    }
+    for (const i of d.wfImpacts) {
+      try { upsertImpact(db, i) } catch { /* artifact missing — skip */ }
+    }
+  }
+
   return { indexed, total: allFiles.length, errors }
+}
+
+/**
+ * Index artifacts only (no links). Returns deferred links for pass 2.
+ */
+function indexOneFileArtifactsOnly(db, absPath, relPath) {
+  if (isWorkflowYaml(basename(absPath))) {
+    const result = parseWorkflow(absPath, relPath)
+    if (!result.workflow.id) return null
+    deleteImpactsByWorkflow(db, result.workflow.id)
+    deleteStepsByWorkflow(db, result.workflow.id)
+    deleteWorkflow(db, result.workflow.id)
+    upsertWorkflow(db, result.workflow)
+    for (const s of result.steps) upsertStep(db, s)
+    upsertFile(db, { path: relPath, module: result.workflow.module, hash: result.hash, artifact_count: 0 })
+    return { relPath, links: [], wfImpacts: result.impacts }
+  }
+
+  const result = parseMarkdown(absPath, relPath)
+  deleteLinksByFile(db, relPath)
+  deleteArtifactsByFile(db, relPath)
+  for (const a of result.artifacts) upsertArtifact(db, a)
+  upsertFile(db, { path: relPath, module: result.artifacts[0]?.module ?? null, hash: result.hash, artifact_count: result.artifacts.length })
+  return { relPath, links: result.links, wfImpacts: [] }
 }
 
 /**

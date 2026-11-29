@@ -1,0 +1,297 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from "node:fs"
+import { join } from "node:path"
+import { tmpdir } from "node:os"
+
+import { indexRebuild } from "../lib/indexer.js"
+import {
+  chain, impact, neighbors, path, coverage, orphans, stats, search,
+  workflowStatus, workflowsByModule, artifactWorkflows, governanceList,
+} from "../lib/traverser.js"
+
+function tmp() { return mkdtempSync(join(tmpdir(), "dg-trav-")) }
+
+function write(root, rel, text) {
+  const p = join(root, ...rel.split("/"))
+  mkdirSync(join(p, ".."), { recursive: true })
+  writeFileSync(p, text, "utf8")
+}
+
+function fm(id, kind, module, feature, traces) {
+  const lines = ["---", `id: ${id}`, `kind: ${kind}`, `module: ${module}`]
+  if (feature) lines.push(`feature: ${feature}`)
+  if (traces) {
+    lines.push("traces:")
+    for (const [rel, targets] of Object.entries(traces)) {
+      lines.push(`  ${rel}:`)
+      for (const t of targets) lines.push(`    - ${t}`)
+    }
+  }
+  lines.push("---", `# ${id}`)
+  return lines.join("\n")
+}
+
+/** Build a fixture graph: UC → FR → AC → TC, plus orphan NFR */
+function buildFixture(root) {
+  write(root, "docs/t/crud/uc.md", fm("T-UC-001", "UC", "T", "crud"))
+  write(root, "docs/t/crud/fr.md", fm("T-FR-001", "FR", "T", "crud", { refines: ["T-UC-001"], satisfies: ["T-AC-001", "T-AC-002"] }))
+  write(root, "docs/t/crud/ac.md", [
+    "---", "id: T-AC-001", "kind: AC", "module: T", "feature: crud",
+    "traces:", "  tests:", "    - T-TC-001", "---", "# AC-001",
+    "---SPLIT---",  // hack: 2 artifacts in 1 file won't work with single-id frontmatter
+  ].join("\n"))
+  // AC-002 in separate file
+  write(root, "docs/t/crud/ac2.md", fm("T-AC-002", "AC", "T", "crud", { tests: ["T-TC-001"] }))
+  write(root, "docs/t/crud/tc.md", fm("T-TC-001", "TC", "T", "crud"))
+  write(root, "docs/t/crud/nfr.md", fm("T-NFR-001", "NFR", "T", "crud")) // orphan
+  write(root, "docs/_governance/dev-rules.md", [
+    "---", "id: GOV-DEV-001", "kind: governance", "title: Dev Rules", "---", "# Rules",
+  ].join("\n"))
+  write(root, "workflows/WF-001/workflow.yaml", [
+    "id: WF-001", "title: CRUD tenant", "type: feature", "status: in-progress",
+    "module: T", "feature: crud",
+    "steps:", "  - name: discovery", "    status: approved",
+    "  - name: plan", "    status: pending",
+    "impacts:", "  - T-FR-001", "  - T-AC-001",
+  ].join("\n"))
+  indexRebuild(root)
+}
+
+// ── chain ────────────────────────────────────────────────────────────────────
+
+test("chain — forward BFS from FR", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = chain(root, "T-FR-001", 3)
+    assert.ok(r.nodes.length >= 3) // FR → AC-001 → TC-001 at minimum
+    assert.ok(r.edges.length >= 2)
+    const ids = r.nodes.map(n => n.id)
+    assert.ok(ids.includes("T-FR-001"))
+    assert.ok(ids.includes("T-AC-001"))
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── impact ───────────────────────────────────────────────────────────────────
+
+test("impact — reverse BFS from AC", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = impact(root, "T-AC-001", 3)
+    const ids = r.nodes.map(n => n.id)
+    assert.ok(ids.includes("T-FR-001"), "FR should be in impact of AC")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── neighbors ────────────────────────────────────────────────────────────────
+
+test("neighbors — direct edges", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = neighbors(root, "T-FR-001")
+    assert.ok(r.outgoing.length >= 1, "FR has outgoing satisfies edges")
+    assert.ok(r.incoming.length >= 0)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("neighbors — filter by rel", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = neighbors(root, "T-FR-001", "satisfies")
+    assert.ok(r.outgoing.every(e => e.rel === "satisfies"))
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── path ─────────────────────────────────────────────────────────────────────
+
+test("path — shortest path exists", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = path(root, "T-UC-001", "T-TC-001", 10)
+    assert.ok(r.found, "path should be found")
+    assert.ok(r.path.length >= 3) // UC → FR → AC → TC
+    assert.equal(r.path[0], "T-UC-001")
+    assert.equal(r.path[r.path.length - 1], "T-TC-001")
+    assert.ok(r.confidence > 0 && r.confidence <= 1.0)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("path — no path", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = path(root, "T-UC-001", "T-NFR-001", 10) // NFR is orphan
+    assert.equal(r.found, false)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── coverage ─────────────────────────────────────────────────────────────────
+
+test("coverage — all types counted", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = coverage(root, "T")
+    assert.ok(r.fr, "should have FR stats")
+    assert.ok(r.fr.total >= 1)
+    assert.ok(r.ac, "should have AC stats")
+    assert.ok(r.nfr, "should have NFR stats")
+    assert.equal(r.nfr.orphan, 1, "NFR-001 is orphan")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("coverage — no module filter = all", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = coverage(root)
+    assert.ok(r.governance, "should include governance")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── orphans ──────────────────────────────────────────────────────────────────
+
+test("orphans — NFR with no edges", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = orphans(root)
+    const ids = r.map(a => a.id)
+    assert.ok(ids.includes("T-NFR-001"), "NFR-001 should be orphan")
+    assert.ok(!ids.includes("T-FR-001"), "FR-001 should NOT be orphan")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── stats ────────────────────────────────────────────────────────────────────
+
+test("stats — summary", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = stats(root)
+    assert.ok(r.nodes >= 5)
+    assert.ok(r.edges >= 2)
+    assert.ok(r.modules.includes("T"))
+    assert.ok(r.byType.fr >= 1)
+    assert.ok(r.workflows >= 1)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── search ───────────────────────────────────────────────────────────────────
+
+test("search — by ID substring", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = search(root, "FR-001")
+    assert.ok(r.length >= 1)
+    assert.equal(r[0].id, "T-FR-001")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("search — filter by type", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = search(root, "T-", "ac")
+    assert.ok(r.every(a => a.type === "ac"))
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── workflowStatus ──────────────────────────────────────────────────────────
+
+test("workflowStatus — by ID", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = workflowStatus(root, "WF-001")
+    assert.ok(r)
+    assert.equal(r.id, "WF-001")
+    assert.equal(r.type, "feature")
+    assert.ok(r.steps.length >= 2)
+    assert.ok(r.impacts.length >= 1)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("workflowStatus — not found", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    assert.equal(workflowStatus(root, "WF-999"), null)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── workflowsByModule ────────────────────────────────────────────────────────
+
+test("workflowsByModule", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = workflowsByModule(root, "T")
+    assert.ok(r.length >= 1)
+    assert.equal(r[0].module, "T")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── artifactWorkflows ────────────────────────────────────────────────────────
+
+test("artifactWorkflows — artifact touched by workflow", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = artifactWorkflows(root, "T-FR-001")
+    assert.ok(r.length >= 1)
+    assert.equal(r[0].id, "WF-001")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── governanceList ───────────────────────────────────────────────────────────
+
+test("governanceList", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    const r = governanceList(root)
+    assert.ok(r.length >= 1)
+    assert.equal(r[0].type, "governance")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
