@@ -49,7 +49,7 @@ test("ADR-035 — memory phẳng: decision-log + open-questions + memory.md.exam
   assert.ok(existsSync(join(MEMORY, "memory.md.example")), "thiếu memory/memory.md.example")
   assert.ok(existsSync(join(MEMORY, "doc-debt.md")), "thiếu memory/doc-debt.md")
   assert.ok(existsSync(join(MEMORY, "profile.user.json.example")))
-  assert.ok(existsSync(join(MEMORY, "trace.sql")))
+  // trace.sql removed — doc-graph replaces trace-store
   const example = readFileSync(join(MEMORY, "memory.md.example"), "utf8")
   assert.match(example, /decision-log\.md/)
   assert.match(example, /open-questions\.md/)

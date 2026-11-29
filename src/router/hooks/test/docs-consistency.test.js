@@ -94,8 +94,6 @@ test("#10 — change-control tự nhận là mềm", () => {
 
 test("#11 — mọi file ADR-020 hứa đều tồn tại thật", () => {
   const must = [
-    [ROUTER, "templates", "trace.sql"],
-    [ROUTER, "project-skeleton", "memory", "trace.sql"],
     [ROUTER, "project-skeleton", ".gitlab-ci.yml"],
     [ROUTER, "project-skeleton", "memory", "doc-debt.md"],
     [ROUTER, "project-skeleton", "assets", "archive", "README.md"],
