@@ -1,0 +1,27 @@
+# Workflow template: Refactoring
+
+id: WF-NNN
+title: ""
+type: refactor
+status: draft
+module: ""
+feature: ""
+owner: ""
+created_at: ""
+
+steps:
+  - name: analyze
+    status: pending
+  - name: design
+    status: pending
+  - name: plan
+    status: pending
+  - name: refactor
+    status: pending
+  - name: test
+    status: pending
+  - name: review
+    status: pending
+
+impacts: []
+docs_updated: []

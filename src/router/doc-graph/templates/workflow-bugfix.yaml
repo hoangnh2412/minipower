@@ -1,0 +1,27 @@
+# Workflow template: Bug Fixing
+
+id: WF-NNN
+title: ""
+type: bugfix
+status: draft
+module: ""
+feature: ""
+owner: ""
+created_at: ""
+
+steps:
+  - name: diagnose
+    status: pending
+  - name: plan
+    status: pending
+  - name: fix
+    status: pending
+  - name: test
+    status: pending
+  - name: review
+    status: pending
+  - name: deliver
+    status: pending
+
+impacts: []
+docs_updated: []
