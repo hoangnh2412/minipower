@@ -1,0 +1,355 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from "node:fs"
+import { join } from "node:path"
+import { tmpdir } from "node:os"
+
+import {
+  extractFrontmatter, parseSimpleYaml, parseMarkdown, parseWorkflow,
+  sha256, isDeclaration, guessTypeFromId, guessModuleFromId,
+} from "../lib/parser.js"
+
+function tmp() { return mkdtempSync(join(tmpdir(), "dg-parser-")) }
+
+function writeFile(root, rel, text) {
+  const p = join(root, ...rel.split("/"))
+  mkdirSync(join(p, ".."), { recursive: true })
+  writeFileSync(p, text, "utf8")
+  return p
+}
+
+// ── extractFrontmatter ───────────────────────────────────────────────────────
+
+test("extractFrontmatter — file có frontmatter", () => {
+  const { frontmatter, bodyStart } = extractFrontmatter(
+    "---\nid: TEN-FR-001\nkind: FR\n---\n# Content",
+  )
+  assert.ok(frontmatter)
+  assert.equal(frontmatter.id, "TEN-FR-001")
+  assert.equal(frontmatter.kind, "FR")
+  assert.equal(bodyStart, 4)
+})
+
+test("extractFrontmatter — file không có frontmatter", () => {
+  const { frontmatter } = extractFrontmatter("# Just a heading\nSome text")
+  assert.equal(frontmatter, null)
+})
+
+test("extractFrontmatter — fence không đóng", () => {
+  const { frontmatter } = extractFrontmatter("---\nid: X\nno closing fence")
+  assert.equal(frontmatter, null)
+})
+
+// ── parseSimpleYaml ──────────────────────────────────────────────────────────
+
+test("parseSimpleYaml — flat key:value", () => {
+  const r = parseSimpleYaml("id: TEN-FR-001\nkind: FR\nversion: 1.0.0")
+  assert.equal(r.id, "TEN-FR-001")
+  assert.equal(r.kind, "FR")
+  assert.equal(r.version, "1.0.0")
+})
+
+test("parseSimpleYaml — inline array", () => {
+  const r = parseSimpleYaml("tags: [a, b, c]")
+  assert.deepEqual(r.tags, ["a", "b", "c"])
+})
+
+test("parseSimpleYaml — nested object with array", () => {
+  const r = parseSimpleYaml(
+    "traces:\n  satisfies:\n    - TEN-AC-001\n    - TEN-AC-002\n  refines:\n    - TEN-UC-001",
+  )
+  assert.deepEqual(r.traces.satisfies, ["TEN-AC-001", "TEN-AC-002"])
+  assert.deepEqual(r.traces.refines, ["TEN-UC-001"])
+})
+
+test("parseSimpleYaml — boolean, number, null", () => {
+  const r = parseSimpleYaml("active: true\ncount: 42\nempty: null")
+  assert.equal(r.active, true)
+  assert.equal(r.count, 42)
+  assert.equal(r.empty, null)
+})
+
+test("parseSimpleYaml — quoted string", () => {
+  const r = parseSimpleYaml('title: "Hello World"')
+  assert.equal(r.title, "Hello World")
+})
+
+test("parseSimpleYaml — comments and blank lines ignored", () => {
+  const r = parseSimpleYaml("# comment\n\nid: X\n# another\nkind: FR")
+  assert.equal(r.id, "X")
+  assert.equal(r.kind, "FR")
+})
+
+// ── isDeclaration ────────────────────────────────────────────────────────────
+
+test("isDeclaration — heading", () => {
+  assert.ok(isDeclaration("## TEN-FR-001 — Create tenant", "TEN-FR-001"))
+  assert.ok(isDeclaration("### TEN-AC-005", "TEN-AC-005"))
+})
+
+test("isDeclaration — table first cell", () => {
+  assert.ok(isDeclaration("| TEN-FR-001 | Create tenant | draft |", "TEN-FR-001"))
+  assert.ok(isDeclaration("| **TEN-FR-001** | Create tenant |", "TEN-FR-001"))
+})
+
+test("isDeclaration — reference in prose = false", () => {
+  assert.equal(isDeclaration("See TEN-FR-001 for details", "TEN-FR-001"), false)
+})
+
+// ── guessTypeFromId ──────────────────────────────────────────────────────────
+
+test("guessTypeFromId", () => {
+  assert.equal(guessTypeFromId("TEN-FR-001"), "fr")
+  assert.equal(guessTypeFromId("TEN-AC-029"), "ac")
+  assert.equal(guessTypeFromId("SYS-NFR-001"), "nfr")
+  assert.equal(guessTypeFromId("TEN-CMP-001"), "cmp")
+  assert.equal(guessTypeFromId("ADR-001"), "adr")
+  assert.equal(guessTypeFromId("DOC-03"), "doc")
+})
+
+// ── guessModuleFromId ────────────────────────────────────────────────────────
+
+test("guessModuleFromId", () => {
+  assert.equal(guessModuleFromId("TEN-FR-001"), "TEN")
+  assert.equal(guessModuleFromId("ORG-AC-005"), "ORG")
+  assert.equal(guessModuleFromId("ADR-001"), null)
+  assert.equal(guessModuleFromId("DOC-03"), null)
+})
+
+// ── sha256 ───────────────────────────────────────────────────────────────────
+
+test("sha256 deterministic", () => {
+  assert.equal(sha256("hello"), sha256("hello"))
+  assert.notEqual(sha256("hello"), sha256("world"))
+  assert.equal(sha256("hello").length, 64)
+})
+
+// ── parseMarkdown — frontmatter mode ─────────────────────────────────────────
+
+test("parseMarkdown — frontmatter with traces", () => {
+  const root = tmp()
+  try {
+    const abs = writeFile(root, "docs/tenant/crud/fr.md", [
+      "---",
+      "id: TEN-FR-001",
+      "kind: FR",
+      "module: TEN",
+      "feature: tenant-crud",
+      "version: 1.0.0",
+      "status: draft",
+      "traces:",
+      "  satisfies:",
+      "    - TEN-AC-001",
+      "    - TEN-AC-002",
+      "  refines:",
+      "    - TEN-UC-001",
+      "---",
+      "# TEN-FR-001 — Create tenant",
+      "As a user I want to create a tenant.",
+    ].join("\n"))
+    const r = parseMarkdown(abs, "docs/tenant/crud/fr.md")
+    assert.equal(r.artifacts.length, 1)
+    assert.equal(r.artifacts[0].id, "TEN-FR-001")
+    assert.equal(r.artifacts[0].type, "fr")
+    assert.equal(r.artifacts[0].module, "TEN")
+    assert.equal(r.artifacts[0].feature, "tenant-crud")
+    assert.equal(r.artifacts[0].version, "1.0.0")
+    assert.equal(r.links.length, 3)
+    assert.equal(r.links[0].from_id, "TEN-FR-001")
+    assert.equal(r.links[0].to_id, "TEN-AC-001")
+    assert.equal(r.links[0].rel, "satisfies")
+    assert.equal(r.links[0].provenance, "explicit")
+    assert.equal(r.links[0].confidence, 1.0)
+    assert.equal(r.links[2].to_id, "TEN-UC-001")
+    assert.equal(r.links[2].rel, "refines")
+    assert.ok(r.hash)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── parseMarkdown — regex fallback mode ──────────────────────────────────────
+
+test("parseMarkdown — no frontmatter, regex detects IDs + cofile links", () => {
+  const root = tmp()
+  try {
+    const abs = writeFile(root, "docs/srs.md", [
+      "# SRS",
+      "",
+      "## TEN-FR-001 — Create tenant",
+      "Description...",
+      "",
+      "## TEN-FR-002 — Delete tenant",
+      "Description...",
+      "",
+      "| TEN-AC-001 | Tenant created | pass |",
+      "| TEN-AC-002 | Tenant deleted | pass |",
+    ].join("\n"))
+    const r = parseMarkdown(abs, "docs/srs.md")
+    // declarations
+    assert.equal(r.artifacts.length, 4)
+    const ids = r.artifacts.map(a => a.id).sort()
+    assert.deepEqual(ids, ["TEN-AC-001", "TEN-AC-002", "TEN-FR-001", "TEN-FR-002"])
+    // cofile links: FR→AC
+    assert.ok(r.links.length >= 4) // 2 FR × 2 AC
+    const satisfies = r.links.filter(l => l.rel === "satisfies")
+    assert.equal(satisfies.length, 4)
+    assert.equal(satisfies[0].provenance, "cofile")
+    assert.equal(satisfies[0].confidence, 0.8)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── parseMarkdown — placeholder ignored ──────────────────────────────────────
+
+test("parseMarkdown — placeholder {MOD}-FR-001 ignored", () => {
+  const root = tmp()
+  try {
+    const abs = writeFile(root, "docs/template.md", [
+      "# Template",
+      "Use {MOD}-FR-001 as pattern.",
+      "Also {MOD}-AC-001.",
+    ].join("\n"))
+    const r = parseMarkdown(abs, "docs/template.md")
+    assert.equal(r.artifacts.length, 0)
+    assert.equal(r.links.length, 0)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── parseMarkdown — empty file ───────────────────────────────────────────────
+
+test("parseMarkdown — empty file", () => {
+  const root = tmp()
+  try {
+    const abs = writeFile(root, "docs/empty.md", "")
+    const r = parseMarkdown(abs, "docs/empty.md")
+    assert.equal(r.artifacts.length, 0)
+    assert.equal(r.links.length, 0)
+    assert.ok(r.hash)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── parseMarkdown — governance file ──────────────────────────────────────────
+
+test("parseMarkdown — governance file with frontmatter", () => {
+  const root = tmp()
+  try {
+    const abs = writeFile(root, "docs/_governance/dev-rules.md", [
+      "---",
+      "id: GOV-DEV-001",
+      "kind: governance",
+      "title: Development Rules",
+      "---",
+      "# Development Rules",
+      "Rule 1: ...",
+    ].join("\n"))
+    const r = parseMarkdown(abs, "docs/_governance/dev-rules.md")
+    assert.equal(r.artifacts.length, 1)
+    assert.equal(r.artifacts[0].type, "governance")
+    assert.equal(r.artifacts[0].title, "Development Rules")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── parseMarkdown — references tracked ───────────────────────────────────────
+
+test("parseMarkdown — references (not declarations) tracked", () => {
+  const root = tmp()
+  try {
+    const abs = writeFile(root, "docs/notes.md", [
+      "# Notes",
+      "See TEN-FR-001 and TEN-AC-005 for context.",
+    ].join("\n"))
+    const r = parseMarkdown(abs, "docs/notes.md")
+    assert.equal(r.artifacts.length, 0)
+    assert.deepEqual(r.references.sort(), ["TEN-AC-005", "TEN-FR-001"])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── parseWorkflow ────────────────────────────────────────────────────────────
+
+test("parseWorkflow — full workflow.yaml", () => {
+  const root = tmp()
+  try {
+    const abs = writeFile(root, "workflows/WF-001/workflow.yaml", [
+      "id: WF-001",
+      "title: CRUD tenant",
+      "type: feature",
+      "status: in-progress",
+      "module: TEN",
+      "feature: tenant-crud",
+      "owner: hoangnh",
+      "created_at: 2026-11-20",
+      "steps:",
+      "  - name: discovery",
+      "    status: approved",
+      "    approved_by: hoangnh",
+      "  - name: requirements",
+      "    status: in-progress",
+      "  - name: design",
+      "    status: pending",
+      "  - name: plan",
+      "    status: skipped",
+      "    skip_reason: simple feature",
+      "impacts:",
+      "  - TEN-FR-001",
+      "  - TEN-FR-002",
+      "  - TEN-AC-001",
+    ].join("\n"))
+    const r = parseWorkflow(abs, "workflows/WF-001/workflow.yaml")
+
+    // workflow
+    assert.equal(r.workflow.id, "WF-001")
+    assert.equal(r.workflow.title, "CRUD tenant")
+    assert.equal(r.workflow.type, "feature")
+    assert.equal(r.workflow.status, "in-progress")
+    assert.equal(r.workflow.module, "TEN")
+    assert.equal(r.workflow.owner, "hoangnh")
+
+    // steps
+    assert.equal(r.steps.length, 4)
+    assert.equal(r.steps[0].name, "discovery")
+    assert.equal(r.steps[0].status, "approved")
+    assert.equal(r.steps[0].approved_by, "hoangnh")
+    assert.equal(r.steps[0].seq, 1)
+    assert.equal(r.steps[3].name, "plan")
+    assert.equal(r.steps[3].status, "skipped")
+    assert.equal(r.steps[3].skip_reason, "simple feature")
+
+    // impacts
+    assert.equal(r.impacts.length, 3)
+    assert.equal(r.impacts[0].artifact_id, "TEN-FR-001")
+    assert.equal(r.impacts[0].workflow_id, "WF-001")
+
+    assert.ok(r.hash)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("parseWorkflow — minimal workflow.yaml", () => {
+  const root = tmp()
+  try {
+    const abs = writeFile(root, "workflows/WF-002/workflow.yaml", [
+      "id: WF-002",
+      "title: Fix login",
+      "type: bugfix",
+    ].join("\n"))
+    const r = parseWorkflow(abs, "workflows/WF-002/workflow.yaml")
+    assert.equal(r.workflow.id, "WF-002")
+    assert.equal(r.workflow.type, "bugfix")
+    assert.equal(r.workflow.status, "draft")
+    assert.equal(r.steps.length, 0)
+    assert.equal(r.impacts.length, 0)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
