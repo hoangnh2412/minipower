@@ -168,24 +168,30 @@ function isOurs(cmd) {
   )
 }
 
+// Gỡ hook của minipower ở MỌI sự kiện đang có (kể cả sự kiện fragment mới không còn dùng),
+// rồi thêm lại đúng những gì fragment khai. Sự kiện chỉ còn hook của minipower → bỏ hẳn khoá.
 function mergeClaude(cur, frag) {
-  const next = { ...cur, hooks: { ...(cur.hooks || {}) } }
-  for (const event of Object.keys(frag.hooks || {})) {
+  const next = { ...cur, hooks: {} }
+  const events = new Set([...Object.keys(cur.hooks || {}), ...Object.keys(frag.hooks || {})])
+  for (const event of events) {
     const groups = Array.isArray((cur.hooks || {})[event]) ? (cur.hooks || {})[event] : []
     const kept = groups
       .map((g) => ({ ...g, hooks: (g.hooks || []).filter((h) => !isOurs(h.command)) }))
       .filter((g) => (g.hooks || []).length)
-    next.hooks[event] = [...kept, ...frag.hooks[event]]
+    const merged = [...kept, ...((frag.hooks || {})[event] || [])]
+    if (merged.length) next.hooks[event] = merged
   }
   return next
 }
 
 function mergeCursor(cur, frag) {
-  const next = { version: cur.version || frag.version || 1, hooks: { ...(cur.hooks || {}) } }
-  for (const event of Object.keys(frag.hooks || {})) {
+  const next = { version: cur.version || frag.version || 1, hooks: {} }
+  const events = new Set([...Object.keys(cur.hooks || {}), ...Object.keys(frag.hooks || {})])
+  for (const event of events) {
     const prev = Array.isArray((cur.hooks || {})[event]) ? (cur.hooks || {})[event] : []
     const kept = prev.filter((h) => !isOurs(h.command))
-    next.hooks[event] = [...kept, ...frag.hooks[event]]
+    const merged = [...kept, ...((frag.hooks || {})[event] || [])]
+    if (merged.length) next.hooks[event] = merged
   }
   return next
 }
@@ -359,7 +365,6 @@ async function cmdInstall(flags) {
       "profile-guard.js",
       "prereq-gate.js",
       "decision-staleness.js",
-      "baseline-guard.js",
     ]) {
       if (!existsSync(join(ROUTER, "hooks", "bin", script))) die(`Thiếu shim ${script}`)
       n++

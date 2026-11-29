@@ -41,7 +41,7 @@ Mỗi task một khối, đủ bảy mục. Lặp khối cho từng task.
 |---|---|
 | `—` | Soạn nháp, phân tích. Chạy sau khi người OK kế hoạch, không hỏi lại |
 | `readiness` | Task thực thi đầu tiên của một intent có tiền đề. Gọi [minipower-router-readiness](../skills/minipower-router-readiness/SKILL.md), hỏi thiếu sót **một lượt** |
-| `⏸ người` | Dừng chờ người: MCP ghi ra ngoài, Git, ghi `docs/02-baseline/`, ghi DOC cuối ở tầng Full |
+| `⏸ người` | Dừng chờ người: MCP ghi ra ngoài, Git, ghi DOC cuối ở tầng Full |
 | `review` | Task review, finding đi vào vòng review–rework |
 
 ## Thế nào là đo được
@@ -62,7 +62,7 @@ Mọi task kế thừa, không chép lại vào khối chi tiết.
 | B4 | Cross-ref bằng ID, không copy nội dung FR giữa module | đọc chéo |
 | B5 | Link markdown không gãy mới | `link:check` 0 MỚI |
 | B6 | Đụng code: build / test / lint của repo đích xanh | lệnh của repo đích |
-| B7 | Không ghi ra ngoài (MCP, Git, baseline) khi task không có Gate `⏸ người` | nhật ký task |
+| B7 | Không ghi ra ngoài (MCP, Git) khi task không có Gate `⏸ người` | nhật ký task |
 
 ## Gói giao việc
 

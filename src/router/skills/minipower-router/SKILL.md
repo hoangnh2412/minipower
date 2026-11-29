@@ -3,7 +3,7 @@ name: minipower-router
 description: Phân loại intent Minipower, triage đơn hay phức, rồi gợi ý đúng một lá cho mỗi task. Dùng khi làm gì tiếp, chọn skill, dispatcher, không biết mở pack nào — không tự gọi MCP L3, không agent bàn giao agent.
 metadata:
   workflow: github
-  version: 1.1.1
+  version: 1.2.0
 ---
 
 # minipower-router
@@ -19,7 +19,7 @@ Trước khi chọn lá, hỏi một câu: **một lá trong catalog có phủ t
 | a | Chạm ≥ 2 capability hoặc ≥ 2 pack | FR (analyst) + code (backend) |
 | b | Có từ nối chuỗi | *rồi · sau đó · và review · cuối cùng · xong thì* |
 | c | Đầu ra ≥ 2 artifact khác loại | DOC + code |
-| d | Đã là tầng Full | module mới, DOC mới, đụng baseline |
+| d | Đã là tầng Full | module mới, DOC mới |
 | e | `matchIntents` gợi ý ≥ 2 lá | tín hiệu gợi ý, không phải verdict |
 
 **Không chắc → PHỨC** — kế hoạch ba dòng rẻ hơn bỏ sót một lá. Người gạt *"không cần plan"* → đi thẳng lá đầu, nhắc một dòng phần việc còn lại. Sau khi người OK kế hoạch, mỗi task là một lượt chọn lá như dưới, thêm nhãn `(task n/N)`.
@@ -80,11 +80,11 @@ Loader Cursor có thể tự gắn lá theo `description`; dispatcher vẫn khuy
 
 **Chi phí tương xứng:** không phải việc nào cũng qua đủ gate. Trước khi áp workflow, tự phân tầng — **hook token-guard đã hạ cảnh báo cho micro rõ ràng và có thể tiêm gợi ý "[Minipower tier]"; nhưng verdict cuối là của bạn** (hook chỉ đoán bề mặt).
 
-**Phép thử:** *việc này có đổi nội dung/quyết định, hay ảnh hưởng DOC khác không?* Không → micro. Đổi nội dung trong DOC đã có → light. Cấu trúc/quyết định mới, hoặc đụng baseline → full.
+**Phép thử:** *việc này có đổi nội dung/quyết định, hay ảnh hưởng DOC khác không?* Không → micro. Đổi nội dung trong DOC đã có → light. Cấu trúc/quyết định mới → full.
 
 | Gate | Micro | Light | Full |
 |------|:---:|:---:|:---:|
-| Ví dụ | typo, format, đổi version, thêm 1 dòng đã soạn | sửa/thêm 1 FR, cập nhật 1 section | module/DOC mới, đổi kiến trúc, trước baseline |
+| Ví dụ | typo, format, đổi version, thêm 1 dòng đã soạn | sửa/thêm 1 FR, cập nhật 1 section | module/DOC mới, đổi kiến trúc |
 | Khai `Phase:` | không cần | ✅ | ✅ |
 | Token-guard scope (Phase+Module+DOC) | bỏ qua | ✅ | ✅ |
 | [minipower-router-deliberation](../minipower-router-deliberation/SKILL.md) Premise Check | ❌ | ❌ | ✅ |
@@ -93,8 +93,7 @@ Loader Cursor có thể tự gắn lá theo `description`; dispatcher vẫn khuy
 | Verdict gate (PROCEED/PASS) | ❌ | ❌ | ✅ |
 
 **Ràng buộc cứng — không tầng nào phá được:**
-- `discovery` (scope dự án mới) và `change-control` (CR sau baseline) **luôn Full**.
-- Đụng `docs/02-baseline/` → **luôn Full**; baseline-guard chặn baseline ở **mọi** tầng và **mọi** chế độ.
+- `discovery` (scope dự án mới) và `change-control` (mở CR) **luôn Full**.
 - Không chắc micro hay light → chọn **light** (an toàn hơn: micro sai bỏ mất gate).
 
 ## Cursor — hooks (`profile-guard`, …)

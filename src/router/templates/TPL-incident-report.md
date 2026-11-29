@@ -31,4 +31,4 @@
 ## Theo dõi
 - [ ] [Hành động ngăn tái diễn · chủ · hạn]
 - [ ] Sự cố nghiêm trọng/lặp lại → mở [postmortem](TPL-postmortem.md)
-- [ ] Cần thay đổi baseline → mở CR (DOC-18)
+- [ ] Cần sửa tài liệu đã duyệt → sửa tại chỗ, tăng version; mở CR (DOC-18) khi người yêu cầu

@@ -16,10 +16,16 @@ Mỗi dòng một cơ chế, đúng khuôn sau — A12 chỉ đọc dòng khớp
 - **trạng thái**: `đang gỡ` → A12 **im** (còn sót là bình thường, việc chưa xong) · `đã gỡ` → A12 **báo** mọi chỗ còn sót.
 - **ghi chú**: quyết định ở đâu, ngày nào — để người sau biết tra đâu.
 
-A12 **không** soát `ADRs/` và chính sổ này: ADR là bản ghi lịch sử, nhắc tên cơ chế đã chết ở đó là đúng.
+A12 **không** soát `ADRs/`, `staging/` và chính sổ này: ADR là bản ghi lịch sử, `staging/` là kho tạm (kế hoạch, nháp mô tả chính việc gỡ, không cài vào dự án khách) — nhắc tên cơ chế đã chết ở đó là đúng.
 
 ## Sổ
 
 - `sdlc/` — đã gỡ — ADR-037 xoá thư mục gốc `sdlc/`; runtime + skeleton + template chuyển sang `src/router/`.
 - `mvp` — đã gỡ — khái niệm chế độ dự án, bỏ 2026-11-24 cùng `project_mode`; tài liệu xây dần theo tiến trình. (`maintain`/`standard` không vào sổ: là từ tiếng Anh thường gặp — `maintainer`, `standard` trong presales — A12 so chuỗi con sẽ báo oan; nghiệm thu hai chữ đó bằng grep nguyên từ.)
 - `project_mode` — đã gỡ — S7 (#13) thi hành 2026-11-24; mức gate thành số khai `rules.json → gate_levels`; ADR-020 → cancel.
+- `baseline-guard` — đã gỡ — ADR-047 QĐ-11 (2026-11-30): bỏ khái niệm baseline; hook chặn đọc/ghi `docs/02-baseline/` và `_legacy` gỡ cùng đường nối slot `pre_tool`.
+- `token-guard-read` — đã gỡ — ADR-047 QĐ-11 (2026-11-30): read guard chỉ còn hai luật baseline + `_legacy`, gỡ cả lib/bin/test.
+- `02-baseline` — đã gỡ — ADR-047 QĐ-11 (2026-11-30): bỏ thư mục snapshot đã ký; minipower chỉ ghi `approved_by` / `approved_at`.
+- `legacy_read` — đã gỡ — ADR-047 QĐ-11 (2026-11-30): bỏ số khai mở đọc `_legacy`; `gate_levels` chỉ còn `prereq`.
+- `_legacy` — đã gỡ — ADR-047 QĐ-11 (2026-11-30): bỏ thư mục tài liệu hệ cũ trong `03-modules`; tài liệu hệ cũ ở `assets/archive/`.
+- `pre_tool` — đã gỡ — ADR-047 QĐ-11 (2026-11-30): bỏ slot hook chạy trước lần đọc/ghi file khỏi `install_hooks` và fragment cài đặt.

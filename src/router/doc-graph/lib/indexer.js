@@ -21,7 +21,7 @@ import {
 
 import { parseMarkdown, parseWorkflow } from "./parser.js"
 
-const SKIP_DIR = new Set(["_template", "_legacy", "node_modules", ".git", ".codegraph"])
+const SKIP_DIR = new Set(["_template", "node_modules", ".git", ".codegraph"])
 
 // ── Walk ─────────────────────────────────────────────────────────────────────
 

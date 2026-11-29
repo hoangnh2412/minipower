@@ -27,17 +27,15 @@ Một task: **một lá**. Việc PHỨC → kế hoạch (`minipower-router-pla
 
 ```mermaid
 flowchart TB
-  subgraph Hooks["Hook prompt / pre_tool (sau install)"]
+  subgraph Hooks["Hook prompt (sau install)"]
     U[User prompt]
     TG[token-guard]
     AR[auto-routing]
     PF[profile-guard]
     PR[prereq-gate]
     DS[decision-staleness]
-    BG[baseline-guard]
     U --> TG --> AR --> PF --> PR --> DS
     DS --> AG[Agent]
-    BG -.->|Read / Write / Edit| AG
   end
 
   subgraph Dispatch["Dispatcher"]
@@ -64,9 +62,8 @@ Thứ tự hook cài (SSOT: `install_hooks` trong [hooks/lib/rules.json](../hook
 | `profile-guard` | prompt | `memory/profile.json` hợp lệ |
 | `prereq-gate` | prompt | Intent thực thi vs DOC tiền đề (`prereq_by_intent`, mức `gate_levels.prereq`) |
 | `decision-staleness` | prompt | DEC cũ / mâu thuẫn |
-| `baseline-guard` | pre_tool | Chặn sửa `docs/02-baseline/` |
 
-**Cứng bằng máy, mềm bằng lời:** hook kiểm tra tồn tại file, baseline, profile, prereq DOC; verdict PROCEED/PASS/RESHAPE là phán đoán **người**, không có hook FAIL trên chữ ký QC.
+**Cứng bằng máy, mềm bằng lời:** hook kiểm tra tồn tại file, profile, prereq DOC; verdict PROCEED/PASS/RESHAPE là phán đoán **người**, không có hook FAIL trên chữ ký QC.
 
 ## 4. Bốn skill thuộc pack router
 
@@ -225,7 +222,7 @@ Test catalog + intent: `src/router/hooks/test/minipower-catalog.test.js`, `inten
 
 ## 10. Mức gate máy
 
-Khai thẳng ở `rules.json → gate_levels` (`prereq`, `legacy_read`) cho mọi dự án — không có chế độ dự án. Tài liệu xây dần theo tiến trình; chỗ chưa điền ghi nợ `memory/doc-debt.md`, không đổi cấu hình.
+Khai thẳng ở `rules.json → gate_levels` (`prereq`) cho mọi dự án — không có chế độ dự án. Tài liệu xây dần theo tiến trình; chỗ chưa điền ghi nợ `memory/doc-debt.md`, không đổi cấu hình.
 
 ## 11. Tài liệu liên quan
 

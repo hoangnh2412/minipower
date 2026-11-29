@@ -1,5 +1,9 @@
 # Changelog — minipower-router-plan
 
+## 1.0.3 · 2026-11-30
+
+- Gỡ baseline theo ADR-047 QĐ-11: bỏ ranh giới «không ghi `docs/02-baseline/`» và dấu hiệu Full «đụng baseline» trong README.
+
 ## 1.0.2 · 2026-11-29
 
 - `trace:check` → `doc:check` (alias cũ đã gỡ, doc-graph thay thế).

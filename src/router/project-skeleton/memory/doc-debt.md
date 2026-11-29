@@ -4,13 +4,13 @@
 
 Tài liệu xây dần theo tiến trình, nên có lúc cố tình **chưa** điền đủ 19 DOC — đó là lựa chọn hợp lý, không phải cẩu thả. Nhưng lựa chọn đó chỉ lành mạnh khi món nợ **hiện hình**. File này là chỗ nợ hiện hình.
 
-Nằm ở gốc `memory/` vì nó **cắt ngang mọi phase** — *bản đồ đường tới baseline* (ADR-020). Không nhầm với [`open-questions.md`](open-questions.md) (nợ tiền đề phiên) hay `memory.md` (nhắc việc cá nhân, gitignore).
+Nằm ở gốc `memory/` (ADR-020) vì nó **cắt ngang mọi phase** — *bản đồ đường tới bước bàn giao*. Không nhầm với [`open-questions.md`](open-questions.md) (nợ tiền đề phiên) hay `memory.md` (nhắc việc cá nhân, gitignore).
 
-> File rỗng cũng được. Không rỗng thì nó là danh sách việc tổng hợp trước khi chốt baseline.
+> File rỗng cũng được. Không rỗng thì nó là danh sách việc tổng hợp trước khi duyệt bước bàn giao.
 
 ## Vì sao phải ghi
 
-- **Trả nợ được** — trước khi chốt baseline là làm theo danh sách này, không phải ngồi nhớ lại.
+- **Trả nợ được** — trước khi duyệt bước bàn giao là làm theo danh sách này, không phải ngồi nhớ lại.
 - **Bàn giao được** — người mới đọc một file là biết tài liệu hụt ở đâu.
 - **Không tự lừa mình** — không ghi thì sau vài tháng "tạm thời thiếu" thành "vốn dĩ không có".
 
@@ -27,7 +27,7 @@ Nằm ở gốc `memory/` vì nó **cắt ngang mọi phase** — *bản đồ �
 | **Thiếu gì** | DOC + mục cụ thể — `DOC-04 Business Rules`, không phải "tài liệu nghiệp vụ" |
 | **Module / phạm vi** | `{MOD}` nếu là DOC theo module; `dự án` nếu cấp dự án |
 | **Vì sao chấp nhận thiếu** | Lý do thật: *"demo 3 tuần"*, *"rule chôn trong code, chưa khai quật"* |
-| **Cần trước khi** | Sự kiện bắt buộc trả nợ — `chốt baseline v1.0`, `bàn giao` |
+| **Cần trước khi** | Sự kiện bắt buộc trả nợ — `duyệt bước bàn giao` |
 
 ## Khi nào ghi thêm
 
@@ -35,10 +35,8 @@ Nằm ở gốc `memory/` vì nó **cắt ngang mọi phase** — *bản đồ �
 - Bỏ qua một mục trong template DOC vì việc hiện tại chưa cần.
 - Khai quật hệ cũ và biết mình chưa đụng tới vùng nào.
 
-## Điều kiện chốt baseline
+## Điều kiện duyệt bước bàn giao
 
-Sổ này **không còn dòng nào ở trạng thái "nợ"** cho các DOC việc đang làm cần — rồi mới chốt baseline đầu tiên. Chốt baseline đi qua [change-control] và **phải kèm DEC**.
+Sổ này **không còn dòng nào ở trạng thái "nợ"** cho các DOC việc đang làm cần — rồi mới duyệt bước bàn giao.
 
 Không có bước di trú cấu trúc: khung folder đã đủ từ ngày init, chỉ là điền tiếp.
-
-[change-control]: ../docs/06-changes/

@@ -1,10 +1,8 @@
 /**
  * Golden test — ba kênh cài đặt phải cưỡng chế CÙNG một bộ guard (ADR-020 QĐ-4, việc #4).
  *
- * Trước đây `permissions.deny` chỉ có ở kênh settings, không đi được trong plugin
- * → hai kênh hành xử khác nhau và người dùng phải chép tay 2 dòng deny. QĐ-4 dồn
- * cưỡng chế về `baseline-guard`. Test này khoá điều đó lại: thêm/bớt guard ở một
- * nền tảng mà quên nền tảng kia → đỏ ngay, không chờ ai nhớ.
+ * Thêm/bớt guard ở một nền tảng mà quên nền tảng kia → đỏ ngay, không chờ ai nhớ.
+ * Cưỡng chế chỉ nằm ở hook, không nằm ở `permissions.deny` tĩnh của từng kênh.
  */
 
 import test from "node:test"
@@ -67,33 +65,8 @@ test("QĐ-4 — không kênh nào còn permissions.deny tĩnh", () => {
   assert.equal(
     claude.permissions,
     undefined,
-    "settings.fragment.json còn permissions.deny — phải dồn về baseline-guard",
+    "settings.fragment.json không được khai permissions.deny — cưỡng chế chỉ nằm ở hook",
   )
-})
-
-test("QĐ-4 — token-guard-read đã rời wiring ở mọi kênh", () => {
-  // lib/token-guard-read.js VẪN sống (baseline-guard wrap nó); chỉ shim rời wiring.
-  for (const [label, shims] of [
-    ["Claude", claudeShims()],
-    ["Cursor", cursorShims()],
-  ]) {
-    assert.ok(!shims.includes("token-guard-read"), `${label} còn gọi token-guard-read`)
-  }
-  assert.doesNotMatch(
-    opencodeSrc,
-    /hooks\/lib\/token-guard-read\.js/,
-    "OpenCode còn import checkReadGuard trực tiếp — phải qua baseline-guard",
-  )
-})
-
-test("C4/C5 — baseline-guard canh cả Write/Edit, không chỉ Read", () => {
-  const claudePre = claude.hooks.PreToolUse
-  assert.equal(claudePre.length, 1)
-  assert.equal(claudePre[0].matcher, "Read|Write|Edit")
-
-  const cursorRead = cursor.hooks.beforeReadFile
-  assert.equal(cursorRead.length, 1)
-  assert.equal(cursorRead[0].matcher, "Read|Write|Edit")
 })
 
 test("thứ tự chuỗi prompt — prereq-gate sau profile-guard, trước decision-staleness", () => {
@@ -126,7 +99,7 @@ test("install.mjs — resolve fragment được trên path Windows (dấu backsl
     .flat()
     .flatMap((g) => g.hooks || [])
     .map((h) => h.command)
-  assert.equal(cmds.length, 6)
+  assert.equal(cmds.length, INSTALL_HOOKS.length)
   for (const c of cmds) {
     assert.ok(!c.includes(PLACEHOLDER_STR), `còn placeholder chưa thay: ${c}`)
   }

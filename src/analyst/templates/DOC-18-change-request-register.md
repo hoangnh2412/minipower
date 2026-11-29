@@ -6,7 +6,7 @@
 
 **Tiêu chuẩn tham khảo:** Change Management (PMBOK, ITIL); Request for Change (RFC) templates
 
-> **Quy tắc:** Mọi thay đổi sau baseline DOC-01–07 phải có CR. Không sửa trực tiếp baseline — revise version + ghi CR.
+> **Quy tắc:** Sửa tài liệu tại chỗ là mặc định (cập nhật nội dung, tăng version, báo vai bị ảnh hưởng). CR chỉ mở khi người yêu cầu rõ ràng — khi đó ghi vào sổ này.
 
 ---
 
@@ -14,15 +14,15 @@
 
 | Mục | Giá trị |
 |-----|---------|
-| **Current baseline** | DOC-06 SRS v1.0 (YYYY-MM-DD) |
+| **Bản đã duyệt hiện tại** | DOC-06 SRS v1.0 (YYYY-MM-DD) |
 | **Change authority** | CCB / Sponsor / PM |
 | **CR prefix** | CR- |
 
 ## 2. Nhật ký yêu cầu thay đổi
 
-| CR ID | Title | Type | Requester | Date | Priority | Status | Baseline after |
-|-------|-------|------|-----------|------|----------|--------|----------------|
-| CR-001 | | add / modify / remove | | | H/M/L | Open / Approved / Rejected / Deferred | v1.1 |
+| CR ID | Title | Type | Requester | Date | Priority | Status |
+|-------|-------|------|-----------|------|----------|--------|
+| CR-001 | | add / modify / remove | | | H/M/L | Open / Approved / Rejected / Deferred |
 
 ## 3. Chi tiết yêu cầu thay đổi — CR-[ID]
 
@@ -91,24 +91,16 @@
 | **Implemented in release** | vX.Y / Sprint N |
 | **Implemented date** | |
 | **Verified by** | QA / Business |
-| **New baseline version** | DOC-06 v1.1 (YYYY-MM-DD) |
 
 ---
 
-## 4. Lịch sử baseline
-
-| Baseline ID | Date | SRS ver | CRs included | Sign-off |
-|-------------|------|---------|--------------|----------|
-| BL-1.0 | YYYY-MM-DD | v1.0 | Initial | Sponsor |
-| BL-1.1 | YYYY-MM-DD | v1.1 | CR-001, CR-002 | Sponsor |
-
-## 5. Biên bản họp CCB (tùy chọn)
+## 4. Biên bản họp CCB (tùy chọn)
 
 | Date | CRs reviewed | Decisions |
 |------|--------------|-----------|
 | | CR-001 | Approved |
 
-## 6. Chỉ số (tùy chọn)
+## 5. Chỉ số (tùy chọn)
 
 | Metric | Value |
 |--------|-------|

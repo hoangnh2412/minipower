@@ -36,7 +36,7 @@ Cách làm dựa trên ba nguyên tắc:
 
 ## Tài liệu xây dần theo tiến trình
 
-Minipower **không** bắt chọn chế độ dự án hay «bộ tài liệu cần» từ đầu. Mọi dự án dùng **một cấu trúc thư mục**; tài liệu được viết **trong quá trình phát triển**, đến cuối chỉ **tổng hợp lại** rồi chốt baseline. Chỗ chưa điền ghi vào `memory/doc-debt.md` — nợ hiện hình, trả trước khi chốt.
+Minipower **không** bắt chọn chế độ dự án hay «bộ tài liệu cần» từ đầu. Mọi dự án dùng **một cấu trúc thư mục**; tài liệu được viết **trong quá trình phát triển**, đến cuối chỉ **tổng hợp lại** rồi duyệt. Chỗ chưa điền ghi vào `memory/doc-debt.md` — nợ hiện hình, trả trước khi duyệt bước bàn giao.
 
 Hook `prereq-gate` chỉ **nhắc** khi thiếu tiền đề (mức khai ở `rules.json → gate_levels`). **Con người là người ra lệnh** — hệ cảnh báo, bạn xác nhận là chạy.
 
@@ -145,7 +145,7 @@ Hub: [router](src/router/README.md) · [discovery](src/discovery/README.md) · [
 | Skill | Dùng khi | Cách dùng |
 |-------|----------|-----------|
 | **[minipower-analyst-srs](src/analyst/skills/minipower-analyst-srs/SKILL.md)** | UC, FR, BR, AC, SRS, NFR, prototype | *Viết FR luồng đặt hàng, ORD, DOC-06* |
-| **[minipower-analyst-review](src/analyst/skills/minipower-analyst-review/SKILL.md)** | QC BA, trace UC→FR→AC | *Review SRS ORD trước baseline* |
+| **[minipower-analyst-review](src/analyst/skills/minipower-analyst-review/SKILL.md)** | QC BA, trace UC→FR→AC | *Review SRS ORD trước khi duyệt* |
 | **[minipower-analyst-cr](src/analyst/skills/minipower-analyst-cr/SKILL.md)** | CR **nội dung** đổi FR/AC | *Soạn CR đổi ORD-FR-012* — ticket = PM |
 | **[minipower-analyst-impact](src/analyst/skills/minipower-analyst-impact/SKILL.md)** | impact thay đổi, góc nghiệp vụ | *Đánh giá impact nghiệp vụ trước khi soạn CR* |
 

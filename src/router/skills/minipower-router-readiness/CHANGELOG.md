@@ -1,5 +1,9 @@
 # Changelog — minipower-router-readiness
 
+## 1.0.3 · 2026-11-30
+
+- Gỡ baseline theo ADR-047 QĐ-11: nợ tài liệu trả trước khi duyệt bước bàn giao (thay «trước khi chốt baseline»).
+
 ## 1.0.2 · 2026-11-24
 
 - Câu chữ: tài liệu xây dần theo tiến trình, thiếu thì ghi nợ.

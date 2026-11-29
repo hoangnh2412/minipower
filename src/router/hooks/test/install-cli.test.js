@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -326,4 +326,50 @@ test("claude/install.mjs --print uỷ quyền CLI", () => {
   const frag = JSON.parse(out)
   assert.ok(frag.hooks.UserPromptSubmit)
   assert.equal(frag.permissions, undefined)
+})
+
+test("install chạy lại dọn hook của minipower ở sự kiện fragment không còn khai", () => {
+  const dir = mkdtempSync(join(tmpdir(), "mp-reinstall-"))
+  const home = mkdtempSync(join(tmpdir(), "mp-curu-"))
+  const ours = "node \"/abs/minipower/src/router/hooks/bin/old-guard.js\""
+  const mine = "node my-own-guard.js"
+  try {
+    const claudeSettings = join(dir, ".claude", "settings.json")
+    const cursorHooks = join(dir, ".cursor", "hooks.json")
+    mkdirSync(dirname(claudeSettings), { recursive: true })
+    mkdirSync(dirname(cursorHooks), { recursive: true })
+    writeFileSync(claudeSettings, JSON.stringify({
+      hooks: {
+        PreToolUse: [
+          { matcher: "Read", hooks: [{ type: "command", command: ours }] },
+          { matcher: "Bash", hooks: [{ type: "command", command: mine }] },
+        ],
+        Stop: [{ hooks: [{ type: "command", command: ours }] }],
+      },
+    }))
+    writeFileSync(cursorHooks, JSON.stringify({
+      version: 1,
+      hooks: {
+        beforeReadFile: [
+          { command: "node .cursor/skills/minipower-router/hooks/bin/old-guard.js" },
+          { command: mine },
+        ],
+      },
+    }))
+    run(["install", "--client", "claude,cursor", "--with", "router", "--target", dir, "--no-user-rules"], undefined, {
+      MINIPOWER_CURSOR_HOME: home,
+    })
+    const claude = JSON.parse(readFileSync(claudeSettings, "utf8"))
+    const allClaude = Object.values(claude.hooks).flat().flatMap((g) => g.hooks || []).map((h) => h.command)
+    assert.ok(!allClaude.includes(ours), "hook cũ của minipower phải bị dọn")
+    assert.deepEqual(claude.hooks.PreToolUse.map((g) => g.hooks[0].command), [mine], "hook của người dùng giữ nguyên")
+    assert.equal(claude.hooks.Stop, undefined, "sự kiện chỉ còn hook cũ của minipower → bỏ hẳn")
+    assert.ok(claude.hooks.UserPromptSubmit.length >= 1, "hook mới vẫn được thêm")
+    const cursor = JSON.parse(readFileSync(cursorHooks, "utf8"))
+    assert.deepEqual(cursor.hooks.beforeReadFile.map((h) => h.command), [mine])
+    assert.ok(cursor.hooks.beforeSubmitPrompt.length >= 1)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+    rmSync(home, { recursive: true, force: true })
+  }
 })

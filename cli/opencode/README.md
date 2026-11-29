@@ -7,7 +7,7 @@ OpenCode dùng:
 | Cursor | OpenCode |
 |--------|----------|
 | `.cursor/rules/*.mdc` (always-on) | `AGENTS.md` dự án |
-| `.cursor/hooks.json` → `node hooks/bin/*.js` | `.opencode/plugins/minipower.ts` (hook `chat.message`, `tool.execute.before`) |
+| `.cursor/hooks.json` → `node hooks/bin/*.js` | `.opencode/plugins/minipower.ts` (hook `chat.message`) |
 
 **SSOT logic guard:** [hooks/lib/*.js](../../src/router/hooks/) — dùng chung Cursor/Claude/OpenCode. Plugin OpenCode (`minipower.ts`) là glue mỏng: import thẳng lib `.js` (Bun chạy `.ts` + `.js` trực tiếp, không build).
 
@@ -23,7 +23,6 @@ Plugin gói **một file entry** (`minipower.ts`) + `lib/parts.ts` (glue OpenCod
 |---------------|-------------------|----------|
 | `chat.message` | `beforeSubmitPrompt` → token-guard + auto-routing | Scope, @docs rộng, conflict phase |
 | `chat.message` (message **đầu phiên**) | Claude SessionStart | Decision-log staleness advisory (không chặn) |
-| `tool.execute.before` (`read`) | `beforeReadFile` | Chặn `02-baseline/`, `_legacy/` (tuỳ chọn) |
 
 Biến môi trường tuỳ chọn: `MINIPOWER_ROOT` (mặc định `minipower/src/router`) — path gợi ý skill trong auto-route.
 
@@ -72,12 +71,6 @@ Chạy trong `chat.message` **sau** token guard:
 
 Ở **message đầu tiên mỗi phiên** (mô phỏng SessionStart), plugin gọi `checkDecisionStaleness` từ [hooks/lib/decision-staleness.js](../../src/router/hooks/lib/decision-staleness.js): so ngày DEC (còn hiệu lực) với lịch sử git của DOC trong `Trace:`; DOC đổi sau ngày → chèn cảnh báo vào context. Git thuần qua `child_process`, không cần python. **Không chặn** — lỗi hook không ảnh hưởng luồng. Cùng logic với Cursor/Claude (một file `.js`).
 
-### Read guard (tuỳ chọn)
-
-`tool.execute.before` chặn tool `read` tới `docs/02-baseline/` và `docs/03-modules/_legacy/` (trừ khi prompt có `_legacy` / `MIGRATION` / `migrate`).
-
-Nếu chưa cần: xoá block `tool.execute.before` trong [plugins/minipower.ts](plugins/minipower.ts) bản local (hoặc fork plugin).
-
 ## Kiểm tra
 
 1. Khởi động lại OpenCode — plugin load không lỗi (xem log).
@@ -85,7 +78,6 @@ Nếu chưa cần: xoá block `tool.execute.before` trong [plugins/minipower.ts]
 3. Prompt thiếu scope: `/minipower-router` + `đồng bộ requirements` (không @ file) → cảnh báo token guard trong context.
 4. `@docs/` hoặc `@docs/03-modules/` không kèm file → bị chặn.
 5. Tag DOC-07 + DOC-16 cùng lúc → bị chặn (auto-routing).
-6. Agent `read` vào `docs/02-baseline/` → lỗi read guard (nếu bật).
 
 ## Bypass
 

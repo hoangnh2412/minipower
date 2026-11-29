@@ -1,14 +1,5 @@
 {
   "phase_by_doc": {
-    "01": "discovery",
-    "02": "discovery",
-    "03": "discovery",
-    "04": "requirements",
-    "05": "requirements",
-    "06": "requirements",
-    "07": "requirements",
-    "08": "architecture",
-    "09": "architecture",
     "10": "architecture",
     "11": "architecture",
     "12": "architecture",
@@ -18,7 +9,16 @@
     "16": "delivery",
     "17": "delivery",
     "18": "change-control",
-    "19": "requirements"
+    "19": "requirements",
+    "01": "discovery",
+    "02": "discovery",
+    "03": "discovery",
+    "04": "requirements",
+    "05": "requirements",
+    "06": "requirements",
+    "07": "requirements",
+    "08": "architecture",
+    "09": "architecture"
   },
   "phase_order": [
     "discovery",
@@ -48,15 +48,6 @@
     "review all"
   ],
   "doc_short": {
-    "01": "Vision / Business Case",
-    "02": "Stakeholder Analysis",
-    "03": "BRD",
-    "04": "Business Rules",
-    "05": "Use Cases",
-    "06": "SRS",
-    "07": "Acceptance Criteria",
-    "08": "SAD",
-    "09": "ADR",
     "10": "Integration Spec",
     "11": "Data Model",
     "12": "API Spec",
@@ -66,18 +57,18 @@
     "16": "Test Strategy",
     "17": "Deployment Guide",
     "18": "Change Request Register",
-    "19": "Prototype / Wireframe"
+    "19": "Prototype / Wireframe",
+    "01": "Vision / Business Case",
+    "02": "Stakeholder Analysis",
+    "03": "BRD",
+    "04": "Business Rules",
+    "05": "Use Cases",
+    "06": "SRS",
+    "07": "Acceptance Criteria",
+    "08": "SAD",
+    "09": "ADR"
   },
   "doc_scope": {
-    "01": "project",
-    "02": "project",
-    "03": "project",
-    "04": "module",
-    "05": "module",
-    "06": "module",
-    "07": "module",
-    "08": "project",
-    "09": "project",
     "10": "project",
     "11": "project",
     "12": "project",
@@ -87,7 +78,16 @@
     "16": "module",
     "17": "project",
     "18": "project",
-    "19": "module"
+    "19": "module",
+    "01": "project",
+    "02": "project",
+    "03": "project",
+    "04": "module",
+    "05": "module",
+    "06": "module",
+    "07": "module",
+    "08": "project",
+    "09": "project"
   },
   "phase_meta": {
     "discovery": {
@@ -160,8 +160,7 @@
     }
   ],
   "gate_levels": {
-    "prereq": "warn",
-    "legacy_read": "allow"
+    "prereq": "warn"
   },
   "project_surfaces": [
     {
@@ -169,7 +168,7 @@
       "label": "Tài liệu",
       "path": "docs",
       "default": true,
-      "role": "Hồ sơ baseline (docs, assets, brainstorm)"
+      "role": "Hồ sơ tài liệu (docs, assets, brainstorm)"
     },
     {
       "id": "backend",
@@ -353,11 +352,6 @@
       "shim": "decision-staleness",
       "slot": "prompt",
       "cursor_timeout": 10
-    },
-    {
-      "shim": "baseline-guard",
-      "slot": "pre_tool",
-      "matcher": "Read|Write|Edit"
     }
   ],
   "hard_conditions": [
@@ -367,10 +361,6 @@
     },
     {
       "id": "prereq-gate",
-      "kind": "hook"
-    },
-    {
-      "id": "baseline-guard",
       "kind": "hook"
     },
     {

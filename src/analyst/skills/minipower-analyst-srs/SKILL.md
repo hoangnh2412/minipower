@@ -3,7 +3,7 @@ name: minipower-analyst-srs
 description: Viết use case FR BR AC SRS NFR prototype DOC-04 đến 07 13 19. Dùng khi requirements, SRS, acceptance criteria, business rules — không viết code, không SAD.
 metadata:
   workflow: github
-  version: 1.0.1
+  version: 1.0.2
 ---
 
 # minipower-analyst-srs
@@ -34,7 +34,7 @@ Trước khi đề xuất slice DOC-06, chạy [minipower-router-readiness](../.
 
 **NFR:** Performance · SLA · Security · Audit · HA/DR
 
-**Exit:** FR baseline · AC trace FR · `05-traceability/trace-matrix.md`
+**Exit:** FR đã duyệt · AC trace FR · `05-traceability/trace-matrix.md`
 
 CR nội dung đổi FR/AC: [minipower-analyst-cr](../minipower-analyst-cr/SKILL.md). Ticket: [minipower-pm-cr-track](../../../pm/skills/minipower-pm-cr-track/SKILL.md).
 

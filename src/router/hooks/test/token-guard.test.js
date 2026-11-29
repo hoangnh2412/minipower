@@ -12,8 +12,8 @@
  *   [FIX-1] Động từ sửa: .ps1 dùng danh sách KHÔNG DẤU ('sua|cap nhat'), .sh/.ts
  *           dùng CÓ DẤU ('sửa|cập nhật') và thiếu 'update|write|edit'.
  *           → Bản JS phải nhận CẢ HAI (chuẩn hoá bỏ dấu trước khi match).
- *   [FIX-2] Dấu phân cách path: .ps1 chỉ match '@docs/02-baseline'; .sh/.ts match
- *           cả '\'. → Bản JS nhận cả hai trên mọi OS.
+ *   [FIX-2] Dấu phân cách path: .ps1 chỉ match '/'; .sh/.ts match cả '\'.
+ *           → Bản JS nhận cả hai trên mọi OS.
  *   [FIX-3] hasDoc: cả ba bản dùng /DOC-0[0-9]/ → DOC-10..DOC-18 KHÔNG BAO GIỜ
  *           tính là "đã khai DOC". Một nửa bộ tài liệu bị cảnh báo sai.
  *           → Bản JS dùng /DOC-\d{2}/.
@@ -25,7 +25,7 @@
  *           chữ "@docs". → checkTokenGuard(prompt, filePaths).
  *
  * Thứ tự quyết định (giữ nguyên từ .sh):
- *   rỗng → allow · bypass → allow · block(@thư mục) · block(baseline/_legacy)
+ *   rỗng → allow · bypass → allow · block(@thư mục)
  *   · warn(thiếu scope) · warn(quá rộng) · allow
  */
 
@@ -44,7 +44,6 @@ test("token-guard: cho qua sớm", async (t) => {
 
   await t.test("BYPASS thắng cả luật block", () => {
     assert.equal(action("BYPASS @docs/"), "allow")
-    assert.equal(action("BYPASS @docs/02-baseline/v1.0/README.md"), "allow")
   })
 })
 
@@ -110,27 +109,6 @@ test("token-guard: BLOCK — @ cả thư mục", async (t) => {
     const r = checkTokenGuard("@docs/")
     assert.equal(r.action, "block")
     assert.match(r.message, /@docs\/03-modules\/\{module-id\}\/DOC-06-srs\.md/)
-  })
-})
-
-test("token-guard: BLOCK — 02-baseline và _legacy", async (t) => {
-  await t.test("@docs/02-baseline (mọi độ sâu)", () => {
-    assert.equal(action("@docs/02-baseline"), "block")
-    assert.equal(action("@docs/02-baseline/v1.0/README.md"), "block")
-  })
-
-  await t.test("@docs\\02-baseline — dấu Windows [FIX-2]", () => {
-    assert.equal(action("@docs\\02-baseline\\v1.0\\README.md"), "block")
-  })
-
-  await t.test("@docs/03-modules/_legacy", () => {
-    assert.equal(action("@docs/03-modules/_legacy/old.md"), "block")
-    assert.equal(action("@docs\\03-modules\\_legacy\\old.md"), "block") // [FIX-2]
-  })
-
-  await t.test("block baseline BẤT KỂ prompt có nói migrate", () => {
-    // Khác với read-guard: token-guard block vô điều kiện (theo .sh).
-    assert.equal(action("migrate @docs/02-baseline/v1.0/README.md"), "block")
   })
 })
 
@@ -210,7 +188,7 @@ test("token-guard: nhận dạng scope target", async (t) => {
     assert.equal(action("Phase: requirements — sửa DOC-06 trong 03-modules\\billing"), "allow")
   })
 
-  await t.test("_template và _legacy KHÔNG tính là module", () => {
+  await t.test("folder đặc biệt bắt đầu bằng _ KHÔNG tính là module", () => {
     assert.equal(action("Phase: requirements — sửa DOC-06 trong 03-modules/_template"), "warn")
   })
 
@@ -273,10 +251,6 @@ test("token-guard: MICRO — hạ cảnh báo scope (R2 / tầng)", async (t) =>
     const r = micro("/minipower thêm requirement đăng nhập SSO vào DOC-06")
     assert.notEqual(r.tier, "micro")
     assert.equal(r.action, "warn")
-  })
-
-  await t.test("micro NHƯNG đụng baseline → KHÔNG micro (an toàn)", () => {
-    assert.notEqual(micro("minipower sửa typo trong baseline v1.0 DOC-06").tier, "micro")
   })
 
   await t.test("micro NHƯNG breadth → KHÔNG micro", () => {

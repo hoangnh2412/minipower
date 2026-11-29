@@ -18,12 +18,11 @@ Lời nhắc phiên (một slice, sửa DOC, đọc `profile.user.json`) ở `AG
 
 | Hook (`beforeSubmitPrompt`) | Shim | Mục đích |
 |------|------|----------|
-| Token guard | `bin/token-guard.js` | Thiếu scope, `@docs/` quá rộng, chặn baseline/_legacy |
+| Token guard | `bin/token-guard.js` | Thiếu scope, `@docs/` quá rộng |
 | Auto-routing DOC → phase | `bin/auto-routing.js` | Chèn `Phase:` / chặn conflict khi tag nhiều DOC |
 | Profile guard | `bin/profile-guard.js` | Chặn việc minipower khi thiếu `memory/profile.json` |
 | Prereq gate | `bin/prereq-gate.js` | Thiếu DOC tiền đề theo intent × **module** — mức khai `rules.json → gate_levels.prereq` |
 | Decision-log staleness | `bin/decision-staleness.js` | Advisory (không chặn), keyword-gated |
-| Baseline guard (`beforeReadFile`) | `bin/baseline-guard.js` | Chặn `02-baseline/` luôn (không BYPASS); `_legacy/` theo `gate_levels.legacy_read` |
 
 **SSOT map DOC → phase:** [auto-routing.js](../../src/router/hooks/lib/auto-routing.js) (`phase_by_doc` trong [rules.json](../../src/router/hooks/lib/rules.json)).
 
@@ -40,7 +39,7 @@ Biến môi trường tuỳ chọn: `MINIPOWER_ROOT` (mặc định `minipower/s
 
 ### Decision-log staleness (advisory)
 
-**Keyword-gated** — chỉ quét khi prompt bàn về quyết định (`decision|deliberation|premise|quyết định|đánh giá lại|baseline|supersede|stale|lỗi thời`). So ngày DEC (còn hiệu lực) với lịch sử git của DOC trong `Trace:`; DOC đổi sau ngày → cảnh báo (`additional_context`). **Không chặn.** Git thuần, không cần python.
+**Keyword-gated** — chỉ quét khi prompt bàn về quyết định (`decision|deliberation|premise|quyết định|đánh giá lại|supersede|stale|lỗi thời`). So ngày DEC (còn hiệu lực) với lịch sử git của DOC trong `Trace:`; DOC đổi sau ngày → cảnh báo (`additional_context`). **Không chặn.** Git thuần, không cần python.
 
 ### Cài đặt
 
@@ -59,8 +58,6 @@ Merge [hooks.fragment.json](hooks/hooks.fragment.json) vào `.cursor/hooks.json`
 3. `@docs/` hoặc `@docs/03-modules/` không kèm file → bị chặn.
 4. `@` DOC-07 + DOC-16 cùng lúc → bị chặn (auto-routing).
 5. Nhắc `DOC-16` + `DOC-04` trong text → bị chặn (delivery vs requirements).
-
-`beforeReadFile` là **tuỳ chọn** — xoá block tương ứng trong `hooks.json` nếu chưa cần.
 
 ### Smoke test (mọi OS, giống hệt nhau)
 

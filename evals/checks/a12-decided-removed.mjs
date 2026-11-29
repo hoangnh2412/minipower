@@ -2,9 +2,11 @@
  * A12 — cơ chế đã quyết gỡ không được còn dấu vết trong repo.
  *
  * Luật: đọc sổ `evals/decided-removed.md`; với mỗi từ khoá mang trạng thái
- * `đã gỡ`, soát toàn repo xem còn chỗ nào nhắc tới. Bỏ qua `ADRs/`, chính sổ
- * đó, và mọi `CHANGELOG.md` — cả ba là **bản ghi lịch sử**: một dòng changelog
- * ghi "đã gỡ X" thì buộc phải nhắc tên X, và sẽ nhắc mãi mãi.
+ * `đã gỡ`, soát toàn repo xem còn chỗ nào nhắc tới. Bỏ qua `ADRs/`, `staging/`,
+ * chính sổ đó, và mọi `CHANGELOG.md` — đều là **bản ghi lịch sử** hoặc kho tạm:
+ * một dòng changelog ghi "đã gỡ X" thì buộc phải nhắc tên X; kế hoạch / nháp
+ * trong `staging/` mô tả chính việc gỡ nên cũng nhắc tên X. `staging/` không
+ * được cài vào dự án khách.
  *
  * Vì sao cần: khi gỡ một cơ chế, code đi trước chữ. Tài liệu, `description`
  * của lá, hợp đồng, README còn mô tả thứ không còn tồn tại — và không test nào
@@ -29,8 +31,8 @@ import { walk, readText, relTo, lineAt, lineAndPrev, result, REPO_ROOT } from ".
 const LEDGER_REL = ["evals", "decided-removed.md"]
 /** `- \`project_mode\` — đã gỡ — ADR-0NN ngày …` */
 const ENTRY = /^\s*-\s*`([^`]+)`\s*—\s*(đã gỡ|đang gỡ)\s*—\s*(.*)$/u
-/** Thư mục không soát: bản ghi lịch sử, và chính sổ. */
-const SKIP_TOP = new Set(["ADRs", "evals"])
+/** Thư mục không soát: bản ghi lịch sử, kho tạm, và chính sổ. */
+const SKIP_TOP = new Set(["ADRs", "staging", "evals"])
 const SCAN_EXTS = [".md", ".js", ".mjs", ".cjs", ".ts", ".json", ".yml", ".yaml", ".mdc"]
 const MARKER = /nhắc tên cũ có chủ đích\s*:/i
 

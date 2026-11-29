@@ -21,7 +21,7 @@ Việc: viết AC cho FR-012 theo template có sẵn. Chọn model nào?
 
 ## Quy tắc (tóm tắt)
 
-- Việc đơn giản/lặp → model rẻ. Việc ảnh hưởng nhiều module/baseline → model mạnh.
+- Việc đơn giản/lặp → model rẻ. Việc ảnh hưởng nhiều module → model mạnh.
 - Chọn model đắt cho việc tưởng đơn giản phải nêu lý do.
 - Gate mềm — không chặn máy, người quyết cuối khi có tranh cãi.
 

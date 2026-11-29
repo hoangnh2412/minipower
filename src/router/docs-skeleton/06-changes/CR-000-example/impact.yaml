@@ -15,4 +15,3 @@ impact:
   scope: true
   timeline_days: 0
   regression_tests: []
-baseline_target: null

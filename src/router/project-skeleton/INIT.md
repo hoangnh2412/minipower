@@ -21,7 +21,7 @@ cp "$PROJECT/memory/memory.md.example" "$PROJECT/memory/memory.md"
 |---------|---------|
 | `assets/` | Giữ **bản gốc** khảo sát, checklist, biên bản — không sửa file gốc |
 | `brainstorm/` | Phân tích, trao đổi theo ngày; chốt → distill vào `docs/` |
-| `docs/` | Tài liệu baseline (Vision, BRD, kiến trúc, traceability, CR…) |
+| `docs/` | Tài liệu chính thức (Vision, BRD, kiến trúc, traceability, CR…) |
 | `memory/` | Entry cá nhân (`memory.md` gitignore) + sổ đội phẳng (DEC, open-Q, doc-debt) + SQLite |
 | `FAQ.md` | FAQ hướng dẫn thiết lập sẵn (làm gì / làm thế nào / thiếu gì) |
 
@@ -38,7 +38,7 @@ cp "$PROJECT/memory/memory.md.example" "$PROJECT/memory/memory.md"
 | `memory/memory.md` | *(copy từ .example)* — cá nhân, **gitignore** (ADR-035) |
 | `memory/decision-log.md` | DEC đội — **một file**, không theo phase |
 | `memory/open-questions.md` | Câu hỏi / nợ tiền đề đội |
-| `memory/doc-debt.md` | Sổ nợ tài liệu — điều kiện chốt baseline |
+| `memory/doc-debt.md` | Sổ nợ tài liệu — điều kiện duyệt bước bàn giao |
 | `memory/trace.sql` | Khuôn SQLite; DB `trace.db` gitignore — việc đội khi `tasks=none` |
 | `assets/public/`, `internal/` | Tài liệu thô |
 | `assets/archive/` | Tài liệu cũ, rời rạc — nguồn tham chiếu, *không* phải artifact |

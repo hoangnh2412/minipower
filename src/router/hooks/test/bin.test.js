@@ -118,34 +118,6 @@ test("shim auto-routing", async (t) => {
   })
 })
 
-test("shim token-guard-read", async (t) => {
-  await t.test("allow file thường → {permission:allow} exit 0", () => {
-    const r = run("token-guard-read.js", { file_path: "docs/03-modules/billing/DOC-06-srs.md" })
-    assert.equal(r.code, 0)
-    assert.equal(r.json.permission, "allow")
-  })
-
-  await t.test("deny baseline → {permission:deny} exit 0 (không chặn hard)", () => {
-    const r = run("token-guard-read.js", { file_path: "docs/02-baseline/v1.0/README.md" })
-    assert.equal(r.code, 0)
-    assert.equal(r.json.permission, "deny")
-    assert.match(r.json.user_message, /02-baseline/)
-  })
-
-  await t.test("field 'path' thay cho 'file_path'", () => {
-    const r = run("token-guard-read.js", { path: "docs/02-baseline/x.md" })
-    assert.equal(r.json.permission, "deny")
-  })
-
-  await t.test("_legacy + prompt migrate → allow", () => {
-    const r = run("token-guard-read.js", {
-      file_path: "docs/03-modules/_legacy/old.md",
-      prompt: "migrate billing",
-    })
-    assert.equal(r.json.permission, "allow")
-  })
-})
-
 test("shim profile-guard", async (t) => {
   await t.test("ngoài dự án minipower → allow", () => {
     const r = run("profile-guard.js", { prompt: "Phase: requirements — DOC-06" })
@@ -169,7 +141,7 @@ test("shim decision-staleness", async (t) => {
   })
 
   await t.test("prompt có keyword nhưng ngoài git → vẫn {continue:true} an toàn", () => {
-    const r = run("decision-staleness.js", { prompt: "đánh giá lại quyết định baseline" })
+    const r = run("decision-staleness.js", { prompt: "đánh giá lại quyết định cũ" })
     assert.equal(r.code, 0)
     assert.equal(r.json.continue, true)
   })
@@ -259,132 +231,6 @@ test("shim prereq-gate", async (t) => {
       const r = run("prereq-gate.js", {}, env)
       assert.equal(r.code, 0)
       assert.equal(r.json.continue, true)
-    })
-  } finally {
-    rmSync(root, { recursive: true, force: true })
-  }
-})
-
-test("shim baseline-guard", async (t) => {
-  const root = fixture()
-  const env = { MP_PROJECT_ROOT: root }
-  try {
-    await t.test("file thường → {permission:allow} exit 0", () => {
-      const r = run("baseline-guard.js", { tool_input: { file_path: "src/a.ts" } }, env)
-      assert.equal(r.code, 0)
-      assert.equal(r.json.permission, "allow")
-    })
-
-    await t.test("baseline → deny, exit 0 (không chặn hard)", () => {
-      const r = run("baseline-guard.js", { tool_input: { file_path: "docs/02-baseline/v1/x.md" } }, env)
-      assert.equal(r.code, 0)
-      assert.equal(r.json.permission, "deny")
-    })
-
-    await t.test("BYPASS trong prompt KHÔNG mở baseline (C4)", () => {
-      const r = run(
-        "baseline-guard.js",
-        { tool_input: { file_path: "docs/02-baseline/v1/x.md" }, prompt: "BYPASS" },
-        env,
-      )
-      assert.equal(r.json.permission, "deny")
-    })
-
-    await t.test("field top-level 'file_path' (không bọc tool_input) vẫn nhận", () => {
-      const r = run("baseline-guard.js", { file_path: "docs/02-baseline/v1/x.md" }, env)
-      assert.equal(r.json.permission, "deny")
-    })
-
-    await t.test("field 'path' thay cho 'file_path'", () => {
-      const r = run("baseline-guard.js", { tool_input: { path: "docs/02-baseline/v1/x.md" } }, env)
-      assert.equal(r.json.permission, "deny")
-    })
-
-    await t.test("_legacy: allow theo gate_levels.legacy_read, không cần migrate", () => {
-      const f = { file_path: "docs/03-modules/_legacy/old.md" }
-      assert.equal(run("baseline-guard.js", { tool_input: f }, env).json.permission, "allow")
-    })
-
-    await t.test("stdin rỗng → allow", () => {
-      const r = run("baseline-guard.js", {}, env)
-      assert.equal(r.code, 0)
-      assert.equal(r.json.permission, "allow")
-    })
-
-    await t.test("Claude PreToolUse + baseline → hookSpecificOutput deny", () => {
-      const r = run(
-        "baseline-guard.js",
-        { hook_event_name: "PreToolUse", tool_name: "Read", tool_input: { file_path: "docs/02-baseline/v1/x.md" } },
-        env,
-      )
-      assert.equal(r.code, 0)
-      assert.equal(r.json.hookSpecificOutput.hookEventName, "PreToolUse")
-      assert.equal(r.json.hookSpecificOutput.permissionDecision, "deny")
-      assert.match(r.json.hookSpecificOutput.permissionDecisionReason, /02-baseline/)
-      assert.equal(r.json.permission, undefined, "không trộn format Cursor vào output Claude")
-    })
-
-    await t.test("Claude PreToolUse + Write/Edit vào baseline cũng deny", () => {
-      for (const tool of ["Write", "Edit"]) {
-        const r = run(
-          "baseline-guard.js",
-          { hook_event_name: "PreToolUse", tool_name: tool, tool_input: { file_path: "docs/02-baseline/v1/x.md" } },
-          env,
-        )
-        assert.equal(r.json.hookSpecificOutput.permissionDecision, "deny", tool)
-      }
-    })
-
-    await t.test("Claude PreToolUse + file thường → im lặng, KHÔNG trả allow (không duyệt hộ)", () => {
-      const r = run(
-        "baseline-guard.js",
-        { hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: "src/a.ts" } },
-        env,
-      )
-      assert.equal(r.code, 0)
-      assert.equal(r.stdout.trim(), "")
-    })
-
-    await t.test("Claude PreToolUse + baseline: deny; _legacy: im lặng (allow)", () => {
-      const base = { hook_event_name: "PreToolUse", tool_name: "Read", tool_input: { file_path: "docs/02-baseline/v1/x.md" } }
-      assert.equal(run("baseline-guard.js", base, env).json.hookSpecificOutput.permissionDecision, "deny")
-      const legacy = { ...base, tool_input: { file_path: "docs/03-modules/_legacy/old.md" } }
-      assert.equal(run("baseline-guard.js", legacy, env).stdout.trim(), "")
-    })
-
-    await t.test("Cursor beforeReadFile giữ format cũ", () => {
-      const r = run(
-        "baseline-guard.js",
-        { hook_event_name: "beforeReadFile", file_path: "docs/02-baseline/v1/x.md" },
-        env,
-      )
-      assert.equal(r.json.permission, "deny")
-      assert.equal(r.json.hookSpecificOutput, undefined)
-    })
-  } finally {
-    rmSync(root, { recursive: true, force: true })
-  }
-})
-
-test("shim baseline-guard — _legacy mở theo gate_levels (C5)", async (t) => {
-  const root = fixture()
-  try {
-    await t.test("không cần nhắc migrate", () => {
-      const r = run(
-        "baseline-guard.js",
-        { tool_input: { file_path: "docs/03-modules/_legacy/old.md" } },
-        { MP_PROJECT_ROOT: root },
-      )
-      assert.equal(r.json.permission, "allow")
-    })
-
-    await t.test("nhưng baseline vẫn deny", () => {
-      const r = run(
-        "baseline-guard.js",
-        { tool_input: { file_path: "docs/02-baseline/v1/x.md" } },
-        { MP_PROJECT_ROOT: root },
-      )
-      assert.equal(r.json.permission, "deny")
     })
   } finally {
     rmSync(root, { recursive: true, force: true })

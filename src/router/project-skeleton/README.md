@@ -6,7 +6,6 @@ Dự án quản lý theo **Minipower** — BA + Solution Architect + TPM.
 |-----|---------|
 | **Khách hàng** | *(điền)* |
 | **Phase hiện tại** | *(discovery / requirements / …)* |
-| **Baseline** | — *(draft)* |
 
 ## Cấu trúc
 
@@ -15,7 +14,7 @@ Dự án quản lý theo **Minipower** — BA + Solution Architect + TPM.
 | [`memory/`](memory/) | Entry agent cá nhân (`memory.md`) + DEC / open-questions / doc-debt (đội) + SQLite |
 | [`assets/`](assets/) | Giữ **bản gốc** khảo sát, checklist, biên bản — không sửa file gốc |
 | [`brainstorm/`](brainstorm/) | Phân tích, trao đổi theo ngày; chốt → distill vào `docs/` |
-| [`docs/`](docs/) | Tài liệu baseline (Vision, BRD, kiến trúc, traceability, CR…) |
+| [`docs/`](docs/) | Tài liệu chính thức (Vision, BRD, kiến trúc, traceability, CR…) |
 | [`FAQ.md`](FAQ.md) | FAQ hướng dẫn thiết lập sẵn — hỏi AI khi không biết làm gì tiếp |
 
 `backend/`, `frontend/`, `mobile/`, `autotest/` chỉ có khi init chọn bề mặt đó. Mỗi folder một README; init không sinh framework hay solution.
@@ -54,13 +53,10 @@ Dự án có nhiều file; **không cần đọc hết**. Artifact chính thức
 |-------------|------------------------|
 | `docs/` — artifact đã distill | Toàn bộ `brainstorm/` — chỉ khi trace quyết định / blocker |
 | `memory/decision-log.md` · `open-questions.md` | `assets/` — trừ khi cần bản gốc khảo sát |
-| `docs/02-baseline/` — **đã sign-off** (chỉ đọc) | Sửa trực tiếp file trong `02-baseline/` |
 
 **Quy tắc:** Nội dung chốt nằm trong `docs/`. `brainstorm/` là nháp; `memory.md` là sổ **cá nhân** — nếu lệch, **ưu tiên `docs/`**.
 
 **Dự án còn discovery:** Bước 1 dừng ở DOC-01–03; chưa bắt buộc DOC-04–07.
-
-**Đã full baseline:** Tra cứu đã ký → `docs/02-baseline/vX.Y/`; thay đổi sau ký → `docs/06-changes/CR-xxx/`.
 
 ### Đọc từng module — thứ tự chuẩn
 

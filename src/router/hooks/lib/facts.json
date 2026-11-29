@@ -22,7 +22,7 @@
     "total": 75
   },
   "description": {
-    "chars": 17102,
+    "chars": 17097,
     "longest": 361
   },
   "adr": {
@@ -54,11 +54,10 @@
     ]
   },
   "hard_conditions": {
-    "total": 10,
+    "total": 9,
     "ids": [
       "profile-guard",
       "prereq-gate",
-      "baseline-guard",
       "token-guard",
       "auto-routing",
       "decision-staleness",
@@ -71,6 +70,6 @@
   "repo": {
     "modules": 17,
     "skill_packs": 17,
-    "hook_tests": 37
+    "hook_tests": 35
   }
 }

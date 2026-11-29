@@ -76,7 +76,7 @@ PM **không cần chờ** toàn bộ SRS hoàn chỉnh để bắt đầu planni
 | SA assumption / TBD platform | Buffer rủi ro kiến trúc |
 | Complexity (planning skill) | Roadmap, milestone |
 
-Cập nhật DOC-14/15 và `memory/memory.md` / open-questions **lặp lại** khi BA/SA làm rõ thêm — plan là living document đến trước baseline.
+Cập nhật DOC-14/15 và `memory/memory.md` / open-questions **lặp lại** khi BA/SA làm rõ thêm — plan là living document đến khi duyệt bước bàn giao.
 
 ## Quy tắc song song
 
@@ -118,7 +118,7 @@ Cập nhật DOC-14/15 và `memory/memory.md` / open-questions **lặp lại** k
 | Hai BA cùng sửa trace matrix | Conflict | Mỗi người thêm dòng module mình; sync cuối ngày |
 | SA chốt API trước FR | Lệch nghiệp vụ | Chờ FR liên quan hoặc draft + TBD + assumption |
 | Dev cần contract giữa 2 module | Chờ SAD đầy đủ | SA xuất sequence / DOC-10 slice |
-| Thay đổi UC đã baseline | Sửa trực tiếp DOC-05 | Mở CR trong `06-changes/CR-xxx/` |
+| Thay đổi UC đã duyệt của vai khác | Sửa trực tiếp DOC-05 | Ghi góp ý; owner sửa tại chỗ, tăng `version` (CR khi người yêu cầu) |
 
 ## Ví dụ prompt song song
 

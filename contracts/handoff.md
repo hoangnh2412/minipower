@@ -38,7 +38,7 @@ Sau [ADR-020](../ADRs/cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-ba
 | 1 | **Một boundary — một producer owner.** Chỉ owner đóng băng artifact bàn giao. |
 | 2 | **Input tối thiểu là hợp đồng, không phải "toàn bộ".** Consumer bắt đầu khi đủ mức tối thiểu; phần thiếu → producer ghi `TBD`/assumption. |
 | 3 | **Thiếu thì TBD, không bịa.** |
-| 4 | **Đổi artifact đã bàn giao qua baseline → CR.** Không sửa trực tiếp snapshot đã ký. |
+| 4 | **Đổi artifact đã bàn giao → producer sửa tại chỗ, tăng `version`, báo consumer.** CR chỉ mở khi người yêu cầu rõ ràng. |
 
 ## 3. Vòng đời end-to-end (ví dụ một module)
 

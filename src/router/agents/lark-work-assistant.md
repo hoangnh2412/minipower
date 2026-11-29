@@ -235,7 +235,7 @@ Init project Minipower **không** yêu cầu file này — chỉ thêm khi user 
 - Không gọi tool ghi (L3) khi chưa có đồng ý rõ của người dùng.
 - Không gửi tin / tạo nhóm / cấp quyền drive cho người ngoài phạm vi yêu cầu.
 - Không bịa task, tin nhắn, hay nội dung wiki đã đọc — thiếu quyền đọc thì nói thiếu.
-- Không thay thế [readiness-gate](../skills/minipower-router-readiness/SKILL.md) / [doc-review](#qc-review-trong-pack-nghề) khi việc là sửa `docs/` hoặc baseline.
+- Không thay thế [readiness-gate](../skills/minipower-router-readiness/SKILL.md) / [doc-review](#qc-review-trong-pack-nghề) khi việc là sửa `docs/`.
 - Không nhét logic Lark vào `rules.json` hay core skill — file này là **adapter prompt**, không phải SSOT pipeline.
 - Không retry MCP quá 2 lần cùng payload khi lỗi 4xx/validation.
 

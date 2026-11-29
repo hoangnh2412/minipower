@@ -13,6 +13,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { CLAUDE_PACK_PLACEHOLDER } from "../lib/install-fragments.js"
+import { INSTALL_HOOKS } from "../lib/rules.js"
 import { HOOKS, ROUTER, ROOT } from "../lib/skill-catalog.js"
 
 const CLI = join(ROOT, "cli")
@@ -34,7 +35,6 @@ test("plugin.json: agents:[] để không đăng ký guardrail markdown làm sub
 test("hooks.json: đúng schema plugin (wrapper `hooks`)", () => {
   assert.ok(hooks.hooks, "top-level phải có khoá `hooks`")
   assert.ok(hooks.hooks.UserPromptSubmit, "thiếu event UserPromptSubmit")
-  assert.ok(hooks.hooks.PreToolUse, "thiếu event PreToolUse")
 })
 
 test("hooks.json: đồng bộ settings.fragment.json (chỉ khác path)", () => {
@@ -61,7 +61,7 @@ test("hooks.json: mỗi command là node + shim .js dưới hooks/bin", () => {
       }
     }
   }
-  assert.ok(cmds.length >= 6)
+  assert.equal(cmds.length, INSTALL_HOOKS.length)
   for (const c of cmds) {
     assert.match(c, /node /)
     assert.match(c, /hooks\/bin\/[\w-]+\.js/)

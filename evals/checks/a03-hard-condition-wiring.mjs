@@ -31,7 +31,7 @@
  *
  * Mức ra mắt **WARN** chứ không phải chặn như §7.1 ghi: danh sách đang lệch
  * thật, và nó còn đổi nữa (chủ repo đã chốt gỡ `project_mode`; thẻ S5/S6 gỡ
- * `token-guard` và `baseline-guard`). Nâng lên chặn sau khi danh sách đứng yên
+ * `token-guard`). Nâng lên chặn sau khi danh sách đứng yên
  * — cùng luật ADR-044 §8.1.
  *
  * Lối thoát: không có. Lệch thì sửa một trong hai đầu — hoặc nối dây, hoặc bỏ

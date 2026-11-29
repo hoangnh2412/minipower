@@ -36,7 +36,6 @@ claude --plugin-dir /path/to/minipower/src/router
 
 - **Skill namespaced:** gọi `/minipower:discovery`, `/minipower:doc-review`, … (không phải `/minipower-router` gọn như đường project-skill ở trên).
 - **Hook tự nạp** từ `hooks/hooks.json` (sinh từ `settings.fragment.json` qua `npm run gen`). **KHÔNG** chạy `install.mjs` khi đã dùng plugin — nếu không hook chạy **hai lần** (settings + plugin).
-- **Không còn phải tự thêm `permissions.deny`** (ADR-020 QĐ-4). Trước đây plugin không mang được `permissions.deny` nên phải chép tay 2 dòng vào `.claude/settings.json` — nay `bin/baseline-guard.js` cưỡng chế việc đó ở **cả hai kênh**, nên plugin và settings hành xử **giống hệt nhau**. Nếu bản cài cũ của bạn còn 2 dòng deny thì để nguyên cũng được (trùng chức năng, vô hại), xoá cũng được.
 
 > Chọn **một** kênh: **project-skill + install.mjs** (mục dưới) *hoặc* **plugin** — đừng dùng cả hai, tránh trùng skill/hook.
 
@@ -56,13 +55,11 @@ node "$REPO/cli/claude/install.mjs"          # resolve path + merge + smoke-test
 # node "$REPO/cli/claude/install.mjs" --print  # in JSON đã resolve ra stdout
 ```
 
-Script tự suy path pack (không cần gõ), **merge an toàn**: giữ nguyên hook/permission khác của bạn, idempotent (chạy lại không nhân đôi), backup `.claude/settings.json.bak` trước khi ghi đè, và **verify** bằng cách chạy thật 6 shim dưới `node` hiện tại. Yêu cầu **Node ≥ 22**.
+Script tự suy path pack (không cần gõ), **merge an toàn**: giữ nguyên hook/permission khác của bạn, idempotent (chạy lại không nhân đôi), backup `.claude/settings.json.bak` trước khi ghi đè, và **verify** bằng cách chạy thật 5 shim dưới `node` hiện tại. Yêu cầu **Node ≥ 22**.
 
 Fragment gồm:
 
 - **`hooks.UserPromptSubmit`** — token-guard → auto-routing → profile-guard → **prereq-gate** → decision-staleness (cùng logic Cursor).
-- **`hooks.PreToolUse`** (`Read|Write|Edit`) — **baseline-guard**: chặn `02-baseline/` luôn; `_legacy/` theo `gate_levels.legacy_read`.
-- **Không còn `permissions.deny`** — dồn về `baseline-guard` để plugin và settings cùng hành vi (ADR-020 QĐ-4).
 
 > Cài tay: vẫn merge [settings.fragment.json](settings.fragment.json) rồi thay mọi `/ABSOLUTE/PATH/TO/minipower/src/router` bằng path thật. Script ở trên làm đúng việc đó, có kiểm tra.
 

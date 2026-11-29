@@ -6,7 +6,7 @@
 Hiện thực đúng SRS + thiết kế, đúng convention — **chỉ bắt đầu khi tài liệu đủ rõ** ([readiness-gate](../skills/minipower-router-readiness/SKILL.md)).
 
 ## Deliverables
-Code trace về FR/UC · unit test · cập nhật DOC khi phát hiện lệch (qua CR nếu sau baseline).
+Code trace về FR/UC · unit test · cập nhật DOC khi phát hiện lệch (DOC `approved` của vai khác → ghi góp ý, không sửa).
 
 ## Checklist
 - [ ] Tiền đề đủ: SRS, AC, API spec, data model (readiness-gate: intent `implement`)

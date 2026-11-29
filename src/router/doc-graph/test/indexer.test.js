@@ -270,11 +270,10 @@ test("indexSingleFile — workflow.yaml", () => {
 
 // ── Skip directories ─────────────────────────────────────────────────────────
 
-test("indexRebuild — skips _template, _legacy, node_modules", () => {
+test("indexRebuild — skips _template, node_modules", () => {
   const root = tmp()
   try {
     write(root, "docs/_template/fr.md", mdWithFm("TPL-FR-001", "FR", "TPL", null))
-    write(root, "docs/_legacy/old.md", mdWithFm("LEG-FR-001", "FR", "LEG", null))
     write(root, "docs/node_modules/pkg.md", mdWithFm("PKG-FR-001", "FR", "PKG", null))
     write(root, "docs/real.md", mdWithFm("OK-FR-001", "FR", "OK", null))
 
@@ -284,7 +283,6 @@ test("indexRebuild — skips _template, _legacy, node_modules", () => {
     const db = open(root)
     try {
       assert.equal(getArtifact(db, "TPL-FR-001"), null)
-      assert.equal(getArtifact(db, "LEG-FR-001"), null)
       assert.ok(getArtifact(db, "OK-FR-001"))
     } finally {
       close(db)

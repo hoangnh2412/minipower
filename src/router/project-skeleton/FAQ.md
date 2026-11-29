@@ -40,8 +40,8 @@ Mỗi mục một cặp **H / Đ** — câu hỏi đại diện (user có thể 
 **Đ:** **Mặc định:** ghi vào `brainstorm/YYYY-MM-DD.md` hoặc `YYYY-MM-DD-<mo-ta>.md`.
 
 ```text
-assets/  →  brainstorm/  →  docs/  →  02-baseline/
- (thô)      (làm việc)      (chính thức)   (đã ký)
+assets/  →  brainstorm/  →  docs/
+ (thô)      (làm việc)      (chính thức)
 ```
 
 **Cây quyết định:**
@@ -90,6 +90,5 @@ brainstorm/
 - Nhồi DEC / SRS dài vào `memory/memory.md` — chỉ hiện trạng + nhắc việc + link
 - Tạo folder tùy ý (`notes/`, `temp/`, `drafts/`) hay `memory/{phase}/`
 - Sửa file trong `assets/` — copy sang `brainstorm/` rồi phân tích
-- Ghi thẳng vào `docs/02-baseline/` — chỉ snapshot sau khi ký
 
 *(Thêm mục H/Đ theo dự án bên dưới.)*

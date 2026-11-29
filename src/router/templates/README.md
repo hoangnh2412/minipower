@@ -26,7 +26,7 @@ Mỗi file là khung copy-paste khi sinh artifact. Tham chiếu tiêu chuẩn/ng
 
 ## Template phụ trợ (ngoài bộ DOC-01→19)
 
-Dùng khi vận hành/quản trị, **không** đánh số DOC — không vào trace-matrix baseline (N5, ADR 2026-07-20 §3.5).
+Dùng khi vận hành/quản trị, **không** đánh số DOC — không vào trace-matrix (N5, ADR 2026-07-20 §3.5).
 
 | Template | File | Khi nào dùng |
 |----------|------|--------------|
@@ -44,7 +44,7 @@ Dùng khi vận hành/quản trị, **không** đánh số DOC — không vào t
 |------|-------|
 | [business-glossary.md](../docs-skeleton/00-governance/business-glossary.md) | SSOT trạng thái & thuật ngữ — DOC Status, sign-off registry, DOC-16 catalog (Layer/Path/Priority) |
 | [doc-versioning.md](../docs-skeleton/00-governance/doc-versioning.md) | Version, header, Change Log; đồng bộ `doc-registry` |
-| [doc-registry.md](../docs-skeleton/05-traceability/doc-registry.md) | Đăng ký DOC theo module — Author, Status, Baseline, sign-off |
+| [doc-registry.md](../docs-skeleton/05-traceability/doc-registry.md) | Đăng ký DOC theo module — Author, Status, sign-off |
 | [trace-matrix.md](../docs-skeleton/05-traceability/trace-matrix.md) | Trace FR↔UC↔AC↔TC — single source of truth |
 
 **Cấu trúc folder dự án:** copy [docs-skeleton](../docs-skeleton/README.md) → `{project-root}/docs/`.

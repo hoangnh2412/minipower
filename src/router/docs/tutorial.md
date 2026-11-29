@@ -12,7 +12,7 @@ Minipower không yêu cầu bạn có URD hoàn chỉnh ngay từ đầu. File m
 
 ```text
 File thô (assets/) → Discovery (DOC-01–03) → Requirements theo module (DOC-04–07, 19, 13)
-→ Architecture (DOC-08–12) → Planning (DOC-14–15) → Delivery (DOC-16–17) → Baseline → CR (DOC-18)
+→ Architecture (DOC-08–12) → Planning (DOC-14–15) → Delivery (DOC-16–17) → Duyệt bàn giao → CR khi người yêu cầu (DOC-18)
 ```
 
 Con người chốt ở từng chặng; AI chuẩn bị nháp. Thiếu thì ghi `TBD`, không bịa.
@@ -236,21 +236,20 @@ PM **không** sửa FR — chỉ lập kế hoạch từ SRS đã có.
 
 ---
 
-## Bước 6 — Baseline: chốt phiên bản
+## Bước 6 — Duyệt bàn giao
 
-Khi DOC-01–07 + trace matrix + review DOC-08–12 đạt mức ký:
+Khi DOC-01–07 + trace matrix + review DOC-08–12 đạt mức duyệt:
 
-1. PM/sponsor sign-off
-2. Snapshot copy vào `docs/02-baseline/v1.0/` — **chỉ đọc** sau này
-3. Cập nhật `docs/05-traceability/doc-registry.md`
+1. PM/sponsor duyệt — artifact ghi `status: approved` + `approved_by` / `approved_at`
+2. Cập nhật `docs/05-traceability/doc-registry.md`
 
-Sau baseline, **không sửa trực tiếp** file đã ký — mọi thay đổi qua CR.
+Sau khi duyệt, thay đổi mặc định **sửa tại chỗ** (cập nhật nội dung, tăng `version`, báo vai bị ảnh hưởng); CR chỉ mở khi người yêu cầu rõ ràng.
 
 **Rà còn thiếu:** `minipower-support-registry` — nhắc DOC chưa điền (không sửa nội dung FR).
 
 ---
 
-## Bước 7 — Sau baseline: Change Request
+## Bước 7 — Change Request (khi người yêu cầu)
 
 **Skill:** `minipower-analyst-cr` (nội dung) + `minipower-pm-cr-track` (ticket)
 
@@ -312,8 +311,8 @@ flowchart TB
   D3 -->|H3| P14 --> P15
   R7 --> Q16
   A12 --> O17
-  D1 & D2 & D3 & R6 & R7 & A8 & A12 --> BASE[02-baseline/]
-  BASE -.->|thay đổi| CR[06-changes/ + DOC-18]
+  D1 & D2 & D3 & R6 & R7 & A8 & A12 --> APPR["Đã duyệt (approved)"]
+  APPR -.->|CR khi người yêu cầu| CR[06-changes/ + DOC-18]
 ```
 
 ---
@@ -330,8 +329,8 @@ flowchart TB
 | 4 | FR Must-have | Lập kế hoạch | `minipower-pm-plan` | 14, 15 |
 | 5a | AC + test cần | Chiến lược test | `minipower-qa-strategy` | 16 |
 | 5b | Sắp deploy | Runbook | `minipower-ops-deploy` | 17 |
-| 6 | Gói đủ ký | Baseline | (thủ công + support-registry) | snapshot `02-baseline/` |
-| 7 | Đổi sau ký | CR | `analyst-cr` + `pm-cr-track` | 18 + `06-changes/` |
+| 6 | Gói đủ duyệt | Duyệt bàn giao | (thủ công + support-registry) | `status: approved` |
+| 7 | Người yêu cầu CR | CR | `analyst-cr` + `pm-cr-track` | 18 + `06-changes/` |
 
 ---
 
@@ -357,7 +356,7 @@ Agent sẽ thông báo: *Sẽ chạy `minipower-…` để xử lý …* trướ
 | Sửa file trong `assets/` | Distill vào `docs/`; `assets/` giữ nguyên |
 | Chờ mọi module xong mới thiết kế kiến trúc | Module xong trước đi trước (H2/H4 per module) |
 | Bịa nghiệp vụ khi thiếu thông tin | Ghi `TBD` + câu hỏi vào `memory/open-questions.md` |
-| Sửa trực tiếp `02-baseline/` sau ký | Mở CR trong `06-changes/` |
+| Sửa artifact `approved` của vai khác | Ghi góp ý cho owner, không sửa |
 
 ---
 

@@ -28,7 +28,7 @@ import { readFileSync } from "node:fs"
  *   profile_providers: Record<string,string[]>,
  *   project_surfaces: {id:string,label:string,path:string,default:boolean,role:string}[],
  *   prereq_by_intent: {id:string,label:string,keywords:string[],requires:string[]}[],
- *   install_hooks: {shim:string,slot:"prompt"|"pre_tool",cursor_timeout?:number,matcher?:string}[],
+ *   install_hooks: {shim:string,slot:"prompt",cursor_timeout?:number}[],
  *   feedback: {repo:string,labels:{name:string,description:string}[]}
  * }} Rules */
 
@@ -193,6 +193,6 @@ export function matchIntents(norm) {
   )
 }
 
-/** Thứ tự + slot 6 hook IDE — SSOT sinh fragment Claude/Cursor (ADR-031 Q5 cách B). */
+/** Thứ tự hook IDE — SSOT sinh fragment Claude/Cursor (ADR-031 Q5 cách B). */
 export const INSTALL_HOOKS = RULES.install_hooks
 
