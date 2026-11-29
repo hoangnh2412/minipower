@@ -1,5 +1,5 @@
 /**
- * Minipower — OpenCode plugin (token guard + auto-routing + prereq gate + baseline guard
+ * Minipower — OpenCode plugin (token guard + auto-routing + prereq gate + profile guard
  * + decision staleness).
  *
  * SSOT logic: src/router/hooks/lib/*.js (dùng chung với Cursor/Claude qua Node).
@@ -9,7 +9,6 @@
 
 import { checkAutoRouting } from "../../../src/router/hooks/lib/auto-routing.js"
 import { checkTokenGuard } from "../../../src/router/hooks/lib/token-guard.js"
-import { checkBaselineGuard } from "../../../src/router/hooks/lib/baseline-guard.js"
 import { checkPrereqGate } from "../../../src/router/hooks/lib/prereq-gate.js"
 import { checkProfileGuard } from "../../../src/router/hooks/lib/profile-guard.js"
 import { checkDecisionStaleness } from "../../../src/router/hooks/lib/decision-staleness.js"
@@ -36,7 +35,6 @@ type MessageOutput = {
   noReply?: boolean
 }
 
-const promptBySession: Record<string, string> = {}
 const staleCheckedSessions = new Set<string>()
 
 function log(level: "info" | "warn" | "error", service: string, message: string) {
@@ -58,7 +56,6 @@ export const MinipowerPlugin = async () => {
     ) => {
       const parts = output.parts
       const prompt = promptText(parts)
-      promptBySession[input.sessionID] = prompt
 
       // Session-start advisory (message đầu tiên của phiên): decision-log staleness.
       if (!staleCheckedSessions.has(input.sessionID)) {
@@ -102,26 +99,6 @@ export const MinipowerPlugin = async () => {
         log("info", "minipower-auto-routing", `Da chen Phase: ${route.phase}`)
         prependText(parts, route.prefix)
         pushContext(parts, route.context)
-      }
-    },
-
-    "tool.execute.before": async (
-      input: { tool: string; sessionID: string; callID: string },
-      output: { args: Record<string, unknown> },
-    ) => {
-      if (input.tool !== "read") return
-
-      const filePath =
-        (output.args.filePath as string) ||
-        (output.args.path as string) ||
-        (output.args.file as string) ||
-        ""
-
-      const sessionPrompt = promptBySession[input.sessionID] || ""
-      const result = checkBaselineGuard(filePath, sessionPrompt)
-      if (result.action === "deny") {
-        log("error", "minipower-baseline-guard", result.message)
-        throw new Error(result.message)
       }
     },
   }

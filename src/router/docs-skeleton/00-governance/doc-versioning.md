@@ -4,9 +4,9 @@
 |---------|------|--------|--------|
 | — | YYYY-MM-DD | | Draft |
 
-**Áp dụng cho:** mọi DOC-01–19, governance doc và artifact trong `docs/` (trừ snapshot `02-baseline/` — read-only). Bảo mật khi soạn: §6.
+**Áp dụng cho:** mọi DOC-01–19, governance doc và artifact trong `docs/`. Bảo mật khi soạn: §6.
 
-**Liên quan:** [`doc-registry.md`](../05-traceability/doc-registry.md) · [`business-glossary.md`](business-glossary.md) · [`baseline-history.md`](baseline-history.md) (baseline ID).
+**Liên quan:** [`doc-registry.md`](../05-traceability/doc-registry.md) · [`business-glossary.md`](business-glossary.md).
 
 ---
 
@@ -31,16 +31,16 @@
 
 | Cột | Trước sign-off | Sau sign-off |
 |-----|----------------|--------------|
-| **Version** | `—` | `0.1`, `0.2`, … *(theo baseline / lần ký)* |
+| **Version** | `—` | `0.1`, `0.2`, … *(theo lần ký)* |
 | **Date** | Ngày cập nhật gần nhất | Ngày sign-off |
 | **Author** | Người soạn / cập nhật | Người trình / cập nhật lần ký |
-| **Status** | `Draft` hoặc `Review` | `Baseline` *(hoặc `Accepted` với ADR)* — [DOC — Status](business-glossary.md#1-doc--status) |
+| **Status** | `Draft` hoặc `Review` | `Approved` *(hoặc `Accepted` với ADR)* — [DOC — Status](business-glossary.md#1-doc--status) |
 
 > **Review:** Author chuyển sang `Review` khi sẵn sàng REQ owner ký — vẫn giữ **Version = `—`** cho đến khi sign-off.
 
-**Sau sign-off**, cập nhật một dòng header (vd. `| 0.1 | 2026-06-20 | BA | Baseline |`). Chỉnh sửa tiếp theo **chưa** sign-off lại → quay về `— | … | Draft`.
+**Sau sign-off**, cập nhật một dòng header (vd. `| 0.1 | 2026-06-20 | BA | Approved |`). Chỉnh sửa tiếp theo **chưa** sign-off lại → quay về `— | … | Draft`.
 
-**Lịch sử version đã ký** nằm tại: Change Log trong DOC, [`doc-registry.md`](../05-traceability/doc-registry.md), [`baseline-history.md`](baseline-history.md), snapshot `02-baseline/vX.Y/` — không nhân bản nhiều dòng trong header.
+**Lịch sử version đã ký** nằm tại: Change Log trong DOC, [`doc-registry.md`](../05-traceability/doc-registry.md), lịch sử git — không nhân bản nhiều dòng trong header.
 
 ---
 
@@ -67,7 +67,7 @@ Không ghi từng chỉnh sửa nháp (vd. `0.3 Updated`, `0.4 Updated`…) khi 
 | Trường registry | Quy tắc |
 |-----------------|---------|
 | **Ver** | `—` khi DOC đang Draft/Review chưa ký; số version sau sign-off |
-| **Người thực hiện tài liệu** | Khớp cột **Author** header DOC — [Registry — Author](business-glossary.md#5-registry--author) |
+| **Người thực hiện tài liệu** | Khớp cột **Author** header DOC — [Registry — Author](business-glossary.md#4-registry--author) |
 | **Status** | Khớp header DOC — [DOC — Status](business-glossary.md#1-doc--status) |
 | **Sign-off** | `☑` chỉ khi mục Approval REQ owner đã ký |
 | **Người Sign-off** | REQ owner trong mục Approval — [Sign-off (registry)](business-glossary.md#2-sign-off-registry) |
@@ -77,7 +77,7 @@ Không ghi từng chỉnh sửa nháp (vd. `0.3 Updated`, `0.4 Updated`…) khi 
 
 ## 5. Tham chiếu version DOC khác
 
-Khi trích dẫn nội dung DOC dependency (vd. *"theo DOC-06 v0.3"*) — dùng **version đã baseline** của DOC đó, không dùng số version nháp chưa ký.
+Khi trích dẫn nội dung DOC dependency (vd. *"theo DOC-06 v0.3"*) — dùng **version đã duyệt** của DOC đó, không dùng số version nháp chưa ký.
 
 ---
 
@@ -91,9 +91,8 @@ Khi trích dẫn nội dung DOC dependency (vd. *"theo DOC-06 v0.3"*) — dùng 
 | 2 | **Dữ liệu giả** | Ví dụ mã số thuế, tên doanh nghiệp, email, số giấy tờ, số chứng từ: synthetic; không copy từ khách, ticket, hay MCP chưa được chỉ định |
 | 3 | **Screenshot / export** | Che hoặc làm mờ PII và secret trước khi đưa vào `docs/` hoặc `assets/` commit |
 | 4 | **Brainstorm** | Thảo luận rủi ro được; không paste credential họp, link có token, dump chat nội bộ |
-| 5 | **Baseline** | `02-baseline/` read-only — không vá snapshot; sửa qua CR |
-| 6 | **Persona** | Tên người thật trong ví dụ chỉ khi đã đồng ý công bố; mặc định `{Author}`, `Nguyễn Văn A (mẫu)` |
-| 7 | **ERD / API spec** | Mô tả cột PII và field nhạy cảm được; dòng mẫu trong DOC-11 / DOC-12 tuân (2) |
+| 5 | **Persona** | Tên người thật trong ví dụ chỉ khi đã đồng ý công bố; mặc định `{Author}`, `Nguyễn Văn A (mẫu)` |
+| 6 | **ERD / API spec** | Mô tả cột PII và field nhạy cảm được; dòng mẫu trong DOC-11 / DOC-12 tuân (2) |
 
 Log mẫu trong DOC: mã lỗi `SYS-*` / `{MOD}-*` và trace id giả — không payload production.
 

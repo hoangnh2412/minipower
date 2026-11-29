@@ -1,5 +1,9 @@
 # Changelog — minipower-router
 
+## 1.2.0 · 2026-11-30
+
+- Gỡ baseline theo ADR-047 QĐ-11: phân tầng bỏ điều kiện «đụng baseline → Full» và ràng buộc cứng `baseline-guard`.
+
 ## 1.1.1 · 2026-11-24
 
 - Bảng gợi ý pack: «maintain legacy» thành «tiếp quản hệ cũ».

@@ -15,7 +15,7 @@
 | Mục | Giá trị |
 |-----|---------|
 | **Project / Phase** | |
-| **Baseline SRS version** | DOC-06 vX.Y |
+| **SRS đã duyệt** | DOC-06 vX.Y |
 | **Estimation method** | Story Point / T-shirt / Bottom-up |
 | **Velocity assumption** | SP / sprint |
 

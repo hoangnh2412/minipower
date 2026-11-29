@@ -23,7 +23,7 @@
 ---
 
 ## 2. Danh mục test case
-> Business glossary — [Trạng thái thực thi TC](../docs-skeleton/00-governance/business-glossary.md#4-doc-16--trạng-thái-thực-thi-tc) · [Cột catalog](../docs-skeleton/00-governance/business-glossary.md#8-doc-16--cột-catalog) · [Layer, Path, Priority](../docs-skeleton/00-governance/business-glossary.md#9-doc-16--layer-path-priority).
+> Business glossary — [Trạng thái thực thi TC](../docs-skeleton/00-governance/business-glossary.md#3-doc-16--trạng-thái-thực-thi-tc) · [Cột catalog](../docs-skeleton/00-governance/business-glossary.md#7-doc-16--cột-catalog) · [Layer, Path, Priority](../docs-skeleton/00-governance/business-glossary.md#8-doc-16--layer-path-priority).
 
 ### 2.1 [Nhóm chức năng — ví dụ: Happy path chính]
 
@@ -84,7 +84,7 @@
 ---
 
 ## 7. Mức độ nghiêm trọng lỗi ▸ full
-→ [DOC-16 — Defect severity](../docs-skeleton/00-governance/business-glossary.md#10-doc-16--defect-severity).
+→ [DOC-16 — Defect severity](../docs-skeleton/00-governance/business-glossary.md#9-doc-16--defect-severity).
 
 ---
 
@@ -98,6 +98,6 @@
 ---
 
 ## 9. Phê duyệt ▸ full
-| Vai trò | Họ tên | Ngày | Baseline |
+| Vai trò | Họ tên | Ngày | Đã duyệt |
 |---------|--------|------|----------|
 | REQ owner (sign-off) | | | ☐ |

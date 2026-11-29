@@ -3,7 +3,7 @@ name: minipower-router-model
 description: Chọn model phù hợp cho một việc/skill cụ thể theo độ phức tạp, tiết kiệm ngân sách token — việc đơn giản dùng model rẻ, việc ảnh hưởng nhiều/rủi ro cao dùng model mạnh, nêu lý do khi chọn model đắt. Dùng khi chọn model, tiết kiệm token, phân bổ model theo task — không tự chốt model cho việc ảnh hưởng lớn mà không giải trình.
 metadata:
   workflow: github
-  version: 0.1.0
+  version: 0.1.1
 ---
 
 # minipower-router-model
@@ -20,11 +20,11 @@ Dùng trước khi [minipower-router-implement](../minipower-router-implement/SK
 |---|---|---|
 | Đọc/tóm tắt/tra file, format câu chữ, việc lặp đơn giản | tóm tắt log, đổi tên biến, liệt kê file | Rẻ/nhanh |
 | Sinh/soát code vừa, viết DOC theo template có sẵn, review theo checklist | scaffold CRUD, điền DOC-06 | Trung |
-| Kiến trúc mới, quyết định ảnh hưởng ≥ 2 module/baseline, review sâu nhiều file, debug khó | SAD, đổi hợp đồng H-boundary, điều tra lỗi lan | Mạnh nhất |
+| Kiến trúc mới, quyết định ảnh hưởng ≥ 2 module, review sâu nhiều file, debug khó | SAD, đổi hợp đồng H-boundary, điều tra lỗi lan | Mạnh nhất |
 
 ## Nêu lý do khi chọn đắt
 
-Chọn model mạnh cho việc nhìn tưởng đơn giản, hoặc việc ảnh hưởng ≥ 2 pack/đụng baseline → nêu lý do một dòng để người xác nhận trước khi dùng, nếu chi phí token là mối quan tâm của dự án.
+Chọn model mạnh cho việc nhìn tưởng đơn giản, hoặc việc ảnh hưởng ≥ 2 pack → nêu lý do một dòng để người xác nhận trước khi dùng, nếu chi phí token là mối quan tâm của dự án.
 
 ## Ranh giới
 
@@ -35,6 +35,6 @@ Chọn model mạnh cho việc nhìn tưởng đơn giản, hoặc việc ảnh 
 ## Anti-patterns
 
 - Dùng model mạnh nhất cho mọi việc "để chắc ăn".
-- Dùng model rẻ cho việc đụng baseline/ảnh hưởng nhiều module.
+- Dùng model rẻ cho việc ảnh hưởng nhiều module.
 
 Hướng dẫn người: [README.md](README.md).

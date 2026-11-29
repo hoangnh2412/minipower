@@ -11,7 +11,7 @@ Atomic pack `router/`. Không agent bàn giao agent (ADR-022 QĐ-1 · ADR-043).
 | Yêu cầu chạm ≥ 2 skill hoặc ≥ 2 pack | FR (analyst) + code (backend) |
 | Có từ nối chuỗi | *rồi · sau đó · và review · cuối cùng · xong thì* |
 | Đầu ra ≥ 2 artifact khác loại | DOC + code |
-| Đã là tầng Full | module mới, DOC mới, đụng baseline |
+| Đã là tầng Full | module mới, DOC mới |
 
 Router tự triage; người không cần gọi tên lá. Không chắc đơn hay phức → router chọn PHỨC.
 

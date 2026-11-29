@@ -1,5 +1,9 @@
 # Changelog — minipower-analyst-cr
 
+## 2.0.0 · 2026-11-30
+
+- Gỡ baseline theo ADR-047 QĐ-11: bỏ luồng «Chốt baseline đầu tiên» (snapshot) và luật «sau baseline → CR bắt buộc»; nay sửa tại chỗ là mặc định, CR chỉ khi người yêu cầu rõ ràng, nợ `doc-debt.md` trả trước khi duyệt bàn giao; nợ cố ý mang qua bàn giao vẫn ghi một DEC (nợ nào, vì sao, ai quyết).
+
 ## 1.1.2 · 2026-11-29
 
 - `trace:check` → `doc:check` (alias cũ đã gỡ, doc-graph thay thế).

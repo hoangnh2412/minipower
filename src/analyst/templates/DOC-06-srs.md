@@ -125,7 +125,7 @@
 |-------|----|----|----|------|
 | FR-001 | UC-001 | BR-001 | AC-001 | TC-001 |
 
-## 7. Phê duyệt / Baseline ▸ full
-| Vai trò | Họ tên | Ngày | Version baseline |
+## 7. Phê duyệt ▸ full
+| Vai trò | Họ tên | Ngày | Version đã duyệt |
 |---------|--------|------|------------------|
 | Business Owner | | | v1.0 |

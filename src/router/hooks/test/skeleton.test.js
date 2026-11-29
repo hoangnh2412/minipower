@@ -20,7 +20,6 @@ const MEMORY = join(PROJECT_SKELETON, "memory")
 const DOCS_FOLDERS = [
   "00-governance",
   "01-project",
-  "02-baseline",
   "03-modules",
   "04-platform",
   "05-traceability",
@@ -73,7 +72,7 @@ test("ADR-020 #6 — memory/doc-debt.md ở GỐC memory", () => {
   const p = join(MEMORY, "doc-debt.md")
   assert.ok(existsSync(p), "thiếu memory/doc-debt.md")
   const text = readFileSync(p, "utf8")
-  assert.match(text, /[Đđ]iều kiện chốt baseline/, "phải nêu điều kiện chốt baseline")
+  assert.match(text, /[Đđ]iều kiện duyệt bước bàn giao/, "phải nêu điều kiện duyệt bước bàn giao")
 })
 
 test("ADR-020 #6 — assets/archive/ có README kèm cột độ tin cậy (Q5)", () => {

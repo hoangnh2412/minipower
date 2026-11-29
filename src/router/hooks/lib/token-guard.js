@@ -30,13 +30,13 @@ const HAS_PHASE = /Phase:\s*(discovery|requirements|architecture|planning|delive
 // [R2 / tầng] Micro = sửa bề mặt, KHÔNG đổi nội dung/quyết định (typo, format,
 // version, wording, thêm 1 dòng đã soạn). Chỉ dùng để HẠ cảnh báo scope — không
 // bỏ gate thật (agent vẫn tự phân tầng theo SKILL.md). Cố ý tight: cần tín hiệu
-// micro dương; breadth / baseline / việc nặng ⇒ KHÔNG micro.
+// micro dương; breadth / việc nặng ⇒ KHÔNG micro.
 const MICRO_SIGNAL =
   /\b(typo|sai chinh ta|chinh ta|loi danh may|danh may|format|dinh dang|can le|can cot|thang cot|thang hang|xuong dong|dau cau|wording|van phong|doi version|cap nhat version|version \d|metadata|them 1 dong|them mot dong|1 row|1 hang)\b/
 const MICRO_EXCLUDE =
-  /02-baseline|_legacy|\bbaseline\b|module moi|moi module|doi kien truc|thay doi kien truc|kien truc moi|adr moi|doc moi|tai lieu moi/
+  /module moi|moi module|doi kien truc|thay doi kien truc|kien truc moi|adr moi|doc moi|tai lieu moi/
 
-/** Micro? Dựa trên tín hiệu bề mặt + độ ngắn; loại trừ breadth/baseline/việc nặng. */
+/** Micro? Dựa trên tín hiệu bề mặt + độ ngắn; loại trừ breadth/việc nặng. */
 function isMicroTask(norm) {
   const words = norm.trim().split(/\s+/).filter(Boolean).length
   if (words > 20) return false
@@ -58,15 +58,6 @@ function isBroadDocsAttachment(path) {
   return /(?:^|\/)docs$/.test(n) || /(?:^|\/)docs\/03-modules$/.test(n)
 }
 
-function isBaselineOrLegacyAttachment(path) {
-  const n = normPath(path)
-  return (
-    n.includes("/docs/02-baseline") ||
-    /(?:^|\/)docs\/02-baseline$/.test(n) ||
-    n.includes("/docs/03-modules/_legacy")
-  )
-}
-
 /**
  * @param {string|null|undefined} prompt
  * @param {string[]|null|undefined} [filePaths] paths từ Cursor attachments
@@ -84,7 +75,7 @@ export function checkTokenGuard(prompt, filePaths) {
   const hasPhase = HAS_PHASE.test(p)
 
   // Nhận diện module theo 4 cách. Đường dẫn 03-modules/<seg>: <seg> phải là module
-  // thật — 1+ ký tự, KHÔNG bắt đầu bằng '_' (loại _template, _legacy).
+  // thật — 1+ ký tự, KHÔNG bắt đầu bằng '_' (loại folder đặc biệt như _template).
   // [FIX-5] Bản .py/.sh/.ts cũ dùng char class có ']' thừa (`[^_/\\[\s:]]`) → luôn
   //         fail → nhận diện module qua đường dẫn CHƯA BAO GIỜ chạy. Viết lại bằng
   //         negative lookahead cho rõ.
@@ -121,19 +112,6 @@ export function checkTokenGuard(prompt, filePaths) {
       action: "block",
       message:
         "Bạn đang @ cả thư mục docs/modules. Hãy @ 1 file, vd: @docs/03-modules/{module-id}/DOC-06-srs.md",
-    }
-  }
-
-  // BLOCK — baseline / legacy tốn token.
-  if (
-    /@docs[/\\]02-baseline/.test(p) ||
-    /@docs[/\\]03-modules[/\\]_legacy/.test(p) ||
-    files.some(isBaselineOrLegacyAttachment)
-  ) {
-    return {
-      action: "block",
-      message:
-        "02-baseline và _legacy tốn token. Chỉ dùng khi migrate — @ file MIGRATION.md hoặc 1 DOC cụ thể.",
     }
   }
 

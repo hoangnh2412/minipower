@@ -52,7 +52,7 @@ Memory hiện tại lưu **trạng thái**; decision log lưu **lý do**: quyế
 
 ## Staleness
 
-- Mỗi DEC có **ngày** + **Status**. Quyết định trước baseline mà chưa `accepted` → nghi ngờ, xác nhận lại.
+- Mỗi DEC có **ngày** + **Status**. Quyết định cũ hơn artifact đã duyệt mà chưa `accepted` → nghi ngờ, xác nhận lại.
 - `superseded-by` giữ vết lịch sử — **không xóa** DEC cũ.
 - **Hook tự động** — decision-staleness: quét `memory/decision-log.md`, so ngày DEC (còn hiệu lực) với lịch sử git của DOC trong dòng `Trace:`. DOC đổi **sau** ngày quyết định → cảnh báo "cần review / supersede". Advisory, non-blocking. Git thuần, không cần python. SSOT: [`hooks/lib/decision-staleness.js`](../hooks/lib/decision-staleness.js) (một implementation dùng chung).
   - **Claude Code:** `UserPromptSubmit` keyword-gated — [install/claude/README.md](../../../cli/claude/README.md).

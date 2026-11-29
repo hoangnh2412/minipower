@@ -49,7 +49,7 @@
 ## 3. Quy trình quản lý dự án ▸ full
 | Process | Approach |
 |---------|----------|
-| Scope | Baseline DOC-06; change via DOC-18 |
+| Scope | DOC-06 đã duyệt; sửa tại chỗ, CR qua DOC-18 khi người yêu cầu |
 | Schedule | Phase / Sprint |
 | Cost | |
 | Quality | DOC-16 Test Strategy |
@@ -62,7 +62,7 @@
 
 | Phase | Milestone | Deliverables | Start | End |
 |-------|-----------|--------------|-------|-----|
-| Phase 1 — Release đầu | M1: SRS baseline | DOC-06 v1.0 | | |
+| Phase 1 — Release đầu | M1: SRS đã duyệt | DOC-06 v1.0 | | |
 | Phase 2 | M2: UAT sign-off | DOC-07, DOC-16 | | |
 | Go-live | M3: Production | DOC-17 | | |
 

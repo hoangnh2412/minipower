@@ -120,7 +120,7 @@ Nguồn: [ADR-047](../ADRs/doing/ADR-047-2026-11-29-trai-phang-skill-theo-loai-v
 |---|---|---|
 | `[OK]` | Mô tả | Duyệt ~60 file markdown nhắc "baseline": bỏ nghĩa *snapshot đã ký* (AGENTS.md — QC gate, phân tầng; contracts; skill `analyst-cr` / `analyst-srs`; template DOC-03 / 06 / 14 / 15 / 16 / 18; `src/router/docs/*`; cli README); thay bằng "người duyệt + thời gian duyệt" khi câu cần giữ ý. Giữ: số liệu baseline của `observability`, `link-check.baseline.txt`, lá `presales-quotation` (nghĩa khác) |
 | `[OK]` | Điều kiện cần | 1.2, 1.3 xong |
-| `[OK]` | Tiêu chí | `grep -rniE "02-baseline\|baseline-guard\|_legacy" --include=*.md . ` ngoài `ADRs/` · `staging/` · `CHANGELOG.md` = 0 · `grep -rni "baseline"` ngoài danh sách giữ (`observability`, `link-check.baseline`, `presales-quotation/references`, `ADRs/`, `staging/`, `CHANGELOG.md`) = 0 · G3 · G4 |
+| `[OK]` | Tiêu chí | `grep -rniE "02-baseline\|baseline-guard\|_legacy" --include=*.md . ` ngoài `ADRs/` · `staging/` · `CHANGELOG.md` = 0 · `grep -rni "baseline"` ngoài danh sách giữ (`observability`, `link-check` / `link:check` (cơ chế nợ link), `presales-quotation`, `evals/`, `ADRs/`, `staging/`, `CHANGELOG.md`) = 0 — *danh sách giữ bổ sung 2026-11-30, chủ repo OK* · G3 · G4 |
 | `[OK]` | Phụ thuộc | 1.2 · 1.3: code đã gỡ, lời theo sau |
 | `[OK]` | Input / Output | danh sách file từ grep · lời đã sửa |
 | `[OK]` | Gate | — |
@@ -418,3 +418,29 @@ Nguồn: [ADR-047](../ADRs/doing/ADR-047-2026-11-29-trai-phang-skill-theo-loai-v
 ## Nhật ký tự kiểm · Nhật ký review · Ký
 
 Theo khuôn [TPL-plan](../src/router/templates/TPL-plan.md) — điền khi chạy. Bộ đếm review **trần 3 vòng chung cả kế hoạch** theo luật lá; đề xuất `[OK]`: đếm **riêng từng đợt** (mỗi đợt trần 3 vòng), vì sáu đợt là sáu lần ký riêng.
+
+## Nhật ký điều chỉnh phạm vi
+
+| Ngày | Task | Điều chỉnh | Người OK |
+|---|---|---|---|
+| 2026-11-30 | 0.1 | Tiêu chí grep tự khớp chính dòng tiêu chí → đổi sang `grep -rn "](.*todo/ADR-04[7]"` (chỉ đếm link) | chủ repo |
+| 2026-11-30 | 1.1 | Gỡ hết đường nối slot `pre_tool` (Claude `PreToolUse`, Cursor `beforeReadFile`, OpenCode `tool.execute.before`, plugin `hooks.json`, `install --check`), không để lại dấu vết | chủ repo |
+| 2026-11-30 | 1.1 | Installer dọn hook của minipower ở **mọi** sự kiện khi cài lại (không chỉ sự kiện fragment khai) + test; không giữ shim rỗng, không logic dự phòng | chủ repo |
+| 2026-11-30 | 1.2 | `token-guard-read` xoá toàn bộ (lib/bin/test), không chỉ bỏ nhánh baseline; doc-graph bỏ luật bỏ qua `_legacy` | chủ repo |
+| 2026-11-30 | 1.4 | Danh sách giữ của tiêu chí (b) bổ sung `link-check` / `link:check`, cả lá `presales-quotation`, `evals/` — chữ "baseline" ở đó mang nghĩa khác | chủ repo |
+| 2026-11-30 | 1.R | A12 bỏ qua `staging/` (như `ADRs/`) + test; sổ 6 từ khoá chuyển `đã gỡ` ngay | chủ repo (phương án A) |
+| 2026-11-30 | 1.R | `analyst-cr`: giữ bước ghi DEC cho nợ cố ý mang qua bàn giao, bỏ phần dính baseline | chủ repo (phương án a) |
+| 2026-11-30 | 1.4 | Thêm 6 từ khoá vào `evals/decided-removed.md` để A12 chặn dấu vết quay lại (trạng thái `đang gỡ` → `đã gỡ` ở 1.R) | theo yêu cầu "không để lại dấu vết" |
+
+## Nhật ký tự kiểm — đợt 1
+
+| Task | Lần | Tiêu chí | Kết quả |
+|---|---|---|---|
+| 1.1 | 1 | `grep baseline-guard` code = 0 · `hard_conditions` = 9 · parity fragment xanh · G1 · G2 | đạt (532/532 sau cả đợt) |
+| 1.1 | 1 | Installer dọn hook cũ ở mọi sự kiện khi cài lại (điều chỉnh phạm vi) | đạt — test `install chạy lại dọn hook…` |
+| 1.2 | 1 | `grep 02-baseline\|_legacy\|legacy_read` trong hooks = 0 · `gate_levels` chỉ còn `prereq` · G1 · G2 | đạt (lần 1 còn 1 dòng ở `skeleton.test.js` → đóng ở 1.3) |
+| 1.3 | 1 | `find` baseline / `_legacy` trong skeleton = 0 · `init` + `init --check` OK · G1 | đạt |
+| 1.3 | 1 | G3 — ADR-020 (cancel) còn 3 link tới file đã xoá | đóng: đổi thành chữ "(đã gỡ — ADR-047 QĐ-11)" |
+| 1.4 | 1 | (a) `grep 02-baseline\|baseline-guard\|_legacy` .md = 0 · (b) `grep baseline` ngoài danh sách giữ = 0 · G3 · G4 | **chưa đạt về hình thức** — còn lại toàn nghĩa khác (sổ đã gỡ, cơ chế nợ link của `link-check`, presales, chú thích evals); 1 chỗ sót thật (`memory.md.example`) đã gỡ ở lần 2 |
+| 1.4 | 2 | như trên, danh sách giữ đã bổ sung | đạt — (a) = 0 · (b) = 0 |
+| 1.R | 1 | `npm run check` xanh · A03 0 phát hiện | đạt — 532/532 · gen · link 0 mới · doc · evals 30/30 · 0 chặn 0 cảnh báo · `version:check` 0 lá quên bump |

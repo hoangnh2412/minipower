@@ -15,7 +15,7 @@ Business Goal → Stakeholder → Process → Requirement → Solution → Plann
 | Architecture | SA | SAD, ADR, tích hợp, data model, API |
 | Planning | PM, BA lead | WBS, ước lượng, kế hoạch, roadmap |
 | Delivery | QA, BA, DevOps | Test strategy, triển khai, go-live |
-| Change control | BA, SA, PM | CR, delta, re-baseline |
+| Change control | BA, SA, PM | CR, delta |
 
 Pipeline **không bắt buộc tuần tự tuyệt đối** sau khi đã có scope (DOC-03): nhiều module requirements và phần platform có thể tiến **song song** nếu tuân quy tắc ownership và điểm đồng bộ — xem [parallel-work.md](parallel-work.md).
 
@@ -30,7 +30,7 @@ Pipeline **không bắt buộc tuần tự tuyệt đối** sau khi đã có sco
 | 5 | **Một module — một owner** | Tránh nhiều người sửa cùng folder module |
 | 6 | **Distill, không nhồi draft** | Brainstorm/memory = working; `docs/` = artifact chính thức |
 | 7 | **Trace xuyên suốt** | UC → FR → AC → test; cập nhật trace matrix khi có thay đổi |
-| 8 | **Baseline có kiểm soát** | Sau ký — mọi thay đổi qua CR, không sửa trực tiếp snapshot |
+| 8 | **Thay đổi có kiểm soát** | Sau khi duyệt — sửa tại chỗ, tăng `version`, báo vai bị ảnh hưởng; CR chỉ khi người yêu cầu |
 
 ## Luồng artifact
 
@@ -38,8 +38,7 @@ Pipeline **không bắt buộc tuần tự tuyệt đối** sau khi đã có sco
 flowchart LR
   A["assets/"] --> B["brainstorm/"]
   B --> C["docs/"]
-  C --> D["02-baseline/"]
-  C -.->|sau baseline| E["06-changes/CR-xxx/"]
+  C -.->|CR khi người yêu cầu| E["06-changes/CR-xxx/"]
 ```
 
 | Bước | Thư mục | Ai làm | Mô tả |
@@ -48,8 +47,7 @@ flowchart LR
 | 2 | `brainstorm/` | BA, SA | Draft, trao đổi, decision log — file theo ngày |
 | 3 | `memory/memory.md` + DEC/open-Q | BA, SA, PM | Entry cá nhân + sổ đội phẳng |
 | 4 | `docs/` | BA, SA | Artifact chính thức — distill từ brainstorm/memory |
-| 5 | `docs/02-baseline/` | PM, sponsor | Snapshot đã sign-off — **chỉ đọc** |
-| 6 | `docs/06-changes/` | BA, SA | CR và delta sau baseline |
+| 5 | `docs/06-changes/` | BA, SA | CR và delta (khi người yêu cầu) |
 
 ## Phase → DOC
 
@@ -67,7 +65,7 @@ flowchart LR
 - Requirements: DOC-03 scope đã review; module đăng ký trong BRD
 - Architecture: DOC-06 + DOC-13 **draft tối thiểu** theo module đang thiết kế
 - Planning: DOC-03 + đủ FR Must-have (ít nhất sơ bộ) để ước lượng
-- Baseline: DOC-01–07 + trace matrix + review DOC-08–12
+- Duyệt bàn giao: DOC-01–07 + trace matrix + review DOC-08–12
 
 ## Luồng trong một module (BA)
 

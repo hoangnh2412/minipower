@@ -30,12 +30,6 @@ test("#12 — AGENTS.md có phép thử 'cái gì FAIL được bằng máy'", (
   assert.match(t, /cứng bằng máy, mềm bằng lời/i)
 })
 
-test("#12 — AGENTS.md không hứa permissions.deny nữa", () => {
-  const t = read("AGENTS.md")
-  assert.match(t, /[Kk]hông còn `permissions\.deny` tĩnh/, "phải nói rõ đã bỏ deny tĩnh")
-  assert.match(t, /baseline-guard/, "phải nêu hook thay thế")
-})
-
 test("#12 — AGENTS.md khai mô hình mỗi module một nhịp (QĐ-14)", () => {
   const t = read("AGENTS.md")
   assert.match(t, /QĐ-14/)
@@ -87,7 +81,7 @@ test("#10 — change-control định nghĩa format doc-debt khớp file skeleton
 
 test("#10 — change-control tự nhận là mềm", () => {
   const t = readFileSync(join(SRC, "analyst", "skills", "minipower-analyst-cr", "SKILL.md"), "utf8")
-  assert.match(t, /baseline-guard/, "phải phân biệt cái mềm với cái cứng còn lại")
+  assert.match(t, /\*\*mềm\*\*/, "phải tự nhận gate là mềm")
 })
 
 // ─── #11 — wiring CI ────────────────────────────────────────────────────────

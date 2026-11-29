@@ -127,7 +127,7 @@ test("extractModuleId (Q9) — đối chiếu folder có thật", async (t) => {
   addModule(root, "billing")
   addModule(root, "ORD")
   mkdirSync(join(root, "docs", "03-modules", "_template"), { recursive: true })
-  mkdirSync(join(root, "docs", "03-modules", "_legacy"), { recursive: true })
+  mkdirSync(join(root, "docs", "03-modules", "_governance"), { recursive: true })
   try {
     await t.test("tên module tự nhiên trong câu → nhận ra vì folder tồn tại", () => {
       assert.equal(extractModuleId("viết SRS cho module billing", [], { root }), "billing")
@@ -141,11 +141,11 @@ test("extractModuleId (Q9) — đối chiếu folder có thật", async (t) => {
       assert.equal(extractModuleId("viết SRS cho module kho", [], { root }), null)
     })
 
-    await t.test("_template và _legacy KHÔNG phải module", () => {
+    await t.test("folder đặc biệt bắt đầu bằng _ KHÔNG phải module", () => {
       assert.equal(extractModuleId("đọc _template", [], { root }), null)
-      assert.equal(extractModuleId("đọc _legacy", [], { root }), null)
+      assert.equal(extractModuleId("đọc _governance", [], { root }), null)
       assert.equal(
-        extractModuleId("docs/03-modules/_legacy/x.md", [], { root }),
+        extractModuleId("docs/03-modules/_governance/x.md", [], { root }),
         null,
       )
     })

@@ -36,7 +36,7 @@ flowchart LR
 ## 3. Pin version
 
 - Bump có chủ đích: `DOCS_REF=v1.4.0` (tag repo docs) — giống `JARVIS_SKILLS_REF` hiện có.
-- Đổi spec sau baseline → CR ở repo docs → bump ref ở repo code, không sửa lệch.
+- Đổi spec đã duyệt → sửa tại chỗ ở repo docs (tăng `version`; CR khi người yêu cầu) → bump ref ở repo code, không sửa lệch.
 
 ## 4. Bài học ↔ skill (ADR-044) — cầu khác, đang chạy
 

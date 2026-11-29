@@ -1,5 +1,9 @@
 # Changelog — minipower-router-deliberation
 
+## 1.0.3 · 2026-11-30
+
+- Gỡ baseline theo ADR-047 QĐ-11: bỏ «đụng baseline» khỏi danh sách việc Full nên chạy Premise Check; câu hỏi 4 «Do-nothing baseline» đổi tên thành «Phương án không làm gì» (cùng nghĩa).
+
 ## 1.0.2 · 2026-11-24
 
 - Bỏ bảng rút gọn Premise Check theo tình huống dự án — một bộ câu hỏi cho mọi dự án, rút gọn là quyết định của người lúc giao việc.

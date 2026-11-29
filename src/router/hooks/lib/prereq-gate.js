@@ -26,12 +26,12 @@ import { docLabel, docScope, gateLevel, matchIntents, requiresForIntent, stripDi
 
 const MODULES_DIR = ["docs", "03-modules"]
 
-/** Segment module hợp lệ: không rỗng, không bắt đầu bằng '_' (loại _template/_legacy). */
+/** Segment module hợp lệ: không rỗng, không bắt đầu bằng '_' (loại folder đặc biệt như _template). */
 const MODULE_SEG = /03-modules[/\\](?!_)([^/\\\s:]+)/
 const MODULE_DECL = /module:\s*([a-z0-9][a-z0-9_-]*)/i
 const MODULE_ID_PREFIX = /\b([A-Z][A-Z0-9]{1,5})-(?:FR|UC|BR|AC|NFR|ADR)-\d{2,}\b/
 
-/** Tên module đã có folder thật (bỏ _template/_legacy). Lỗi đọc → []. */
+/** Tên module đã có folder thật (bỏ folder đặc biệt bắt đầu bằng '_'). Lỗi đọc → []. */
 function knownModules(root) {
   const dir = join(root, ...MODULES_DIR)
   try {

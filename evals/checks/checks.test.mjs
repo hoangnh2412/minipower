@@ -73,7 +73,7 @@ test("A09 âm — khớp hai chiều, và file không phải shim thì bỏ qua"
     [RULES]: JSON.stringify({ install_hooks: [{ shim: "real", slot: "prompt" }] }),
     [`${BIN}/real.js`]: "/**\n * CLI shim @ UserPromptSubmit\n */\n",
     [`${BIN}/trace-check.js`]: "/**\n * Công cụ CLI, không phải hook.\n */\n",
-    [`${BIN}/skipped.js`]: "/**\n * CLI shim @ beforeReadFile\n * không đăng ký: baseline-guard gọi hộ\n */\n",
+    [`${BIN}/skipped.js`]: "/**\n * CLI shim @ prompt\n * không đăng ký: hook khác gọi hộ\n */\n",
   })
   const r = a09(root)
   assert.deepEqual(r.findings, [])
@@ -161,6 +161,17 @@ test("A12 dương — từ khoá `đã gỡ` còn sót ngoài ADRs/", () => {
   const r = a12(root)
   assert.equal(r.findings.length, 1, "chỉ src/ bị bắt, ADRs/ là bản ghi lịch sử nên bỏ qua")
   assert.equal(r.findings[0].file, "src/leftover.md")
+  rmSync(root, { recursive: true, force: true })
+})
+
+test("A12 — kho tạm staging/ không bị soát, như ADRs/", () => {
+  const root = fixture({
+    [LEDGER]: "- `GHOST_MECH` — đã gỡ — ADR-001 ngày 2026-01-01\n",
+    "staging/plan.md": "Task 1 — gỡ GHOST_MECH.\n",
+    "src/clean.md": "Không nhắc gì.\n",
+  })
+  const r = a12(root)
+  assert.deepEqual(r.findings, [], "kế hoạch trong staging/ mô tả chính việc gỡ — không phải dấu vết")
   rmSync(root, { recursive: true, force: true })
 })
 

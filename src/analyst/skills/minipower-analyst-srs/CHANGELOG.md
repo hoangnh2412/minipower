@@ -1,5 +1,9 @@
 # Changelog — minipower-analyst-srs
 
+## 1.0.2 · 2026-11-30
+
+- Gỡ baseline theo ADR-047 QĐ-11: Exit «FR baseline» → «FR đã duyệt».
+
 ## 1.0.1 · 2026-11-24
 
 - Câu về `prereq-gate` không còn nói «ở standard nó chặn» — mức theo `rules.json → gate_levels.prereq`.

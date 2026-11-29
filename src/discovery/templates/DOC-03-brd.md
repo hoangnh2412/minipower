@@ -90,7 +90,7 @@
 
 ## 13. Phê duyệt
 
-| Vai trò | Họ tên | Ngày | Baseline |
+| Vai trò | Họ tên | Ngày | Đã duyệt |
 |---------|--------|------|----------|
 | Business Owner | | | ☐ |
 | Sponsor | | | ☐ |

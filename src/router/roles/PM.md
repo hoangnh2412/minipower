@@ -9,7 +9,7 @@
 DOC-14 (WBS + estimate) · DOC-15 (project plan) · risk log · [complexity-rubric](../../pm/skills/minipower-pm-plan/complexity-rubric.md) đã chấm.
 
 ## Checklist
-- [ ] WBS phủ hết FR đã baseline; không có task mồ côi
+- [ ] WBS phủ hết FR đã duyệt; không có task mồ côi
 - [ ] Ước lượng gắn giả định + độ tin cậy
 - [ ] Đường găng (critical path) + phụ thuộc rõ
 - [ ] Rủi ro có chủ, có phương án giảm thiểu

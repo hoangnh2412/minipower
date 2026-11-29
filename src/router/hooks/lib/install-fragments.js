@@ -11,9 +11,6 @@ export const CURSOR_SKILL_HOOK = ".cursor/skills/minipower-router/hooks/bin"
 function promptHooks() {
   return INSTALL_HOOKS.filter((h) => h.slot === "prompt")
 }
-function preToolHooks() {
-  return INSTALL_HOOKS.filter((h) => h.slot === "pre_tool")
-}
 
 export function claudeSettingsFragment() {
   return {
@@ -26,15 +23,6 @@ export function claudeSettingsFragment() {
           })),
         },
       ],
-      PreToolUse: preToolHooks().map((h) => ({
-        matcher: h.matcher,
-        hooks: [
-          {
-            type: "command",
-            command: `node "${CLAUDE_PACK_PLACEHOLDER}/hooks/bin/${h.shim}.js"`,
-          },
-        ],
-      })),
     },
   }
 }
@@ -46,10 +34,6 @@ export function cursorHooksFragment() {
       beforeSubmitPrompt: promptHooks().map((h) => ({
         command: `node ${CURSOR_SKILL_HOOK}/${h.shim}.js`,
         timeout: h.cursor_timeout,
-      })),
-      beforeReadFile: preToolHooks().map((h) => ({
-        command: `node ${CURSOR_SKILL_HOOK}/${h.shim}.js`,
-        matcher: h.matcher,
       })),
     },
   }

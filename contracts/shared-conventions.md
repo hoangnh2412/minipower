@@ -8,7 +8,7 @@ Mọi pack — bất kể repo — "nói cùng ngôn ngữ". Đây là phần kh
 |-----------|---------------|-------------|
 | `memory/memory.md` | `sdlc` | Đọc **đầu phiên** (cá nhân, gitignore); DEC/open-Q phẳng cạnh đó |
 | `decision-log.md` | [schema](../src/router/docs/decision-log.md) | Prefix ID mở rộng theo vai trò: `DEC-BE-`, `DEC-FE-`, `DEC-QA-`, `DEC-OPS-` (bên cạnh `DEC-DIS/REQ/ARC/PLN/DLV/CHG`) |
-| Versioning | [doc-versioning](../src/router/docs-skeleton/00-governance/doc-versioning.md) | `Version` chỉ sau sign-off; trước đó `—` + Draft — áp cho mọi artifact có baseline |
+| Versioning | [doc-versioning](../src/router/docs-skeleton/00-governance/doc-versioning.md) | `Version` chỉ sau sign-off; trước đó `—` + Draft — áp cho mọi artifact cần duyệt |
 | Ownership | [parallel-work.md](../src/router/docs/parallel-work.md) | Một module — một owner; một boundary — một producer |
 | Anatomy skill | backend + sdlc | Mọi pack: `SKILL.md` (agent) + `README.md` (người) + `workflows/` + `templates/` |
 
@@ -36,9 +36,8 @@ Quyết định kiến trúc nặng → nâng lên ADR (DOC-09). Decision-log l�
 | 4 | **Nguồn ngoài có kiểm soát** | Không copy danh bạ, chat, ticket từ MCP (L1) vào DOC khi người chưa chỉ đúng bản ghi và phạm vi |
 | 5 | **L3 có chủ đích** | Push git, Outline, Lark, OpenProject, GitLab: một bảng L2 + người OK ([cổng L1–L3](../src/tasks/rules/l1-l2-l3-tasks.md)). Không đẩy secret hay PII thật ra ngoài máy |
 | 6 | **Phát hiện secret trong repo** | Báo **vị trí** (file, dòng) — không paste giá trị vào chat / log; gợi ý rotate nếu đã lộ. Thấy secret trong diff → dừng, báo người |
-| 7 | **Baseline bất biến** | `docs/02-baseline/` chỉ đọc — hook `baseline-guard` gác; sửa qua CR |
 
-Cổng máy duy nhất ở đây là `baseline-guard` (7). Secret scan là việc CI của repo đích (gitleaks hoặc tương đương) — minipower không thêm hook; sáu luật còn lại là lời, người soát.
+Secret scan là việc CI của repo đích (gitleaks hoặc tương đương) — minipower không thêm hook; cả sáu luật là lời, người soát.
 
 ## Viết code — luật ứng xử của agent
 

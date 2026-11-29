@@ -25,17 +25,6 @@
           }
         ]
       }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Read|Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/ABSOLUTE/PATH/TO/minipower/src/router/hooks/bin/baseline-guard.js\""
-          }
-        ]
-      }
     ]
   }
 }

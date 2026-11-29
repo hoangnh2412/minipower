@@ -195,14 +195,12 @@ test("doc_scope — intent trộn hai cấp vẫn diễn đạt được (lý do
   assert.deepEqual([...scopes].sort(), ["module", "project"])
 })
 
-test("gate_levels — hai số khai, chỉ nhận mức máy hiểu", () => {
+test("gate_levels — số khai, chỉ nhận mức máy hiểu", () => {
   // prereq-gate ra mắt ở mức cảnh báo (#3 §9 / #11); dec-gate đã bỏ (QĐ-11).
   assert.ok(["block", "warn", "off"].includes(GATE_LEVELS.prereq), `prereq lạ: ${GATE_LEVELS.prereq}`)
-  assert.ok(["allow", "deny"].includes(GATE_LEVELS.legacy_read), `legacy_read lạ: ${GATE_LEVELS.legacy_read}`)
   assert.equal(GATE_LEVELS.dec, undefined, "khoá gate \"dec\" đã bỏ (QĐ-11)")
 
   assert.equal(gateLevel("prereq"), GATE_LEVELS.prereq)
-  assert.equal(gateLevel("legacy_read"), GATE_LEVELS.legacy_read)
   assert.equal(gateLevel("gate-khong-ton-tai"), "off")
   assert.equal(gateLevel(undefined), "off")
 })
