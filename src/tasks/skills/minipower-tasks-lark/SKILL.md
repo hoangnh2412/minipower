@@ -31,10 +31,10 @@ SOP MCP mặt **`tasks`**, provider Lark. Wrap tool, không copy schema API. Ng�
 - **MCP Lark ghi được task.** Catalog đầy đủ có ~50 tool task. Thiếu tool ghi là do cờ `-t` khai thiếu, **không** phải Lark không hỗ trợ → [connect.md](workflows/connect.md) §4.
 - Tìm task = L1, không skill riêng.
 - L3 chỉ sau **một** bảng L2 đã OK. Tạo ticket là create rồi patch (lệnh tạo không nhận custom field), sau đó comment loại deadline — xem [l3-write.md](workflows/l3-write.md).
-- **Tạo ticket thiếu thì không ghi.** Bắt buộc đủ: Dự án, Loại ticket, Assign, PIC, Start Date, Due Date. Start Date + Due Date là timeline thực hiện, không để trống. Chưa có deadline thực hiện thì gán đúng ngày người đưa vào cả hai trường, comment `Ngày … là mốc phản hồi deadline thực hiện`, và thêm subtask `Due thực tế`. Chi tiết: [l3-write.md](workflows/l3-write.md) § Trường bắt buộc.
+- **Tạo ticket thiếu thì không ghi.** Khuyến nghị đủ: Dự án, Loại ticket, Assign, PIC, Start Date, Due Date. Start Date + Due Date là timeline thực hiện, không để trống. Chưa có deadline thực hiện thì gán đúng ngày người đưa vào cả hai trường, comment `Ngày … là mốc phản hồi deadline thực hiện`, và thêm subtask `Due thực tế`. Chi tiết: [l3-write.md](workflows/l3-write.md) § Trường cần thiết.
 - Tool đọc trả **rỗng** mà đáng lẽ có dữ liệu ⇒ nghi **hết hạn login OAuth**, không kết luận "không có việc".
 - Map `{MOD}-FR-` / `T-NNN` trong bảng; **không** copy body FR.
-- Hỏi thiếu một lượt: `tasklist_guid` (nếu không `my_tasks`), `completed`, cửa sổ thời gian, map ID. Khi **tạo** ticket, cùng lượt đó hỏi nốt mọi mục bắt buộc còn thiếu — không hỏi nhỏ giọt, không tự điền.
+- Hỏi thiếu một lượt: `tasklist_guid` (nếu không `my_tasks`), `completed`, cửa sổ thời gian, map ID. Khi **tạo** ticket, cùng lượt đó hỏi nốt mọi mục khuyến nghị còn thiếu — không hỏi nhỏ giọt, không tự điền.
 - `useUAT: true` khi schema cho phép và việc của chính user.
 - (Opt) `memory/lark.json` → `default_tasklist_guid`. Không tự ghi memory.
 

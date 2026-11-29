@@ -37,7 +37,7 @@ auth.AddCoreApiKey<MyDbApiKeyProvider>(builder.Configuration);
 
 - Implement `AspNetCore.Authentication.ApiKey.IApiKeyProvider` (`ProvideAsync(string key)`).
 - **Đăng ký Singleton** (tự động qua `AddCoreApiKey`) — **không** cần `AddScoped`. Tra DB → `IDbContextFactory` / `IServiceScopeFactory`.
-- `ConfigApiKeyProvider` bắt buộc `Key` trong config; custom provider chỉ bắt buộc `KeyName` (cờ `RequireConfigKey` tự set theo type, tách **theo từng realm**).
+- `ConfigApiKeyProvider` yêu cầu `Key` trong config; custom provider chỉ yêu cầu `KeyName` (cờ `RequireConfigKey` tự set theo type, tách **theo từng realm**).
 
 ## Multi-realm
 

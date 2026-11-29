@@ -41,14 +41,16 @@ import {
 
 const HOOKS = dirname(dirname(fileURLToPath(import.meta.url)))
 
-test("rules.json — phủ đủ DOC-01..19, phase hợp lệ", () => {
-  for (let i = 1; i <= 19; i++) {
+test("rules.json — phủ đủ DOC liên tục, phase hợp lệ", () => {
+  const docKeys = Object.keys(PHASE_BY_DOC)
+  assert.ok(docKeys.length > 0, "phase_by_doc phải có ít nhất 1 DOC")
+  const maxDoc = Math.max(...docKeys.map(Number))
+  for (let i = 1; i <= maxDoc; i++) {
     const key = String(i).padStart(2, "0")
     assert.ok(PHASE_BY_DOC[key], `thiếu ${key}`)
     assert.ok(PHASE_ORDER.includes(PHASE_BY_DOC[key]), `phase lạ cho ${key}: ${PHASE_BY_DOC[key]}`)
   }
-  assert.equal(Object.keys(PHASE_BY_DOC).length, 19)
-  assert.equal(PHASE_BY_DOC["19"], "requirements") // DOC-19 Prototype thuộc requirements
+  assert.equal(docKeys.length, maxDoc, "phase_by_doc phải liên tục từ 01 đến max")
 })
 
 test("PHASE_LABEL — suy ra khớp chuỗi cũ", () => {

@@ -19,7 +19,8 @@ function git(root, args) {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim()
-  } catch {
+  } catch (e) {
+    process.stderr.write(`[decision-staleness] git failed: ${e.message}\n`)
     return ""
   }
 }
@@ -84,7 +85,8 @@ export function checkDecisionStaleness(root) {
   let text
   try {
     text = readFileSync(logPath, "utf8")
-  } catch {
+  } catch (e) {
+    process.stderr.write(`[decision-staleness] cannot read ${logPath}: ${e.message}\n`)
     return null
   }
 

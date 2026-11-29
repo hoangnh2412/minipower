@@ -1,6 +1,6 @@
 ---
 name: minipower-toolbox-skill-author
-description: Viết và soát skill lá-rời Minipower (minipower-{module}-{capability}) — chọn module bằng 3 câu hỏi ADR-022, dựng cây SKILL.md/README.md/workflows/providers, đặt description kích hoạt được, cập nhật hub và test canh. Hỏi người xác nhận trước mọi quyết định, không tự chốt. Dùng khi tạo skill mới, thêm provider/pattern/workflow, mở module mới, hoặc soát skill có sẵn lệch chuẩn.
+description: Viết và soát skill lá-rời Minipower — chọn module theo ADR-022, dựng cây SKILL.md/README.md/workflows/providers, đặt description, cập nhật hub và test canh. Hỏi người trước mọi quyết định. Dùng khi tạo skill mới, thêm provider/pattern/workflow, mở module mới, hoặc soát skill lệch chuẩn.
 metadata:
   workflow: github
   version: 1.1.1
@@ -49,7 +49,7 @@ Hai luật bất biến kèm theo: **tên theo việc nó làm, không theo côn
 ## Quy tắc cốt lõi
 
 - **`name` ≡ tên thư mục lá** — kebab-case, `minipower-{module}-{capability}[-{stack}]`, ≤64 ký tự. Provider con: `<skill-cha>-<provider>`.
-- **`description` bắt buộc, và là bề mặt kích hoạt duy nhất** — một câu WHAT + WHEN kèm từ khoá người dùng thật sự gõ (package, API, config key, triệu chứng). Ngôi thứ ba.
+- **`description` bắt buộc (canh bởi `npm test`), và là bề mặt kích hoạt duy nhất** — một câu WHAT + WHEN kèm từ khoá người dùng thật sự gõ (package, API, config key, triệu chứng). Ngôi thứ ba.
   - ✅ `Thiết lập Jarvis.HealthChecks — init liveness/readiness, thêm provider PostgreSQL. Dùng khi /health/ready, healthcheck .NET.`
   - ❌ `Giúp bạn làm healthcheck.` — không có trigger, loader không có gì để khớp.
 - **Single-purpose.** Hai việc không liên quan = hai skill. Skill "và" (*"cache và logging"*) là dấu hiệu tách.

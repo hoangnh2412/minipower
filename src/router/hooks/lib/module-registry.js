@@ -54,8 +54,8 @@ export function loadModuleRegistry(repoRoot = ROOT) {
   if (existsSync(generated)) {
     try {
       return JSON.parse(readFileSync(generated, "utf8"))
-    } catch {
-      /* fall through */
+    } catch (e) {
+      process.stderr.write(`[module-registry] cannot parse ${generated}: ${e.message}\n`)
     }
   }
   return scanModuleRegistry(repoRoot)

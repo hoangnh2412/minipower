@@ -382,11 +382,23 @@
       "kind": "hook"
     },
     {
+      "id": "decision-staleness",
+      "kind": "hook"
+    },
+    {
       "id": "doc:check",
       "kind": "ci"
     },
     {
       "id": "link:check",
+      "kind": "ci"
+    },
+    {
+      "id": "test",
+      "kind": "ci"
+    },
+    {
+      "id": "version:check",
       "kind": "ci"
     }
   ],

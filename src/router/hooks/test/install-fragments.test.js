@@ -3,8 +3,8 @@ import assert from "node:assert/strict"
 import { INSTALL_HOOKS } from "../lib/rules.js"
 import { claudeSettingsFragment, cursorHooksFragment } from "../lib/install-fragments.js"
 
-test("install_hooks: đúng 6 shim, prompt rồi pre_tool", () => {
-  assert.equal(INSTALL_HOOKS.length, 6)
+test("install_hooks: đúng shim, prompt rồi pre_tool", () => {
+  assert.ok(INSTALL_HOOKS.length > 0, "install_hooks phải có ít nhất 1 shim")
   const shims = INSTALL_HOOKS.map((h) => h.shim)
   assert.deepEqual(shims, [
     "token-guard",

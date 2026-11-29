@@ -33,7 +33,7 @@ page / dialog             handleSubmit(data ⇒ handleAction({ defaultSubmit: ma
 
 ## Quy tắc cốt lõi
 
-- **Ràng buộc khớp backend.** `min`/`max`/bắt buộc lấy từ DOC-12 / DOC-11 — form cho qua mà API trả 400 là lỗi của schema. Thiếu số liệu ⇒ hỏi, đừng tự đặt.
+- **Ràng buộc khớp backend.** `min`/`max`/`required` lấy từ DOC-12 / DOC-11 — form cho qua mà API trả 400 là lỗi của schema. Thiếu số liệu ⇒ hỏi, đừng tự đặt.
 - **Message lỗi tiếng Việt ngay trong schema** — hiện thẳng dưới trường, không dịch lại ở component.
 - **Kiểu form ≠ kiểu payload.** Map tường minh trong `defaultSubmit` (sửa thường không gửi `status`); map ngược bằng `to{Feature}FormValues`.
 - **Ô tuỳ chọn trống → `null`** (`setValueAs`) — backend .NET nhận `null`, không nhận `''`.
@@ -64,7 +64,7 @@ Class trường (`fieldInputClass`…) từ `components/fieldStyles.ts` — temp
 
 - Schema, kiểu, mặc định, mapper ở `validation/`; component form không import `services/` (lint R6)
 - `npm run typecheck` + `npm run lint` xanh
-- Chạy thật: submit form trống hiện lỗi dưới từng trường bắt buộc; mở form sửa thấy dữ liệu cũ; lưu xong có toast
+- Chạy thật: submit form trống hiện lỗi dưới từng trường `required`; mở form sửa thấy dữ liệu cũ; lưu xong có toast
 - Code theo [minipower-frontend-convention-react](../minipower-frontend-convention-react/SKILL.md); file đặt đúng folder theo [minipower-frontend-architecture-react](../minipower-frontend-architecture-react/SKILL.md)
 
 ## Liên quan

@@ -69,7 +69,7 @@ Mỗi mục hoãn ghi 1 dòng vào `memory/open-questions.md`:
 - [ ] {OQ-NNN} <câu hỏi/tiền đề thiếu> · intent: <id> · hoãn ngày YYYY-MM-DD · chặn: <có/không>
 ```
 
-Khi bổ sung xong → tick `[x]` + trỏ DOC/DEC đã trả lời. **Chặn: có** = tiền đề bắt buộc, chưa có thì artifact sinh ra chỉ là *nháp*, phải quay lại.
+Khi bổ sung xong → tick `[x]` + trỏ DOC/DEC đã trả lời. **Chặn: có** = tiền đề bắt buộc (canh bởi `prereq-gate`), chưa có thì artifact sinh ra chỉ là *nháp*, phải quay lại.
 
 ## Format phản hồi
 

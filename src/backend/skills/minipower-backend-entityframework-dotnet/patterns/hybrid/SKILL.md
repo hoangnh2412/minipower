@@ -30,5 +30,5 @@ Resolver tùy biến: [custom-di/SKILL.md](../custom-di/SKILL.md).
 ## Checklist
 
 - [ ] Nhiều tenant cùng `ConnectionString` trên Master
-- [ ] Pool: `ITenantEntity` bắt buộc
+- [ ] Pool: `ITenantEntity` khuyến nghị
 - [ ] Migrate pool một lần, dedicated từng DB

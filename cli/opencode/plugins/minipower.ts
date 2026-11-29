@@ -69,8 +69,8 @@ export const MinipowerPlugin = async () => {
             log("info", "minipower-decision-staleness", "DEC có thể lỗi thời")
             pushContext(parts, stale)
           }
-        } catch {
-          // advisory — không bao giờ chặn
+        } catch (e: unknown) {
+          log("warn", "minipower-decision-staleness", `advisory lỗi: ${(e as Error).message}`)
         }
       }
 

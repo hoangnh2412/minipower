@@ -87,7 +87,8 @@ export function isMinipowerProject(root) {
     const p = JSON.parse(readFileSync(pf, "utf8"))
     const surfaces = resolveSurfaces(p.surfaces)
     return Array.isArray(surfaces) && !surfaces.includes("docs")
-  } catch {
+  } catch (e) {
+    process.stderr.write(`[profile-guard] cannot parse ${pf}: ${e.message}\n`)
     return false
   }
 }
@@ -292,7 +293,8 @@ function readJson(path) {
   try {
     const data = JSON.parse(readFileSync(path, "utf8"))
     return data && typeof data === "object" ? data : null
-  } catch {
+  } catch (e) {
+    process.stderr.write(`[profile-guard] cannot parse ${path}: ${e.message}\n`)
     return null
   }
 }

@@ -47,7 +47,7 @@ Cây đầy đủ tới feature: [architecture templates/feature-tree.txt](../mi
 | **Registry** | `"@platform/core": "^x.y.z"` | `../node_modules/@platform/core/dist` | Repo độc lập, CI |
 | **Link `file:`** | `"@platform/core": "file:{KitPath}"` | giữ dòng `dist`, hoặc `{KitPath}/src` để quét source | Monorepo cạnh repo kit; build kit trước (`npm run build` trong kit) |
 
-Link `file:` mang `node_modules` riêng của kit ⇒ bắt buộc ba lớp chống trùng bản: `resolve.dedupe` + `alias` (Vite — *Invalid hook call*), `paths` (tsconfig — *Two different types with this name exist*). Template đã có sẵn.
+Link `file:` mang `node_modules` riêng của kit ⇒ khuyến nghị ba lớp chống trùng bản: `resolve.dedupe` + `alias` (Vite — *Invalid hook call*), `paths` (tsconfig — *Two different types with this name exist*). Template đã có sẵn.
 
 ## Quy tắc cốt lõi
 

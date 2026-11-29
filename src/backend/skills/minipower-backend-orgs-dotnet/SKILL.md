@@ -28,7 +28,7 @@ Cây phòng ban không thuộc skill này — dùng [minipower-backend-orgstruct
 - Không xoá cứng; HTTP không có DELETE. Thay bằng khoá hai mức `Write` (chỉ đọc) / `ReadWrite` (không đăng nhập) qua `PATCH /platform/orgs/{id}/lock`. Mức thật = cao nhất trên chuỗi tenant cha → tenant → org cha → org.
 - Hai vùng API: CRUD + khoá ở `/platform/orgs` (site Platform, quyền `Platform.Org.*`); site App chỉ đọc `/app/orgs`.
 - `ListAsync` phía App mặc định thấy org của tenant đang làm việc. Host cho phép chuyển sang tenant con thì đăng ký `SubtreeOrgTenantVisibility` để thấy cả org của tenant con.
-- Tạo org **bắt buộc** `initialAdmin`; host tạo user `ORG_ADMIN` qua `IPlatformCatalogAdminProvisioner` sau khi ghi catalog. Không đăng ký provisioner thì admin nhập vào bị bỏ.
+- Tạo org **yêu cầu** `initialAdmin`; host tạo user `ORG_ADMIN` qua `IPlatformCatalogAdminProvisioner` sau khi ghi catalog. Không đăng ký provisioner thì admin nhập vào bị bỏ.
 - Publish `OrgCreatedEvent` / `OrgUpdatedEvent` sau khi ghi thành công.
 
 Quyết định nền: ADR `realm-scope-lock` (D1–D4) của dự án áp dụng skill.

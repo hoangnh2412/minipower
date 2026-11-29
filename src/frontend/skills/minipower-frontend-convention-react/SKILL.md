@@ -1,6 +1,6 @@
 ---
 name: minipower-frontend-convention-react
-description: Quy ước code TypeScript/React theo kit @platform/core — đặt tên (*Page, use*, call*, *Schema), as const thay enum, PrimeReact 11 compound + unstyled + Tailwind, text qua get*Messages, lỗi qua handleAction + getErrorMessage (nguyên [code] message backend, không bọc lại). Dùng khi viết hoặc sửa file .ts/.tsx, hoặc dựng tsconfig strict + ESLint ép convention lúc CI.
+description: Quy ước code TypeScript/React theo kit @platform/core — đặt tên, as const thay enum, PrimeReact 11 compound + unstyled + Tailwind, text qua get*Messages, lỗi qua handleAction + getErrorMessage. Dùng khi viết hoặc sửa file .ts/.tsx, hoặc dựng tsconfig strict + ESLint ép convention lúc CI.
 metadata:
   workflow: github
   version: 1.1.1

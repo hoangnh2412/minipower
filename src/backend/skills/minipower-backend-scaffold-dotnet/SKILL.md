@@ -71,7 +71,7 @@ Phiên bản tham chiếu từ repo Jarvis (`develop`):
 | Application | `Jarvis.DDD.Application` | 1.2.1 | Application |
 | Application contracts | `Jarvis.DDD.Application.Contracts` | 1.2.1 | Application |
 | Entity Framework | `Jarvis.EntityFramework` | 1.0.0 | Infrastructure |
-| Caching | `Jarvis.Caching` | 1.1.0 | Infrastructure (**bắt buộc trước EF**) |
+| Caching | `Jarvis.Caching` | 1.1.0 | Infrastructure (**khuyến nghị trước EF**) |
 | Caching Redis | `Jarvis.Caching.Redis` | 1.1.0 | Infrastructure (tùy chọn) |
 | MVC | `Jarvis.Mvc` | 1.1.0 | Host — kéo transitive `Jarvis.Common` + `Jarvis.DDD.Domain.Shared` + `Jarvis.OpenTelemetry`, cân nhắc khi chỉ cần domain thuần |
 | Swashbuckle | `Jarvis.Swashbuckle` | 1.0.1 | Host |

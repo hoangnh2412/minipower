@@ -119,7 +119,8 @@ async function queryVariableValues(config, item, alreadyResolved, timeRange) {
     const body = await fetchJson(url, { headers: { Accept: "application/json" } });
     if (body.status !== "success") return [];
     return (body.data ?? []).filter(Boolean).sort();
-  } catch {
+  } catch (e) {
+    process.stderr.write(`[variable-resolver] label values query failed: ${e.message}\n`);
     return [];
   }
 }

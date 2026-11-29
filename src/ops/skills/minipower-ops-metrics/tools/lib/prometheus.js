@@ -54,7 +54,8 @@ export async function healthCheck(config) {
   try {
     await fetchJson(url);
     return true;
-  } catch {
+  } catch (e) {
+    process.stderr.write(`[prometheus] health-check failed (${url}): ${e.message}\n`);
     return false;
   }
 }

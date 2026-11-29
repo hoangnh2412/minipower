@@ -21,8 +21,8 @@ if (prompt.trim() && GATE.test(prompt)) {
       out({ continue: true, additional_context: adv })
       process.exit(0)
     }
-  } catch {
-    // advisory — không bao giờ chặn
+  } catch (e) {
+    process.stderr.write(`[decision-staleness] advisory error: ${e.message}\n`)
   }
 }
 

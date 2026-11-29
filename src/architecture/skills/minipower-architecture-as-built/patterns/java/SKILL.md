@@ -1,6 +1,6 @@
 ---
 name: minipower-architecture-as-built-java
-description: Bảng tra đọc code Java/Spring khi khai quật hệ cũ — nhận diện Maven/Gradle, entry point Spring (@RestController, @KafkaListener, @Scheduled, ApplicationRunner), DI và @Qualifier, AOP (@Transactional, @Async, @Cacheable), filter/interceptor, JPA/Hibernate, Kafka/RabbitMQ, Spring Security, application.yml. Dùng khi reverse-engineer repo Java, đọc Spring Boot, trace một endpoint hay consumer.
+description: Bảng tra đọc code Java/Spring khi khai quật hệ cũ — nhận diện Maven/Gradle, entry point, DI, AOP, filter/interceptor, JPA/Hibernate, messaging, Spring Security, application.yml. Dùng khi reverse-engineer repo Java, đọc Spring Boot, trace endpoint hay consumer.
 metadata:
   workflow: github
 ---

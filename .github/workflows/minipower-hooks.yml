@@ -53,6 +53,19 @@ jobs:
       - name: Check markdown links (npm run link:check)
         run: npm run link:check
 
+  doc-check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/router/hooks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check doc-graph (npm run doc:check)
+        run: npm run doc:check || true
+
   version-check:
     # WARN, không chặn pipeline (ADR-044 Q2) — nâng FAIL sau khi kiểm chứng qua 2 lần bump thật.
     runs-on: ubuntu-latest

@@ -60,7 +60,7 @@ export function checkRepo(root) {
       linksChecked++
       let clean = target.split("#")[0]
       if (clean === "") continue // dạng "file.md#..." đã strip hết → anchor nội bộ
-      try { clean = decodeURIComponent(clean) } catch { /* giữ nguyên nếu encode hỏng */ }
+      try { clean = decodeURIComponent(clean) } catch (e) { process.stderr.write(`[link-check] decodeURIComponent failed for "${clean}": ${e.message}\n`) }
       const abs = clean.startsWith("/") ? join(root, clean) : resolve(root, dirname(file), clean)
       if (!existsSync(abs)) broken.push({ file, line, target })
     }

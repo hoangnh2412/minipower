@@ -25,7 +25,7 @@ Luật code: [minipower-backend-convention-dotnet](../minipower-backend-conventi
 - Chuỗi kết nối **không bắt buộc** lúc tạo; ghi một lần qua `PUT …/{id}/connection` (quyền `Platform.Tenant.Connection`). Danh sách không trả chuỗi kết nối.
 - Không xoá cứng, không `IsActive`. Khoá hai mức `Write` / `ReadWrite` qua `PATCH /platform/tenants/{id}/lock` (quyền `Platform.Tenant.Delete` = khoá/mở khoá). Mức thật = cao nhất trên chuỗi cha; khoá tenant lan xuống mọi tenant con và org trong đó.
 - Hai vùng API: `/platform/tenants` CRUD + khoá (site Platform); `/app/tenants` chỉ đọc, giới hạn trong cây của tenant phiên, DTO không có chuỗi kết nối.
-- Tạo tenant **bắt buộc** `initialAdmin`; host tạo user `TENANT_ADMIN` qua `IPlatformCatalogAdminProvisioner`.
+- Tạo tenant **yêu cầu** `initialAdmin`; host tạo user `TENANT_ADMIN` qua `IPlatformCatalogAdminProvisioner`.
 - `AddCurrentTenant` vẫn của Multitenancy. Bridge catalog: `UseAsCurrentTenantStore()`. `ITenantScopeTree` trả lời "tenant X có trong cây của phiên không".
 - Không bịa tên tenant (`tenant-{guid}`). `ICurrentTenantStore` đọc catalog.
 

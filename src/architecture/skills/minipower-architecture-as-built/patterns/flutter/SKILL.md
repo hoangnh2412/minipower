@@ -1,6 +1,6 @@
 ---
 name: minipower-architecture-as-built-flutter
-description: Bảng tra đọc code Flutter/Dart khi khai quật app mobile cũ — nhận diện pubspec/melos/flavor, entry main_*.dart và provider gốc, GoRouter/Navigator, Bloc/Riverpod/GetX, lifecycle State và dispose, Dio/Retrofit, form, isolate, plugin và platform channel, --dart-define. Dùng khi reverse-engineer repo Flutter, trace một screen, hiểu vì sao list không đổi sau khi tạo.
+description: Bảng tra đọc code Flutter/Dart khi khai quật app mobile cũ — nhận diện pubspec/melos/flavor, entry, GoRouter/Navigator, Bloc/Riverpod/GetX, lifecycle/dispose, Dio/Retrofit, form, isolate, platform channel. Dùng khi reverse-engineer repo Flutter, trace screen, hiểu vì sao list không đổi sau khi tạo.
 metadata:
   workflow: github
 ---

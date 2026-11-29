@@ -14,7 +14,7 @@ Change request **nội dung** (delta FR/AC, DOC-18). Ticket board = [minipower-p
 
 **Template:** [DOC-18](../../templates/DOC-18-change-request-register.md) · **Folder:** `00-governance/` · `06-changes/CR-xxx/` · **Versioning:** [doc-versioning](../../../router/docs-skeleton/00-governance/doc-versioning.md)
 
-**Quy tắc:** Sau baseline → CR bắt buộc · không sửa `02-baseline/` trực tiếp.
+**Quy tắc:** Sau baseline → CR bắt buộc (canh bởi `baseline-guard`) · không sửa `02-baseline/` trực tiếp.
 
 ```text
 CR → impact → deltas/ → merge docs → regression → approve → vX.Y
@@ -24,7 +24,7 @@ CR → impact → deltas/ → merge docs → regression → approve → vX.Y
 
 ## Khi nào cần CR
 
-- **Sau baseline** — bắt buộc. Chưa có baseline → đổi tự do, phần thiếu ghi `doc-debt.md`.
+- **Sau baseline** — bắt buộc (canh bởi `baseline-guard`). Chưa có baseline → đổi tự do, phần thiếu ghi `doc-debt.md`.
 - Sự cố vận hành ở `06-changes/incident/` thường đẻ ra CR.
 - doc-review sau merge chỉ **vùng CR động vào**.
 

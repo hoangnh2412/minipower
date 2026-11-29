@@ -1,6 +1,6 @@
 ---
 name: minipower-architecture-as-built-react
-description: Bảng tra đọc code React/TypeScript khi khai quật frontend cũ — nhận diện SPA/Next/Remix/monorepo, entry và provider gốc, router và guard, taxonomy state (URL, local, store, server cache), React Query/SWR, react-hook-form/Zod, hooks và effect, API client/BFF, env VITE_/NEXT_PUBLIC_. Dùng khi reverse-engineer repo React, trace một màn hình, hiểu vì sao UI không cập nhật sau mutation.
+description: Bảng tra đọc code React/TypeScript khi khai quật frontend cũ — nhận diện SPA/Next/Remix/monorepo, entry, router, taxonomy state, React Query/SWR, form/Zod, hooks/effect, API client/BFF, env. Dùng khi reverse-engineer repo React, trace màn hình, hiểu vì sao UI không cập nhật sau mutation.
 metadata:
   workflow: github
 ---

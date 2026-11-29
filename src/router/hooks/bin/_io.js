@@ -12,7 +12,8 @@ export async function readJson() {
   try {
     const data = JSON.parse(raw)
     return data && typeof data === "object" ? data : {}
-  } catch {
+  } catch (e) {
+    process.stderr.write(`[hook-io] invalid JSON on stdin: ${e.message}\n`)
     return {}
   }
 }

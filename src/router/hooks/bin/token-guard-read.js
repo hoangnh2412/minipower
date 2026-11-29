@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
  * Minipower read guard — CLI shim @ beforeReadFile.
+ * không đăng ký: baseline-guard wrap nó (QĐ-4); shim giữ lại cho test trực tiếp.
  * stdin  {file_path|path, prompt}
  * stdout {"permission":"allow"} | {"permission":"deny","user_message","agent_message"} — luôn exit 0
  */

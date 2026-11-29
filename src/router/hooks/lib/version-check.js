@@ -18,7 +18,8 @@ function toGitPath(p) {
 function git(root, args) {
   try {
     return execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
-  } catch {
+  } catch (e) {
+    process.stderr.write(`[version-check] git command failed: ${e.message}\n`)
     return null
   }
 }

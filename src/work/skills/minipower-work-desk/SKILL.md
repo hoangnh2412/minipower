@@ -29,7 +29,7 @@ Người: [README.md](README.md). Luật board của đội: `memory/tasks-confi
 - **Tạo ticket là hai lệnh.** Lệnh tạo không nhận trường tuỳ biến. Phải tạo rồi sửa. Trình L2 thì nói rõ đây là hai bước, để người không tưởng nửa chừng là hỏng.
 - **Tạo ticket thiếu thì không trình.** Bắt buộc đủ dự án, loại việc, Assign, PIC, Start Date, Due Date. Hai ngày là timeline thực hiện, không để trống, không tự đặt. Chưa có deadline thực hiện thì gán đúng ngày người đưa vào cả hai trường, và trình thêm subtask `Due thực tế`. Provider Lark: comment `Ngày … là mốc phản hồi deadline thực hiện`.
 - **Không nhảy cóc trạng thái.** Bước kế tiếp đọc từ `status.flows`. Người muốn nhảy ⇒ nói rõ đang bỏ qua bước nào, hỏi xác nhận, rồi mới làm.
-- **Lùi bước bắt buộc kèm lý do.** `status.on_fail.require_comment` bật ⇒ thiếu lý do thì **từ chối ghi**. Đây là điều máy kiểm được nên nó là luật cứng, không phải lời khuyên.
+- **Lùi bước khuyến nghị kèm lý do.** `status.on_fail.require_comment` bật ⇒ thiếu lý do thì **từ chối ghi**. Đây là điều máy kiểm được nên nó là luật cứng, không phải lời khuyên.
 - **Trả việc về người phụ trách chính.** Review hoặc kiểm thử không đạt ⇒ người được giao quay về người phụ trách chính, nhánh suy từ vai của người đó trong `members.json`.
 - **Đóng việc chỉ ở đúng chỗ.** `status.done_when` nói trạng thái nào. Chưa tới đó mà người bảo đóng ⇒ nêu ra, hỏi lại.
 - **Một ticket một người phụ trách.** Việc hai người cùng làm ⇒ đề nghị tách hai ticket, không gán hai người rồi để giờ công lẫn lộn.

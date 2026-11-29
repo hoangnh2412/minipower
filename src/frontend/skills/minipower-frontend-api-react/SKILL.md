@@ -1,6 +1,6 @@
 ---
 name: minipower-frontend-api-react
-description: Tích hợp API backend cho frontend kit @platform/core — configurePlatformHttp, service dùng chung, PagedListRequest, unwrap { items, total }, lỗi qua getErrorMessage ([code] message + status), Bearer token qua interceptor, mock tạm khi DOC-12 có mà backend chưa chạy. Dùng khi thêm service REST, nối màn hình endpoint DOC-12, đổi mock sang API thật, hoặc lỗi baseURL/proxy/401.
+description: Tích hợp API backend cho frontend kit @platform/core — configurePlatformHttp, service, PagedListRequest, unwrap, getErrorMessage, Bearer interceptor, mock tạm. Dùng khi thêm service REST, nối màn hình endpoint DOC-12, đổi mock sang API thật, hoặc lỗi baseURL/proxy/401.
 metadata:
   workflow: github
   version: 1.1.1

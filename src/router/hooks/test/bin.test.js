@@ -33,7 +33,7 @@ function run(script, input, env) {
   try {
     json = JSON.parse(stdout.trim())
   } catch {
-    /* để nguyên null */
+    // cố ý im lặng: test helper — stdout không phải JSON thì json giữ null, là kết quả mong đợi
   }
   return { code, json, stdout }
 }

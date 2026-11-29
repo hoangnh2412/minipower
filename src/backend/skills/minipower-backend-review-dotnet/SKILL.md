@@ -31,7 +31,7 @@ Thực hiện theo thứ tự sau mỗi lần review:
 
 3. **Review theo checklist**
    * Duyệt **toàn bộ** các mục trong checklist bên dưới; với mỗi mục, tự hỏi PR có chạm pattern/rủi ro tương ứng không.
-   * Chỉ ghi issue khi có **execution path cụ thể** trong phạm vi review; không bịa issue để “lấp” checklist.
+   * Chỉ ghi issue khi có **execution path cụ thể** trong phạm vi review; không bịa issue để "lấp" checklist.
    * Khi solution theo Jarvis hoặc package `Jarvis.*`: duyệt thêm mục **Jarvis framework** bên dưới (không thay checklist C# chung).
 
 4. **Kết luận**
@@ -71,50 +71,11 @@ Khi phát hiện issue:
 * chỉ rõ file/function liên quan
 * đề xuất fix ngắn gọn
 * cung cấp code example nếu cần
-* nếu chưa đủ context thì ghi rõ:
-  "Need more context"
+* nếu chưa đủ context thì ghi rõ: "Need more context"
 
-Đặc biệt kiểm tra trong C#/.NET:
+## Checklist C#/.NET, Validation & Security
 
-* async/await correctness
-* CancellationToken propagation
-* ConfigureAwait usage (nếu relevant — ưu tiên library/shared code, không bắt buộc trong ASP.NET Core app host)
-* IDisposable/IAsyncDisposable
-* thread safety
-* race condition
-* EF Core tracking/query/materialization
-* N+1 query
-* LINQ multiple enumeration
-* deferred execution issue
-* transaction boundary
-* nullable reference safety
-* DateTime vs UTC
-* timezone issue
-* serialization/deserialization
-* DI lifetime mismatch
-* logging structured template
-* exception handling
-* controller có `try`/`catch`, `throw`, hoặc trả lỗi tay (`BadRequest` / `NotFound` / `Unauthorized` / `StatusCode(4xx/5xx)` / `Problem`) — middleware đã bắt; guard / "không tìm thấy" / phạm vi phải là Application ném `BusinessException` có mã ([convention § 3.1](../minipower-backend-convention-dotnet/reference/coding-convention.md#31-api-platform--businessexception-và-apiresponsewrappermiddleware))
-* mã lỗi sai format Platform — không đủ 5 chữ số / dạng chữ (`int.Parse` ném), trùng mã giữa hai class `IErrorCode` (catalog `ErrorCodeHelper` vỡ), sai dải (module cấp mã trong `99xxx`, sản phẩm dùng `9xxxx`), class mã không implement `IErrorCode` ([convention § 14.1](../minipower-backend-convention-dotnet/reference/coding-convention.md#141-dải-mã-lỗi))
-* service / handler ném `InvalidOperationException` / `KeyNotFoundException` / `ArgumentException` cho lỗi nghiệp vụ đi ra API ⇒ 500 lộ `ex.Message` — đổi sang họ `BusinessException` có mã
-* fallback mới thêm không có DEC / người OK — default im lặng, `catch` rồi đi tiếp, retry / đường phụ tự chế ([shared-conventions § Viết code](../../../../contracts/shared-conventions.md#viết-code--luật-ứng-xử-của-agent))
-* allocation không cần thiết
-* boxing/unboxing
-* memory leak
-* NativeAOT compatibility (nếu có)
-
-Validation & Domain:
-
-* min/max range
-* null handling
-* enum validation
-* decimal precision
-* pagination limits
-* overflow/underflow
-* consistency giữa fields liên quan
-* date/time range
-* timezone consistency
-* localization/culture issue
+Xem chi tiết: [reference/dotnet-checklist.md](reference/dotnet-checklist.md)
 
 ## Hai nguồn luật khi PR chạm C# / Jarvis
 
@@ -127,73 +88,7 @@ Repo chưa có hai lớp cổng đó ⇒ đề xuất dựng **một lần**, kh
 
 ## Jarvis framework (khi PR chạm `Jarvis.*` / layer extension)
 
-Bản đồ skill: [minipower-backend-scaffold-dotnet/templates/SKILLS.md](../minipower-backend-scaffold-dotnet/templates/SKILLS.md). Chỉ flag issue có path trong diff.
-
-### Layer & composition
-
-* `Program.cs` / Host mỏng — logic DI nằm `*LayerExtension`, không reference Infrastructure implementation từ Domain/Application.
-* Application không reference Infrastructure; Host → Application + Infrastructure.
-* Scaffold/add module qua skill `*-dotnet` trong `.opencode/skills/` — không nhân đôi logic trong repo product.
-
-### DI & thứ tự đăng ký
-
-* **`AddJarvisCaching()` trước `AddEntityFramework()`** — thiếu → EF connection resolver cache sai ([minipower-backend-caching-dotnet](../minipower-backend-caching-dotnet/SKILL.md), [minipower-backend-entityframework-dotnet](../minipower-backend-entityframework-dotnet/SKILL.md)).
-* `AddCoreDbContext` sau `AddEntityFramework`; overload 2 generic khi per-tenant connection.
-* `AddJarvisOpenTelemetry(..., configureServices)` **trước** `Build()`; plug-in trong callback, không sau `Build()` ([minipower-backend-telemetry-dotnet](../minipower-backend-telemetry-dotnet/SKILL.md)).
-
-### Multitenancy & UoW (EF)
-
-* Sau `SwitchDbContextAsync` → **`GetRepositoryAsync` lại** — repository cũ giữ DbContext/tenant sai ([minipower-backend-entityframework-dotnet](../minipower-backend-entityframework-dotnet/README.md)).
-* UoW `SetTenantId`: `_switchedTenantId` / `ITenantIdResolverFactory` — **không** đọc `ICurrentTenantAccessor` nhầm scope.
-* Batch Master + tenant: scope/UoW **riêng** mỗi tenant — không một UoW cho Master và tenant.
-* Job/background: `CreateAsyncScope` → `SwitchDbContextAsync` → repo lại khi không có HTTP tenant.
-
-### OpenTelemetry
-
-* `ITraceInstrumentation` / `IMetricInstrumentation` / `ILoggingExporter` / exporter plug-in: **Singleton** — Scoped gây lỗi hoặc state không an toàn khi build provider.
-* `app.UseJarvisOpenTelemetry()` khi dùng `IEnrichTraceService` / `IEnrichLogService`.
-* `HttpTraceEnrichment`: **allowlist** header — không capture cookie/token/PII lên span.
-* OTLP secret/headers: env hoặc secret store — không commit appsettings.
-* Sampling / `ExcludedPathPrefixes` hợp lý với traffic (không `AlwaysOn` mù quáng trên prod lớn).
-
-### Authentication & API
-
-* `UseAuthentication()` → `UseAuthorization()` **trước** `MapControllers`.
-* PackageId `Jarvis.Authentications.*` (có **s**) khớp reference.
-* API Key: `IApiKeyProvider`; keys không hard-code trong repo ([minipower-backend-authentication-dotnet](../minipower-backend-authentication-dotnet/README.md)).
-* Swagger `SecuritySchemes` khớp scheme runtime ([minipower-backend-swashbuckle-dotnet](../minipower-backend-swashbuckle-dotnet/README.md)).
-
-### Caching & Redis
-
-* `GetOrSetAsync` / `RemoveAsync` sau write — cache-aside đúng; `null` loader không ghi cache.
-* Redis trace: `IConnectionMultiplexer` đăng ký **trước** instrumentation ([minipower-backend-telemetry-dotnet/providers/redis](../minipower-backend-telemetry-dotnet/providers/redis/SKILL.md)).
-
-### Khác
-
-* SMTP / connection string / API keys trong config — placeholder + secret ngoài repo ([minipower-backend-notification-dotnet](../minipower-backend-notification-dotnet/README.md)).
-* Health: readiness vs liveness — không nhầm dependency ([minipower-backend-healthcheck-dotnet](../minipower-backend-healthcheck-dotnet/README.md)).
-### Pipeline & bootstrap Host
-
-* `ApiResponseWrapper` `Includes` khớp route API thực tế.
-* Thứ tự pipeline: `UseCoreCors` → `UseCoreMiddleware<ApiResponseWrapperMiddleware>` → `MapControllers`. Đặt `UseCoreMiddleware` **sau** `MapControllers` ⇒ middleware không chạy — build vẫn xanh, lỗi chỉ lộ lúc gọi API.
-* Bỏ `AddCoreDomain()` khi app dùng `IWorkContext` / enricher tenant ⇒ `IWorkContext` **null lúc chạy**, enricher im lặng hỏng.
-* `Jarvis.Mvc` kéo transitive `Jarvis.Common` + `Jarvis.DDD.Domain.Shared` + `Jarvis.OpenTelemetry` — soát khi PR thêm package trùng vai.
-
-### Kiến trúc
-
-* File đặt đúng layer, hướng phụ thuộc đúng chiều ([minipower-backend-architecture-dotnet](../minipower-backend-architecture-dotnet/README.md)). Phần máy kiểm được đã có `{Product}.ArchitectureTests` lo — review chỉ soát phần **mềm**: entity public setter, `DateTime.Now` trong Domain, repository trả `IQueryable`, một transaction sửa nhiều aggregate root, ranh giới aggregate.
-
-Security:
-
-* SQL injection
-* command injection
-* path traversal
-* unsafe deserialization
-* sensitive data exposure
-* authentication/authorization issue
-* missing permission check
-* insecure logging
-* insecure configuration
+Xem chi tiết: [reference/jarvis-checklist.md](reference/jarvis-checklist.md)
 
 Review mindset:
 
@@ -220,28 +115,12 @@ Chỉ yêu cầu thêm test nếu:
 
 Nếu không có issue đáng kể:
 
-* nói rõ:
-  "No significant issues found"
+* nói rõ: "No significant issues found"
 
 ## Format output
 
-Các section bắt buộc: **Critical Issues**, **Suggestions**, **Summary**.
-Section **Commit Message** chỉ thêm khi user yêu cầu draft commit message hoặc chuẩn bị commit/PR title.
-
-### Commit Message (optional)
-
-Chỉ xuất khi user yêu cầu.
-
-```text
-type(scope): summary
-
-* detailed changes
-* impact/reason
-
-Breaking Changes:
-
-* ...
-```
+Các section khuyến nghị: **Critical Issues**, **Suggestions**, **Summary**.
+Section **Commit Message** chỉ thêm khi user yêu cầu — format: `type(scope): summary` + detailed changes + Breaking Changes nếu có.
 
 ### Critical Issues
 

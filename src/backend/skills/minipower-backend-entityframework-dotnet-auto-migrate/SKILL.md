@@ -78,7 +78,7 @@ app.EnsureMigrateDb<IIdentityUnitOfWork>();
 |--|---------------------------|--------------------------------|
 | Mở context | Scope DI → `uow.GetDbContextAsync()` | `Activator.CreateInstance` + `configure(config, options)` |
 | Pending only | Có | Không — luôn `MigrateAsync` |
-| Khi dùng | Bất kỳ DbContext có UoW; **bắt buộc** cho context không `ITenantEntity` | **Chỉ** tenant/template DbContext có `ITenantEntity` |
+| Khi dùng | Bất kỳ DbContext có UoW; **khuyến nghị** cho context không `ITenantEntity` | **Chỉ** tenant/template DbContext có `ITenantEntity` |
 
 ## Checklist agent
 

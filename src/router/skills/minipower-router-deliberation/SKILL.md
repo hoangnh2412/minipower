@@ -14,7 +14,7 @@ Gate mềm — Premise Check + nghị luận đa góc nhìn. Verdict cuối củ
 
 Chạy **trước** khi vào phase để tránh: viết DOC vô ích, chốt giải pháp sớm, bỏ sót góc nhìn. Output feed vào [minipower-discovery-survey](../../../discovery/skills/minipower-discovery-survey/SKILL.md) (problem/scope), [minipower-architecture-sad](../../../architecture/skills/minipower-architecture-sad/SKILL.md) (ADR), [minipower-analyst-cr](../../../analyst/skills/minipower-analyst-cr/SKILL.md) (CR lớn).
 
-> **Theo tầng** ([minipower-router](../minipower-router/SKILL.md#phân-tầng-công-việc-micro--light--full)): Premise Check **bắt buộc ở Full** (module/DOC mới, đổi kiến trúc, discovery, đụng baseline). **Bỏ ở micro/light** (typo, sửa 1 FR trong DOC đã có) — trừ khi có bằng chứng mới làm nghi ngờ tiền đề.
+> **Theo tầng** ([minipower-router](../minipower-router/SKILL.md#phân-tầng-công-việc-micro--light--full)): Premise Check **khuyến nghị ở Full** (module/DOC mới, đổi kiến trúc, discovery, đụng baseline). **Bỏ ở micro/light** (typo, sửa 1 FR trong DOC đã có) — trừ khi có bằng chứng mới làm nghi ngờ tiền đề.
 
 **Ghi kết quả vào:** `brainstorm/YYYY-MM-DD.md` + assumption/decision → `memory/decision-log.md` / `memory/open-questions.md`. **Không** tự sinh file DOC.
 
@@ -33,7 +33,7 @@ Trước khi bỏ công phân tích/viết: xác nhận **việc này đáng t�
 | 5 | **DOC có consumer?** | (Cho từng DOC) có người dùng thật — dev, test, khách ký? Hay chỉ "cho đủ bộ"? |
 | 6 | **Tiền đề còn đúng?** | Có bằng chứng mới (khảo sát, phản hồi) làm lung lay động cơ ban đầu? |
 
-**Verdict (bắt buộc chọn 1):**
+**Verdict (khuyến nghị chọn 1):**
 
 | Kết luận | Khi nào | Hành động |
 |----------|---------|-----------|

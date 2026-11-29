@@ -248,8 +248,8 @@ function installCursorUserRules() {
     if (existsSync(dest)) {
       try {
         unlinkSync(dest)
-      } catch {
-        /* replace bên dưới */
+      } catch (e) {
+        process.stderr.write(`[minipower] không xoá được ${dest}: ${e.message}\n`)
       }
     }
     const how = linkPath(src, dest)
@@ -443,8 +443,8 @@ process.exit(r.status === null ? 1 : r.status)
   )
   try {
     chmodSync(dest, 0o755)
-  } catch {
-    /* Windows */
+  } catch (e) {
+    process.stderr.write(`[minipower] chmod ${dest}: ${e.message}\n`)
   }
 }
 

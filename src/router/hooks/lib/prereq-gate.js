@@ -38,7 +38,8 @@ function knownModules(root) {
     return readdirSync(dir, { withFileTypes: true })
       .filter((d) => d.isDirectory() && !d.name.startsWith("_"))
       .map((d) => d.name)
-  } catch {
+  } catch (e) {
+    process.stderr.write(`[prereq-gate] cannot read modules dir: ${e.message}\n`)
     return []
   }
 }
@@ -98,7 +99,8 @@ function dirHasDoc(dir, doc) {
   try {
     const re = new RegExp(`^DOC-${doc}[-.]`, "i")
     return readdirSync(dir).some((f) => re.test(f))
-  } catch {
+  } catch (e) {
+    process.stderr.write(`[prereq-gate] cannot read dir ${dir}: ${e.message}\n`)
     return false
   }
 }
@@ -112,7 +114,8 @@ function hasProjectDoc(root, doc, depth = 0) {
     let entries
     try {
       entries = readdirSync(dir, { withFileTypes: true })
-    } catch {
+    } catch (e) {
+      process.stderr.write(`[prereq-gate] cannot read dir ${dir}: ${e.message}\n`)
       return false
     }
     const re = new RegExp(`^DOC-${doc}[-.]`, "i")

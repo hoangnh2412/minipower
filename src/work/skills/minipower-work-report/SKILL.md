@@ -141,16 +141,7 @@ Lọc theo {…} · kỳ {…} · đọc lúc {…}
 
 Mục không có ticket ⇒ tiêu đề rồi một dòng `không có`. Dòng `Nhắc nguyên tắc` chỉ có khi lần đọc này có lệch: quản lý thì ghi lên ticket, thành viên thì nhắc trong bản.
 
-## Ranh giới
-
-| Việc | Thuộc về |
-|---|---|
-| Gọi tool, phân trang, đọc comment | lá kênh — [tasks-lark](../../../tasks/skills/minipower-tasks-lark/SKILL.md) |
-| Trả lời tình hình tại chỗ | [minipower-work-status](../minipower-work-status/SKILL.md) |
-| Thao tác ticket | [minipower-work-desk](../minipower-work-desk/SKILL.md) |
-| Gửi báo cáo vào nhóm chat | mặt `chat` |
-| Lưu báo cáo thành tài liệu | mặt `docs` |
-| Đặt lịch chạy định kỳ | ngoài Minipower — xem README |
+Ranh giới: [reference/boundaries.md](reference/boundaries.md)
 
 ## Output
 

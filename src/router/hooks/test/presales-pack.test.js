@@ -23,8 +23,8 @@ function frontmatter(path) {
 }
 const fmField = (fm, key) => (fm.match(new RegExp(`^${key}:\\s*(.+)$`, "m")) || [])[1]
 
-test("presales: đúng hai thư mục skill, name ≡ thư mục", () => {
-  assert.equal(skillDirs.length, 2)
+test("presales: thư mục skill khớp, name ≡ thư mục", () => {
+  assert.ok(skillDirs.length > 0, "presales phải có ít nhất 1 skill")
   assert.deepEqual([...skillDirs].sort(), [
     "minipower-presales-estimation-ulnl",
     "minipower-presales-quotation",
@@ -52,7 +52,7 @@ test("presales/README.md bảng khớp", () => {
     assert.ok(readme.includes(`skills/${dir}/README.md`))
   }
   const rows = readme.match(/^\| \*\*minipower-presales-[a-z0-9-]+\*\* \|/gm) || []
-  assert.equal(rows.length, 2)
+  assert.equal(rows.length, skillDirs.length, "README bảng phải khớp số thư mục skill")
 })
 
 test("presales/PACK.md tồn tại", () => {

@@ -22,8 +22,8 @@
     "total": 75
   },
   "description": {
-    "chars": 17610,
-    "longest": 377
+    "chars": 17102,
+    "longest": 361
   },
   "adr": {
     "by_state": {
@@ -54,15 +54,18 @@
     ]
   },
   "hard_conditions": {
-    "total": 7,
+    "total": 10,
     "ids": [
       "profile-guard",
       "prereq-gate",
       "baseline-guard",
       "token-guard",
       "auto-routing",
+      "decision-staleness",
       "doc:check",
-      "link:check"
+      "link:check",
+      "test",
+      "version:check"
     ]
   },
   "repo": {

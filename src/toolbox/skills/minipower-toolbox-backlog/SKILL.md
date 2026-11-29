@@ -38,7 +38,7 @@ Không chắc loại nào → **hỏi, không đoán**. Loại quyết định c
 - **Chỉ chạy trên repo Minipower.** Dấu hiệu: thư mục làm việc có `AGENTS.md` cùng `ADRs/`, và `git remote` trỏ về repo minipower. Lệch → dừng, nói rõ đây là skill nội bộ.
 - **Không gọi GitHub trực tiếp.** Mọi lần đọc và ghi đi qua [minipower-tasks-github](../../../tasks/skills/minipower-tasks-github/SKILL.md), và lá đó chỉ đi bằng MCP. Cấm `gh`, cấm `curl`. Ba tầng L1 đọc, L2 đề xuất, L3 ghi do lá đó giữ — lá này **không** giữ bản sao luật nào.
 - **Thân issue là lời của anh, bình luận là chỗ của AI.** Nội dung người gửi thành thân thẻ, giữ nguyên câu chữ. Phân tích, câu hỏi, đề xuất, bản chốt yêu cầu, mã ADR — tất cả xuống bình luận. **Không sửa thân thẻ** trừ khi người yêu cầu rõ ràng.
-- **Chỉ bài học có form.** `.github/ISSUE_TEMPLATE/lesson.yml` — nội dung do AI soạn và bắt buộc ẩn danh nên cần ô cố định. Mở file đó đọc các ô **có thật**; **không** chép danh sách ô vào skill.
+- **Chỉ bài học có form.** `.github/ISSUE_TEMPLATE/lesson.yml` — nội dung do AI soạn và khuyến nghị ẩn danh nên cần ô cố định. Mở file đó đọc các ô **có thật**; **không** chép danh sách ô vào skill.
 - **Mọi loại khác là văn bản tự do.** Không có form, và **không tự dựng form**. Viết theo đúng cách người nói, hỏi một lượt chỗ nào thiếu nghĩa, giữ cho người sau đọc hiểu. Không nhồi đường dẫn file, không bảng quyết định, không kế hoạch triển khai.
 - **Nhãn đọc sống từ GitHub**, không khai ở đây. Nhãn chưa tồn tại → đề xuất cho người tạo, không tự tạo.
 - **Nhãn nhóm `decision:` chỉ người gắn.** Đó là kết cục do chủ repo quyết. Skill đọc lại rồi làm phần hành chính tương ứng, không tự gắn, không tự đổi.

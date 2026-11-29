@@ -74,7 +74,7 @@ Người không cần nhớ tên lá. Prompt kiểu *minipower* · *làm gì ti�
 2. **Thông báo** — một dòng `Sẽ chạy \`minipower-…\` để xử lý {việc}.`
 3. Đọc `SKILL.md` của đúng lá. Không agent bàn giao agent. Không L3 hộ nghề.
 
-Loader Cursor có thể tự gắn lá theo `description`; dispatcher vẫn bắt buộc bước 2.
+Loader Cursor có thể tự gắn lá theo `description`; dispatcher vẫn khuyến nghị bước 2.
 
 ## Phân tầng công việc (micro / light / full)
 
