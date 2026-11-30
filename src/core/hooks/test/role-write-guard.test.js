@@ -93,6 +93,26 @@ test("vùng ghi: ngoài vùng chặn · trong vùng cho · memory riêng vai · 
   }
 })
 
+test("gốc dự án và file_path là hai cách viết của cùng một chỗ (macOS /var → /private/var) → so trên đường dẫn thật", () => {
+  // CI macOS 2026-11-30: shim nhận gốc = cwd (đường dẫn thật) còn file_path theo đường dẫn chữ → ghi trong vùng bị chặn oan
+  const real = project()
+  const alias = join(mkdtempSync(join(tmpdir(), "mp-rwg-alias-")), "du-an")
+  try {
+    symlinkSync(real, alias, process.platform === "win32" ? "junction" : "dir")
+    const ba = role("business-analyst")
+    const viaAlias = checkRoleWrite(join(alias, "docs", "ord", "f", "fr.md"), ba, real)
+    assert.equal(viaAlias.allow, true, `file qua đường dẫn bí danh, gốc thật: ${viaAlias.why}`)
+    assert.equal(viaAlias.rel, "docs/ord/f/fr.md")
+    const rootAlias = checkRoleWrite(join(real, "docs", "ord", "f", "fr.md"), ba, alias)
+    assert.equal(rootAlias.allow, true, `file đường dẫn thật, gốc bí danh: ${rootAlias.why}`)
+    assert.equal(checkRoleWrite(join(alias, "backend", "src", "Order.cs"), ba, real).allow, false, "qua bí danh vẫn theo vùng ghi")
+    assert.equal(checkRoleWrite(join(alias, "..", "khac.md"), ba, real).allow, false, "ra ngoài qua bí danh vẫn chặn")
+  } finally {
+    rmSync(dirname(alias), { recursive: true, force: true })
+    rmSync(real, { recursive: true, force: true })
+  }
+})
+
 test("ngoài dự án: đường dẫn tuyệt đối khác gốc, `..` thoát ra → chặn", () => {
   const root = project()
   try {
