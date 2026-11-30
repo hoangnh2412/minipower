@@ -1,5 +1,14 @@
 # Changelog — minipower-review-solution-architect
 
+## 3.0.0 · 2026-11-30
+
+- `Vị trí` viết chuẩn (`{đường dẫn}#{ID}` hoặc `#§{số mục}`) để agent chính gộp góp ý trùng được — lượt review thật: ba vai nêu cùng chỗ bằng ba cách viết, không gộp được (ADR-047 5.R).
+- Review theo vai chủ / vai tiêu thụ (ADR-047 QĐ-6, đợt 5). Bốn chiều trong SKILL.md tách thành workflow vai chủ, chữ tiêu chí giữ nguyên: chiều View → `workflows/own-sad.md` (`view-4+1-nhất-quán` · `component-trace-fr`) · ADR → `own-adr.md` (`adr-đủ-header`) · ERD → `own-erd.md` (`erd-theo-khung`) · API → `own-api.md` (`api-contract-theo-khung`).
+- Thêm `own-db-strategy.md` cho phần thiết kế dữ liệu nhận từ DBA cũ (`index-partition-có-lý-do` · `retention-trỏ-nfr`).
+- Thêm bốn workflow vai tiêu thụ theo `review_consumes`: `consume-fr-nfr` (khả thi — H2) · `consume-code` (lệch kiến trúc) · `consume-ef-migration` (khớp ERD + chiến lược index) · `consume-ops-db` (khớp chiến lược).
+- Bỏ luật "một subagent / chiều": fan-out nay là một subagent / vai, agent chính gộp góp ý trùng theo `Vị trí`.
+- Output đổi (major): bảng góp ý `| # | Mức | Vị trí | Tiêu chí | Góp ý | Đề xuất |`, mức phải sửa / nên sửa / ghi chú, dòng cuối đề xuất kết luận đạt / chưa đạt — người duyệt ký. `description` viết lại theo vai.
+
 ## 2.0.2 · 2026-11-30
 
 - README: dòng "Atomic pack" → lá đơn lẻ, loại việc `review` (ADR-047 QĐ-1 — không còn pack); câu "không agent bàn giao agent" → agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt (ADR-047 QĐ-4).

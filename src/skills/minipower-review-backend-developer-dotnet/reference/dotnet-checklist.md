@@ -1,5 +1,7 @@
 # Checklist C#/.NET
 
+Chi tiết của tiêu chí `checklist-dotnet` ([workflows/own-backend-code.md](../workflows/own-backend-code.md)). Chỉ ghi góp ý khi diff chạm mục và có đường thực thi cụ thể.
+
 Đặc biệt kiểm tra trong C#/.NET:
 
 * async/await correctness
@@ -53,3 +55,12 @@ Validation & Domain:
 * missing permission check
 * insecure logging
 * insecure configuration
+
+## Test
+
+Chỉ đề xuất thêm test khi:
+
+* logic mới
+* bug fix
+* edge case quan trọng
+* regression risk cao

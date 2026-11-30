@@ -1,5 +1,9 @@
 # Changelog — minipower-router
 
+## 1.4.1 · 2026-11-30
+
+- Phân tầng (ADR-047 QĐ-6, đợt 5): dòng review ghi rõ mức của `review:plan` — light → vai chủ (`--level light`), full → vai chủ + vai tiêu thụ (`--level full`); dòng verdict gate đổi PASS → kết luận đạt (từ ngữ review mới). Luật không đổi.
+
 ## 1.4.0 · 2026-11-30
 
 - Gợi ý **agent** sau khi chọn lá (ADR-047 đợt 4, task 4.5): mục mới *Lá → agent* — bảng lá → agent sinh từ `rules.json → roles[].skills` (vùng generated `router-agents`, `npm run gen`), luật lá một vai / nhiều vai / dùng chung (agent chính) / vai chưa có skill (agent khung). `rules.js → agentForSkill`.

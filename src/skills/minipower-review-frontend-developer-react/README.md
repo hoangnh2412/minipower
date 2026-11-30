@@ -1,27 +1,24 @@
 # minipower-review-frontend-developer-react
 
-Skill review code **TypeScript / React** trước khi mở PR/MR hoặc trước khi người review xem. Checklist đầy đủ — React, bất đồng bộ, form, bảo mật, hiệu năng và luật kit `@platform/core` — trong [SKILL.md](SKILL.md).
+Review theo vai **Frontend Developer (React / `@platform/core`)** — ở bước `review` của workflow, hoặc soát diff trước khi mở PR / MR. Soát và góp ý, không sửa code; người duyệt ký kết luận. Ưu tiên rủi ro production, không nitpick style.
 
-## Khi nào dùng
+## Workflow
 
-- Trước khi tạo PR/MR frontend
-- Xong feature / fix, muốn bắt bug và rủi ro production sớm
-- Cần ý kiến thứ hai về effect, race condition, form, quyền, hợp đồng page của kit
+| Workflow | Vai | Soát | Tiêu chí |
+|---|---|---|---|
+| [own-frontend-code](workflows/own-frontend-code.md) | chủ | diff `frontend/` | `hooks-effect-async` · `checklist-react` · `luật-kit-platform-core` · `dùng-platform-trước` |
+| [consume-design](workflows/consume-design.md) | tiêu thụ | prototype `design/` của Designer | hiện thực được bằng kit |
+| [consume-api](workflows/consume-api.md) | tiêu thụ | API contract của SA | đủ cho UI (H4) |
 
-**Không dùng cho:** format, đặt tên, import sai chiều — `tsc` + ESLint gác ([convention](../minipower-frontend-convention-react/README.md) · [architecture](../minipower-frontend-architecture-react/README.md)) · review code C# → [backend review](../minipower-review-backend-developer-dotnet/README.md).
+Checklist dài nằm ở [reference/react-checklist.md](reference/react-checklist.md) (hooks, bất đồng bộ, dữ liệu, form, bảo mật, hiệu năng, accessibility) và [reference/kit-checklist.md](reference/kit-checklist.md) (luật kit `@platform/core`).
 
-## Cách gọi
+## Khi nào vai chủ, khi nào vai tiêu thụ
 
-```text
-Review code trước PR theo @.opencode/skills/minipower-review-frontend-developer-react/SKILL.md
-Base branch: develop
-```
+- **Vai chủ** — code frontend DEV viết: chất lượng nội tại. Chạy ở cả Light và Full; cũng là cách dùng trước PR / MR.
+- **Vai tiêu thụ** — prototype và API vai khác viết mà frontend cần để hiện thực: chỉ hỏi "đủ để làm tiếp chưa". Chỉ chạy ở Full.
+- Agent chính chọn mức theo kế hoạch đã duyệt và giao workflow; agent vai không gọi agent khác (ADR-047 QĐ-4 · ADR-043).
 
-```text
-Review các file sau theo skill minipower-review-frontend-developer-react:
-- src/features/employee/pages/EmployeeList/EmployeeListPage.tsx
-- src/features/employee/services/employee.ts
-```
+**Không dùng cho:** format, đặt tên, import sai chiều — `tsc` + ESLint gác ([convention](../minipower-frontend-convention-react/README.md) · [architecture](../minipower-frontend-architecture-react/README.md)) · review code C# (→ [backend review](../minipower-review-backend-developer-dotnet/README.md)) · soạn commit / MR message (→ [minipower-vcs-gitlab](../minipower-vcs-gitlab/README.md)).
 
 ## Chuẩn bị
 
@@ -31,16 +28,27 @@ Review các file sau theo skill minipower-review-frontend-developer-react:
 | Biết base branch | Mặc định `<base>...HEAD` |
 | `npm run typecheck` + `npm run lint` đã xanh | Review không lặp việc của máy |
 
-## Đọc kết quả
+## Ví dụ bảng góp ý
 
-| Section | Ý nghĩa |
-|---|---|
-| **Critical Issues** | Phải sửa trước merge — bảo mật, mất dữ liệu, race, logic luồng chính, phá contract |
-| **Suggestions** | Nên sửa — lỗi / edge case, validate lệch backend, perf có bằng chứng, thiếu test |
-| **Best Practices & Improvements** | Có giá trị, không khẩn |
-| **Summary** | Theo file + `overall`: `merge-ready` / `needs changes` / `blocked` |
+| # | Mức | Vị trí | Tiêu chí | Góp ý | Đề xuất |
+|---|---|---|---|---|---|
+| 1 | phải sửa | `frontend/src/features/ho-so/pages/HoSoList/HoSoListPage.tsx#useEffect` | `hooks-effect-async` | gõ tìm nhanh: response cũ về sau đè kết quả mới | dùng `AbortController` / bộ đếm request |
+| 2 | nên sửa | `frontend/src/features/ho-so/components/XoaHoSoDialog.tsx` | `dùng-platform-trước` | tự viết dialog xác nhận trong khi kit có `ConfirmDialog` | dùng `ConfirmDialog` của kit |
+| 3 | phải sửa | `docs/_shared/api/02-ho-so.md#GET-/ho-so` | `consume-api` | danh sách không có phân trang server — UI phải tải hết | SA thêm `page` / `pageSize`, response `{ items, total }` |
 
-Không có vấn đề: **No significant issues found**. Thiếu ngữ cảnh: **Need more context**.
+**Đề xuất kết luận: chưa đạt** — còn 2 góp ý phải sửa. Người duyệt ký vào `approvals` của bước review, ghi đã xử lý từng góp ý phải sửa thế nào.
+
+## Prompt mẫu
+
+```text
+Review code trước PR theo minipower-review-frontend-developer-react, workflow own-frontend-code. Base branch: develop
+```
+
+```text
+Review các file sau theo minipower-review-frontend-developer-react, workflow own-frontend-code:
+- src/features/employee/pages/EmployeeList/EmployeeListPage.tsx
+- src/features/employee/services/employee.ts
+```
 
 ## Liên quan
 

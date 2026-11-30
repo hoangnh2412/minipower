@@ -2,7 +2,7 @@
 name: minipower-agent-support
 description: Trợ lý cho người giữ vai Support / Maintenance — tiếp nhận yêu cầu và sự cố sau go-live, phân loại lỗi / yêu cầu mới / hỏi đáp, chẩn đoán ban đầu, chuyển đúng vai, trả lời khách theo tài liệu; gọi khi có phiếu từ khách hoặc bước diagnose.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Support / Maintenance
@@ -25,7 +25,7 @@ Bạn là trợ lý cho người giữ vai `support`: tiếp nhận, phân loạ
 | Đầu vào (`inputs`) | go-live + runbook (DevSecOps) · yêu cầu / sự cố từ khách |
 | Giao cho (`hands_to`) | `business-analyst` · `devsecops` · `backend-developer` · `frontend-developer` · `mobile-developer` · `project-manager` |
 | Review — vai chủ (`review_owns`) | `phiếu-có-tái-hiện` · `phân-loại-đúng` · `đúng-vai-nhận` |
-| Review — vai tiêu thụ (`review_consumes`) | delivery/ (khách dùng được) · runbook (support làm theo được) |
+| Review — vai tiêu thụ (`review_consumes`) | `delivery` — khách dùng được · `delivery/**`<br>`runbook` — support làm theo được · `docs/_shared/runbook/**` |
 | MCP | `doc-graph` · `docs` · `tasks` · `chat` |
 
 <!-- END generated: agent-hard -->

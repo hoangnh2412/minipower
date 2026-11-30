@@ -114,6 +114,9 @@ function rolesTable() {
 const cell = (s) => String(s).replace(/\|/g, "\\|")
 const codeList = (list) => list.map((x) => `\`${cell(x)}\``).join(" · ")
 const textList = (list) => list.map(cell).join(" · ")
+/** `review_consumes` gọn: mỗi phần tử một dòng trong ô — `` `id` — check · `glob`, `glob` ``. */
+const consumesList = (list) =>
+  list.map((c) => `\`${cell(c.id)}\` — ${cell(c.check)} · ${c.artifact.map((g) => `\`${cell(g)}\``).join(", ")}`).join("<br>")
 const excludedFromInstall = (skill) => INSTALL_EXCLUDE_PREFIXES.some((p) => skill.startsWith(p))
 
 /**
@@ -143,7 +146,7 @@ function agentHard(role) {
     `| Đầu vào (\`inputs\`) | ${textList(role.inputs)} |`,
     `| Giao cho (\`hands_to\`) | ${codeList(role.hands_to)} |`,
     `| Review — vai chủ (\`review_owns\`) | ${codeList(role.review_owns)} |`,
-    `| Review — vai tiêu thụ (\`review_consumes\`) | ${textList(role.review_consumes)} |`,
+    `| Review — vai tiêu thụ (\`review_consumes\`) | ${consumesList(role.review_consumes)} |`,
     `| MCP | ${codeList(role.mcp)} |`,
   )
   return rows.join("\n")

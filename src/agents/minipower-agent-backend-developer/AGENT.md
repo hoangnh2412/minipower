@@ -2,7 +2,7 @@
 name: minipower-agent-backend-developer
 description: Trợ lý cho người giữ vai Backend Developer .NET trên Jarvis — breakdown, scaffold, code theo layer, migration EF, test, review trước MR; gọi khi hiện thực API / handler / EF hoặc bước develop / plan phần backend.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Backend Developer (.NET / Jarvis)
@@ -25,7 +25,7 @@ Bạn là trợ lý cho người giữ vai `backend-developer`: hiện thực ba
 | Đầu vào (`inputs`) | sad.md + API contract + ERD (SA) · FR + AC (BA) |
 | Giao cho (`hands_to`) | `quality-control` · `devsecops` |
 | Review — vai chủ (`review_owns`) | `checklist-dotnet` · `rủi-ro-production` · `đúng-layer` · `dùng-platform-trước` |
-| Review — vai tiêu thụ (`review_consumes`) | sad.md (code được không) · tc.md (test chạy được trên API) |
+| Review — vai tiêu thụ (`review_consumes`) | `sad` — code được không · `docs/_shared/sad/**`, `docs/*/*/sad.md`<br>`tc` — test chạy được trên API · `docs/*/*/tc.md` |
 | MCP | `doc-graph` · `code` · `code-intel` |
 
 <!-- END generated: agent-hard -->

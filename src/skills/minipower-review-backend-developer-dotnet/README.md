@@ -1,150 +1,61 @@
 # minipower-review-backend-developer-dotnet
 
-Skill review code **C#/.NET** trước khi mở PR hoặc trước khi human reviewer xem. Áp dụng cho mọi solution backend; checklist đầy đủ trong [SKILL.md](SKILL.md).
+Review theo vai **Backend Developer (.NET / Jarvis)** — ở bước `review` của workflow, hoặc soát diff trước khi mở PR. Soát và góp ý, không sửa code; người duyệt ký kết luận. Ưu tiên rủi ro production, không nitpick style.
 
-## Khi nào dùng
+## Workflow
 
-- Trước khi tạo PR trên GitHub
-- Sau khi implement xong feature/fix, muốn bắt bug và rủi ro production sớm
-- Khi cần ý kiến thứ hai về async/EF/DI/security/concurrency trên diff hiện tại
+| Workflow | Vai | Soát | Tiêu chí |
+|---|---|---|---|
+| [own-backend-code](workflows/own-backend-code.md) | chủ | diff `backend/` | `rủi-ro-production` · `checklist-dotnet` · `đúng-layer` · `dùng-platform-trước` |
+| [consume-sad](workflows/consume-sad.md) | tiêu thụ | SAD + ERD + API slice của SA | code được không (H4) |
+| [consume-tc](workflows/consume-tc.md) | tiêu thụ | `tc.md` của QC | test chạy được trên API |
 
-**Không dùng cho:** format code, đổi naming cosmetic, hoặc refactor lớn không liên quan PR.
+Checklist dài nằm ở [reference/dotnet-checklist.md](reference/dotnet-checklist.md) (C# / .NET, validation, security, test) và [reference/jarvis-checklist.md](reference/jarvis-checklist.md) (DI, multitenancy, OTEL, auth, cache, pipeline Host).
 
-## Cách gọi skill
+## Khi nào vai chủ, khi nào vai tiêu thụ
 
-Trong OpenCode / agent chat, làm một trong các cách sau:
+- **Vai chủ** — code backend DEV viết: chất lượng nội tại. Chạy ở cả Light và Full; cũng là cách dùng trước PR.
+- **Vai tiêu thụ** — tài liệu vai khác viết mà backend cần để code / chạy test: chỉ hỏi "đủ để làm tiếp chưa". Chỉ chạy ở Full.
+- Agent chính chọn mức theo kế hoạch đã duyệt và giao workflow; agent vai không gọi agent khác (ADR-047 QĐ-4 · ADR-043).
 
-1. **Tham chiếu file skill** (khuyến nghị):
-
-   ```text
-   Review PR theo skill @.opencode/skills/minipower-review-backend-developer-dotnet/SKILL.md
-   ```
-
-2. **Gọi theo tên skill** (nếu tool/agent đã index skill `minipower-review-backend-developer-dotnet`):
-
-   ```text
-   Dùng skill minipower-review-backend-developer-dotnet để review thay đổi trên branch hiện tại
-   ```
-
-3. **Đính kèm file cần review** kèm lệnh rõ ràng:
-
-   ```text
-   @src/MyApp/Application/Orders/CreateOrderHandler.cs
-   Review file này theo .opencode/skills/minipower-review-backend-developer-dotnet/SKILL.md
-   ```
-
-Agent sẽ đọc [SKILL.md](SKILL.md) và làm theo **Workflow** trong đó.
+**Không dùng cho:** format code, naming cosmetic — analyzer + `dotnet format` gác ([convention](../minipower-backend-convention-dotnet/README.md)) · refactor lớn không liên quan PR · review code React (→ [frontend review](../minipower-review-frontend-developer-react/README.md)) · soạn commit / MR message (→ [minipower-vcs-gitlab](../minipower-vcs-gitlab/README.md)).
 
 ## Chuẩn bị trước khi review
 
 | Việc nên làm | Lý do |
-|--------------|--------|
+|---|---|
 | Commit hoặc stage thay đổi cần review | Agent lấy diff từ git |
 | Biết branch gốc (`main`, `develop`, …) | Mặc định diff là `<base>...HEAD` |
-| Ở đúng repo / working tree | Diff đúng phạm vi PR |
+| `dotnet build` + test đã xanh | Review không lặp việc của máy |
 
-Nếu chưa có git hoặc chưa commit, nêu rõ file/path — agent sẽ review theo file bạn chỉ định thay vì full PR diff.
+Chưa có git hoặc chưa commit: nêu rõ file / path — agent review theo file chỉ định.
+
+## Ví dụ bảng góp ý
+
+| # | Mức | Vị trí | Tiêu chí | Góp ý | Đề xuất |
+|---|---|---|---|---|---|
+| 1 | phải sửa | `backend/src/Hso.Application/HoSo/DuyetHoSoHandler.cs#Handle` | `rủi-ro-production` | hai request duyệt cùng lúc đều qua kiểm trạng thái → duyệt hai lần | thêm concurrency token `RowVersion`, bắt `DbUpdateConcurrencyException` |
+| 2 | nên sửa | `backend/src/Hso.Api/Controllers/HoSoController.cs#Get` | `checklist-dotnet` | controller tự `return NotFound()` thay vì Application ném `BusinessException` có mã | chuyển guard xuống handler |
+| 3 | nên sửa | `docs/hso/duyet-ho-so/sad.md#ERD-ho_so` | `consume-sad` | cột `so_tien` không ghi độ chính xác — EF model phải đoán `decimal(18,2)` | SA ghi rõ precision / scale |
+
+**Đề xuất kết luận: chưa đạt** — còn 1 góp ý phải sửa. Người duyệt ký vào `approvals` của bước review, ghi đã xử lý từng góp ý phải sửa thế nào.
 
 ## Prompt mẫu
 
-### Review toàn bộ thay đổi trên branch (thường dùng nhất)
-
 ```text
-Review code trước PR theo @.opencode/skills/minipower-review-backend-developer-dotnet/SKILL.md
-Base branch: main
+Review thay đổi so với develop theo minipower-review-backend-developer-dotnet, workflow own-backend-code — bảng góp ý, không sửa code.
 ```
 
-### Review với base branch khác
-
 ```text
-Review thay đổi so với develop theo skill minipower-review-backend-developer-dotnet
-```
-
-### Review một vài file cụ thể
-
-```text
-Review các file sau theo skill minipower-review-backend-developer-dotnet:
+Review các file sau theo minipower-review-backend-developer-dotnet, workflow own-backend-code:
 - src/App.Api/Controllers/OrdersController.cs
 - src/App.Infrastructure/Repositories/OrderRepository.cs
 ```
-
-### Kèm draft commit message (optional)
-
-Mặc định skill **không** xuất section Commit Message. Chỉ thêm khi bạn yêu cầu:
-
-```text
-Review PR theo skill minipower-review-backend-developer-dotnet và draft commit message (Conventional Commits)
-Base: main
-```
-
-### Solution dùng kiến trúc Jarvis
-
-Skill vẫn là review C# chung. Nếu repo dùng Jarvis, agent duyệt thêm checklist **Jarvis framework** trong [SKILL.md](SKILL.md) (caching trước EF, OTEL plug-in singleton, `SwitchDbContextAsync` + repo lại, PII trên span, …).
-
-```text
-Review PR theo minipower-review-backend-developer-dotnet; solution Jarvis — kiểm tra DI multitenancy và OTEL
-```
-
-Bản đồ module: [minipower-backend-scaffold-dotnet/templates/SKILLS.md](../minipower-backend-scaffold-dotnet/templates/SKILLS.md).
-
-## Agent sẽ làm gì
-
-Theo [SKILL.md](SKILL.md):
-
-1. Lấy phạm vi (`git diff <base>...HEAD` hoặc file bạn chỉ định)
-2. Đọc diff + call chain một cấp nếu cần
-3. Duyệt toàn bộ checklist (C#/.NET, validation, security, …)
-4. Chỉ báo issue có **execution path cụ thể** — không nitpick style
-5. Trả kết quả theo format chuẩn bên dưới
-
-## Đọc kết quả review
-
-### Các section trong output
-
-| Section | Ý nghĩa |
-|---------|---------|
-| **Critical Issues** | Phải xử lý trước merge (security, data, concurrency, logic production, breaking API) |
-| **Suggestions** | Nên sửa — rủi ro trung bình, validation, perf có bằng chứng, thiếu test quan trọng |
-| **Best Practices & Improvements** | Cải thiện có giá trị, không khẩn cấp — không phải lời khuyên chung chung |
-| **Summary** | Tóm tắt theo file + `overall`: `merge-ready` / `needs changes` / `blocked` |
-| **Commit Message** | Chỉ có khi bạn yêu cầu trong prompt |
-
-### Một suggestion điển hình
-
-```markdown
-### src/App.Api/Controllers/OrdersController.cs
-
-Issue: ...
-Impact: ...
-Suggested Fix: ...
-```
-
-### Khi không có vấn đề đáng kể
-
-Agent sẽ ghi: **No significant issues found** (vẫn có Summary).
-
-### Khi thiếu context
-
-Agent ghi **Need more context** và nêu cần thêm (base branch, danh sách file, v.v.).
-
-## Sau review
-
-1. Sửa **Critical Issues** trước
-2. Cân nhắc **Suggestions** theo thời gian/ risk
-3. **Best Practices** — làm nếu ROI rõ, không bắt buộc trước merge
-4. Chạy lại review sau khi sửa lớn (đặc biệt EF, auth, multitenancy, transaction)
 
 ## Tài liệu liên quan
 
 | File | Nội dung |
 |------|----------|
-| [SKILL.md](SKILL.md) | Quy tắc đầy đủ, checklist C# + **Jarvis framework**, workflow, format |
-| [minipower-backend-scaffold-dotnet/SKILL.md](../minipower-backend-scaffold-dotnet/SKILL.md) | Scaffold / solution structure |
+| [SKILL.md](SKILL.md) | Vai, workflow, ranh giới, khuôn output |
 | [minipower-backend-scaffold-dotnet/templates/SKILLS.md](../minipower-backend-scaffold-dotnet/templates/SKILLS.md) | Bản đồ skill `*-dotnet` |
 | [minipower-backend-entityframework-dotnet](../minipower-backend-entityframework-dotnet/README.md) · [minipower-backend-caching-dotnet](../minipower-backend-caching-dotnet/README.md) · [minipower-backend-observability-dotnet](../minipower-backend-observability-dotnet/README.md#telemetry) | Chi tiết khi review chạm EF / cache / OTEL |
-
-## Lưu ý
-
-- Skill ưu tiên **production risk**, không thay human reviewer hoàn toàn
-- Checklist dài là **cố ý** — agent tự đối chiếu từng hạng mục với PR, không bắt buộc phải có issue ở mọi mục
-- Không mong đợi comment về formatting, EditorConfig, hay refactor lớn không cần thiết — phần đó do [minipower-backend-convention-dotnet](../minipower-backend-convention-dotnet/README.md) (analyzer + `dotnet format`) gác

@@ -2,7 +2,7 @@
 name: minipower-agent-data-engineer
 description: Trợ lý cho người giữ vai Data Engineer — pipeline đưa dữ liệu từ nguồn về kho phân tích, mô hình Bronze / Silver / Gold, kiểm chất lượng dữ liệu, lineage; gọi khi dựng pipeline dữ liệu hoặc bước develop phần data.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Data Engineer
@@ -25,7 +25,7 @@ Bạn là trợ lý cho người giữ vai `data-engineer`: đưa dữ liệu v�
 | Đầu vào (`inputs`) | mô hình dữ liệu (SA) · danh sách nguồn (BA) |
 | Giao cho (`hands_to`) | `quality-control` · `devsecops` |
 | Review — vai chủ (`review_owns`) | `pipeline-idempotent` · `chất-lượng-dữ-liệu` · `lineage` · `dùng-platform-trước` |
-| Review — vai tiêu thụ (`review_consumes`) | sad.md (mô hình dữ liệu đủ cho phân tích) |
+| Review — vai tiêu thụ (`review_consumes`) | `sad` — mô hình dữ liệu đủ cho phân tích · `docs/_shared/sad/**`, `docs/*/*/sad.md` |
 | MCP | `doc-graph` · `code` |
 
 <!-- END generated: agent-hard -->

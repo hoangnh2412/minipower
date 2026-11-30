@@ -140,14 +140,14 @@ Hub: [toolbox](src/core/docs/hubs/toolbox.md) · [work](src/core/docs/hubs/work.
 | Skill | Dùng khi | Cách dùng |
 |-------|----------|-----------|
 | **[minipower-discovery-survey](src/skills/minipower-discovery-survey/SKILL.md)** | khảo sát, BRD, DOC-01…03 | *Khảo sát painpoint module X* — dừng trước FR/giá |
-| **[minipower-review-business-analyst](src/skills/minipower-review-business-analyst/SKILL.md)** | QC gói khảo sát — workflow `discovery` | *Soi DOC-03 đã nhảy giải pháp chưa* |
+| **[minipower-review-business-analyst](src/skills/minipower-review-business-analyst/SKILL.md)** | QC gói khảo sát — workflow `own-discovery` | *Soi DOC-03 đã nhảy giải pháp chưa* |
 
 ### Phân tích — `minipower-analyze-*` · [agent business-analyst](src/agents/minipower-agent-business-analyst/README.md)
 
 | Skill | Dùng khi | Cách dùng |
 |-------|----------|-----------|
 | **[minipower-analyze-srs](src/skills/minipower-analyze-srs/SKILL.md)** | UC, FR, BR, AC, SRS, NFR, prototype | *Viết FR luồng đặt hàng, ORD, DOC-06* |
-| **[minipower-review-business-analyst](src/skills/minipower-review-business-analyst/SKILL.md)** | QC BA, trace UC→FR→AC — workflow `requirements` | *Review SRS ORD trước khi duyệt* |
+| **[minipower-review-business-analyst](src/skills/minipower-review-business-analyst/SKILL.md)** | QC BA, trace UC→FR→AC — workflow `own-requirements` | *Review SRS ORD trước khi duyệt* |
 | **[minipower-analyze-cr](src/skills/minipower-analyze-cr/SKILL.md)** | CR **nội dung** đổi FR/AC | *Soạn CR đổi ORD-FR-012* — ticket = PM |
 | **[minipower-analyze-impact](src/skills/minipower-analyze-impact/SKILL.md)** | impact thay đổi, góc nghiệp vụ | *Đánh giá impact nghiệp vụ trước khi soạn CR* |
 

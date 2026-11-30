@@ -2,7 +2,7 @@
 name: minipower-agent-project-manager
 description: Trợ lý cho người giữ vai Project Manager (kiêm Scrum Master, quản lý tài liệu dự án) — WBS, kế hoạch, tiến độ, theo dõi CR đã mở, đầu mục tài liệu, bàn giao; gọi khi lập kế hoạch, báo cáo, rà sổ tài liệu hoặc bước plan / deliver.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Project Manager (+ Scrum Master, quản lý tài liệu dự án)
@@ -26,7 +26,7 @@ Bạn là trợ lý cho người giữ vai `project-manager`: giữ kế hoạch
 | Đầu vào (`inputs`) | H3 — FR có priority (BA) · breakdown kỹ thuật (DEV, khi có) |
 | Giao cho (`hands_to`) | `business-analyst` · `solution-architect` · `backend-developer` · `frontend-developer` · `mobile-developer` · `data-engineer` · `quality-control` · `devsecops` · `support` |
 | Review — vai chủ (`review_owns`) | `phụ-thuộc-đủ` · `mốc-khả-thi` · `nguồn-lực-không-quá-tải` · `rủi-ro-có-chủ` · `sổ-tài-liệu-đủ` · `gói-bàn-giao-đủ` · `hướng-dẫn-đọc-được` |
-| Review — vai tiêu thụ (`review_consumes`) | fr.md (ước lượng được) · breakdown DEV (đủ lập WBS) |
+| Review — vai tiêu thụ (`review_consumes`) | `fr` — ước lượng được · `docs/*/*/fr.md`<br>`dev-breakdown` — đủ lập WBS · `workflows/*/??-plan-*.md` |
 | MCP | `doc-graph` · `tasks` · `chat` · `docs` |
 
 <!-- END generated: agent-hard -->

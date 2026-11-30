@@ -23,7 +23,7 @@
     "total": 71
   },
   "description": {
-    "chars": 16296,
+    "chars": 16270,
     "longest": 361
   },
   "adr": {
@@ -72,6 +72,6 @@
     ]
   },
   "repo": {
-    "hook_tests": 38
+    "hook_tests": 40
   }
 }

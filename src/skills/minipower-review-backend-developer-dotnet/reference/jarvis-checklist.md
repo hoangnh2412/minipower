@@ -1,14 +1,8 @@
 # Jarvis framework checklist
 
-Khi PR chạm `Jarvis.*` / layer extension — duyệt thêm các mục dưới đây (không thay checklist C# chung).
+Chi tiết của tiêu chí `checklist-dotnet` khi PR chạm `Jarvis.*` / layer extension — duyệt thêm các mục dưới đây (không thay checklist C# chung). Layer và hướng phụ thuộc thuộc tiêu chí `đúng-layer`, dùng Jarvis thay tự viết thuộc `dùng-platform-trước` — cả hai ở [workflows/own-backend-code.md](../workflows/own-backend-code.md).
 
-Bản đồ skill: [minipower-backend-scaffold-dotnet/templates/SKILLS.md](../../minipower-backend-scaffold-dotnet/templates/SKILLS.md). Chỉ flag issue có path trong diff.
-
-## Layer & composition
-
-* `Program.cs` / Host mỏng — logic DI nằm `*LayerExtension`, không reference Infrastructure implementation từ Domain/Application.
-* Application không reference Infrastructure; Host → Application + Infrastructure.
-* Scaffold/add module qua skill `*-dotnet` trong `.opencode/skills/` — không nhân đôi logic trong repo product.
+Bản đồ skill: [minipower-backend-scaffold-dotnet/templates/SKILLS.md](../../minipower-backend-scaffold-dotnet/templates/SKILLS.md). Chỉ ghi góp ý có path trong diff.
 
 ## DI & thứ tự đăng ký
 
@@ -54,7 +48,3 @@ Bản đồ skill: [minipower-backend-scaffold-dotnet/templates/SKILLS.md](../..
 * Thứ tự pipeline: `UseCoreCors` → `UseCoreMiddleware<ApiResponseWrapperMiddleware>` → `MapControllers`. Đặt `UseCoreMiddleware` **sau** `MapControllers` ⇒ middleware không chạy — build vẫn xanh, lỗi chỉ lộ lúc gọi API.
 * Bỏ `AddCoreDomain()` khi app dùng `IWorkContext` / enricher tenant ⇒ `IWorkContext` **null lúc chạy**, enricher im lặng hỏng.
 * `Jarvis.Mvc` kéo transitive `Jarvis.Common` + `Jarvis.DDD.Domain.Shared` + `Jarvis.OpenTelemetry` — soát khi PR thêm package trùng vai.
-
-## Kiến trúc
-
-* File đặt đúng layer, hướng phụ thuộc đúng chiều ([minipower-backend-architecture-dotnet](../../minipower-backend-architecture-dotnet/README.md)). Phần máy kiểm được đã có `{Product}.ArchitectureTests` lo — review chỉ soát phần **mềm**: entity public setter, `DateTime.Now` trong Domain, repository trả `IQueryable`, một transaction sửa nhiều aggregate root, ranh giới aggregate.

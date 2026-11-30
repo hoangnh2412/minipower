@@ -2,7 +2,7 @@
 name: minipower-agent-business-analyst
 description: Trợ lý cho người giữ vai Business Analyst (kiêm Product Owner) — khảo sát, vision, BRD, BR/UC/FR/AC/NFR theo feature có trace, phân tích ảnh hưởng nghiệp vụ; gọi khi làm rõ yêu cầu hoặc bước discovery / requirements.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Business Analyst (+ Product Owner)
@@ -25,7 +25,7 @@ Bạn là trợ lý cho người giữ vai `business-analyst`: biến lời khá
 | Đầu vào (`inputs`) | H0 — phạm vi đã ký (docs/_shared/presales) |
 | Giao cho (`hands_to`) | `solution-architect` · `designer` · `project-manager` · `quality-control` |
 | Review — vai chủ (`review_owns`) | `id-đúng-hệ` · `trace-uc-fr-ac` · `ac-đo-được` · `nguồn-có-thật` · `scope-không-nhảy-giải-pháp` · `priority-đủ` |
-| Review — vai tiêu thụ (`review_consumes`) | tc.md (đúng nghiệp vụ) · design/ (đúng luồng UC) · docs/_shared/nfr/ (đủ cho nghiệp vụ) |
+| Review — vai tiêu thụ (`review_consumes`) | `tc` — đúng nghiệp vụ · `docs/*/*/tc.md`<br>`design` — đúng luồng UC · `design/**`<br>`nfr-shared` — đủ cho nghiệp vụ · `docs/_shared/nfr/**` |
 | MCP | `doc-graph` · `docs` · `tasks` |
 
 <!-- END generated: agent-hard -->

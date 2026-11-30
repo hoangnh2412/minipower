@@ -1,5 +1,12 @@
 # Changelog — minipower-router-plan
 
+## 2.1.0 · 2026-11-30
+
+- Review theo vai: gọi agent vai **chờ kết quả** (lượt chạy thật: gọi chạy nền thì agent chính kết thúc trước khi gộp); `Vị trí` viết chuẩn để gộp góp ý trùng được; vai chưa có lá dùng đúng bảng góp ý.
+- Review theo vai (ADR-047 QĐ-6, đợt 5 task 5.2): danh sách vai review lập bằng lệnh mới `review:plan` (`node .minipower/core/hooks/bin/review-plan.js <artifact> --level light|full`, in JSON) cho từng artifact của workflow — tầng light → vai chủ, full → vai chủ + vai tiêu thụ (`rules.json → roles[].review_consumes`). Mỗi vai một bước review `NN-review-{vai}` (`owner` = vai, `∥`), mỗi vai một subagent `minipower-agent-{vai}` dùng lá review của vai; vai chưa có lá → agent vai tự kiểm theo `review_owns` / `check`, ghi rõ "chưa có lá review". Tới bước review chạy lại lệnh trên artifact thật — vai mới → không tự thêm bước, trình người.
+- Từ ngữ review mới: finding → góp ý (bảng `| # | Mức | Vị trí | Tiêu chí | Góp ý | Đề xuất |`, mức phải sửa / nên sửa / ghi chú); dedup finding → gộp góp ý trùng theo `Vị trí` (giữ mức cao hơn, ghi đủ vai nêu); PASS / BLOCK → kết luận đạt / chưa đạt do người duyệt, ghi `approvals` của bước review. Nhật ký review: cột `Finding` → `Góp ý`; mục "Người ký PASS" → "Người ký kết luận".
+- README: thêm § Ví dụ — review theo vai (output `review:plan`, bảng gộp góp ý); ví dụ nhật ký review dùng từ mới.
+
 ## 2.0.0 · 2026-11-30
 
 - **Đổi output** (ADR-047 đợt 4, task 4.4): kế hoạch không còn chỉ nằm trong hội thoại mà ghi ra file. Dự án khách (có `memory/profile.json`) → `workflows/WF-NNN-slug/workflow.yaml` theo khuôn mới `TPL-workflow.yaml`: mỗi task một bước (`id` ≡ file bước, `owner` = id vai, `inputs`, `acceptance`, `gate` none / review / deliver / production), `approvals` dạng danh sách (`approved_by` · `approved_at` · `content`), nhật ký `runs`. Repo minipower → `staging/plan-{slug}.md` theo `TPL-plan.md`. Không rõ trường hợp nào → hỏi người.

@@ -3,7 +3,7 @@ name: minipower-router
 description: Triage intent Minipower đơn / phức, gợi ý lá + agent cho mỗi task. Dùng khi làm gì tiếp, chọn skill, chọn agent, dispatcher — không gọi MCP L3; agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt.
 metadata:
   workflow: github
-  version: 1.4.0
+  version: 1.4.1
 ---
 
 # minipower-router
@@ -116,9 +116,9 @@ Loader Cursor có thể tự gắn lá theo `description`; dispatcher vẫn khuy
 | Khai `Phase:` | không cần | ✅ | ✅ |
 | Token-guard scope (Phase+Module+DOC) | bỏ qua | ✅ | ✅ |
 | [minipower-router-deliberation](../minipower-router-deliberation/SKILL.md) Premise Check | ❌ | ❌ | ✅ |
-| `minipower-review-*` theo vai | ❌ | ⚠ khuyến nghị | ✅ (người ký) |
+| `minipower-review-*` theo vai (`review:plan --level`) | ❌ | ⚠ khuyến nghị — vai chủ (`light`) | ✅ vai chủ + vai tiêu thụ (`full`), người ký |
 | `decision-log.md` | ❌ | chỉ khi có quyết định thật | ✅ |
-| Verdict gate (PROCEED/PASS) | ❌ | ❌ | ✅ |
+| Verdict / kết luận gate (PROCEED · đạt) | ❌ | ❌ | ✅ |
 
 **Ràng buộc cứng — không tầng nào phá được:**
 - `discovery` (scope dự án mới) và `change-control` (mở CR) **luôn Full**.

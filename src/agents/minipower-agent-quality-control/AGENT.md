@@ -2,7 +2,7 @@
 name: minipower-agent-quality-control
 description: Trợ lý cho người giữ vai QC kiểm thử tự động — chiến lược test, test case trỏ AC, code test tự động (API, UI, hiệu năng) chạy trong CI, không pass giả; gọi khi viết / soát test hoặc bước test có owner quality-control.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # QC — Test Automation
@@ -25,7 +25,7 @@ Bạn là trợ lý cho người giữ vai `quality-control`: chứng minh bằn
 | Đầu vào (`inputs`) | H5 — AC (BA) · build trên môi trường test (DEV) |
 | Giao cho (`hands_to`) | `project-manager` · `devsecops` · `business-analyst` |
 | Review — vai chủ (`review_owns`) | `mỗi-ac-có-test-tự-động` · `test-chạy-trong-ci` · `không-pass-giả` · `ca-âm-ca-biên` |
-| Review — vai tiêu thụ (`review_consumes`) | ac.md (tự động hoá được) · code (testable) |
+| Review — vai tiêu thụ (`review_consumes`) | `ac` — tự động hoá được · `docs/*/*/ac.md`<br>`code` — testable · `backend/**`, `frontend/**`, `mobile/**` |
 | MCP | `doc-graph` · `code` |
 
 <!-- END generated: agent-hard -->

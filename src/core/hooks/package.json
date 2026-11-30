@@ -16,6 +16,7 @@
     "link:check": "node bin/link-check.js",
     "version:check": "node bin/version-check.js",
     "workflow:check": "node bin/workflow-check.js",
+    "review:plan": "node bin/review-plan.js",
     "minipower": "node ../../../cli/minipower.mjs"
   }
 }

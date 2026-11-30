@@ -1,5 +1,9 @@
 # Changelog — minipower-toolbox-skill-author
 
+## 1.3.2 · 2026-11-30
+
+- `reference/anatomy.md`: ví dụ lá tối giản đổi sang `minipower-ops-incident` — lá review backend nay có `workflows/` (ADR-047 đợt 5).
+
 ## 1.3.1 · 2026-11-30
 
 - Sửa link hub `backend` / `ops` sang README agent (ADR-047 đợt 4). Câu chữ luật bảng skill (SKILL.md · `new-skill` bước 7 · `extend-skill`): lá thuộc vai có dòng ở README agent `src/agents/minipower-agent-{vai}/README.md`, lá không thuộc vai ở hub `src/core/docs/hubs/` — `leaf-types.test.js` quét cả hai.
