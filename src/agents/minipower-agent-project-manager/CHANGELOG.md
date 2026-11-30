@@ -1,5 +1,13 @@
 # Changelog — minipower-agent-project-manager
 
+## 1.0.2 · 2026-11-30
+
+- Luật chung: đi chuỗi xuống (UC → FR → AC → TC) dùng `doc_graph_impact`, đi lên dùng `doc_graph_chain` (cạnh trace đi từ artifact khai `traces` lên artifact nó dựa vào — `convention.md` § Chiều trace); `minipower-meeting-note` vào dòng skill dùng chung.
+- Luật chung sinh lại từ `_common.md` (ADR-047 đợt 6, task 6.3): mục *Trước mỗi việc* có câu chuẩn đọc mục `open` trong `memory/agents/{vai}/lessons.md` của vai mình (và `platform-gaps.md` nếu là vai kỹ thuật), trước cả skill; thêm câu cần skill chưa cài (skill tuỳ chọn theo provider) → nói rõ với người, không tự làm thay; mục *Bài học khi chưa kịp sửa skill* nêu ai ghi và dòng `Đã đưa vào skill: chưa — issue #NNN`.
+- Bảng Phần cứng sinh lại (ADR-047 đợt 6, task 6.1 · 6.2): lá kênh `minipower-tasks-openproject` · `minipower-tasks-lark` · `minipower-tasks-github` · `minipower-chat-lark` · `minipower-docs-outline` chuyển từ *Skill* sang dòng mới *Skill tuỳ chọn* — chỉ cài khi `memory/profile.json` khớp provider (`roles[].skills_optional`, QĐ-10); `minipower-meeting-note` bỏ khỏi *Skill dự kiến* — lá đã có, cài kèm mọi agent (`agent_shared_prefixes`).
+- Luật chung sinh lại từ `_common.md` (ADR-047 đợt 6, dọn trước 6.R): bảng MCP — `doc_graph_check` kiểm *ID khai trùng / file không index được* (bỏ chữ "ID sai" — không máy nào kiểm); sửa xong file trong `docs/` → gọi `doc_graph_index` không tham số (luôn index lại toàn bộ — bỏ `{file}`).
+- Mục *Skill* (phần lời): lá kênh tách dòng, ghi rõ tuỳ chọn theo provider (QĐ-10) — `minipower-tasks-openproject` · `-lark` · `-github` theo `tasks_provider`, `minipower-chat-lark` khi `chat_provider: lark`, `minipower-docs-outline` khi `docs_provider: outline`.
+
 ## 1.0.1 · 2026-11-30
 
 - Bảng Phần cứng sinh lại (ADR-047 đợt 5): `review_consumes` in dạng có cấu trúc — mỗi phần tử `` `id` — check · `glob` `` (nguồn `rules.json → roles[].review_consumes`); nghĩa không đổi.

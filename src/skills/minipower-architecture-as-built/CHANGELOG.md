@@ -1,5 +1,9 @@
 # Changelog — minipower-architecture-as-built
 
+## 1.1.0 · 2026-11-30
+
+- `description` rút gọn (ADR-047 đợt 6 — ngân sách mô tả A17): bỏ chi tiết cách trace (6 tầng / 5 câu hỏi, 4 nhãn bằng chứng, CodeGraph tuỳ chọn — đã có ở thân lá); từ kích hoạt giữ nguyên.
+
 ## 1.0.7 · 2026-11-30
 
 - README: dòng "Atomic pack" → lá đơn lẻ, loại việc `architecture` (ADR-047 QĐ-1 — không còn pack); câu "không agent bàn giao agent" → agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt (ADR-047 QĐ-4).

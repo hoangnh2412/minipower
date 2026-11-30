@@ -42,6 +42,19 @@ CREATE INDEX IF NOT EXISTS idx_link_to              ON link (to_id);
 CREATE INDEX IF NOT EXISTS idx_link_rel             ON link (rel);
 CREATE INDEX IF NOT EXISTS idx_link_provenance      ON link (provenance);
 
+-- ═══ DECLARATIONS: mọi chỗ khai một ID ═══
+-- `artifact` giữ một dòng / ID (upsert) nên không thấy khai trùng — doc:check đọc bảng này.
+-- Không khoá ngoại: ghi / xoá theo từng file, không phụ thuộc thứ tự index.
+CREATE TABLE IF NOT EXISTS declaration (
+  id            TEXT NOT NULL,
+  file_path     TEXT NOT NULL,
+  line          INTEGER NOT NULL,
+  via           TEXT NOT NULL,               -- frontmatter | h1..h6 | table
+  PRIMARY KEY (id, file_path, line)
+);
+
+CREATE INDEX IF NOT EXISTS idx_declaration_file     ON declaration (file_path);
+
 -- ═══ FILES ═══
 CREATE TABLE IF NOT EXISTS file (
   path          TEXT PRIMARY KEY,

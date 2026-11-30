@@ -21,6 +21,7 @@ export const INTENT_RULES = [
   { skill: "minipower-router-readiness", keys: ["đủ tiền đề", "readiness", "soát tiền đề"] },
   { skill: "minipower-router-plan", keys: ["plan trước khi làm", "chia task", "phân chia công việc", "kế hoạch nhiều bước", "nhiều skill", "lập plan"] },
   { skill: "minipower-router-retro", keys: ["làm chưa tốt", "rút kinh nghiệm", "báo lỗi skill", "chỗ này sai rồi"] },
+  { skill: "minipower-meeting-note", keys: ["biên bản họp", "ghi biên bản", "meeting note", "meeting minutes", "chốt nội dung họp"] },
   { skill: "minipower-discovery-survey", keys: ["khảo sát", "painpoint", "doc-01", "doc-02", "doc-03"] },
   { skill: "minipower-analyze-srs", keys: ["viết fr", "viết uc", "srs", "acceptance criteria", "doc-06"] },
   { skill: "minipower-review-business-analyst", keys: ["review khảo sát", "soi doc-03", "review srs", "qc ba"] },

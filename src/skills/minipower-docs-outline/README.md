@@ -10,7 +10,7 @@ Nếu MCP Outline không lên catalog: báo người sửa kết nối — skill
 
 ## Cài
 
-Lá kênh `docs`, đơn lẻ — cài kèm agent có lá này (`rules.json → roles[].skills`). Điền `mcp.docs` trong `memory/profile.json`.
+Lá kênh `docs`, đơn lẻ — skill tuỳ chọn: cài kèm agent có lá này trong `rules.json → roles[].skills_optional` khi `memory/profile.json` khai `docs_provider: outline` (cùng skill của vai + dùng chung `minipower-router*`, `minipower-meeting-note`). Điền `mcp.docs` trong `memory/profile.json`.
 
 ## Không làm
 

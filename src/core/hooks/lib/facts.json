@@ -9,6 +9,7 @@
       "doc": 2,
       "docs": 1,
       "frontend": 9,
+      "meeting": 1,
       "ops": 3,
       "plan": 2,
       "presales": 2,
@@ -20,11 +21,11 @@
       "vcs": 1,
       "work": 4
     },
-    "total": 71
+    "total": 72
   },
   "description": {
-    "chars": 16270,
-    "longest": 361
+    "chars": 16241,
+    "longest": 354
   },
   "adr": {
     "by_state": {
@@ -72,6 +73,6 @@
     ]
   },
   "repo": {
-    "hook_tests": 40
+    "hook_tests": 41
   }
 }

@@ -1,5 +1,9 @@
 # Changelog — minipower-frontend-architecture-react
 
+## 1.1.0 · 2026-11-30
+
+- `description` rút gọn (ADR-047 đợt 6 — ngân sách mô tả A17): bỏ danh sách folder của feature module trong ngoặc (đã có ở thân lá); từ kích hoạt giữ nguyên.
+
 ## 1.0.4 · 2026-11-30
 
 - Sửa link: hub theo vai `src/core/docs/hubs/*.md` đã gộp về README agent `src/agents/minipower-agent-*/README.md` (ADR-047 đợt 4); nội dung không đổi.

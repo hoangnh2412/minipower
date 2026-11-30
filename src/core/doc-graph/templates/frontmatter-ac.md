@@ -6,8 +6,8 @@ feature: "{feature-slug}"
 version: 0.1.0
 status: draft
 traces:
-  tests:
-    - "{MOD}-TC-NNN"
+  satisfies:
+    - "{MOD}-FR-NNN"
 ---
 
 # {MOD}-AC-NNN — {Tên tiêu chí}

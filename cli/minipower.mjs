@@ -50,9 +50,20 @@ import {
   isGeneratedPlugin,
   jsonFile,
   opencodePluginFiles,
+  projectProviders,
 } from "../src/core/hooks/lib/install-fragments.js"
 import { resolveSurfaces, validateProfile, validateUserProfile } from "../src/core/hooks/lib/profile-guard.js"
-import { AGENT_SHARED_PREFIXES, DOC_PATHS, INSTALL_EXCLUDE_PREFIXES, INSTALL_HOOKS, RULES } from "../src/core/hooks/lib/rules.js"
+import {
+  AGENT_SHARED_PREFIXES,
+  DOC_PATHS,
+  INSTALL_EXCLUDE_PREFIXES,
+  INSTALL_HOOKS,
+  PROVIDER_KEYS,
+  RULES,
+  optionalMatches,
+  skillsOptionalProblems,
+  whenLabel,
+} from "../src/core/hooks/lib/rules.js"
 import { listAgents, listLeafSkills } from "../src/core/hooks/lib/skill-catalog.js"
 
 const CLIENT_ORDER = ["cursor", "claude", "opencode"]
@@ -468,10 +479,12 @@ async function cmdInstall(flags, rest) {
     if (names.length || clients.length || opencode) errors.push(...checkCoreLink(target))
     if (clients.includes("claude")) errors.push(...checkClaudeSettings(target))
     errors.push(...checkProfileAgents(target, names))
+    const optional = checkOptionalSkills(target, names, clients)
+    errors.push(...optional.errors)
     if (opencode) errors.push(...checkOpencodePlugin(target))
     if (errors.length) die(errors.map((e) => `FAIL ${e}`).join("\n"))
     process.stdout.write(
-      `(--check) ${n} shim có mặt · ${names.length} agent: link .agents/ đúng, file trỏ khớp từng byte${clients.includes("claude") ? " · .claude/settings.json đủ hook" : ""}${opencode ? " · plugin OpenCode khớp từng byte" : ""}. Không ghi.\n`,
+      `(--check) ${n} shim có mặt · ${names.length} agent: link .agents/ đúng, file trỏ khớp từng byte${clients.includes("claude") ? " · .claude/settings.json đủ hook" : ""}${optional.checked ? " · skill tuỳ chọn khớp provider" : ""}${opencode ? " · plugin OpenCode khớp từng byte" : ""}. Không ghi.\n`,
     )
     return
   }
@@ -499,7 +512,10 @@ async function cmdInstall(flags, rest) {
 
   const roles = resolveAgents(flags.agents, target)
   const catalog = listLeafSkills().map((s) => s.name)
-  const skills = [...new Set(roles.flatMap((r) => agentSkills(r, catalog)))].sort()
+  const optionalProblems = skillsOptionalProblems(RULES.roles, catalog)
+  if (optionalProblems.length) die(`rules.json → roles[].skills_optional:\n  ${optionalProblems.join("\n  ")}`)
+  const providers = readProviders(target)
+  const skills = [...new Set(roles.flatMap((r) => agentSkills(r, catalog, providers)))].sort()
   const dry = flags["dry-run"] === true
 
   process.stdout.write(
@@ -508,7 +524,8 @@ async function cmdInstall(flags, rest) {
       `Target: ${target}`,
       `Client: ${clients.join(", ")}`,
       `Agent: ${roles.map((r) => r.id).join(", ")}${flags.agents ? "" : " (vai trong memory/profile.user.json)"}`,
-      `Skills: ${skills.length} lá — skill của vai + dùng chung (${AGENT_SHARED_PREFIXES.map((p) => `${p}*`).join(", ")}), trừ ${INSTALL_EXCLUDE_PREFIXES.map((p) => `${p}*`).join(", ")}`,
+      `Provider (memory/profile.json): ${PROVIDER_KEYS.map((k) => `${k} = ${providers[k]}`).join(" · ")}`,
+      `Skills: ${skills.length} lá — skill của vai + skill tuỳ chọn khớp provider + dùng chung (${AGENT_SHARED_PREFIXES.map((p) => `${p}*`).join(", ")}), trừ ${INSTALL_EXCLUDE_PREFIXES.map((p) => `${p}*`).join(", ")}`,
       "",
     ].join("\n"),
   )
@@ -527,8 +544,23 @@ async function cmdInstall(flags, rest) {
 
   for (const id of clients) installClient(id, target, dry, { userRules, skills })
   installAgents(target, roles, dry)
-  proposeRemovals(target, roles, skills, clients, catalog)
+  proposeRemovals(target, roles, skills, clients, catalog, providers)
   if (!dry) recordInstalledClients(target, clients)
+}
+
+/**
+ * Provider của dự án đích: skill tuỳ chọn của vai (`roles[].skills_optional`, ADR-047 QĐ-10) cài theo
+ * `memory/profile.json`. Chưa có file / provider thiếu hoặc lạ → dừng, chưa ghi gì: không cài hết lá
+ * tuỳ chọn, cũng không bỏ hết.
+ */
+function readProviders(target) {
+  const p = join(target, "memory", "profile.json")
+  if (!existsSync(p)) {
+    die(`install: chưa biết provider của dự án — ${p} chưa có: chạy \`minipower init\` trước (skill kênh tasks / chat / docs / vcs cài theo ${PROVIDER_KEYS.join(" · ")} khai ở đó)`)
+  }
+  const { providers, errors } = projectProviders(readJsonOrDie(p))
+  if (errors.length) die(`install: ${p} — ${errors.join("; ")}`)
+  return providers
 }
 
 const INSTALL_FLAGS = {
@@ -726,6 +758,41 @@ function checkProfileAgents(target, names) {
   })
 }
 
+/**
+ * `install --check` phần skill tuỳ chọn (ADR-047 QĐ-10): với agent đã cài, trong thư mục skill của mọi client
+ * ghi ở `.minipower/clients.json` — lá tuỳ chọn khớp provider của `memory/profile.json` mà thiếu → lỗi; lá
+ * tuỳ chọn không khớp mà vẫn còn (đổi provider chưa gỡ) và không agent đã cài nào cần → lỗi.
+ * @returns {{errors: string[], checked: boolean}} `checked` = có agent đã cài mang skill tuỳ chọn
+ */
+function checkOptionalSkills(target, names, clients) {
+  const roles = names.map((n) => RULES.roles.find((r) => r.name === n)).filter((r) => r && r.skills_optional.length)
+  if (!roles.length) return { errors: [], checked: false }
+  const p = join(target, "memory", "profile.json")
+  if (!existsSync(p)) return { errors: ["memory/profile.json: thiếu — không soát được skill tuỳ chọn theo provider; chạy minipower init"], checked: true }
+  const { providers, errors } = projectProviders(readJsonOrDie(p))
+  if (errors.length) return { errors: errors.map((e) => `memory/profile.json: ${e}`), checked: true }
+  const catalog = listLeafSkills().map((s) => s.name)
+  const wanted = new Set(roles.flatMap((r) => agentSkills(r, catalog, providers)))
+  const out = new Map()
+  for (const id of clients) {
+    const rel = CLIENTS[id].skillsRel
+    for (const r of roles) {
+      for (const o of r.skills_optional) {
+        if (INSTALL_EXCLUDE_PREFIXES.some((x) => o.skill.startsWith(x))) continue
+        const key = `${rel}/${o.skill}`
+        const present = Boolean(lstatSync(join(target, ...rel.split("/"), o.skill), { throwIfNoEntry: false }))
+        if (optionalMatches(o, providers) && !present && !out.has(key)) {
+          out.set(key, `${key}: thiếu — ${r.name} cần khi ${whenLabel(o.when)} (memory/profile.json) — chạy lại minipower install`)
+        } else if (!wanted.has(o.skill) && present && !out.has(key)) {
+          const now = Object.keys(o.when).map((k) => `${k} = ${providers[k]}`).join(" + ")
+          out.set(key, `${key}: đã cài mà không khớp provider — lá cần ${whenLabel(o.when)}, memory/profile.json khai ${now}; gỡ theo đề xuất của minipower install, hoặc sửa profile.json`)
+        }
+      }
+    }
+  }
+  return { errors: [...out.values()], checked: true }
+}
+
 /** File plugin OpenCode đã có trên đĩa mà không mang dòng sinh của minipower (người dùng tự viết / bản cũ). */
 function opencodePluginConflicts(target) {
   return opencodePluginFiles(CLIENTS.opencode.pluginRel)
@@ -761,13 +828,22 @@ function checkOpencodePlugin(target) {
 }
 
 /**
- * Chạy lại khi vai đổi: agent / skill đã cài mà không còn trong danh sách → chỉ in đề xuất gỡ kèm lệnh,
- * không xoá gì (người quyết). Lệnh dùng `unlinkSync`: gỡ link / file, không đi vào thư mục link trỏ tới.
+ * Chạy lại khi vai hoặc provider đổi: agent / skill đã cài mà không còn trong danh sách → chỉ in đề xuất gỡ
+ * kèm lệnh, không xoá gì (người quyết). Skill tuỳ chọn của vai đang chọn mà không còn khớp provider trong
+ * `memory/profile.json` in thành nhóm riêng. Lệnh dùng `unlinkSync`: gỡ link / file, không đi vào thư mục
+ * link trỏ tới.
  */
-function proposeRemovals(target, roles, skills, clients, catalog) {
+function proposeRemovals(target, roles, skills, clients, catalog, providers) {
   const keepAgents = new Set(roles.map((r) => r.name))
   const keepSkills = new Set(skills)
   const inCatalog = new Set(catalog)
+  /** skill tuỳ chọn của vai đang chọn, không khớp provider và không vai nào khác cần → điều kiện của nó */
+  const offProvider = new Map()
+  for (const r of roles) {
+    for (const o of r.skills_optional) {
+      if (!keepSkills.has(o.skill) && !optionalMatches(o, providers) && !offProvider.has(o.skill)) offProvider.set(o.skill, whenLabel(o.when))
+    }
+  }
   const out = []
   const cmd = (paths) => `node -e "for (const p of [${paths.map((p) => `'${p}'`).join(",")}]) require('fs').unlinkSync(p)"`
   for (const name of installedAgentNames(target).filter((n) => !keepAgents.has(n))) {
@@ -780,12 +856,18 @@ function proposeRemovals(target, roles, skills, clients, catalog) {
     const dir = join(target, ...rel.split("/"))
     if (!existsSync(dir)) continue
     const extra = readdirSync(dir).filter((n) => n.startsWith("minipower-") && inCatalog.has(n) && !keepSkills.has(n)).sort()
-    if (!extra.length) continue
-    const links = extra.filter((n) => linkTarget(join(dir, n)))
-    const real = extra.filter((n) => !linkTarget(join(dir, n)))
-    out.push(`  - ${id}: ${extra.length} skill không thuộc agent nào đang chọn — ${extra.join(", ")}`)
-    if (links.length) out.push(`      ${cmd(links.map((n) => `${rel}/${n}`))}`)
-    if (real.length) out.push(`      thư mục thật (không phải link) — xoá tay nếu không dùng: ${real.map((n) => `${rel}/${n}`).join(", ")}`)
+    const group = (names, head) => {
+      if (!names.length) return
+      const links = names.filter((n) => linkTarget(join(dir, n)))
+      const real = names.filter((n) => !linkTarget(join(dir, n)))
+      out.push(`  - ${id}: ${names.length} ${head}`)
+      if (links.length) out.push(`      ${cmd(links.map((n) => `${rel}/${n}`))}`)
+      if (real.length) out.push(`      thư mục thật (không phải link) — xoá tay nếu không dùng: ${real.map((n) => `${rel}/${n}`).join(", ")}`)
+    }
+    const off = extra.filter((n) => offProvider.has(n))
+    group(off, `skill tuỳ chọn không còn khớp provider trong memory/profile.json — ${off.map((n) => `${n} (cần ${offProvider.get(n)})`).join(", ")}`)
+    const rest = extra.filter((n) => !offProvider.has(n))
+    group(rest, `skill không thuộc agent nào đang chọn — ${rest.join(", ")}`)
   }
   if (!out.length) return
   process.stdout.write(
@@ -1860,9 +1942,11 @@ function usage() {
   install --client cursor[,claude,opencode] [--target DIR] [--agents id,id|all]
                           [--no-user-rules]   bỏ always-on ~/.cursor/rules/
                           cài theo agent: --agents, không có cờ → roles trong memory/profile.user.json
-                          (không có cả hai → dừng). Skill = skill của vai + rules.json → agent_shared_prefixes,
+                          (không có cả hai → dừng). Skill = skill của vai + skill tuỳ chọn khớp provider
+                          trong memory/profile.json (chưa có file → dừng) + rules.json → agent_shared_prefixes,
                           trừ install_exclude_prefixes. Mỗi agent: .agents/{agent}/ (link) + file trỏ
-                          .claude/agents/{agent}.md, .opencode/agents/{agent}.md. Vai bỏ → chỉ in đề xuất gỡ
+                          .claude/agents/{agent}.md, .opencode/agents/{agent}.md. Vai / provider đổi →
+                          chỉ in đề xuất gỡ
   init                    hỏi từng bước. AGENTS.md: in prompt, người tự tạo
   init --answers FILE.json   tuỳ chọn "surfaces": ["docs","backend"]
   init --check [--target DIR]   soát cây doc-graph; FAIL khi còn cây cũ (docs/0[0-6]-*, …)
@@ -1870,6 +1954,7 @@ function usage() {
   migrate --apply [--dev-role backend-developer|frontend-developer|mobile-developer]
                           ghi thật; vai DEV cũ bắt buộc chọn --dev-role, không đoán
   install --check [--target DIR]   shim có mặt · link .agents/ đúng · file trỏ khớp từng byte
+                          · skill tuỳ chọn đã cài khớp provider trong memory/profile.json
   install --dry-run | --print | --print-user-rules
 
 Từ repo factory (lần đầu):

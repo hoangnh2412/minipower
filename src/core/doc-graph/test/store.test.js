@@ -18,7 +18,7 @@ function tmp() { return mkdtempSync(join(tmpdir(), "dg-store-")) }
 
 // ── DB lifecycle ─────────────────────────────────────────────────────────────
 
-test("open tạo DB mới, schema 9 bảng + meta version", () => {
+test("open tạo DB mới, schema 10 bảng + meta version", () => {
   const root = tmp()
   let db
   try {
@@ -27,7 +27,7 @@ test("open tạo DB mới, schema 9 bảng + meta version", () => {
       "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name",
     ).all().map(r => r.name)
     assert.deepEqual(tables, [
-      "artifact", "doc_index", "doc_section", "file", "link", "meta",
+      "artifact", "declaration", "doc_index", "doc_section", "file", "link", "meta",
       "workflow", "workflow_impact", "workflow_step",
     ])
     const ver = db.prepare("SELECT value FROM meta WHERE key='schema_version'").get()

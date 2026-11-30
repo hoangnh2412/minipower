@@ -1,14 +1,18 @@
 import test from "node:test"
 import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
 import { mkdtempSync, writeFileSync, mkdirSync, rmSync, unlinkSync } from "node:fs"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
 import { tmpdir } from "node:os"
+import { fileURLToPath } from "node:url"
 
-import { indexRebuild, indexIncremental, indexSingleFile } from "../lib/indexer.js"
+import { indexRebuild } from "../lib/indexer.js"
 import {
-  open, close, getArtifact, getWorkflow, getSteps, getFileHash, listFiles,
+  open, close, getArtifact, getWorkflow, getSteps,
   getDocIndex, getDocSections,
 } from "../lib/store.js"
+
+const INDEX_BIN = join(dirname(fileURLToPath(import.meta.url)), "..", "bin", "index.js")
 
 function tmp() { return mkdtempSync(join(tmpdir(), "dg-indexer-")) }
 
@@ -116,74 +120,27 @@ test("indexRebuild — clears old data", () => {
   }
 })
 
-// ── Incremental ──────────────────────────────────────────────────────────────
+// ── Index lại toàn bộ: sửa / xoá / thêm file + cạnh liên file ─────────────────
 
-test("indexIncremental — first run indexes all", () => {
+test("indexRebuild — lần index kế phản ánh đúng file sửa / xoá / thêm", () => {
   const root = tmp()
   try {
     write(root, "docs/a.md", mdWithFm("A-FR-001", "FR", "A", null))
     write(root, "docs/b.md", mdWithFm("B-FR-001", "FR", "B", null))
-
-    const r = indexIncremental(root)
-    assert.equal(r.indexed, 2)
-    assert.equal(r.skipped, 0)
-    assert.equal(r.deleted, 0)
-  } finally {
-    rmSync(root, { recursive: true, force: true })
-  }
-})
-
-test("indexIncremental — unchanged file skipped", () => {
-  const root = tmp()
-  try {
-    write(root, "docs/a.md", mdWithFm("A-FR-001", "FR", "A", null))
-    indexIncremental(root) // first run
-
-    const r = indexIncremental(root) // second run — same content
-    assert.equal(r.indexed, 0)
-    assert.equal(r.skipped, 1)
-  } finally {
-    rmSync(root, { recursive: true, force: true })
-  }
-})
-
-test("indexIncremental — changed file re-indexed", () => {
-  const root = tmp()
-  try {
-    write(root, "docs/a.md", mdWithFm("A-FR-001", "FR", "A", null))
-    indexIncremental(root)
+    indexRebuild(root)
 
     write(root, "docs/a.md", mdWithFm("A-FR-001", "FR", "A", "new-feature"))
-    const r = indexIncremental(root)
-    assert.equal(r.indexed, 1)
-    assert.equal(r.skipped, 0)
+    unlinkSync(join(root, "docs", "b.md"))
+    write(root, "docs/c.md", mdWithFm("C-FR-001", "FR", "C", null))
+    const r = indexRebuild(root)
+    assert.equal(r.indexed, 2)
+    assert.equal(r.total, 2)
 
     const db = open(root)
     try {
       assert.equal(getArtifact(db, "A-FR-001").feature, "new-feature")
-    } finally {
-      close(db)
-    }
-  } finally {
-    rmSync(root, { recursive: true, force: true })
-  }
-})
-
-test("indexIncremental — deleted file removed from DB", () => {
-  const root = tmp()
-  try {
-    write(root, "docs/a.md", mdWithFm("A-FR-001", "FR", "A", null))
-    write(root, "docs/b.md", mdWithFm("B-FR-001", "FR", "B", null))
-    indexIncremental(root)
-
-    unlinkSync(join(root, "docs", "b.md"))
-    const r = indexIncremental(root)
-    assert.equal(r.deleted, 1)
-
-    const db = open(root)
-    try {
-      assert.ok(getArtifact(db, "A-FR-001"))
       assert.equal(getArtifact(db, "B-FR-001"), null)
+      assert.ok(getArtifact(db, "C-FR-001"))
     } finally {
       close(db)
     }
@@ -192,59 +149,77 @@ test("indexIncremental — deleted file removed from DB", () => {
   }
 })
 
-test("indexIncremental — new file added", () => {
+/** Ba file, mỗi cạnh nối hai file: FR → AC · AC → FR (`satisfies`) · TC → AC (`tests`). */
+function crossFileProject(root) {
+  write(root, "docs/dem/hello/fr.md", mdWithFm("DEM-FR-001", "FR", "DEM", "hello", { satisfies: ["DEM-AC-001"] }))
+  write(root, "docs/dem/hello/ac.md", mdWithFm("DEM-AC-001", "AC", "DEM", "hello", { satisfies: ["DEM-FR-001"] }))
+  write(root, "docs/dem/hello/tc.md", mdWithFm("DEM-TC-001", "TC", "DEM", "hello", { tests: ["DEM-AC-001"] }))
+}
+
+/** Sửa ac.md (thêm một dòng thân) — tc.md không đổi. */
+function editAc(root) {
+  write(root, "docs/dem/hello/ac.md",
+    mdWithFm("DEM-AC-001", "AC", "DEM", "hello", { satisfies: ["DEM-FR-001"] }) + "\nSửa tiêu chí.")
+}
+
+function edges(root) {
+  const db = open(root)
+  try {
+    return db.prepare("SELECT from_id, to_id, rel FROM link ORDER BY from_id, to_id, rel").all()
+      .map(e => `${e.from_id} -${e.rel}-> ${e.to_id}`)
+  } finally {
+    close(db)
+  }
+}
+
+const CROSS_FILE_EDGES = [
+  "DEM-AC-001 -satisfies-> DEM-FR-001",
+  "DEM-FR-001 -satisfies-> DEM-AC-001",
+  "DEM-TC-001 -tests-> DEM-AC-001",
+]
+
+test("indexRebuild — sửa ac.md sau lần index trước: cạnh TC → AC của tc.md (không đổi) vẫn còn", () => {
   const root = tmp()
   try {
-    write(root, "docs/a.md", mdWithFm("A-FR-001", "FR", "A", null))
-    indexIncremental(root)
+    crossFileProject(root)
+    indexRebuild(root)
+    assert.deepEqual(edges(root), CROSS_FILE_EDGES)
 
-    write(root, "docs/b.md", mdWithFm("B-FR-001", "FR", "B", null))
-    const r = indexIncremental(root)
-    assert.equal(r.indexed, 1)
-    assert.equal(r.skipped, 1)
+    editAc(root)
+    indexRebuild(root)
+    assert.deepEqual(edges(root), CROSS_FILE_EDGES)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
 })
 
-// ── Single-file ──────────────────────────────────────────────────────────────
-
-test("indexSingleFile — index one file", () => {
+test("bin/index.js (doc:index) — luôn index lại toàn bộ: sửa ac.md rồi chạy lại, cạnh TC → AC vẫn còn", () => {
   const root = tmp()
   try {
-    write(root, "docs/a.md", mdWithFm("A-FR-001", "FR", "A", null))
-    const r = indexSingleFile(root, "docs/a.md")
-    assert.equal(r.indexed, true)
-    assert.equal(r.deleted, false)
+    crossFileProject(root)
+    const first = spawnSync(process.execPath, [INDEX_BIN, root], { encoding: "utf8" })
+    assert.equal(first.status, 0, first.stdout + first.stderr)
+    assert.match(first.stdout, /Rebuild: 3\/3 files indexed/)
 
-    const db = open(root)
-    try {
-      assert.ok(getArtifact(db, "A-FR-001"))
-    } finally {
-      close(db)
-    }
+    editAc(root)
+    const again = spawnSync(process.execPath, [INDEX_BIN, root], { encoding: "utf8" })
+    assert.equal(again.status, 0, again.stdout + again.stderr)
+    assert.deepEqual(edges(root), CROSS_FILE_EDGES)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
 })
 
-test("indexSingleFile — file deleted → remove from DB", () => {
+test("bin/index.js — cờ cũ (--file, --rebuild) bị từ chối rõ, không index", () => {
   const root = tmp()
   try {
-    write(root, "docs/a.md", mdWithFm("A-FR-001", "FR", "A", null))
-    indexSingleFile(root, "docs/a.md")
-
-    unlinkSync(join(root, "docs", "a.md"))
-    const r = indexSingleFile(root, "docs/a.md")
-    assert.equal(r.indexed, false)
-    assert.equal(r.deleted, true)
-
-    const db = open(root)
-    try {
-      assert.equal(getArtifact(db, "A-FR-001"), null)
-    } finally {
-      close(db)
+    crossFileProject(root)
+    for (const argv of [[root, "--file", "docs/dem/hello/ac.md"], [root, "--rebuild"]]) {
+      const r = spawnSync(process.execPath, [INDEX_BIN, ...argv], { encoding: "utf8" })
+      assert.equal(r.status, 2, r.stdout + r.stderr)
+      assert.match(r.stderr, /Không nhận cờ .* luôn index lại toàn bộ/)
     }
+    assert.deepEqual(edges(root), [], "cờ sai thì không index")
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -262,27 +237,6 @@ test("indexRebuild — workflow.yaml hỏng → lỗi ghi rõ file + dòng, khô
     const db = open(root)
     try {
       assert.equal(getWorkflow(db, "WF-009"), null)
-    } finally {
-      close(db)
-    }
-  } finally {
-    rmSync(root, { recursive: true, force: true })
-  }
-})
-
-test("indexSingleFile — workflow.yaml", () => {
-  const root = tmp()
-  try {
-    write(root, "workflows/WF-001/workflow.yaml", [
-      "id: WF-001", "title: test", "type: bugfix", "module: TEN",
-    ].join("\n"))
-    const r = indexSingleFile(root, "workflows/WF-001/workflow.yaml")
-    assert.equal(r.indexed, true)
-
-    const db = open(root)
-    try {
-      const w = getWorkflow(db, "WF-001")
-      assert.equal(w.type, "bugfix")
     } finally {
       close(db)
     }
@@ -389,27 +343,6 @@ test("indexRebuild — index assets/links + assets/meeting-note (chỉ frontmatt
   }
 })
 
-test("indexIncremental — assets/links index trước docs/: cạnh derived_from có ngay lần đầu", () => {
-  const root = tmp()
-  try {
-    write(root, "assets/links/LNK-012-quy-trinh.md", LINK_MD)
-    write(root, "docs/hso/duyet/br.md", [
-      "---", "id: HSO-BR-001", "kind: BR", "module: HSO",
-      "traces:", "  derived_from: [LNK-012]", "---", "# HSO-BR-001",
-    ].join("\n"))
-    indexIncremental(root)
-    const db = open(root)
-    try {
-      const n = db.prepare("SELECT COUNT(*) AS n FROM link WHERE rel = 'derived_from'").get().n
-      assert.equal(n, 1)
-    } finally {
-      close(db)
-    }
-  } finally {
-    rmSync(root, { recursive: true, force: true })
-  }
-})
-
 // ── _index.md (kind: doc-index) ──────────────────────────────────────────────
 
 const DOC_INDEX_MD = [
@@ -449,15 +382,15 @@ test("indexRebuild — _index.md lưu vào doc_index/doc_section, không thành 
   }
 })
 
-test("indexIncremental — sửa / xoá _index.md cập nhật doc_index", () => {
+test("indexRebuild — sửa / xoá _index.md cập nhật doc_index", () => {
   const root = tmp()
   try {
     const rel = "docs/_shared/guide/user-guide/_index.md"
     write(root, rel, DOC_INDEX_MD)
-    indexIncremental(root)
+    indexRebuild(root)
 
     write(root, rel, DOC_INDEX_MD.replace("    status: todo", "    status: writing"))
-    indexIncremental(root)
+    indexRebuild(root)
     let db = open(root)
     try {
       assert.equal(getDocSections(db, "docs/_shared/guide/user-guide")[1].status, "writing")
@@ -466,8 +399,8 @@ test("indexIncremental — sửa / xoá _index.md cập nhật doc_index", () =>
     }
 
     unlinkSync(join(root, ...rel.split("/")))
-    const r = indexIncremental(root)
-    assert.equal(r.deleted, 1)
+    const r = indexRebuild(root)
+    assert.equal(r.total, 0)
     db = open(root)
     try {
       assert.equal(getDocIndex(db, "docs/_shared/guide/user-guide"), null)
@@ -480,14 +413,14 @@ test("indexIncremental — sửa / xoá _index.md cập nhật doc_index", () =>
   }
 })
 
-test("indexSingleFile — _index.md bỏ kind doc-index → thôi là đầu mục", () => {
+test("indexRebuild — _index.md bỏ kind doc-index → thôi là đầu mục", () => {
   const root = tmp()
   try {
     const rel = "docs/_shared/guide/user-guide/_index.md"
     write(root, rel, DOC_INDEX_MD)
-    indexSingleFile(root, rel)
+    indexRebuild(root)
     write(root, rel, "# Ghi chú thường\n")
-    indexSingleFile(root, rel)
+    indexRebuild(root)
     const db = open(root)
     try {
       assert.equal(getDocIndex(db, "docs/_shared/guide/user-guide"), null)

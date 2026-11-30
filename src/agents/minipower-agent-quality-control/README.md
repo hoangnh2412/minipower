@@ -19,7 +19,7 @@ DOC-16 + `{MOD}-TC-*`. Autotest runner ở repo code (`autotest/`).
 | **minipower-test-strategy** | Chiến lược test + test case trỏ AC | [README](../../skills/minipower-test-strategy/README.md) |
 | **minipower-review-quality-control** | Review test theo nghề QC, không fake pass | [README](../../skills/minipower-review-quality-control/README.md) |
 
-Lá scenario / testcase / suite / autotest / report: catalog — SOP gộp `minipower-test-strategy`, chưa tách lá riêng.
+Một lá `minipower-test-strategy` (3.0.0) phủ hai việc: workflow `strategy` (tầng unit / API / UI / hiệu năng, ai viết, lệnh chạy, môi trường → `tc.md` §5 · §6) · workflow `test-case` (AC → test case → test tự động dưới `autotest/` → kết quả CI → `tc.md` §2 + file bước `NN-test.md`).
 
 ## Skill dự kiến — chưa có
 

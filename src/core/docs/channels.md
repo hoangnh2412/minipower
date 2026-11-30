@@ -2,7 +2,7 @@
 
 Lá **kênh** `minipower-{docs|tasks|chat|vcs}-*` (ADR-033 QĐ-5): mỗi lá là SOP gọi MCP của **một mặt công cụ** với **một nhà cung cấp**. Lá kênh biết gọi công cụ, không chứa luật nghiệp vụ (UC/FR, quy trình đội). Dự án khai nhà cung cấp từng mặt trong `memory/profile.json` (`docs_provider` · `tasks_provider` · `chat_provider` · `code_provider`); `local` / `none` = không gọi MCP.
 
-Cài theo agent (ADR-047 QĐ-5): lá kênh đi cùng vai có nó trong `rules.json → roles[].skills` — vd. `minipower-tasks-*` · `minipower-chat-lark` với `project-manager` · `support`; `minipower-vcs-gitlab` với vai DEV · `devsecops`.
+Cài theo agent (ADR-047 QĐ-5, QĐ-10): `install` cài skill của vai + skill tuỳ chọn khớp provider trong `memory/profile.json` (`rules.json → roles[].skills_optional`) + dùng chung `minipower-router*`, `minipower-meeting-note`. Lá kênh là skill tuỳ chọn — chỉ cài khi mặt của nó khớp provider dự án khai, vd. `minipower-tasks-openproject` khi `tasks_provider = openproject` (vai `project-manager` · `support`), `minipower-vcs-gitlab` khi `code_provider = gitlab` (vai DEV · `devsecops`).
 
 | Mặt | Nhà cung cấp | Mục |
 |---|---|---|

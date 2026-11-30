@@ -8,7 +8,7 @@ SOP **Lark IM**. Tách khỏi task (ADR-033: hai lá).
 
 ## Cài
 
-Lá kênh `chat`, đơn lẻ — cài kèm agent có lá này (`rules.json → roles[].skills`). Cùng MCP Lark với tasks nếu máy đã login — vẫn load skill này riêng.
+Lá kênh `chat`, đơn lẻ — skill tuỳ chọn: cài kèm agent có lá này trong `rules.json → roles[].skills_optional` khi `memory/profile.json` khai `chat_provider: lark` (cùng skill của vai + dùng chung `minipower-router*`, `minipower-meeting-note`). Cùng MCP Lark với tasks nếu máy đã login — vẫn load skill này riêng.
 
 ## Không làm
 

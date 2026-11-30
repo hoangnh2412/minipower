@@ -119,6 +119,18 @@ export function deleteLinksByFile(db, filePath) {
   ).run(filePath)
 }
 
+// ── Declaration (mọi chỗ khai ID) ────────────────────────────────────────────
+
+export function insertDeclaration(db, d) {
+  db.prepare(
+    "INSERT INTO declaration (id, file_path, line, via) VALUES (?, ?, ?, ?)",
+  ).run(d.id, d.file_path, d.line, d.via)
+}
+
+export function deleteDeclarationsByFile(db, filePath) {
+  db.prepare("DELETE FROM declaration WHERE file_path = ?").run(filePath)
+}
+
 // ── File tracking ────────────────────────────────────────────────────────────
 
 const UPSERT_FILE = `INSERT INTO file (path, module, hash, artifact_count)
@@ -264,5 +276,6 @@ export function clearAll(db) {
   db.exec("DELETE FROM workflow")
   db.exec("DELETE FROM link")
   db.exec("DELETE FROM artifact")
+  db.exec("DELETE FROM declaration")
   db.exec("DELETE FROM file")
 }

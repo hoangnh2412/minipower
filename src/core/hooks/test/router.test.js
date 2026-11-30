@@ -68,7 +68,7 @@ test("router — mọi anchor nội bộ trỏ tới heading có thật", () => 
 
 // ─── ADR-047 đợt 4 (task 4.5) — router gợi ý agent ─────────────────────────────
 
-import { AGENT_SHARED_PREFIXES, ROLES, agentForSkill } from "../lib/rules.js"
+import { AGENT_SHARED_PREFIXES, ROLES, agentForSkill, roleSkillNames } from "../lib/rules.js"
 import { listLeafSkills } from "../lib/skill-catalog.js"
 import { AGENT_INTENT_RULES, suggestAgent } from "../../lib/intent-dispatch.js"
 
@@ -82,12 +82,15 @@ test("agentForSkill — một vai · nhiều vai · dùng chung (agent chính) �
   assert.match(agentForSkill("minipower-toolbox-skill-author").label, /không thuộc vai nào/)
 })
 
-test("agentForSkill — mọi lá trong catalog: agents ≡ đúng các vai có lá đó trong roles[].skills", () => {
+test("agentForSkill — mọi lá trong catalog: agents ≡ đúng các vai có lá đó trong roles[].skills hoặc skills_optional", () => {
   for (const { name } of listLeafSkills()) {
     const shared = AGENT_SHARED_PREFIXES.some((p) => name.startsWith(p))
-    const want = shared ? [] : ROLES.filter((r) => r.skills.includes(name)).map((r) => r.id)
+    const want = shared ? [] : ROLES.filter((r) => roleSkillNames(r).includes(name)).map((r) => r.id)
     assert.deepEqual(agentForSkill(name).agents, want, name)
   }
+  // lá kênh chỉ còn ở skills_optional (ADR-047 QĐ-10) — router vẫn gợi ý đúng vai có lá đó
+  assert.deepEqual(agentForSkill("minipower-tasks-openproject").agents, ["project-manager", "support"])
+  assert.deepEqual(agentForSkill("minipower-meeting-note"), { agents: [], label: "agent chính" }, "lá dùng chung mọi vai")
 })
 
 /** 12 intent mẫu — mỗi vai ≥ 1 (tiêu chí task 4.5). */
@@ -130,6 +133,14 @@ test("suggestAgent — lá nhiều vai trả danh sách · lá dùng chung → a
   // khoá dài thắng giữa hai bảng: "pipeline dữ liệu" (vai data) dài hơn "pipeline" (lá vcs-gitlab)
   assert.equal(suggestAgent("sửa pipeline dữ liệu").skill, null)
   assert.equal(suggestAgent("sửa pipeline gitlab").skill, "minipower-vcs-gitlab")
+})
+
+test("router — biên bản họp → minipower-meeting-note, lá dùng chung → agent chính (ADR-047 đợt 6, task 6.1)", async () => {
+  const { matchIntent } = await import("../../lib/intent-dispatch.js")
+  for (const prompt of ["ghi biên bản họp kickoff với khách", "Ghi biên bản sprint review", "viết meeting note buổi steering", "chốt nội dung họp hôm nay"]) {
+    assert.equal(matchIntent(prompt), "minipower-meeting-note", prompt)
+    assert.deepEqual(suggestAgent(prompt), { skill: "minipower-meeting-note", agents: [], label: "agent chính" }, prompt)
+  }
 })
 
 test("AGENT_INTENT_RULES — vai có thật; vai khung không có lá; khoá không trùng INTENT_RULES", async () => {

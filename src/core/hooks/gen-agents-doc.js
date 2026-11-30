@@ -11,7 +11,7 @@
  *
  * Target (đường dẫn tính từ gốc repo):
  *   src/skills/minipower-router-readiness/SKILL.md — bảng tiền đề theo intent (N1)
- *   src/skills/minipower-router/SKILL.md — bảng lá → agent (`router-agents`, từ roles[].skills)
+ *   src/skills/minipower-router/SKILL.md — bảng lá → agent (`router-agents`, từ roles[].skills + skills_optional)
  *   src/agents/README.md            — chỉ mục 12 vai: id · chức danh · agent (ADR-047 QĐ-3)
  *   src/agents/minipower-agent-{vai}/AGENT.md — các vùng của mỗi agent (ADR-047 đợt 4):
  *     agent-hard     phần cứng của vai, từ rules.json → roles[] (skill · vùng ghi · đọc · giao việc · review · MCP)
@@ -39,6 +39,9 @@ import {
   docLabel,
   docScope,
   PHASE_BY_DOC,
+  roleSkillNames,
+  skillsOptionalProblems,
+  whenLabel,
 } from "./lib/rules.js"
 import {
   claudeSettingsFragment,
@@ -47,7 +50,7 @@ import {
   jsonFile,
 } from "./lib/install-fragments.js"
 import { scanFacts, markdownFiles, injectInto } from "./lib/facts.js"
-import { AGENTS_DIR, ROOT, SKILLS_DIR, listAgents } from "./lib/skill-catalog.js"
+import { AGENTS_DIR, ROOT, SKILLS_DIR, listAgents, listLeafSkills } from "./lib/skill-catalog.js"
 import { join, relative, sep } from "node:path"
 
 const rel = (p) => fileURLToPath(new URL(p, import.meta.url))
@@ -122,6 +125,7 @@ const excludedFromInstall = (skill) => INSTALL_EXCLUDE_PREFIXES.some((p) => skil
 /**
  * Bảng phần cứng của một vai — mọi giá trị đọc từ `rules.json → roles[]`. Skill khớp
  * `install_exclude_prefixes` tách riêng thành "chưa cài": `install` không đưa lá đó vào dự án.
+ * Skill tuỳ chọn (`skills_optional`, ADR-047 QĐ-10) in kèm điều kiện cài.
  */
 function agentHard(role) {
   const notInstalled = role.skills.filter(excludedFromInstall)
@@ -137,8 +141,10 @@ function agentHard(role) {
     const marked = notInstalled.map((s) => `\`${s}\` (chưa cài — \`install_exclude_prefixes\`)`)
     rows.push(`| Skill chưa cài | ${marked.join(" · ")} |`)
   }
+  const optional = role.skills_optional.map((o) => `\`${cell(o.skill)}\` — khi \`${cell(whenLabel(o.when))}\``)
   const planned = role.skills_planned.map((s) => `\`${cell(s)}\` (chưa có)`)
   rows.push(
+    `| Skill tuỳ chọn — chỉ cài khi \`memory/profile.json\` khớp | ${optional.length ? optional.join(" · ") : "—"} |`,
     `| Skill dự kiến | ${planned.length ? planned.join(" · ") : "—"} |`,
     `| Ghi (\`writes\`) — chỉ ghi ở đây | ${codeList(role.writes)} |`,
     `| Vùng ghi chung mọi vai (\`role_common_writes\`) | ${codeList(ROLE_COMMON_WRITES.map((p) => p.split("{role}").join(role.id)))} |`,
@@ -154,15 +160,17 @@ function agentHard(role) {
 
 /**
  * Bảng lá → agent của dispatcher (`minipower-router`): mỗi vai một dòng, từ `rules.json → roles[].skills`
- * (`agentForSkill`). Lá nhiều vai tách cột riêng; vai không có skill → agent khung; dòng cuối = agent chính.
+ * + `skills_optional` (`roleSkillNames`, `agentForSkill`). Lá nhiều vai tách cột riêng; vai không có skill
+ * → agent khung; dòng cuối = agent chính.
  */
 function routerAgentsTable() {
   const leaf = (s) => `\`${s}\`${excludedFromInstall(s) ? " (chưa cài)" : ""}`
   const rows = ["| Agent | Lá riêng của vai | Lá nhiều vai (chọn theo vai người / hỏi) |", "|-------|------------------|------------------------------------------|"]
   for (const r of ROLES) {
-    const own = r.skills.filter((s) => agentForSkill(s).agents.length === 1)
-    const shared = r.skills.filter((s) => agentForSkill(s).agents.length > 1)
-    const first = r.skills.length ? (own.length ? own.map(leaf).join(" · ") : "—") : "chưa có skill — agent khung"
+    const names = roleSkillNames(r)
+    const own = names.filter((s) => agentForSkill(s).agents.length === 1)
+    const shared = names.filter((s) => agentForSkill(s).agents.length > 1)
+    const first = names.length ? (own.length ? own.map(leaf).join(" · ") : "—") : "chưa có skill — agent khung"
     rows.push(`| \`${r.name}\` | ${first} | ${shared.length ? shared.map(leaf).join(" · ") : "—"} |`)
   }
   rows.push(`| agent chính | ${AGENT_SHARED_PREFIXES.map((p) => `\`${p}*\``).join(" · ")} — dùng chung, không gọi agent vai | — |`)
@@ -195,6 +203,11 @@ function agentTargets() {
       : []),
   ])
 }
+
+// rules.js chỉ soát dạng skills_optional khi nạp (hook có thể chạy từ lõi chép, không có catalog) — ở đây
+// có cây src/skills/: lá tuỳ chọn trỏ tên không có thật thì dừng, không sinh bảng sai
+const OPTIONAL_PROBLEMS = skillsOptionalProblems(ROLES, listLeafSkills().map((s) => s.name))
+if (OPTIONAL_PROBLEMS.length) throw new Error(`rules.json → roles[].skills_optional:\n  ${OPTIONAL_PROBLEMS.join("\n  ")}`)
 
 const TARGETS = [
   { file: join(SKILLS_DIR, "minipower-router-readiness", "SKILL.md"), id: "prereq-by-intent", build: prereqTable },

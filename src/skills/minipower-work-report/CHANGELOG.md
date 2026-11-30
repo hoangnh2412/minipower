@@ -1,5 +1,11 @@
 # Changelog — minipower-work-report
 
+## 2.4.0 · 2026-11-30
+
+- Mục mới `Sổ link` cuối mọi bản (ADR-047, rà sổ link của PM): chạy `doc:links` ở gốc dự án (`npm run doc:links`; dự án khách `node .minipower/core/doc-graph/bin/links.js`; MCP `doc_graph_links`), chép cảnh báo theo 8 tiêu chí, nhóm theo vai `added_by`. Chỉ cảnh báo, không chặn, không mở URL. Không có `assets/links/` ⇒ `chưa có sổ link`. Cách gọi và khuôn: `reference/links.md`.
+- `description` ngắn lại (361 → 316 ký tự): thêm "sổ link", gộp câu nhắc nguyên tắc theo vai.
+- README ghi rõ lá `work-*` đang nằm ngoài bộ cài (`install_exclude_prefixes`, ADR-046 Todo).
+
 ## 2.3.1 · 2026-11-30
 
 - Dời sang `src/skills/` (ADR-047 đợt 2 — cây phẳng); sửa link tương đối theo đường dẫn mới, nội dung không đổi.

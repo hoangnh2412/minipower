@@ -1,5 +1,13 @@
 # Changelog — minipower-router-retro
 
+## 2.1.0 · 2026-11-30
+
+- **Minor — bốn nơi ghi bài học (ADR-047 QĐ-7, QĐ-8, đợt 6 task 6.3):** bước 4 phân loại mỗi bài học về vai (`memory/agents/{vai}/lessons.md`) · dự án (`docs/_governance/lessons.md`) · lỗi skill minipower (sổ của vai đã chạy skill + nháp issue, `Đã đưa vào skill: chưa — issue #NNN`) · platform (`memory/agents/{vai}/platform-gaps.md`, khuôn `TPL-platform-gap`); AI đề xuất, người chốt. Nháp issue (bước 5–8) chỉ còn cho loại lỗi skill, trừ khi người muốn gửi thêm.
+- Vòng đời `open → retired` khai trong SKILL.md; workflow mới `workflows/sweep.md` — soát bài học `open` cũ (skill đã có version chứa nó → đề xuất `retired` kèm bằng chứng CHANGELOG) và gom platform gap `open` để người quyết có đề xuất lên platform không. Người OK từng dòng.
+- Ai ghi: retro do agent chính chạy cùng người; agent vai tự ghi được bài học của vai mình (`role_common_writes`).
+- Đang ở chính repo minipower: nháp issue đi qua `minipower-toolbox-backlog` intake (loại Bài học) thay cho MCP `feedback`.
+- Workflow `sweep` (dọn trước 6.R): bài học **chỉ đúng ở dự án** (không skill nào chứa) không còn giữ `open` mãi — sweep in bảng riêng, hỏi người **từng dòng**: chuyển `retired` kèm lý do người nêu (`Đã đưa vào skill: không — chỉ dự án: {lý do}`) hay giữ `open`; AI không tự điền lý do. SKILL.md (Vòng đời) + README cùng ý.
+
 ## 2.0.1 · 2026-11-30
 
 - README: dòng "Atomic pack" → loại việc `router`; link hub router (đã gộp) → [src/agents/README.md § Skill dùng chung](../../agents/README.md#skill-dùng-chung-agent-chính).

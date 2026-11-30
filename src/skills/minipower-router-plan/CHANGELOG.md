@@ -1,5 +1,9 @@
 # Changelog — minipower-router-plan
 
+## 2.1.1 · 2026-11-30
+
+- Giờ của dòng `runs` lấy bằng `new Date().toISOString()` (UTC, `Z`): lượt chạy thật 6.R — `date` của Git Bash trên Windows trả sai múi giờ, `workflow:check` chặn vì chạy "trước lúc duyệt".
+
 ## 2.1.0 · 2026-11-30
 
 - Review theo vai: gọi agent vai **chờ kết quả** (lượt chạy thật: gọi chạy nền thì agent chính kết thúc trước khi gộp); `Vị trí` viết chuẩn để gộp góp ý trùng được; vai chưa có lá dùng đúng bảng góp ý.

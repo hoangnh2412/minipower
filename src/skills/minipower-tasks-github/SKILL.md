@@ -3,7 +3,7 @@ name: minipower-tasks-github
 description: Đọc, lọc, tìm, soạn nháp và ghi GitHub Issue theo L1–L3, kèm nhãn, sub-issue và thẻ trên Project; repo đích lấy từ git remote. Dùng khi việc trên GitHub, issue, nhãn, board, project, tasks_provider github — không dùng cho pull request, commit, review code.
 metadata:
   workflow: github
-  version: 1.0.3
+  version: 1.0.4
 ---
 
 # minipower-tasks-github

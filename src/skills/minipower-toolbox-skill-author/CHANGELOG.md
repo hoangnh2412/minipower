@@ -1,5 +1,9 @@
 # Changelog — minipower-toolbox-skill-author
 
+## 1.4.0 · 2026-11-30
+
+- **Minor — đổi chỗ ghi kết quả** (cùng quy ước bump 1.3.0): workflow `upgrade-from-lesson` bước 8 cập nhật cả sổ bài học của vai `memory/agents/{vai}/lessons.md` (nơi retro ghi bài học lỗi skill, tìm theo `#NNN`) — tiêu đề `open` → `retired`, `Đã đưa vào skill: x.y.z` — không chỉ `docs/_governance/lessons.md` (ADR-047 QĐ-7, đợt 6). Không truy cập được dự án → sweep của retro ở dự án đó chuyển `retired`.
+
 ## 1.3.2 · 2026-11-30
 
 - `reference/anatomy.md`: ví dụ lá tối giản đổi sang `minipower-ops-incident` — lá review backend nay có `workflows/` (ADR-047 đợt 5).

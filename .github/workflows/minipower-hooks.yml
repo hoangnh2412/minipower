@@ -57,17 +57,16 @@ jobs:
         run: npm run link:check
 
   doc-check:
+    # Chạy ở gốc repo (script gốc gọi thẳng node — cwd là gốc dự án được quét). Node ≥ 22: node:sqlite.
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: src/core/hooks
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      # Cổng thật: index lại toàn bộ rồi kiểm — FAIL khi ID khai trùng / file không index được.
       - name: Check doc-graph (npm run doc:check)
-        run: npm run doc:check || true
+        run: npm run doc:check
       # Rà sổ link khách (8 tiêu chí) — chỉ cảnh báo, không chặn; không mở URL.
       - name: Review client links (npm run doc:links)
         run: npm run doc:links || true

@@ -1,9 +1,9 @@
 ---
 name: minipower-frontend-architecture-react
-description: Kiến trúc frontend React theo kit @platform/core — cây feature module (pages · components · hooks · services · validation · types · routes · menu · permission), folder nào import được folder nào, barrel public API, luật ESLint R1–R7 chặn import sai chiều. Dùng khi thêm feature/màn hình/module mới, phân vân đặt code ở đâu, hoặc dựng lint kiến trúc.
+description: Kiến trúc frontend React theo kit @platform/core — cây feature module, folder nào import được folder nào, barrel public API, luật ESLint R1–R7 chặn import sai chiều. Dùng khi thêm feature/màn hình/module mới, phân vân đặt code ở đâu, hoặc dựng lint kiến trúc.
 metadata:
   workflow: github
-  version: 1.0.4
+  version: 1.1.0
 ---
 
 # Kiến trúc frontend React (@platform/core) — Orchestrator

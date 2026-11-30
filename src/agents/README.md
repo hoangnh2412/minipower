@@ -56,7 +56,7 @@ Máy canh: `test/agent-catalog.test.js` (thư mục ≡ `roles`, frontmatter, 12
 
 Mười lá **dispatcher** `minipower-router*` (ADR-033 QĐ-1/QĐ-14 · ADR-043) không thuộc vai nào — là bộ của **agent chính**: triage đơn hay phức, gợi ý một lá cho mỗi task, việc PHỨC thì lập `workflow.yaml` rồi điều phối agent vai theo từng bước người đã duyệt. Agent vai không gọi agent khác; chuyển bước qua agent chính theo workflow đã duyệt. Init = CLI `minipower init`, không phỏng vấn LLM. Hook máy neo `src/core/hooks/` (ADR-037).
 
-Cài theo agent (ADR-047 QĐ-5): `install` cài agent của vai + skill vai đó tham chiếu + mười lá này (`rules.json → agent_shared_prefixes`), trừ tiền tố `install_exclude_prefixes`. Skill không nạp sẵn vào agent — agent gọi skill khi cần.
+Cài theo agent (ADR-047 QĐ-5): `install` cài agent của vai + skill vai đó tham chiếu + skill tuỳ chọn của vai khớp provider trong `memory/profile.json` (`roles[].skills_optional`, QĐ-10) + mười lá này và lá biên bản họp `minipower-meeting-note` (`rules.json → agent_shared_prefixes`), trừ tiền tố `install_exclude_prefixes`. Skill không nạp sẵn vào agent — agent gọi skill khi cần.
 
 | Skill | Tài liệu | Việc |
 |---|---|---|
@@ -65,11 +65,12 @@ Cài theo agent (ADR-047 QĐ-5): `install` cài agent của vai + skill vai đó
 | **minipower-router-init** | [skills/minipower-router-init/README.md](../skills/minipower-router-init/README.md) | Nhắc CLI `minipower init`; đã có marker thì không hỏi lại |
 | **minipower-router-deliberation** | [skills/minipower-router-deliberation/README.md](../skills/minipower-router-deliberation/README.md) | Premise gate mềm PROCEED/RESHAPE/STOP |
 | **minipower-router-readiness** | [skills/minipower-router-readiness/README.md](../skills/minipower-router-readiness/README.md) | Soát tiền đề trước thực thi, hỏi một lượt |
-| **minipower-router-retro** | [skills/minipower-router-retro/README.md](../skills/minipower-router-retro/README.md) | Bắt bài học "làm chưa tốt" → sổ dự án + nháp GitHub Issue ẩn danh, người OK rồi mới đăng |
+| **minipower-router-retro** | [skills/minipower-router-retro/README.md](../skills/minipower-router-retro/README.md) | Bắt bài học "làm chưa tốt" → một trong 4 nơi: vai · dự án · skill minipower (kèm nháp GitHub Issue ẩn danh, người OK rồi mới đăng) · platform; `sweep` ở retro: bài học `open` → `retired`, gom platform gap |
 | **minipower-router-model** | [skills/minipower-router-model/README.md](../skills/minipower-router-model/README.md) | Chọn model theo độ phức tạp việc, tiết kiệm token |
 | **minipower-router-selfcheck** | [skills/minipower-router-selfcheck/README.md](../skills/minipower-router-selfcheck/README.md) | Tự kiểm một bước theo AC, tối đa 3 lần thử |
 | **minipower-router-mistake** | [skills/minipower-router-mistake/README.md](../skills/minipower-router-mistake/README.md) | Ghi nhật ký sai lầm/lần thử theo khuôn chung |
 | **minipower-router-implement** | [skills/minipower-router-implement/README.md](../skills/minipower-router-implement/README.md) | Thực thi một task tiết kiệm token: chọn model → làm → tự kiểm → ghi nhật ký |
+| **minipower-meeting-note** | [skills/minipower-meeting-note/README.md](../skills/minipower-meeting-note/README.md) | Biên bản họp theo `TPL-meeting-note` (vai chủ trì ghi); tách quyết định → `decision-log`, câu hỏi → `open-questions`, link khách → `assets/links/`, việc → giao PM |
 
 Tài liệu: [router-and-skills.md](../core/docs/router-and-skills.md) — router, hook, phụ thuộc skill & handoff. Luật hook ở `src/core/rules/` ([dispatch](../core/rules/dispatch.md) · [identity](../core/rules/identity.md) · [l3](../core/rules/l3.md)), máy ở `src/core/hooks/` ([face-mismatch](../core/hooks/face-mismatch.md) — L3 lệch provider → dừng).
 

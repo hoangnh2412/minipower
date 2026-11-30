@@ -82,7 +82,7 @@ test("MCP tools/call — index rebuild then stats", () => {
 
     const responses = mcpCall(root, [
       { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
-      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "doc_graph_index", arguments: { mode: "rebuild" } } },
+      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "doc_graph_index", arguments: {} } },
       { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "doc_graph_stats", arguments: {} } },
     ])
 
@@ -96,6 +96,70 @@ test("MCP tools/call — index rebuild then stats", () => {
     const statsData = JSON.parse(statsResult.result.content[0].text)
     assert.equal(statsData.nodes, 1)
     assert.ok(statsData.modules.includes("T"))
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── tools/call — doc_graph_index luôn index lại toàn bộ ──────────────────────
+
+test("MCP doc_graph_index — sửa ac.md sau lần index trước: cạnh TC → AC (tc.md không đổi) vẫn còn", () => {
+  const root = tmp()
+  const ac = (extra) => ["---", "id: D-AC-001", "kind: AC", "module: D", "traces:", "  satisfies:", "    - D-FR-001", "---", "# D-AC-001", ...extra].join("\n")
+  try {
+    write(root, "docs/d/f/fr.md", ["---", "id: D-FR-001", "kind: FR", "module: D", "---", "# D-FR-001"].join("\n"))
+    write(root, "docs/d/f/ac.md", ac([]))
+    write(root, "docs/d/f/tc.md", ["---", "id: D-TC-001", "kind: TC", "module: D", "traces:", "  tests:", "    - D-AC-001", "---", "# D-TC-001"].join("\n"))
+    const index = { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "doc_graph_index", arguments: {} } }
+    const incoming = { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "doc_graph_neighbors", arguments: { id: "D-AC-001", rel: "tests" } } }
+    const testsInto = (responses) =>
+      JSON.parse(responses.find(r => r.id === 3).result.content[0].text).incoming.map(e => e.from_id)
+
+    assert.deepEqual(testsInto(mcpCall(root, [{ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }, index, incoming])), ["D-TC-001"])
+    write(root, "docs/d/f/ac.md", ac(["Sửa tiêu chí."]))
+    assert.deepEqual(testsInto(mcpCall(root, [{ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }, index, incoming])), ["D-TC-001"])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("MCP doc_graph_index — tham số cũ (file, mode) bị từ chối rõ; schema không còn tham số", () => {
+  const root = tmp()
+  try {
+    const responses = mcpCall(root, [
+      { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
+      { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} },
+      { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "doc_graph_index", arguments: { file: "docs/d/f/ac.md" } } },
+      { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "doc_graph_index", arguments: { mode: "incremental" } } },
+    ])
+    const tool = responses.find(r => r.id === 2).result.tools.find(t => t.name === "doc_graph_index")
+    assert.deepEqual(tool.inputSchema.properties, {})
+    for (const id of [3, 4]) {
+      const r = responses.find(x => x.id === id).result
+      assert.equal(r.isError, true)
+      assert.match(r.content[0].text, /doc_graph_index không nhận tham số .* luôn index lại toàn bộ/)
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── tools/call — check (tự index như doc:check) ──────────────────────────────
+
+test("MCP tools/call — doc_graph_check tự index trước khi kiểm (không cần doc_graph_index)", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/t/fr.md", ["---", "id: TT-FR-001", "kind: FR", "module: TT", "---", "# TT-FR-001"].join("\n"))
+    write(root, "docs/u/fr.md", ["# U", "## TT-FR-001 — khai lại"].join("\n"))
+
+    const responses = mcpCall(root, [
+      { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
+      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "doc_graph_check", arguments: {} } },
+    ])
+    const data = JSON.parse(responses.find(r => r.id === 2).result.content[0].text)
+    assert.equal(data.stats.indexed, 2)
+    assert.equal(data.stats.artifacts, 1)
+    assert.deepEqual(data.findings.map(f => f.code), ["duplicate-id"])
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -116,7 +180,7 @@ test("MCP tools/call — chain", () => {
 
     const responses = mcpCall(root, [
       { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
-      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "doc_graph_index", arguments: { mode: "rebuild" } } },
+      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "doc_graph_index", arguments: {} } },
       { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "doc_graph_chain", arguments: { id: "T-FR-001" } } },
     ])
 
@@ -163,7 +227,7 @@ test("MCP tools/call — doc_graph_impact(LNK-…) trả artifact derived_from",
 
     const responses = mcpCall(root, [
       { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
-      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "doc_graph_index", arguments: { mode: "rebuild" } } },
+      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "doc_graph_index", arguments: {} } },
       { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "doc_graph_impact", arguments: { id: "LNK-012" } } },
     ])
     const r = responses.find(x => x.id === 3)
@@ -191,7 +255,7 @@ test("MCP tools/call — doc_graph_links + doc_graph_doc_index", () => {
 
     const responses = mcpCall(root, [
       { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
-      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "doc_graph_index", arguments: { mode: "rebuild" } } },
+      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "doc_graph_index", arguments: {} } },
       { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "doc_graph_links", arguments: {} } },
       { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "doc_graph_doc_index", arguments: { doc: "vision" } } },
     ])

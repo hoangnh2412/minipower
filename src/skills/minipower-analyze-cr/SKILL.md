@@ -3,7 +3,7 @@ name: minipower-analyze-cr
 description: Soạn nội dung change request đổi FR/AC với khách. Dùng khi người yêu cầu mở CR đổi scope — không ghi ticket board (plan-cr-track), không sửa registry (doc-registry).
 metadata:
   workflow: github
-  version: 3.1.1
+  version: 3.1.2
 ---
 
 # minipower-analyze-cr
@@ -41,7 +41,7 @@ Trước khi người duyệt bước bàn giao (deliver), trả nợ trong `doc
 1. **Đọc [`memory/doc-debt.md`](../../core/project-skeleton/memory/doc-debt.md)** — đó là danh sách việc, không phải ghi chú.
 2. **Tổng hợp** các DOC còn ở trạng thái *nợ*. Nguồn là artifact đã có: code, FR rời, AC, ADR. Đây là **viết ngược từ cái đã làm** — với hệ đang chạy thì dùng [minipower-architecture-as-built](../minipower-architecture-as-built/SKILL.md); mục vào `docs/` phải **đã có người xác nhận**, và `assets/archive/` không còn nguồn *"nghi ngờ"* lửng.
 3. **Gắn ID** cho mọi FR/UC/AC chưa có (`{MOD}-FR-001`…). Nếu đã dùng ID từ ngày đầu như khuyến nghị thì bước này gần như trống.
-4. **`doc:check`** phải xanh — ID không trỏ sai, không trùng.
+4. **`doc:check`** phải xanh — không ID nào khai trùng, file nào cũng index được.
 5. **Nợ cố ý mang qua bàn giao → ghi một DEC** vào `memory/decision-log.md`: nợ nào (số dòng trong `doc-debt.md`), vì sao chấp nhận, ai quyết, ngày. Không có DEC thì sau này không phân biệt được nợ được chấp nhận với nợ bị quên.
 
 **Không có bước di trú cấu trúc.** Khung folder đã đủ từ ngày init (QĐ-2) — chỉ điền tiếp.

@@ -6,7 +6,7 @@ feature: "{feature-slug}"
 version: 0.1.0
 status: draft
 traces:
-  refines:
+  satisfies:
     - "{MOD}-FR-NNN"
 ---
 
