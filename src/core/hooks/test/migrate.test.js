@@ -211,10 +211,14 @@ test("migrate --apply --dev-role backend-developer → cây mới, không mất 
       if (Object.hasOwn(EXPECT, f) || edited.has(f)) continue
       assert.equal(after.get(f), before.get(f), `file ngoài cây cũ bị đổi / mất: ${f}`)
     }
+    // Số "trước/sau" mà CLI in ra đến từ listFiles() — bỏ qua .minipower/ ở gốc (và link), khác
+    // files() ở trên vốn giữ nguyên mọi thứ để soát "0 mất" trên cả .minipower/. Đếm riêng cho đúng
+    // quy ước của CLI thay vì hardcode số tuyệt đối — số này trôi theo skeleton, không phải hằng số.
+    const visible = (m) => files(m).filter((f) => f !== ".minipower" && !f.startsWith(".minipower/"))
     const created = Number(/Tạo — (\d+) file/.exec(r.out)[1])
     assert.ok(created > 0)
-    assert.equal(files(after).length, files(before).length + created, "số file sau = trước + số file khuôn tạo mới")
-    assert.match(r.out, new RegExp(`file: trước ${files(before).length} · sau ${files(after).length} \\(= trước \\+ ${created} tạo mới, 0 mất\\)`))
+    assert.equal(visible(after).length, visible(before).length + created, "số file sau = trước + số file khuôn tạo mới")
+    assert.match(r.out, new RegExp(`file: trước ${visible(before).length} · sau ${visible(after).length} \\(= trước \\+ ${created} tạo mới, 0 mất\\)`))
 
     // vai + profile
     for (const rel of ROLE_FILES) assert.deepEqual(readJson(dir, rel).roles, ["business-analyst", "backend-developer"], rel)
