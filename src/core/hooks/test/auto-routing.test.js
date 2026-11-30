@@ -40,8 +40,8 @@ test("auto-routing: cho qua sớm", async (t) => {
     assert.equal(route("BYPASS review DOC-06 và DOC-08").action, "allow") // kể cả case multi-phase
   })
 
-  await t.test("prompt không nhắc DOC nào", () => {
-    assert.equal(route("giải thích pipeline minipower cho tôi").action, "allow")
+  await t.test("prompt không nhắc DOC nào, không khớp intent", () => {
+    assert.equal(route("tóm tắt cuộc họp hôm qua cho tôi").action, "allow")
   })
 
   await t.test("số DOC không có trong map → bỏ qua", () => {
@@ -401,5 +401,71 @@ test("auto-routing: file cây docgraph → DOC qua rules.json doc_paths (ADR-047
     const r = route("sửa DOC-07", ["docs/billing/dat-hang/fr.md"])
     assert.equal(r.action, "enrich")
     assert.equal(r.phase, "requirements")
+  })
+})
+
+// ────────────────────────────────────────────────────────────────
+// Intent fallback (#23) — prompt không có DOC/file → keyword match
+// ────────────────────────────────────────────────────────────────
+
+test("auto-routing: intent fallback — một skill match", async (t) => {
+  await t.test("keyword đơn → enrich + phase intent + gợi ý skill", () => {
+    const r = route("thuộc module nào cái chức năng quản lý user")
+    assert.equal(r.action, "enrich")
+    assert.equal(r.phase, "intent")
+    assert.match(r.context, /minipower-architecture-boundary/)
+    assert.match(r.context, /minipower-router/)
+  })
+
+  await t.test("prefix chứa /minipower-router khi chưa có", () => {
+    const r = route("thiết kế kiến trúc cho module Org")
+    assert.equal(r.action, "enrich")
+    assert.match(r.prefix, /\/minipower-router/)
+  })
+
+  await t.test("prompt đã có /minipower-router → prefix không chèn lại", () => {
+    const r = route("/minipower-router thiết kế kiến trúc module Org")
+    assert.equal(r.action, "enrich")
+    assert.equal(r.prefix, "")
+  })
+})
+
+test("auto-routing: intent fallback — ≥ 2 skills → PHỨC", async (t) => {
+  await t.test("hai keyword khác skill → enrich + nhắc PHỨC + plan", () => {
+    const r = route("viết FR cho module Org rồi review SAD")
+    assert.equal(r.action, "enrich")
+    assert.equal(r.phase, "intent")
+    assert.match(r.context, /PHỨC/)
+    assert.match(r.context, /minipower-router-plan/)
+  })
+
+  await t.test("từ nối chuỗi + 1 intent → PHỨC", () => {
+    const r = route("thiết kế kiến trúc rồi deploy")
+    assert.equal(r.action, "enrich")
+    assert.match(r.context, /PHỨC/)
+  })
+})
+
+test("auto-routing: intent fallback — DOC thắng intent", async (t) => {
+  await t.test("DOC-06 + keyword kiến trúc → phase requirements (DOC thắng)", () => {
+    const r = route("sửa DOC-06 thiết kế kiến trúc")
+    assert.equal(r.action, "enrich")
+    assert.equal(r.phase, "requirements")
+  })
+
+  await t.test("file path + keyword → phase từ file (DOC thắng)", () => {
+    const r = route("thiết kế kiến trúc", ["docs/billing/dat-hang/fr.md"])
+    assert.equal(r.action, "enrich")
+    assert.equal(r.phase, "requirements")
+  })
+})
+
+test("auto-routing: intent fallback — BYPASS + không intent", async (t) => {
+  await t.test("BYPASS + intent → allow", () => {
+    assert.equal(route("BYPASS thiết kế kiến trúc").action, "allow")
+  })
+
+  await t.test("prompt không khớp keyword → allow (không intent)", () => {
+    assert.equal(route("giải thích cho tôi luồng authentication").action, "allow")
   })
 })

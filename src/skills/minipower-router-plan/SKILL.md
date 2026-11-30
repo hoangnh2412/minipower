@@ -3,7 +3,7 @@ name: minipower-router-plan
 description: Kế hoạch việc PHỨC — workflow.yaml mỗi bước một vai, tiêu chí đo được; người duyệt một lần, điều phối, review cuối. Dùng khi lập kế hoạch nhiều skill, nhiều bước, plan trước khi làm, chia task, phân chia công việc — không phải WBS (minipower-plan-project), không làm hộ; agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt.
 metadata:
   workflow: github
-  version: 2.1.2
+  version: 2.2.0
 ---
 
 # minipower-router-plan
@@ -108,6 +108,24 @@ Báo cáo khi dừng — nhật ký + output hiện tại + tiêu chí đã đ�
 |---|---|---|---|
 
 Agent con gửi báo cáo về agent chính; agent chính trình người.
+
+## Bằng chứng theo loại bước
+
+Mỗi bước xong phải có **bằng chứng cụ thể** (evidence) theo loại việc — không chỉ "đạt / chưa đạt". Bằng chứng nằm trong **gói báo về** (cột Bằng chứng) và, ở dự án khách, file bước `NN-name.md`.
+
+| Loại bước | Bằng chứng bắt buộc |
+|---|---|
+| **Code** (backend / frontend / mobile) | Danh sách file đã thay đổi + tóm tắt thay đổi từng file (thêm / sửa / xoá gì). Output lệnh build + lint (xanh / đỏ + dòng lỗi nếu đỏ) |
+| **Unit test** | Danh sách test đã chạy (tên hoặc pattern) + kết quả: pass / fail / skip từng test + tổng (N pass, M fail). Coverage nếu repo có |
+| **Autotest** (e2e / integration) | Danh sách scenario / test suite đã chạy + kết quả từng scenario. Log hoặc screenshot khi fail |
+| **Review** | Danh sách artifact đã review + finding theo format góp ý (`Vị trí · Mức · Tiêu chí · Góp ý · Đề xuất`). Bài học rút ra (nếu có — ghi vào `lessons.md` của vai) |
+| **Tài liệu** (DOC) | Danh sách section đã viết / sửa + ID mới (nếu có) + trace links đến artifact liên quan |
+| **Deploy / Ops** | Lệnh đã chạy + output tóm tắt + trạng thái hệ thống sau deploy (health check, smoke test) |
+| **Discovery / Phân tích** | Nguồn đã đọc + phát hiện chính + câu hỏi mở + assumption mới |
+
+Bước **không có** bằng chứng → **chưa đạt**, dù tiêu chí khác đã OK. Agent chính kiểm cột Bằng chứng trong gói báo về trước khi đánh `done` hoặc sang bước kế.
+
+Bước thuộc **nhiều loại** (ví dụ: code + unit test) → bằng chứng của **mỗi loại** đều phải có.
 
 ## Review cuối — trần 3 vòng
 

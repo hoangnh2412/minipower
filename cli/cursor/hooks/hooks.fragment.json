@@ -11,6 +11,10 @@
         "timeout": 5
       },
       {
+        "command": "node .minipower/core/hooks/bin/triage-gate.js",
+        "timeout": 5
+      },
+      {
         "command": "node .minipower/core/hooks/bin/profile-guard.js",
         "timeout": 5
       },

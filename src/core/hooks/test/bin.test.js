@@ -112,8 +112,8 @@ test("shim auto-routing", async (t) => {
     assert.match(r.json.updated_input.prompt, /Phase: requirements/)
   })
 
-  await t.test("không DOC → allow", () => {
-    const r = run("auto-routing.js", { prompt: "giải thích pipeline" })
+  await t.test("không DOC, không intent → allow", () => {
+    const r = run("auto-routing.js", { prompt: "tóm tắt cuộc họp hôm qua" })
     assert.equal(r.code, 0)
     assert.equal(r.json.continue, true)
     assert.equal(r.json.updated_input, undefined)

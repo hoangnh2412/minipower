@@ -42,8 +42,9 @@ const MICRO_SIGNAL =
 const MICRO_EXCLUDE =
   /module moi|moi module|doi kien truc|thay doi kien truc|kien truc moi|adr moi|doc moi|tai lieu moi/
 
-/** Micro? Dựa trên tín hiệu bề mặt + độ ngắn; loại trừ breadth/việc nặng. */
-function isMicroTask(norm) {
+/** Micro? Dựa trên tín hiệu bề mặt + độ ngắn; loại trừ breadth/việc nặng.
+ * @param {string} norm text đã stripDiacritics + toLowerCase */
+export function isMicroTask(norm) {
   const words = norm.trim().split(/\s+/).filter(Boolean).length
   if (words > 20) return false
   if (BREADTH.test(norm) || MICRO_EXCLUDE.test(norm)) return false

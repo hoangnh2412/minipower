@@ -1,5 +1,10 @@
 # Changelog — minipower-router
 
+## 1.5.0 · 2026-11-30
+
+- **Tăng tín hiệu triage (#23):** auto-routing nay bắt cả keyword intent (từ `intent-match.js`) khi prompt không nhắc DOC/file. ≥ 2 skills hoặc từ nối chuỗi → chèn tín hiệu PHỨC + nhắc `minipower-router-plan`. Thêm hook `triage-gate` (UserPromptSubmit, sau auto-routing): chèn context nhắc triage khi có intent nhưng chưa phân tầng; ≥ 2 intents / từ nối chuỗi → BẮT BUỘC lập kế hoạch. Gate mềm. `BYPASS` thoát.
+- Tách keyword data + matching ra `hooks/lib/intent-match.js` (hook layer tự chứa); `intent-dispatch.js` re-export. Export `isMicroTask` từ `token-guard.js`.
+
 ## 1.4.3 · 2026-11-30
 
 - Bảng *Lá → agent* (vùng generated `router-agents`) sinh lại: dòng `solution-architect` thêm lá mới `minipower-architecture-boundary` (ranh giới module, trace TOGAF 4 tầng). Luật không đổi.

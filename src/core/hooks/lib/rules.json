@@ -1254,6 +1254,11 @@
       "cursor_timeout": 5
     },
     {
+      "shim": "triage-gate",
+      "slot": "prompt",
+      "cursor_timeout": 5
+    },
+    {
       "shim": "profile-guard",
       "slot": "prompt",
       "cursor_timeout": 5

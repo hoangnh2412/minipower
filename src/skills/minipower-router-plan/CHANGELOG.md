@@ -1,5 +1,9 @@
 # Changelog — minipower-router-plan
 
+## 2.2.0 · 2026-11-30
+
+- **Bằng chứng theo loại bước (#23):** mỗi bước workflow xong phải có evidence cụ thể theo loại việc (code → file + build output; unit test → danh sách test + pass/fail; autotest → scenario + kết quả; review → finding + bài học; DOC → section + ID + trace; deploy → lệnh + trạng thái; discovery → nguồn + phát hiện). Thiếu bằng chứng → chưa đạt. Bảng evidence nằm trong SKILL.md § "Bằng chứng theo loại bước"; gói báo về trong TPL-plan.md cập nhật tương ứng.
+
 ## 2.1.2 · 2026-11-30
 
 - Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.

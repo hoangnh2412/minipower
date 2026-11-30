@@ -21,6 +21,7 @@
 import { dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { shouldBypass } from "./bypass.js"
+import { matchSkillIntents, hasChainWords } from "./intent-match.js"
 import { projectRoot } from "./profile-guard.js"
 import { projectRelative, promptPaths } from "./project-paths.js"
 
@@ -231,6 +232,32 @@ function handleMultiPhase(byPhase, explicit, root) {
 }
 
 /**
+ * Intent fallback — khi byPhase rỗng (prompt không nhắc DOC/file path).
+ * matchSkillIntents bắt keyword từ INTENT_RULES (hooks/lib/intent-match.js).
+ * ≥ 2 intents hoặc từ nối chuỗi → tín hiệu PHỨC.
+ */
+function handleIntentFallback(prompt) {
+  const intents = matchSkillIntents(prompt)
+  if (intents.length === 0) return { action: "allow" }
+
+  const complex = intents.length >= 2 || hasChainWords(prompt)
+  const prefix = prompt.includes(DISPATCH) ? "" : DISPATCH
+  const context = complex
+    ? [
+        `Minipower auto-route (intent, PHỨC — ${intents.length} skill match).`,
+        `Skills: ${intents.join(", ")}.`,
+        "Bắt buộc lập kế hoạch (minipower-router-plan) và chờ người duyệt trước khi thực thi.",
+      ].join(" ")
+    : [
+        "Minipower auto-route (intent).",
+        `Skill gợi ý: ${intents.join(", ")}.`,
+        "Follow minipower-router: thông báo skill rồi mới đọc SOP.",
+      ].join(" ")
+
+  return { action: "enrich", prefix, context, phase: "intent" }
+}
+
+/**
  * @param {string|null|undefined} prompt
  * @param {string[]|null|undefined} filePaths
  * @param {{root?:string, projectRoot?:string}} [opts]
@@ -244,10 +271,15 @@ export function checkAutoRouting(prompt, filePaths, opts) {
 
   const byPhase = collectByPhase(p, files, projectRoot(opts && opts.projectRoot))
   const phases = Object.keys(byPhase)
-  if (phases.length === 0) return { action: "allow" }
 
-  const root = resolveRoot(opts)
-  const explicit = parseExplicitPhase(p)
-  if (phases.length === 1) return handleSinglePhase(byPhase, explicit, p, root)
-  return handleMultiPhase(byPhase, explicit, root)
+  // DOC/file path signals take priority
+  if (phases.length > 0) {
+    const root = resolveRoot(opts)
+    const explicit = parseExplicitPhase(p)
+    if (phases.length === 1) return handleSinglePhase(byPhase, explicit, p, root)
+    return handleMultiPhase(byPhase, explicit, root)
+  }
+
+  // No DOC signals → check keyword intents
+  return handleIntentFallback(p)
 }

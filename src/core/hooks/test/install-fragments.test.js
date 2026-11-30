@@ -21,6 +21,7 @@ test("install_hooks: đúng shim, đúng thứ tự, đúng slot", () => {
   assert.deepEqual(shims, [
     "token-guard@prompt",
     "auto-routing@prompt",
+    "triage-gate@prompt",
     "profile-guard@prompt",
     "prereq-gate@prompt",
     "decision-staleness@prompt",
