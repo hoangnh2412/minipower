@@ -27,6 +27,7 @@ export const INTENT_RULES = [
   { skill: "minipower-review-business-analyst", keys: ["review khảo sát", "soi doc-03", "review srs", "qc ba"] },
   { skill: "minipower-analyze-cr", keys: ["soạn cr", "đổi fr", "change request nội dung"] },
   { skill: "minipower-architecture-solution-lite", keys: ["giải pháp mức bán", "phương án module", "solution lite"] },
+  { skill: "minipower-architecture-boundary", keys: ["thuộc module nào", "tạo module mới", "ai sở hữu dữ liệu", "ranh giới module", "integration point"] },
   { skill: "minipower-architecture-sad", keys: ["viết sad", "doc-08", "doc-12", "viết adr", "thiết kế kiến trúc"] },
   { skill: "minipower-review-solution-architect", keys: ["review sad", "soi adr"] },
   { skill: "minipower-architecture-as-built", keys: ["khai quật", "bounded context đang chạy", "tiếp quản hệ cũ"] },

@@ -2,7 +2,7 @@
   "leaves": {
     "by_type": {
       "analyze": 3,
-      "architecture": 5,
+      "architecture": 6,
       "backend": 15,
       "chat": 1,
       "discovery": 1,
@@ -21,10 +21,10 @@
       "vcs": 1,
       "work": 4
     },
-    "total": 72
+    "total": 73
   },
   "description": {
-    "chars": 16241,
+    "chars": 16514,
     "longest": 354
   },
   "adr": {

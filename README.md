@@ -163,6 +163,7 @@ Hub: [toolbox](src/core/docs/hubs/toolbox.md) · [work](src/core/docs/hubs/work.
 | Skill | Dùng khi | Cách dùng |
 |-------|----------|-----------|
 | **[minipower-architecture-solution-lite](src/skills/minipower-architecture-solution-lite/SKILL.md)** | giải pháp mức bán, trước ký | *Phương án module cho báo giá* — không ULNL |
+| **[minipower-architecture-boundary](src/skills/minipower-architecture-boundary/SKILL.md)** | ranh giới module, ownership capability/data | *Capability "quản lý hạn mức" thuộc module nào* |
 | **[minipower-architecture-sad](src/skills/minipower-architecture-sad/SKILL.md)** | SAD, ADR, API, data | *Viết DOC-08/12 cho ORD* |
 | **[minipower-review-solution-architect](src/skills/minipower-review-solution-architect/SKILL.md)** | QC SAD/ADR | *Soi ADR header DOC-09* |
 | **[minipower-architecture-as-built](src/skills/minipower-architecture-as-built/SKILL.md)** | tiếp quản hệ cũ, legacy, CodeGraph | *Khai quật bounded context thanh toán* — người trigger |

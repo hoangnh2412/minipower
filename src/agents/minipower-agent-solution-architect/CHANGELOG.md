@@ -1,5 +1,9 @@
 # Changelog — minipower-agent-solution-architect
 
+## 1.0.4 · 2026-11-30
+
+- Bảng Phần cứng sinh lại (`rules.json → roles[solution-architect].skills`) + mục *Skill* (phần lời): thêm lá mới `minipower-architecture-boundary` — xác định module sở hữu capability/feature/business object (trace 4 tầng TOGAF), dùng trước khi viết SAD chi tiết.
+
 ## 1.0.3 · 2026-11-30
 
 - Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.

@@ -1,5 +1,9 @@
 # Changelog — minipower-router
 
+## 1.4.3 · 2026-11-30
+
+- Bảng *Lá → agent* (vùng generated `router-agents`) sinh lại: dòng `solution-architect` thêm lá mới `minipower-architecture-boundary` (ranh giới module, trace TOGAF 4 tầng). Luật không đổi.
+
 ## 1.4.2 · 2026-11-30
 
 - Bảng *Lá → agent* (vùng generated `router-agents`) sinh lại (ADR-047 đợt 6): dòng agent chính thêm `minipower-meeting-note*` — lá dùng chung mới trong `rules.json → agent_shared_prefixes`; lá kênh chuyển sang `roles[].skills_optional` vẫn tính là lá của vai, bảng không đổi. Luật không đổi.

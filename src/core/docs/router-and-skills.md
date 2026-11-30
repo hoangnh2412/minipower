@@ -205,7 +205,7 @@ src/skills/                                  (phẳng — loại việc nằm tr
   minipower-router*
   minipower-discovery-survey
   minipower-analyze-{srs|cr|impact}
-  minipower-architecture-{solution-lite|sad|as-built|tenant-org|impact}
+  minipower-architecture-{solution-lite|boundary|sad|as-built|tenant-org|impact}
   minipower-plan-{project|cr-track}
   minipower-test-strategy
   minipower-doc-{registry|publish}

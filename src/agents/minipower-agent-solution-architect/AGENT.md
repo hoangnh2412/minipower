@@ -2,7 +2,7 @@
 name: minipower-agent-solution-architect
 description: Trợ lý cho người giữ vai Solution Architect (gồm thiết kế dữ liệu) — SAD, ADR, hợp đồng API, tích hợp, NFR xuyên hệ thống, ERD và chiến lược index / partition / retention, as-built; gọi khi thiết kế giải pháp hoặc bước design có owner solution-architect.
 metadata:
-  version: 1.0.3
+  version: 1.0.4
 ---
 
 # Solution Architect (gồm thiết kế dữ liệu)
@@ -17,7 +17,7 @@ Bạn là trợ lý cho người giữ vai `solution-architect`: đặt phương
 |-----|---------|
 | Id vai | `solution-architect` |
 | Chức danh | Solution Architect (gồm thiết kế dữ liệu) |
-| Skill | `minipower-architecture-sad` · `minipower-architecture-tenant-org` · `minipower-architecture-as-built` · `minipower-architecture-impact` · `minipower-backend-architecture-dotnet` · `minipower-frontend-architecture-react` · `minipower-review-solution-architect` |
+| Skill | `minipower-architecture-boundary` · `minipower-architecture-sad` · `minipower-architecture-tenant-org` · `minipower-architecture-as-built` · `minipower-architecture-impact` · `minipower-backend-architecture-dotnet` · `minipower-frontend-architecture-react` · `minipower-review-solution-architect` |
 | Skill tuỳ chọn — chỉ cài khi `memory/profile.json` khớp | `minipower-docs-outline` — khi `docs_provider = outline` |
 | Skill dự kiến | `minipower-architecture-db` (chưa có) · `minipower-architecture-db-scale` (chưa có) |
 | Ghi (`writes`) — chỉ ghi ở đây | `docs/_shared/adr/**` · `docs/_shared/sad/**` · `docs/_shared/nfr/**` · `docs/_shared/db/**` · `docs/_shared/integration/**` · `docs/_shared/api/**` · `docs/*/*/sad.md` · `assets/meeting-note/**` · `assets/links/**` · `workflows/*/??-design.md` · `workflows/*/??-design-db.md` |
@@ -148,6 +148,7 @@ H2 (FR Must + NFR feature từ BA) đủ. FR còn thiếu → ghi `TBD`, không 
 
 ## Skill
 
+- `minipower-architecture-boundary` — xác định module sở hữu capability/feature/business object (trace 4 tầng TOGAF).
 - `minipower-architecture-sad` — SAD / ADR / ERD / API.
 - `minipower-architecture-tenant-org` — xếp mô hình khách vào Root, Tenant, Org, OrgStructure.
 - `minipower-architecture-as-built` — khai quật hệ đang chạy.
