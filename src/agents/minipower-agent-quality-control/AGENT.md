@@ -2,7 +2,7 @@
 name: minipower-agent-quality-control
 description: Trợ lý cho người giữ vai QC kiểm thử tự động — chiến lược test, test case trỏ AC, code test tự động (API, UI, hiệu năng) chạy trong CI, không pass giả; gọi khi viết / soát test hoặc bước test có owner quality-control.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # QC — Test Automation

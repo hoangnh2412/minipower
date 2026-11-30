@@ -2,7 +2,7 @@
 name: minipower-agent-frontend-developer
 description: Trợ lý cho người giữ vai Frontend Developer React trên kit @platform/core — breakdown, scaffold, CRUD, form, navigation, tuỳ biến page kit không fork, review trước MR; gọi khi hiện thực giao diện hoặc bước develop / plan phần frontend.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # Frontend Developer (React / @platform/core)

@@ -2,7 +2,7 @@
 name: minipower-agent-business-analyst
 description: Trợ lý cho người giữ vai Business Analyst (kiêm Product Owner) — khảo sát, vision, BRD, BR/UC/FR/AC/NFR theo feature có trace, phân tích ảnh hưởng nghiệp vụ; gọi khi làm rõ yêu cầu hoặc bước discovery / requirements.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # Business Analyst (+ Product Owner)

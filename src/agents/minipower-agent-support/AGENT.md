@@ -2,7 +2,7 @@
 name: minipower-agent-support
 description: Trợ lý cho người giữ vai Support / Maintenance — tiếp nhận yêu cầu và sự cố sau go-live, phân loại lỗi / yêu cầu mới / hỏi đáp, chẩn đoán ban đầu, chuyển đúng vai, trả lời khách theo tài liệu; gọi khi có phiếu từ khách hoặc bước diagnose.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # Support / Maintenance

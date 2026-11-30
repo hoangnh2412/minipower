@@ -3,7 +3,7 @@ name: minipower-test-strategy
 description: Chiến lược test tự động, test case DOC-16 trỏ AC, test chạy CI. Dùng khi QA, QC, kiểm thử, test strategy — không pass giả, không viết FR.
 metadata:
   workflow: github
-  version: 3.0.0
+  version: 3.0.1
 ---
 
 # minipower-test-strategy

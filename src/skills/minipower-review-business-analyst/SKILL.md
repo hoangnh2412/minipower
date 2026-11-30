@@ -3,7 +3,7 @@ name: minipower-review-business-analyst
 description: Review theo vai BA: vai chủ soát gói khảo sát, BR/UC/FR/AC (ID, trace UC-FR-AC, AC đo được, priority); vai tiêu thụ soát tc.md, prototype, NFR chung. Dùng khi review SRS, soi BRD.
 metadata:
   workflow: github
-  version: 3.0.0
+  version: 3.0.1
 ---
 
 # minipower-review-business-analyst

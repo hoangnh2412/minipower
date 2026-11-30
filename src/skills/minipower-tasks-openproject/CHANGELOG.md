@@ -1,5 +1,9 @@
 # Changelog — minipower-tasks-openproject
 
+## 1.0.6 · 2026-11-30
+
+- Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.
+
 ## 1.0.5 · 2026-11-30
 
 - README § cài (ADR-047 đợt 6, QĐ-10): lá kênh là skill tuỳ chọn — cài kèm agent có lá trong `rules.json → roles[].skills_optional` khi `memory/profile.json` khai `tasks_provider: openproject` (thay "cài theo `roles[].skills`"). Nội dung SOP không đổi.

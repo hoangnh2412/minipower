@@ -2,7 +2,7 @@
 name: minipower-agent-presales
 description: Trợ lý cho người giữ vai Presales — khảo sát sơ bộ, giải pháp mức bán, ước lượng ULNL, báo giá kèm giả định và loại trừ; gọi khi có yêu cầu khách trước ký hoặc bước workflow có owner presales.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # Presales / Solution Consultant

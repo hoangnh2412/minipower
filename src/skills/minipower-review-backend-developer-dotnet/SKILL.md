@@ -3,7 +3,7 @@ name: minipower-review-backend-developer-dotnet
 description: Review theo vai backend .NET: diff C# (checklist C#/Jarvis, rủi ro production, layer, Jarvis trước); tiêu thụ SAD, tc.md. Dùng khi review PR, soát diff backend.
 metadata:
   workflow: github
-  version: 3.0.0
+  version: 3.0.1
 ---
 
 # minipower-review-backend-developer-dotnet

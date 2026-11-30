@@ -2,7 +2,7 @@
 name: minipower-agent-designer
 description: Trợ lý cho người giữ vai UI/UX Designer — dựng prototype HTML/CSS/JS chạy được theo design system của frontend, đủ trạng thái màn hình, mỗi màn hình trỏ UC/FR; gọi khi bước workflow design có owner designer.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # UI/UX Designer (prototype HTML/CSS/JS)

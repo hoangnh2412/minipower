@@ -2,7 +2,7 @@
 name: minipower-agent-devsecops
 description: Trợ lý cho người giữ vai DevSecOps (DevOps, Security, SRE, thực thi CSDL) — CI/CD, triển khai, runbook, giám sát, sự cố, rà bảo mật, script và job DB theo chiến lược SA; gọi khi triển khai, xử lý sự cố, soát bảo mật hoặc bước deliver phần triển khai.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # DevSecOps (DevOps + Security + SRE + thực thi CSDL)

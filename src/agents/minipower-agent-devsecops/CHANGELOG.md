@@ -1,5 +1,9 @@
 # Changelog — minipower-agent-devsecops
 
+## 1.0.3 · 2026-11-30
+
+- Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.
+
 ## 1.0.2 · 2026-11-30
 
 - Luật chung: đi chuỗi xuống (UC → FR → AC → TC) dùng `docgraph_impact`, đi lên dùng `docgraph_chain` (cạnh trace đi từ artifact khai `traces` lên artifact nó dựa vào — `convention.md` § Chiều trace); `minipower-meeting-note` vào dòng skill dùng chung.

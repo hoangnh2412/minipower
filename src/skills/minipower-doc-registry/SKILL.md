@@ -3,7 +3,7 @@ name: minipower-doc-registry
 description: Rà registry DOC — DOC chưa điền, thiếu ID, chỗ lưu sai — nhắc owner. Dùng khi doc-registry, thiếu DOC, rà soát tiêu chuẩn — không tự sửa FR, không init.
 metadata:
   workflow: github
-  version: 2.0.2
+  version: 2.0.3
 ---
 
 # minipower-doc-registry

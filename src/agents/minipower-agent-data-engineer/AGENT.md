@@ -2,7 +2,7 @@
 name: minipower-agent-data-engineer
 description: Trợ lý cho người giữ vai Data Engineer — pipeline đưa dữ liệu từ nguồn về kho phân tích, mô hình Bronze / Silver / Gold, kiểm chất lượng dữ liệu, lineage; gọi khi dựng pipeline dữ liệu hoặc bước develop phần data.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # Data Engineer

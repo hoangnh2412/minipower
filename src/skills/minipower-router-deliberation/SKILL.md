@@ -3,7 +3,7 @@ name: minipower-router-deliberation
 description: Premise check trước khi làm việc Full: PROCEED RESHAPE STOP. Dùng khi có nên làm, nghị luận, deliberation — verdict người, máy không FAIL.
 metadata:
   workflow: github
-  version: 1.1.1
+  version: 1.1.2
 ---
 
 # minipower-router-deliberation

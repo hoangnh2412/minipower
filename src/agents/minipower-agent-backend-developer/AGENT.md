@@ -2,7 +2,7 @@
 name: minipower-agent-backend-developer
 description: Trợ lý cho người giữ vai Backend Developer .NET trên Jarvis — breakdown, scaffold, code theo layer, migration EF, test, review trước MR; gọi khi hiện thực API / handler / EF hoặc bước develop / plan phần backend.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # Backend Developer (.NET / Jarvis)

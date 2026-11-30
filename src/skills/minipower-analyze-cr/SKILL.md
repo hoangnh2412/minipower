@@ -3,7 +3,7 @@ name: minipower-analyze-cr
 description: Soạn nội dung change request đổi FR/AC với khách. Dùng khi người yêu cầu mở CR đổi scope — không ghi ticket board (plan-cr-track), không sửa registry (doc-registry).
 metadata:
   workflow: github
-  version: 3.1.2
+  version: 3.1.3
 ---
 
 # minipower-analyze-cr

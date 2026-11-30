@@ -3,7 +3,7 @@ name: minipower-work-report
 description: Soạn báo cáo công việc theo nhịp từ board và sổ link — mốc và đợt sắp đến hạn, cập nhật Story/Bug/Support trong kỳ, việc chậm deadline, cảnh báo link khách. Dùng khi người cần một văn bản ngắn để gửi đi hoặc lưu lại. Nhắc nguyên tắc chat theo vai người hỏi. Không đếm ticket, không nhận xét; không tự chạy theo lịch.
 metadata:
   workflow: github
-  version: 2.4.0
+  version: 2.4.1
 ---
 
 # minipower-work-report

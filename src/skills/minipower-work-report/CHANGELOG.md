@@ -1,5 +1,9 @@
 # Changelog — minipower-work-report
 
+## 2.4.1 · 2026-11-30
+
+- Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.
+
 ## 2.4.0 · 2026-11-30
 
 - Mục mới `Sổ link` cuối mọi bản (ADR-047, rà sổ link của PM): chạy `docgraph:links` ở gốc dự án (`npm run docgraph:links`; dự án khách `node .minipower/core/docgraph/bin/links.js`; MCP `docgraph_links`), chép cảnh báo theo 8 tiêu chí, nhóm theo vai `added_by`. Chỉ cảnh báo, không chặn, không mở URL. Không có `assets/links/` ⇒ `chưa có sổ link`. Cách gọi và khuôn: `reference/links.md`.

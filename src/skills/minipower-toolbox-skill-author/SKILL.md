@@ -3,7 +3,7 @@ name: minipower-toolbox-skill-author
 description: Viết và soát skill lá-rời Minipower — chọn loại việc, dựng cây SKILL.md/README.md/workflows/providers, đặt description, cập nhật hub và README gốc. Hỏi người trước mọi quyết định. Dùng khi tạo skill mới, thêm provider/pattern/workflow, mở loại việc mới, hoặc soát skill lệch chuẩn.
 metadata:
   workflow: github
-  version: 1.4.0
+  version: 1.4.1
 ---
 
 # Viết skill Minipower — Orchestrator

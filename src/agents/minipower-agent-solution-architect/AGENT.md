@@ -2,7 +2,7 @@
 name: minipower-agent-solution-architect
 description: Trợ lý cho người giữ vai Solution Architect (gồm thiết kế dữ liệu) — SAD, ADR, hợp đồng API, tích hợp, NFR xuyên hệ thống, ERD và chiến lược index / partition / retention, as-built; gọi khi thiết kế giải pháp hoặc bước design có owner solution-architect.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # Solution Architect (gồm thiết kế dữ liệu)

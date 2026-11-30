@@ -1,5 +1,9 @@
 # Changelog — minipower-toolbox-skill-author
 
+## 1.4.1 · 2026-11-30
+
+- Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.
+
 ## 1.4.0 · 2026-11-30
 
 - **Minor — đổi chỗ ghi kết quả** (cùng quy ước bump 1.3.0): workflow `upgrade-from-lesson` bước 8 cập nhật cả sổ bài học của vai `memory/agents/{vai}/lessons.md` (nơi retro ghi bài học lỗi skill, tìm theo `#NNN`) — tiêu đề `open` → `retired`, `Đã đưa vào skill: x.y.z` — không chỉ `docs/_governance/lessons.md` (ADR-047 QĐ-7, đợt 6). Không truy cập được dự án → sweep của retro ở dự án đó chuyển `retired`.

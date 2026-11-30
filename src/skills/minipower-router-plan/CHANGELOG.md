@@ -1,5 +1,9 @@
 # Changelog — minipower-router-plan
 
+## 2.1.2 · 2026-11-30
+
+- Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.
+
 ## 2.1.1 · 2026-11-30
 
 - Giờ của dòng `runs` lấy bằng `new Date().toISOString()` (UTC, `Z`): lượt chạy thật 6.R — `date` của Git Bash trên Windows trả sai múi giờ, `workflow:check` chặn vì chạy "trước lúc duyệt".

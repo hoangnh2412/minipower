@@ -3,7 +3,7 @@ name: minipower-ops-incident
 description: Ghi nhận sự cố SEV, incident report và postmortem blameless. Dùng khi incident, SEV1, postmortem, sự cố production — không sửa FR; số liệu lấy từ minipower-ops-metrics.
 metadata:
   workflow: github
-  version: 1.1.1
+  version: 1.1.2
 ---
 
 # minipower-ops-incident

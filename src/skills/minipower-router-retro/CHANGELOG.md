@@ -1,5 +1,9 @@
 # Changelog — minipower-router-retro
 
+## 2.1.1 · 2026-11-30
+
+- Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.
+
 ## 2.1.0 · 2026-11-30
 
 - **Minor — bốn nơi ghi bài học (ADR-047 QĐ-7, QĐ-8, đợt 6 task 6.3):** bước 4 phân loại mỗi bài học về vai (`memory/agents/{vai}/lessons.md`) · dự án (`docs/_governance/lessons.md`) · lỗi skill minipower (sổ của vai đã chạy skill + nháp issue, `Đã đưa vào skill: chưa — issue #NNN`) · platform (`memory/agents/{vai}/platform-gaps.md`, khuôn `TPL-platform-gap`); AI đề xuất, người chốt. Nháp issue (bước 5–8) chỉ còn cho loại lỗi skill, trừ khi người muốn gửi thêm.

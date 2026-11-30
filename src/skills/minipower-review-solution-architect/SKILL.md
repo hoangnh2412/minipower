@@ -3,7 +3,7 @@ name: minipower-review-solution-architect
 description: Review theo vai SA: vai chủ soát SAD, ADR, ERD DOC-11, API DOC-12, chiến lược DB; vai tiêu thụ soát FR/NFR, code, migration EF, ops/db. Dùng khi review SAD, soi ADR.
 metadata:
   workflow: github
-  version: 3.0.0
+  version: 3.0.1
 ---
 
 # minipower-review-solution-architect

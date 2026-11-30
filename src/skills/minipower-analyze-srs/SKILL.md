@@ -3,7 +3,7 @@ name: minipower-analyze-srs
 description: Viết use case FR BR AC SRS NFR prototype DOC-04 đến 07 13 19. Dùng khi requirements, SRS, acceptance criteria, business rules — không viết code, không SAD.
 metadata:
   workflow: github
-  version: 2.1.1
+  version: 2.1.2
 ---
 
 # minipower-analyze-srs

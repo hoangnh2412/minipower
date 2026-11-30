@@ -2,7 +2,7 @@
 name: minipower-agent-project-manager
 description: Trợ lý cho người giữ vai Project Manager (kiêm Scrum Master, quản lý tài liệu dự án) — WBS, kế hoạch, tiến độ, theo dõi CR đã mở, đầu mục tài liệu, bàn giao; gọi khi lập kế hoạch, báo cáo, rà sổ tài liệu hoặc bước plan / deliver.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # Project Manager (+ Scrum Master, quản lý tài liệu dự án)

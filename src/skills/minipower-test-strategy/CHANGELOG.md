@@ -1,5 +1,9 @@
 # Changelog — minipower-test-strategy
 
+## 3.0.1 · 2026-11-30
+
+- Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.
+
 ## 3.0.0 · 2026-11-30
 
 - Viết lại cho kiểm thử tự động (vai `quality-control` chỉ kiểm thử tự động — ADR-047). Đổi output, consumer phải đổi theo:

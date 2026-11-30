@@ -1,5 +1,9 @@
 # Changelog — minipower-architecture-as-built
 
+## 1.1.1 · 2026-11-30
+
+- Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.
+
 ## 1.1.0 · 2026-11-30
 
 - `description` rút gọn (ADR-047 đợt 6 — ngân sách mô tả A17): bỏ chi tiết cách trace (6 tầng / 5 câu hỏi, 4 nhãn bằng chứng, CodeGraph tuỳ chọn — đã có ở thân lá); từ kích hoạt giữ nguyên.

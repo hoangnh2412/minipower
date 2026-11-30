@@ -3,7 +3,7 @@ name: minipower-review-frontend-developer-react
 description: Review theo vai frontend React: diff .tsx/.ts (hooks/effect/async, luật kit @platform/core, kit trước); tiêu thụ prototype, API contract. Dùng khi review PR frontend trước merge.
 metadata:
   workflow: github
-  version: 3.0.0
+  version: 3.0.1
 ---
 
 # minipower-review-frontend-developer-react

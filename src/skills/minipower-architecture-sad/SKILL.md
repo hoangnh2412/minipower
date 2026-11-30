@@ -3,7 +3,7 @@ name: minipower-architecture-sad
 description: Viết SAD ADR integration data model API spec DOC-08 đến 12. Dùng khi architecture, SAD, OpenAPI — không vibe-code .NET.
 metadata:
   workflow: github
-  version: 1.1.1
+  version: 1.1.2
 ---
 
 # minipower-architecture-sad

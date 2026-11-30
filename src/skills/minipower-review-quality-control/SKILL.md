@@ -3,7 +3,7 @@ name: minipower-review-quality-control
 description: Review theo vai QC: TC DOC-16, autotest (AC có test tự động, chạy CI, không pass giả, ca âm/biên); tiêu thụ AC, code testable. Dùng khi review test, QC test case.
 metadata:
   workflow: github
-  version: 3.0.0
+  version: 3.0.1
 ---
 
 # minipower-review-quality-control

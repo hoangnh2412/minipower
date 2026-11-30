@@ -3,7 +3,7 @@ name: minipower-review-devsecops
 description: Review theo vai DevSecOps: bảo mật thiết kế, secret, pipeline, cảnh báo, rollback, script DB, restore; tiêu thụ SAD/NFR, chiến lược DB, migration EF, cấu hình code. Dùng khi security review.
 metadata:
   workflow: github
-  version: 2.0.0
+  version: 2.0.1
 ---
 
 # minipower-review-devsecops

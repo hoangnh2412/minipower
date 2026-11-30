@@ -2,7 +2,7 @@
 name: minipower-agent-mobile-developer
 description: Trợ lý cho người giữ vai Mobile Developer — breakdown, code app đúng thiết kế và API, build và phát hành nội bộ, chạy ổn trên thiết bị thật; gọi khi hiện thực app mobile hoặc bước develop / plan phần mobile.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # Mobile Developer
