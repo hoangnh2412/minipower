@@ -124,7 +124,7 @@ flowchart LR
 
 ## §7. Nếu chốt — việc sẽ làm
 
-1. Phân vai **Author (BA module) vs Approver (Lead BA)** vào [parallel-work.md](../../src/core/docs/parallel-work.md) + [roles/BA.md](../../src/core/roles/BA.md).
+1. Phân vai **Author (BA module) vs Approver (Lead BA)** vào [parallel-work.md](../../src/core/docs/parallel-work.md) + [roles/BA.md](../../src/agents/minipower-agent-business-analyst/AGENT.md).
 2. Ghi luồng "Review → approve event → bump version → publish → notify" vào [doc-versioning.md](../../src/core/docs-skeleton/_governance/doc-versioning.md); `doc-registry.md` thêm cột WP# / Outline URL.
 3. Cập nhật `approval-gate.md`: chữ ký = approve event ngoài + back-ref DEC (bảng `approval_gates` vẫn sinh từ rules.json).
 4. Guardrail MCP OpenProject/Outline/Slack — **sau** khi chốt Q1–Q3; đọc tự do, ghi qua cổng người.

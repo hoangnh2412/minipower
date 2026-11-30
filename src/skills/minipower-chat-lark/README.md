@@ -8,7 +8,7 @@ SOP **Lark IM**. Tách khỏi task (ADR-033: hai lá).
 
 ## Cài
 
-Pack `chat/` atomic. Cùng MCP Lark với tasks nếu máy đã login — vẫn load skill này riêng.
+Lá kênh `chat`, đơn lẻ — cài kèm agent có lá này (`rules.json → roles[].skills`). Cùng MCP Lark với tasks nếu máy đã login — vẫn load skill này riêng.
 
 ## Không làm
 

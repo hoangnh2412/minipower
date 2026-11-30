@@ -31,7 +31,8 @@ Dùng khi vận hành/quản trị, **không** đánh số DOC (N5, ADR 2026-07-
 | Template | File | Khi nào dùng |
 |----------|------|--------------|
 | Agent profile | [TPL-agent-profile.md](TPL-agent-profile.md) | Schema profile **v3** + khung `AGENTS.md` (mục 0–8). Bản đã điền: [SAMPLE-agents.md](SAMPLE-agents.md) |
-| Kế hoạch nhiều task | [TPL-plan.md](TPL-plan.md) | Yêu cầu PHỨC chạm ≥ 2 skill (ADR-043): task có tiêu chí đo được, sống trên chat, người OK rồi mới chạy |
+| Kế hoạch nhiều task | [TPL-plan.md](TPL-plan.md) | Yêu cầu PHỨC chạm ≥ 2 skill (ADR-043) **ở repo minipower** (`staging/plan-*.md`): task có tiêu chí đo được, người OK rồi mới chạy |
+| Kế hoạch workflow | [TPL-workflow.yaml](TPL-workflow.yaml) | Cùng việc đó **ở dự án khách**: `workflows/WF-NNN-slug/workflow.yaml` — bước có vai, `approvals`, `runs`; kiểm bằng `workflow:check` (ADR-047) |
 | RFC | [TPL-rfc.md](TPL-rfc.md) | Đề xuất thay đổi cần lấy ý kiến trước khi quyết; chốt → ADR (DOC-09) |
 | Đầu mục tài liệu | [TPL-doc-index.md](TPL-doc-index.md) | `docs/_shared/<tài liệu>/_index.md` — tài liệu có mục nào, ai viết, hạn; PM ghi (ADR-047) |
 | Biên bản họp | [TPL-meeting-note.md](TPL-meeting-note.md) | `assets/meeting-note/` — mục tiêu, quyết định, việc cần làm, câu hỏi mở, link, tài liệu bị ảnh hưởng |
@@ -41,7 +42,6 @@ Dùng khi vận hành/quản trị, **không** đánh số DOC (N5, ADR 2026-07-
 | Bàn giao vai | [TPL-handover.md](TPL-handover.md) | `memory/agents/{vai}/handover-YYYY-MM-DD.md` — khi vai đổi người |
 | Incident Report | [TPL-incident-report.md](TPL-incident-report.md) | Ghi nhận sự cố vận hành (SEV1–3) |
 | Postmortem | [TPL-postmortem.md](TPL-postmortem.md) | Phân tích blameless sau sự cố nghiêm trọng/lặp lại |
-| Trace SQLite | [trace.sql](trace.sql) | Khuôn `memory/trace.sql` / DB `trace.db` (ADR-033) — không chứa body |
 
 ## Governance (`docs-skeleton/_governance/`)
 

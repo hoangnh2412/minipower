@@ -34,7 +34,9 @@ test("#12 — AGENTS.md khai mô hình mỗi module một nhịp (QĐ-14)", () =
   const t = read("AGENTS.md")
   assert.match(t, /QĐ-14/)
   assert.match(t, /pipeline theo module/i)
-  assert.match(t, /không.*agent bàn giao cho agent/i, "phải giữ ranh giới §0")
+  // ADR-047 QĐ-4: agent chỉ tự chạy / giao việc trong workflow người đã duyệt; agent vai không gọi agent khác
+  assert.match(t, /trong một workflow người đã duyệt/i, "phải giữ ranh giới §0 — agent chỉ chạy trong workflow đã duyệt")
+  assert.match(t, /agent vai không gọi agent khác/i, "phải giữ ranh giới §0 — agent vai không gọi agent khác")
 })
 
 test("#12 — AGENTS.md nêu lệnh doc:check", () => {

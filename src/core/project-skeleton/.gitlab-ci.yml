@@ -9,7 +9,7 @@
 #
 # KHÔNG phạt vì tài liệu chưa viết.
 #
-# Cài: copy file này vào root dự án, sửa MINIPOWER_PATH cho đúng chỗ pack.
+# Cài: copy file này vào root dự án, sửa MINIPOWER_PATH cho đúng chỗ đặt repo minipower.
 
 stages:
   - verify

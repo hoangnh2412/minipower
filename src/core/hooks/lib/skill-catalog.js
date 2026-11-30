@@ -66,7 +66,7 @@ export function listLeafSkills(skillsDir = SKILLS_DIR) {
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 
-/** Agent theo vai: `src/agents/minipower-agent-{vai}/AGENT.md` (ADR-047 đợt 4 — hiện chưa có). */
+/** Agent theo vai: `src/agents/minipower-agent-{vai}/AGENT.md` (ADR-047 đợt 4). Consumer: gen-agents-doc.js · bin/version-check.js · test agent-catalog / leaf-types / minipower-catalog. */
 export function listAgents(agentsDir = AGENTS_DIR) {
   if (!existsSync(agentsDir)) return []
   return readdirSync(agentsDir, { withFileTypes: true })

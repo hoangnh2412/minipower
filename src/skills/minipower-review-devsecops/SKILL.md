@@ -3,7 +3,7 @@ name: minipower-review-devsecops
 description: Review bảo mật thiết kế trên SAD, ERD, API spec DOC-08/11/12: client không tin cậy, tách tenant, lỗi an toàn, kênh TLS, sample không secret/PII. Dùng khi kiểm bảo mật thiết kế, security review tài liệu — không review code.
 metadata:
   workflow: github
-  version: 1.0.1
+  version: 1.0.2
 ---
 
 # minipower-review-devsecops

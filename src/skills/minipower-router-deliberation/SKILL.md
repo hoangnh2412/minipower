@@ -3,14 +3,14 @@ name: minipower-router-deliberation
 description: Premise check trước khi làm việc Full: PROCEED RESHAPE STOP. Dùng khi có nên làm, nghị luận, deliberation — verdict người, máy không FAIL.
 metadata:
   workflow: github
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # minipower-router-deliberation
 
 Gate mềm — Premise Check + nghị luận đa góc nhìn. Verdict cuối của **người** (QĐ-11).
 
-**Pack:** minipower · **Loại:** skill dùng chung (cross-phase, **không** phải phase) · **Không** sinh DOC — sinh *quyết định + khung vấn đề*.
+**Loại việc:** router — skill dùng chung (cross-phase, **không** phải phase) · **Không** sinh DOC — sinh *quyết định + khung vấn đề*.
 
 Chạy **trước** khi vào phase để tránh: viết DOC vô ích, chốt giải pháp sớm, bỏ sót góc nhìn. Output feed vào [minipower-discovery-survey](../minipower-discovery-survey/SKILL.md) (problem/scope), [minipower-architecture-sad](../minipower-architecture-sad/SKILL.md) (ADR), [minipower-analyze-cr](../minipower-analyze-cr/SKILL.md) (CR lớn).
 

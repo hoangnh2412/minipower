@@ -58,7 +58,7 @@ Thêm section appsettings theo module (xem từng SKILL).
 
 ## Bước 5 — Skill chuyên sâu
 
-Mỗi module có `workflows/init.md` / `workflows/add.md` và `providers/` riêng — xem README skill tương ứng trong [.opencode/README.md](../../../core/docs/hubs/backend.md).
+Mỗi module có `workflows/init.md` / `workflows/add.md` và `providers/` riêng — xem README skill tương ứng trong [.opencode/README.md](../../../agents/minipower-agent-backend-developer/README.md).
 
 ## Anti-patterns
 

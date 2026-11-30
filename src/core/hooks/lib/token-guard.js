@@ -26,6 +26,8 @@
  */
 
 import { shouldBypass } from "./bypass.js"
+import { projectRoot } from "./profile-guard.js"
+import { projectRelative, promptPaths } from "./project-paths.js"
 // [R3] stripDiacritics + EDIT_VERBS/BREADTH sinh từ rules.json (SSOT) — không hardcode.
 import { stripDiacritics, EDIT_VERBS, BREADTH } from "./rules.js"
 
@@ -62,8 +64,12 @@ function isBroadDocsAttachment(path) {
   return /(?:^|\/)docs$/.test(n) || /(?:^|\/)docs\/_shared$/.test(n)
 }
 
-/** `docs/<module>` — segment không bắt đầu bằng '_' (loại _shared, _governance, _template), không phải file. */
-const MODULE_SEG = /(?<![\w-])docs[/\\](?!_)[A-Za-z0-9][\w-]*(?![\w.-])/
+/**
+ * `docs/<module>` — segment không bắt đầu bằng '_' (loại _shared, _governance, _template), không phải file.
+ * So trên đường dẫn **tương đối gốc dự án**, neo đầu chuỗi (như prereq-gate, 3.R): `https://…/docs/latest/…`
+ * hay `frontend/src/docs/…` không phải module.
+ */
+const MODULE_SEG = /^docs\/(?!_)[A-Za-z0-9][\w-]*(?![\w.-])/
 /** Tài liệu dùng chung cấp dự án — scope target thay cho module. */
 const SHARED_SEG = /(?<![\w-])_shared(?![\w-])/i
 /** @ (hoặc attachment) trỏ tới một file `.md` cụ thể dưới docs/. */
@@ -73,9 +79,10 @@ const DOCS_FILE = /(?:^|[/\\])docs[/\\].+\.md$/i
 /**
  * @param {string|null|undefined} prompt
  * @param {string[]|null|undefined} [filePaths] paths từ Cursor attachments
+ * @param {{root?:string}|null|undefined} [opts] gốc dự án để đưa attachment tuyệt đối về tương đối
  * @returns {GuardResult}
  */
-export function checkTokenGuard(prompt, filePaths) {
+export function checkTokenGuard(prompt, filePaths, opts) {
   const p = prompt || ""
   const files = (filePaths || []).filter(Boolean)
   if (!p.trim() && files.length === 0) return { action: "allow" }
@@ -88,9 +95,11 @@ export function checkTokenGuard(prompt, filePaths) {
 
   // Nhận diện module theo 4 cách: khai "Module:", đường dẫn docs/<module> trong prompt
   // hoặc attachment, ID có prefix module. <module> KHÔNG bắt đầu bằng '_'.
+  const root = projectRoot(opts?.root)
+  const isModulePath = (path) => MODULE_SEG.test(projectRelative(path, root) || "")
   let hasModule = /module:\s*[a-z0-9_-]+/i.test(lower)
-  if (!hasModule && MODULE_SEG.test(p)) hasModule = true
-  if (!hasModule && files.some((f) => MODULE_SEG.test(f))) hasModule = true
+  if (!hasModule && promptPaths(p).some(isModulePath)) hasModule = true
+  if (!hasModule && files.some(isModulePath)) hasModule = true
   if (!hasModule && /\b[A-Z][A-Z0-9]{1,5}-(FR|UC|BR|AC|NFR|ADR)-[0-9]{2,}\b/.test(p)) hasModule = true
 
   const hasShared = SHARED_SEG.test(p) || files.some((f) => SHARED_SEG.test(f))

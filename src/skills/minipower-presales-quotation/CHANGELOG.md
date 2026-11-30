@@ -1,5 +1,9 @@
 # Changelog — minipower-presales-quotation
 
+## 1.0.3 · 2026-11-30
+
+- `reference/excel-workbook.md`: bỏ câu "`.gitignore` của pack chặn…" (lá không có file đó) → luật lời: không commit `*.xlsx` / `out/` sinh ra.
+
 ## 1.0.2 · 2026-11-30
 
 - Ví dụ đo PII (`references/vi-du-vna-lakehouse.md`) bỏ đường dẫn theo cây tài liệu cũ, chỉ giữ tên thư mục tầng bronze (ADR-047 đợt 3); số liệu không đổi.

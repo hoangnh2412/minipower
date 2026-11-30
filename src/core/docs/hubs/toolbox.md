@@ -1,3 +1,5 @@
+> Giữ hub — quyết định chủ repo 2026-11-30 (ADR-047 đợt 4): `minipower-toolbox-*` là đồ nghề của maintainer repo minipower, không thuộc vai nào và không cài vào dự án khách (`install_exclude_prefixes`) — không có agent để gộp vào.
+
 # toolbox — công cụ làm ra chính Minipower (`minipower-toolbox-*`)
 
 Loại việc cho **maintainer repo minipower**: dựng skill lá mới, soát skill có sẵn cho đúng chuẩn, giữ backlog của repo. Đây là đồ nghề **để làm ra các skill khác** — nó không phục vụ dự án đích, không nằm trên spine H1–H6, không được publish sang repo product, và `minipower install` không cài nó (tiền tố nằm trong `rules.json → install_exclude_prefixes`).
@@ -23,9 +25,9 @@ Chưa có nội dung thật thì **chưa tạo thư mục** — dòng trên là 
 
 | Việc | Thuộc về |
 |---|---|
-| Skill tác động lên tài liệu/pipeline dự án đích (DOC, trace, gate) | [`minipower-router*`](router.md) — dispatcher + gate |
-| Skill dựng code .NET | [`minipower-backend-*`](backend.md) |
-| Skill vận hành hạ tầng | [`minipower-ops-*`](ops.md) |
+| Skill tác động lên tài liệu/pipeline dự án đích (DOC, trace, gate) | [`minipower-router*`](../../../agents/README.md#skill-dùng-chung-agent-chính) — dispatcher + gate |
+| Skill dựng code .NET | [`minipower-backend-*`](../../../agents/minipower-agent-backend-developer/README.md) |
+| Skill vận hành hạ tầng | [`minipower-ops-*`](../../../agents/minipower-agent-devsecops/README.md) |
 | Kiến thức nền đọc-để-hiểu (DDD, testing, clean architecture) | [`staging/`](../../../../staging/) — tài liệu chờ chuẩn hoá, không phải skill |
 
 Phép thử: *skill này có được cài vào workspace dự án khách hàng không?* Có → không thuộc `toolbox`.

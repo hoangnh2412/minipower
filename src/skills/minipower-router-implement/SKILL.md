@@ -1,16 +1,16 @@
 ---
 name: minipower-router-implement
-description: Thực thi một task cụ thể theo chiến lược tiết kiệm token — chọn model trước, làm, tự kiểm theo tiêu chí hoàn thành, ghi nhật ký khi sai. Dùng khi thực thi một task đã rõ, tiết kiệm token lúc làm, thực thi task trong kế hoạch — không tự lập kế hoạch nhiều task, không agent bàn giao agent.
+description: Thực thi một task cụ thể theo chiến lược tiết kiệm token — chọn model trước, làm, tự kiểm theo tiêu chí hoàn thành, ghi nhật ký khi sai. Dùng khi thực thi một task đã rõ, tiết kiệm token lúc làm, thực thi task trong kế hoạch — không tự lập kế hoạch nhiều task, không gọi agent khác.
 metadata:
   workflow: github
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # minipower-router-implement
 
 Thực thi một task theo chiến lược tiết kiệm token — chọn model, làm, tự kiểm, ghi nhật ký khi sai. Gate mềm.
 
-**Pack:** router · **Loại:** skill cross-phase · **Không** sinh DOC riêng — thực thi hộ nội dung của lá nghề được chọn cho task đó.
+**Loại việc:** router (cross-phase) · **Không** sinh DOC riêng — thực thi hộ nội dung của lá nghề được chọn cho task đó.
 
 ## Khi nào dùng
 

@@ -3,7 +3,7 @@ name: minipower-chat-lark
 description: Đọc hội thoại Lark, soạn tin, gửi nhóm hoặc DM sau một lần chốt L3. Dùng khi nhắc việc trên chat, tóm tắt nhóm, im_v1, chat_provider lark — không dùng cho tasklist hay wiki.
 metadata:
   workflow: github
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # minipower-chat-lark
@@ -17,7 +17,7 @@ SOP MCP mặt **`chat`**. Wrap tool. Hướng dẫn người: [README.md](README
 | Tóm tắt nhóm / tìm quyết định trong chat | [workflows/l1-l3.md](workflows/l1-l3.md) — L1 |
 | Nhắc việc, thông báo, tạo nhóm | L2 bản tin → một OK → L3 |
 
-**Không dùng** cho `task_v2_*` (pack `tasks/`).
+**Không dùng** cho `task_v2_*` (kênh `tasks`).
 
 ## Quy tắc cốt lõi
 

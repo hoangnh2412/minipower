@@ -8,10 +8,10 @@ SOP **GitLab** + git. Không thay `backend/` viết code nghiệp vụ.
 
 ## Cài
 
-Pack `vcs/` atomic. `mcp.code` trỏ server GitLab của workspace.
+Lá kênh `vcs`, đơn lẻ — cài kèm agent có lá này (`rules.json → roles[].skills`). `mcp.code` trỏ server GitLab của workspace.
 
 ## Không làm
 
 - `git push --force` lên default branch
 - Merge thay người
-- Publish pack ra product repo
+- Publish skill minipower ra product repo

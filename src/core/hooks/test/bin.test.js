@@ -12,6 +12,8 @@ import { tmpdir } from "node:os"
 import { fileURLToPath } from "node:url"
 import { dirname, join } from "node:path"
 
+import { osUsername } from "../lib/profile-guard.js"
+
 const BIN = join(dirname(fileURLToPath(import.meta.url)), "..", "bin")
 
 /** Chạy shim với input JSON. `env` để trỏ MP_PROJECT_ROOT vào fixture. Trả {code, json, stdout}. */
@@ -129,6 +131,31 @@ test("shim profile-guard", async (t) => {
     const r = run("profile-guard.js", {})
     assert.equal(r.code, 0)
     assert.equal(r.json.continue, true)
+  })
+
+  await t.test("vai lệch members.json → warn: {continue:true, additional_context} exit 0", () => {
+    const root = mkdtempSync(join(tmpdir(), "mp-bin-pg-"))
+    try {
+      mkdirSync(join(root, "docs"), { recursive: true })
+      mkdirSync(join(root, "memory", "tasks-config"), { recursive: true })
+      writeFileSync(join(root, "memory", "memory.md"), "# Memory\n")
+      writeFileSync(
+        join(root, "memory", "profile.json"),
+        JSON.stringify({ version: 3, project_name: "d", project_summary: "d", docs_provider: "local", tasks_provider: "none", chat_provider: "none", code_provider: "local" }),
+      )
+      writeFileSync(
+        join(root, "memory", "profile.user.json"),
+        JSON.stringify({ user_name: "X", honorific: "anh", roles: ["support"], minipower_experience: "new", os_username: osUsername(), member_id: "ou_A" }),
+      )
+      writeFileSync(join(root, "memory", "tasks-config", "members.json"), JSON.stringify({ people: [{ open_id: "ou_A", roles: ["devsecops"] }] }))
+      const r = run("profile-guard.js", { prompt: "Phase: requirements — DOC-06" }, { MP_PROJECT_ROOT: root })
+      assert.equal(r.code, 0)
+      assert.equal(r.json.continue, true)
+      assert.match(r.json.additional_context, /vai lệch/)
+      assert.equal(r.json.hookSpecificOutput.additionalContext, r.json.additional_context)
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
   })
 })
 

@@ -3,9 +3,11 @@
  * cũ (backend/frontend/ops/toolbox/channel/role/presales). Giữ các invariant không dựa vào
  * manifest pack đã bỏ; luật chung của mọi lá ở minipower-catalog.test.js.
  *
- *  - hub `src/core/docs/hubs/*.md`: tên skill trong bảng là lá có thật, mọi lá có dòng ở ít nhất
- *    một hub — đủ và không thừa (bằng chứng cần test: bảng backend từng thiếu 2 dòng
- *    realtime/troubleshooting nhiều tháng)
+ *  - bảng skill của hub còn lại `src/core/docs/hubs/*.md` (toolbox · work) + `src/core/docs/channels.md`
+ *    (skill kênh) + `src/agents/README.md` (skill dùng chung `minipower-router*`) + README agent
+ *    `src/agents/minipower-agent-{vai}/README.md` (hub theo vai đã gộp về đây, ADR-047 đợt 4): tên skill
+ *    trong bảng là lá có thật, mọi lá có dòng ở ít nhất một bảng — đủ và không thừa (bằng chứng cần
+ *    test: bảng backend từng thiếu 2 dòng realtime/troubleshooting nhiều tháng)
  *  - backend/frontend: mọi lá của stack (kể cả lá review dev stack đó) chở con trỏ tới hai luật
  *    cắt ngang convention + architecture
  *  - frontend: tên hậu tố -react · template chỉ dùng placeholder đã khai · mock chỉ trong templates/mock/
@@ -16,25 +18,45 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
 
-import { CORE, SKILLS_DIR, listLeafSkills } from "../lib/skill-catalog.js"
+import { CORE, SKILLS_DIR, AGENTS_DIR, listLeafSkills, listAgents } from "../lib/skill-catalog.js"
 
 const leaves = listLeafSkills()
 const ofType = (type) => leaves.filter((s) => s.type === type).map((s) => s.name)
 
-// Hub chưa xếp theo loại việc (đợt 4 ADR-047 mới sắp lại theo agent): lá đổi tên ở 2.2 vẫn nằm
-// ở hub cũ, nên không ghép hub ↔ lá theo tên nữa — chỉ canh hai chiều đủ / không thừa trên toàn bộ hub.
+// Bảng skill nằm ở bốn nơi (ADR-047 đợt 4, chủ repo chốt "gộp theo nhóm"): hub còn giữ (toolbox · work),
+// `docs/channels.md` (skill kênh theo nhà cung cấp), `src/agents/README.md` (skill dùng chung của agent
+// chính) và README của từng agent (hub theo vai đã gộp về đây). Một lá có thể có dòng ở nhiều bảng
+// (lá nhiều vai dùng) — chỉ canh hai chiều đủ / không thừa trên toàn bộ các bảng, không ghép bảng ↔ lá theo tên.
 const HUBS_DIR = join(CORE, "docs", "hubs")
-/** Mọi dòng bảng `| …` của mọi hub, kèm tên file hub. */
-const hubRows = readdirSync(HUBS_DIR)
-  .filter((f) => f.endsWith(".md"))
-  .flatMap((f) =>
-    readFileSync(join(HUBS_DIR, f), "utf8")
-      .split(/\r?\n/)
-      .filter((l) => l.startsWith("| "))
-      .map((row) => ({ hub: f, row })),
+const agents = listAgents()
+const tableFiles = [
+  ...readdirSync(HUBS_DIR)
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => ({ hub: `hubs/${f}`, path: join(HUBS_DIR, f) })),
+  { hub: "docs/channels.md", path: join(CORE, "docs", "channels.md") },
+  { hub: "agents/README.md", path: join(AGENTS_DIR, "README.md") },
+  ...agents.map((a) => ({ hub: `agents/${a.name}/README.md`, path: join(dirname(a.path), "README.md") })),
+]
+/** Mọi dòng bảng `| …` của mọi hub + README agent, kèm tên file. */
+const hubRows = tableFiles.flatMap(({ hub, path }) =>
+  readFileSync(path, "utf8")
+    .split(/\r?\n/)
+    .filter((l) => l.startsWith("| "))
+    .map((row) => ({ hub, row })),
+)
+
+test("hub: quét đủ bốn nguồn bảng — hub còn giữ + channels + chỉ mục agent + README của mọi agent", () => {
+  assert.deepEqual(
+    tableFiles.filter((t) => t.hub.startsWith("hubs/")).map((t) => t.hub).sort(),
+    ["hubs/toolbox.md", "hubs/work.md"],
+    "hub còn giữ chỉ toolbox + work (chủ repo 2026-11-30) — hub khác gộp vào channels.md / agents/README.md",
   )
+  assert.ok(existsSync(join(CORE, "docs", "channels.md")), "thiếu src/core/docs/channels.md")
+  assert.ok(agents.length > 0, "không thấy agent nào trong src/agents/")
+  assert.equal(tableFiles.filter((t) => t.hub.startsWith("agents/minipower-agent-")).length, agents.length)
+})
 
 test("hub: mọi tên skill trong bảng hub là lá có thật, dòng đó link đúng thư mục lá (không thừa)", () => {
   const names = new Set(leaves.map((s) => s.name))
@@ -50,11 +72,11 @@ test("hub: mọi tên skill trong bảng hub là lá có thật, dòng đó link
   assert.deepEqual(bad, [])
 })
 
-test("hub: mọi lá có một dòng bảng link tới README của nó trong ít nhất một hub (đủ)", () => {
+test("hub: mọi lá có một dòng bảng link tới README của nó trong ít nhất một hub / README agent (đủ)", () => {
   const missing = leaves
     .map((s) => s.name)
     .filter((name) => !hubRows.some(({ row }) => row.includes(`skills/${name}/README.md`)))
-  assert.deepEqual(missing, [], "lá chưa có dòng trong bảng hub nào")
+  assert.deepEqual(missing, [], "lá chưa có dòng trong bảng hub / README agent nào")
 })
 
 test("backend/frontend: đủ lá + đủ provider/pattern con (walk không hỏng)", () => {

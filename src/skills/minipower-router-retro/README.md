@@ -2,7 +2,7 @@
 
 Biến phản hồi "làm chưa tốt" của bạn thành một dòng ghi trong sổ dự án, và (nếu bạn OK) một GitHub Issue ẩn danh gửi về tác giả Minipower. Agent đọc [SKILL.md](SKILL.md).
 
-Atomic pack `router/`. Không tự sửa skill, không tự đăng khi chưa bạn OK, không auto improve (ADR-044 §3).
+Lá đơn lẻ, loại việc `router`. Không tự sửa skill, không tự đăng khi chưa bạn OK, không auto improve (ADR-044 §3).
 
 ## Khi nào dùng
 
@@ -56,4 +56,4 @@ Sổ `lessons.md` vẫn ghi đủ (bước 1–4). Agent in nháp issue đầy �
 - [lesson.yml](../../../.github/ISSUE_TEMPLATE/lesson.yml) — khuôn issue 11 trường
 - `docs/_governance/lessons.md` (docs-skeleton) — sổ bài học của dự án
 - [minipower-toolbox-skill-author](../minipower-toolbox-skill-author/README.md) — nơi nâng skill thật khi bạn chọn "nâng ngay"
-- Pack hub: [router/README.md](../../core/docs/hubs/router.md)
+- Skill dùng chung: [agents/README.md](../../agents/README.md#skill-dùng-chung-agent-chính)

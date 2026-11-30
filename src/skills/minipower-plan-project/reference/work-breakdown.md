@@ -56,9 +56,9 @@ Không chia giờ họp cho nhiều Epic — log trọn vào Task họp; chỉ p
 
 | Pha | Vai | Sản phẩm | Xong khi |
 |-----|-----|----------|----------|
-| Phân tích | BA | BRD / slice DOC-04…07 | Gate review → approved |
-| Thiết kế | SA | ADR, SAD, ERD, API spec | Được duyệt |
-| Phát triển | Dev | Code chạy được | Released / Done trên version |
+| Phân tích | `business-analyst` | BRD / slice DOC-04…07 | Gate review → approved |
+| Thiết kế | `solution-architect` | ADR, SAD, ERD, API spec | Được duyệt |
+| Phát triển | vai DEV (`backend-developer` · `frontend-developer` · `mobile-developer` · `data-engineer`) | Code chạy được | Released / Done trên version |
 
 BA và Dev **không** log chung một story (story phân tích ≠ story phát triển). Giờ làm ADR log vào việc thuộc pha thiết kế, kể cả khi một người kiêm SA + Dev.
 
@@ -66,12 +66,12 @@ BA và Dev **không** log chung một story (story phân tích ≠ story phát t
 
 | Loại | Ai tạo |
 |------|--------|
-| Epic, Task họp / hạ tầng / Activities | Lead / PM |
-| User story | BA / Lead / PO — có AC |
-| Feature | Lead / SA / BA |
-| Task con | Dev — ở refinement / planning, không giữa sprint trừ PM cho phép; không vượt AC story cha; có estimate con thì trống estimate cha |
-| Bug | QA / tester |
-| Milestone, sprint container | PM |
+| Epic, Task họp / hạ tầng / Activities | lead nhánh / `project-manager` |
+| User story | `business-analyst` (gồm PO) / lead nhánh — có AC |
+| Feature | lead nhánh / `solution-architect` / `business-analyst` |
+| Task con | vai DEV — ở refinement / planning, không giữa sprint trừ `project-manager` cho phép; không vượt AC story cha; có estimate con thì trống estimate cha |
+| Bug | `quality-control` / tester |
+| Milestone, sprint container | `project-manager` |
 
 Mức chi tiết (**granular**: Dev tạo Task con và log vào đó · **gọn**: không Task con, log thẳng Story) — dự án chọn **một** và giữ nhất quán; ghi DEC.
 

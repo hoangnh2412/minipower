@@ -1,3 +1,3 @@
 # minipower-ops-deploy
 
-SOP DOC-17 / cutover. Pack `ops/`.
+SOP DOC-17 / cutover. Loại việc `ops`.

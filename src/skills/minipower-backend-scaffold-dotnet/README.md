@@ -2,7 +2,7 @@
 
 Skill điều phối **scaffold solution .NET 9 phân lớp** và **cài đặt Jarvis framework** trên ASP.NET Core. Agent đọc [SKILL.md](SKILL.md) và workflow tương ứng khi thực thi.
 
-Hub tất cả skill: [.opencode/README.md](../../core/docs/hubs/backend.md).
+Hub tất cả skill: [.opencode/README.md](../../agents/minipower-agent-backend-developer/README.md).
 
 ## Khi nào dùng
 
@@ -209,7 +209,7 @@ Chỉ mở skill cần dùng — [workflows/add.md](workflows/add.md):
 | [minipower-backend-observability-dotnet/README.md § Telemetry](../minipower-backend-observability-dotnet/README.md#telemetry) | OpenTelemetry — kiến trúc & workflow |
 | [minipower-backend-observability-dotnet/README.md § Health check](../minipower-backend-observability-dotnet/README.md#health-check) | Health endpoints & providers |
 | [minipower-review-backend-developer-dotnet/README.md](../minipower-review-backend-developer-dotnet/README.md) | Review PR |
-| [.opencode/README.md](../../core/docs/hubs/backend.md) | Hub tất cả skill |
+| [.opencode/README.md](../../agents/minipower-agent-backend-developer/README.md) | Hub tất cả skill |
 | [README.md](../../../README.md) | Giới thiệu Jarvis framework |
 
 ## Lưu ý

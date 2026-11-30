@@ -30,4 +30,4 @@ Ghi nhật ký.
 - [minipower-router-selfcheck](../minipower-router-selfcheck/README.md) — nơi gọi skill này khi không đạt
 - [minipower-router-implement](../minipower-router-implement/README.md) — nơi gọi skill này khi thực thi sai
 - [minipower-router-plan](../minipower-router-plan/README.md) — khuôn nhật ký gốc
-- Bản đồ pack: [router/README.md](../../core/docs/hubs/router.md)
+- Skill dùng chung: [agents/README.md](../../agents/README.md#skill-dùng-chung-agent-chính)

@@ -12,7 +12,7 @@ body:
     id: context
     attributes:
       label: "1. Bối cảnh"
-      description: "Loại dự án, pack đang dùng, stack — KHÔNG tên dự án / khách / người"
+      description: "Loại dự án, agent / loại việc đang dùng, stack — KHÔNG tên dự án / khách / người"
     validations:
       required: true
 
@@ -85,7 +85,7 @@ body:
     id: impact
     attributes:
       label: "9. Mức ảnh hưởng"
-      description: "high = ≥2 pack hoặc contract/hook · medium = một lá · low = một workflow/provider"
+      description: "high = ≥2 loại việc hoặc contract/hook · medium = một lá · low = một workflow/provider"
       options:
         - high
         - medium

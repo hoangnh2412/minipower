@@ -14,7 +14,7 @@
  *   - .py trả prompt đã ghép sẵn; ở đây trả `prefix` + để caller ghép (theo bản .ts).
  *     Lý do: caller mỗi nền tảng ghép khác nhau (Cursor updated_input, OpenCode prependText).
  *   - `opts.root` thay cho đọc thẳng process.env.MINIPOWER_ROOT → test không cần global state.
- *     Mặc định vẫn là env, rồi tới thư mục pack sdlc cạnh file hook.
+ *     Mặc định vẫn là env, rồi tới thư mục `src/core` cạnh file hook.
  */
 
 import test from "node:test"

@@ -355,6 +355,103 @@ test("parseWorkflow — minimal workflow.yaml", () => {
   }
 })
 
+// ── workflow.yaml khuôn ADR-047: approvals lồng trong bước, runs, strict ────
+
+const WF_NEW = [
+  "id: WF-007",
+  "type: feature",
+  "status: stopped",
+  'stop_reason: "khách huỷ: đổi phạm vi"',
+  "approvals:",
+  "  - approved_by: ou_AAA",
+  "    approved_at: 2026-11-29T10:30:00+07:00",
+  '    content: "Duyệt kế hoạch WF-007 v1.0: 2 bước"',
+  "steps:",
+  "  - id: 01-requirements",
+  "    name: requirements",
+  "    owner: business-analyst",
+  '    inputs: ["brd, mục HSO", docs/_shared/vision/]',
+  "    acceptance:",
+  '      - "mỗi FR có ≥ 1 AC"',
+  "      - doc:check 0 WARN",
+  "    gate: none",
+  "    status: done",
+  "  - id: 02-review",
+  "    name: review",
+  "    owner: business-analyst",
+  "    gate: review",
+  "    approvals:",
+  "      - approved_by: ou_CCC",
+  "        approved_at: 2026-12-03T16:00:00+07:00",
+  "      - approved_by: ou_DDD",
+  "      - approved_by: ou_EEE",
+  "        approved_at: 2026-12-04T16:00:00+07:00",
+  "    status: done",
+  "runs:",
+  "  - step: 01-requirements",
+  "    role: business-analyst",
+  "    at: 2026-11-29T11:00:00+07:00",
+].join("\n")
+
+test("parseSimpleYaml — mảng object lồng trong mục (steps[].approvals[]), cả hai chế độ", () => {
+  for (const strict of [false, true]) {
+    const r = parseSimpleYaml(WF_NEW, { strict })
+    assert.equal(r.steps.length, 2, `strict=${strict}`)
+    assert.deepEqual(r.steps[1].approvals.map((a) => a.approved_by), ["ou_CCC", "ou_DDD", "ou_EEE"])
+    assert.equal(r.steps[1].approvals[0].approved_at, "2026-12-03T16:00:00+07:00")
+    assert.equal(r.steps[1].status, "done", "khoá sau mảng lồng trở về bước")
+    assert.equal(r.runs[0].step, "01-requirements")
+  }
+  const strict = parseSimpleYaml(WF_NEW, { strict: true })
+  assert.deepEqual(strict.steps[0].inputs, ["brd, mục HSO", "docs/_shared/vision/"], "strict: [ ] tách ngoài nháy")
+  assert.deepEqual(strict.steps[0].acceptance, ["mỗi FR có ≥ 1 AC", "doc:check 0 WARN"], "strict: `a:b` là chuỗi")
+})
+
+test("parseSimpleYaml strict — YAML hỏng ném lỗi kèm số dòng; chế độ thường không ném", () => {
+  for (const [bad, line] of [
+    ["id: A\n\ttype: b", 2],
+    ['id: A\ntitle: "x', 2],
+    ["id: A\nid: B", 2],
+    ["id: A\nmô tả tự do", 2],
+    ["id: A\nnote: |\n  dòng", 2],
+    ["id: A\nx: {a: 1}", 2],
+    ["id: A\nsteps:\n  - id: s\n  owner: x", 4],
+    ["steps: []\n  - id: s", 2],
+  ]) {
+    assert.throws(() => parseSimpleYaml(bad, { strict: true }), new RegExp(`dòng ${line}:`), JSON.stringify(bad))
+    assert.doesNotThrow(() => parseSimpleYaml(bad))
+  }
+})
+
+test("parseWorkflow — khuôn mới: bước khoá theo id, duyệt lấy từ approvals đủ cuối, data giữ YAML gốc", () => {
+  const root = tmp()
+  try {
+    const abs = writeFile(root, "workflows/WF-007-x/workflow.yaml", WF_NEW)
+    const r = parseWorkflow(abs, "workflows/WF-007-x/workflow.yaml")
+    assert.equal(r.workflow.stop_reason, "khách huỷ: đổi phạm vi")
+    assert.deepEqual(r.steps.map((s) => s.name), ["01-requirements", "02-review"])
+    assert.equal(r.steps[1].approved_by, "ou_EEE")
+    assert.equal(r.steps[1].approved_at, "2026-12-04T16:00:00+07:00")
+    assert.equal(r.steps[0].approved_by, null)
+    assert.equal(r.data.steps[0].owner, "business-analyst")
+    assert.equal(r.data.steps[1].gate, "review")
+    assert.equal(r.data.approvals[0].content, "Duyệt kế hoạch WF-007 v1.0: 2 bước")
+    assert.equal(r.data.runs[0].role, "business-analyst")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("parseWorkflow — YAML hỏng ném lỗi có số dòng, không parse một nửa", () => {
+  const root = tmp()
+  try {
+    const abs = writeFile(root, "workflows/WF-008/workflow.yaml", "id: WF-008\ntype: feature\ntitle: \"thiếu nháy\n")
+    assert.throws(() => parseWorkflow(abs, "workflows/WF-008/workflow.yaml"), /YAML không đọc được ở dòng 3/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 // ── Comment cuối dòng, ID LNK/MTG, frontmatterOnly, _index.md ───────────────
 
 test("parseSimpleYaml — bỏ comment cuối dòng (khuôn TPL-link / TPL-doc-index)", () => {

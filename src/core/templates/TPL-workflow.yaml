@@ -1,0 +1,100 @@
+# Khuôn workflows/WF-NNN-slug/workflow.yaml — kế hoạch một việc ở dự án khách (ADR-047).
+# minipower-router-plan điền khuôn này; chỉ agent chính ghi file này (cả approvals và runs).
+# Agent vai chỉ ghi file bước NN-name.md của bước mình.
+# Kiểm: node .minipower/core/hooks/bin/workflow-check.js workflows/WF-NNN-slug/workflow.yaml
+#
+# YAML một dòng mỗi giá trị. Chuỗi có ": " hoặc " #" → đặt trong ngoặc kép.
+# Không dùng | > { } — workflow:check báo lỗi.
+# Bước theo loại (gợi ý, kế hoạch quyết bước thật): doc-graph/convention.md § Workflow types.
+
+id: WF-NNN                    # ≡ tiền tố tên folder WF-NNN-slug
+type: feature                 # feature | bugfix | refactor | research
+title: "{việc, một câu}"
+module: MOD                   # tuỳ chọn
+feature: slug                 # tuỳ chọn
+status: draft                 # draft | approved | running | done | stopped
+# stop_reason: "…"            # có khi status: stopped
+
+# Duyệt kế hoạch — danh sách. Người nói duyệt → agent chính thêm một phần tử, rồi status: approved.
+# Thêm / đổi bước sau khi duyệt → thêm phần tử mới (duyệt lại); máy không tự biết bước nào thêm sau.
+approvals: []
+#  - approved_by: ou_AAA                      # id người trong memory/tasks-config/members.json — máy chặn khi thiếu
+#    approved_at: 2026-11-29T10:30:00+07:00   # ISO 8601 có múi giờ — máy chặn khi thiếu
+#    content: "Duyệt kế hoạch WF-NNN v1: 6 bước, phạm vi MOD-FR-001..005"   # nên ghi — máy cảnh báo, không chặn
+#    source: chat                             # tuỳ chọn: chat | meeting | external
+#    evidence: MTG-2026-11-29-01              # tuỳ chọn: id biên bản họp, link tin nhắn
+
+# Mỗi task của kế hoạch = một bước. gate: none — agent tự đánh done sau tự kiểm;
+# review | deliver — người duyệt trước khi done; production — người duyệt trước khi chạy.
+steps:
+  - id: 01-requirements       # NN-name ≡ tên file bước 01-requirements.md
+    name: requirements
+    owner: business-analyst   # id vai (rules.json → roles[].id); một bước một vai
+    skill: minipower-analyze-srs   # tuỳ chọn: lá dự kiến, đúng name trong catalog
+    inputs:                   # đầu vào tối thiểu — đủ thì bước bắt đầu, không chờ cả bước trước
+      - "docs/_shared/brd/ mục MOD"
+    acceptance:               # tiêu chí đo được: số, lệnh, đường dẫn
+      - "mỗi FR có ≥ 1 AC Given/When/Then"
+      - "`doc:check` 0 WARN cho MOD"
+    gate: none                # none | review | deliver | production
+    status: todo              # todo | doing | done | skipped
+    # skip_reason: "…"        # có khi status: skipped
+  - id: 02-design
+    name: design
+    owner: solution-architect
+    skill: minipower-architecture-sad
+    inputs:
+      - "01-requirements: MOD-FR-* có priority"
+    acceptance:
+      - "mỗi MOD-FR Must có ≥ 1 component trong docs/_shared/sad/"
+    gate: none
+    status: todo
+  - id: 03-develop-backend
+    name: develop-backend
+    owner: backend-developer
+    skill: minipower-backend-scaffold-dotnet
+    inputs:
+      - "02-design: API contract + ERD"
+    acceptance:
+      - "build + test của backend/ xanh"
+    gate: none
+    status: todo
+  - id: 04-review-business-analyst
+    name: review-business-analyst
+    owner: business-analyst
+    skill: minipower-review-business-analyst
+    inputs:
+      - "01-requirements: fr.md, ac.md"
+    acceptance:
+      - "0 góp ý phải sửa"
+    gate: review
+    status: todo
+    approvals: []             # người duyệt bước — cùng khuôn approvals ở trên; review / deliver thiếu thì không done
+  - id: 05-deliver-docs
+    name: deliver-docs
+    owner: project-manager
+    inputs:
+      - "04-review-business-analyst: đạt"
+    acceptance:
+      - "delivery/ có gói bàn giao của MOD"
+    gate: deliver
+    status: todo
+    approvals: []
+  - id: 06-deliver-deploy
+    name: deliver-deploy
+    owner: devsecops
+    skill: minipower-ops-deploy
+    inputs:
+      - "05-deliver-docs: done"
+    acceptance:
+      - "smoke test production xanh"
+    gate: production
+    status: todo
+    approvals: []             # production: phải có trước dòng runs đầu tiên của bước này
+
+# Nhật ký chạy — agent chính thêm một dòng TRƯỚC mỗi lần gọi agent vai, rồi chạy workflow:check.
+# Chỉ thêm, không sửa dòng cũ.
+runs: []
+#  - step: 01-requirements
+#    role: business-analyst                   # ≡ owner của bước
+#    at: 2026-11-29T11:00:00+07:00

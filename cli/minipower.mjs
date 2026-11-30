@@ -3,7 +3,7 @@
  * Minipower CLI — install (wire IDE) · init (cây dự án + .minipower/) · migrate (cây cũ → cây doc-graph).
  * ADR-031 · ADR-034 · ADR-047. Node ≥ 22, không dependency.
  *
- *   node cli/minipower.mjs install
+ *   node cli/minipower.mjs install [--agents id,…|all]
  *   node cli/minipower.mjs init
  *   node cli/minipower.mjs migrate [--apply]
  *   (flag --client / --answers chỉ cho CI)
@@ -28,7 +28,7 @@ import {
 } from "node:fs"
 import { spawnSync } from "node:child_process"
 import { homedir, userInfo } from "node:os"
-import { basename, dirname, join, resolve } from "node:path"
+import { basename, dirname, join, relative, resolve, sep } from "node:path"
 import { stdin, stdout } from "node:process"
 import * as readline from "node:readline/promises"
 import { fileURLToPath } from "node:url"
@@ -40,10 +40,20 @@ try {
   DatabaseSync = null
 }
 
-import { CLAUDE_PACK_PLACEHOLDER, claudeSettingsFragment, jsonFile } from "../src/core/hooks/lib/install-fragments.js"
+import {
+  AGENT_POINTER_DIRS,
+  AGENT_SOURCE_DIR,
+  GENERATED_MARK,
+  agentPointerFiles,
+  agentSkills,
+  claudeSettingsFragment,
+  isGeneratedPlugin,
+  jsonFile,
+  opencodePluginFiles,
+} from "../src/core/hooks/lib/install-fragments.js"
 import { resolveSurfaces, validateProfile, validateUserProfile } from "../src/core/hooks/lib/profile-guard.js"
-import { DOC_PATHS, INSTALL_EXCLUDE_PREFIXES, RULES } from "../src/core/hooks/lib/rules.js"
-import { listLeafSkills } from "../src/core/hooks/lib/skill-catalog.js"
+import { AGENT_SHARED_PREFIXES, DOC_PATHS, INSTALL_EXCLUDE_PREFIXES, INSTALL_HOOKS, RULES } from "../src/core/hooks/lib/rules.js"
+import { listAgents, listLeafSkills } from "../src/core/hooks/lib/skill-catalog.js"
 
 const CLIENT_ORDER = ["cursor", "claude", "opencode"]
 const FACES = ["docs", "tasks", "chat", "code"]
@@ -106,7 +116,7 @@ function parseArgs(argv) {
 }
 
 /**
- * Lệnh ghi đĩa (`init`, `migrate`): không đối số vị trí, không flag lạ, đúng kiểu — gõ sai
+ * Lệnh ghi đĩa (`init`, `migrate`, `install`): không đối số vị trí, không flag lạ, đúng kiểu — gõ sai
  * (`migrate <dir> --apply`, `--targte`) thì dừng trước khi ghi, không chạy nhầm vào thư mục đang đứng.
  */
 function strictArgs(cmd, flags, rest, spec) {
@@ -174,17 +184,30 @@ function writeSurfaceIndex(target, surfaces) {
   writeFileSync(readme, next)
 }
 
+/**
+ * Link gãy `dest` có phải bản cài minipower cũ không: đích của nó kết thúc bằng cùng đoạn tương đối
+ * gốc repo với `abs` (`src/core`, `src/skills/<lá>`, `src/agents/<agent>`) — repo minipower đã dời chỗ.
+ */
+function isOldMinipowerLink(dest, abs) {
+  const t = linkTarget(dest)
+  const tail = relative(REPO, abs).split(sep).join("/")
+  const norm = (p) => (process.platform === "win32" ? p.split(sep).join("/").toLowerCase() : p.split(sep).join("/"))
+  return Boolean(t) && !tail.startsWith("..") && norm(t).endsWith(`/${norm(tail)}`)
+}
+
 function linkPath(src, dest) {
   const abs = resolve(src)
   mkdirSync(dirname(dest), { recursive: true })
   const isDir = lstatSync(abs).isDirectory()
-  if (existsSync(dest)) {
-    try {
-      if (lstatSync(dest).isSymbolicLink()) unlinkSync(dest)
-      else return "exists"
-    } catch {
-      return "exists"
+  const st = lstatSync(dest, { throwIfNoEntry: false })
+  if (st) {
+    if (!st.isSymbolicLink()) return "exists"
+    // link (cả junction): còn sống → thay bằng link về repo này; gãy mà là bản minipower cũ → thay;
+    // gãy mà trỏ chỗ khác → dừng (không đoán của ai)
+    if (!existsSync(dest) && !isOldMinipowerLink(dest, abs)) {
+      die(`${dest}: link gãy trỏ ${linkTarget(dest)} — không phải bản cài minipower cũ (đích không kết thúc bằng ${relative(REPO, abs).split(sep).join("/")}); gỡ tay link này rồi chạy lại minipower install`)
     }
+    unlinkSync(dest)
   }
   try {
     if (isDir) symlinkSync(abs, dest, process.platform === "win32" ? "junction" : "dir")
@@ -199,8 +222,9 @@ function linkPath(src, dest) {
 
 function isOurs(cmd) {
   const s = String(cmd || "")
-  // `core/hooks/bin` viết `/`: fragment luôn nối `/hooks/bin/` sau đường dẫn gốc → trên Windows lệnh
-  // Claude là `…\src\core/hooks/bin/…`, bản `join` (dấu `\`) không khớp và cài lại sẽ nhân đôi hook.
+  // Lệnh hiện hành: `node .minipower/core/hooks/bin/…` (mọi client). Bản cài trước ghi đường dẫn tuyệt
+  // đối tới `src/core` rồi nối `/hooks/bin/` → trên Windows là `…\src\core/hooks/bin/…`: mẫu `core/hooks/bin`
+  // viết `/` để nhận ra và dọn khi cài lại (bản `join` dấu `\` không khớp → hook nhân đôi).
   const current = [".minipower/core", "minipower/src/core/hooks", join("core", "hooks", "bin"), "core/hooks/bin"]
   const legacy = [
     "minipower-sdlc",
@@ -248,17 +272,6 @@ function writeJson(path, obj) {
   writeFileSync(path, JSON.stringify(obj, null, 2) + "\n")
 }
 
-function resolveClaudeFrag() {
-  const coreRoot = JSON.stringify(CORE).slice(1, -1)
-  const raw = jsonFile(claudeSettingsFragment()).split(CLAUDE_PACK_PLACEHOLDER).join(coreRoot)
-  return JSON.parse(raw)
-}
-
-/** Lá cài được: mọi lá trong `src/skills/` trừ tiền tố `rules.json → install_exclude_prefixes`. */
-function installableLeaves() {
-  return listLeafSkills().filter((s) => !INSTALL_EXCLUDE_PREFIXES.some((p) => s.name.startsWith(p)))
-}
-
 /** Đích thật của một link (symlink / junction), bỏ tiền tố `\\?\` của Windows; không phải link → null. */
 function linkTarget(p) {
   const st = lstatSync(p, { throwIfNoEntry: false })
@@ -273,33 +286,34 @@ function insideRepo(p) {
 }
 
 /**
- * Cài lại phải sạch: link `minipower-*` trỏ vào repo này mà không còn trong bộ cài (lá đã đổi tên / bỏ)
- * thì gỡ. Thư mục thật (người dùng tự tạo hoặc bản copy) không đụng — chỉ cảnh báo để người tự quyết.
+ * Cài lại phải sạch: link `minipower-*` trỏ vào repo này mà tên **không còn trong catalog** (lá đã đổi
+ * tên / bỏ) thì gỡ. Lá còn trong catalog nhưng không thuộc agent nào đang chọn → không gỡ ở đây, chỉ
+ * đề xuất (`proposeRemovals`). Thư mục thật (người dùng tự tạo hoặc bản copy) không đụng — chỉ cảnh báo.
  */
-function pruneStaleSkills(destRoot, keep) {
+function pruneStaleSkills(destRoot, catalog) {
   if (!existsSync(destRoot)) return []
   const notes = []
   for (const name of readdirSync(destRoot)) {
-    if (!name.startsWith("minipower-") || keep.has(name)) continue
+    if (!name.startsWith("minipower-") || catalog.has(name)) continue
     const p = join(destRoot, name)
     const t = linkTarget(p)
     if (t && insideRepo(t)) {
       unlinkSync(p)
       notes.push(`${name}:pruned`)
     } else if (!t) {
-      process.stderr.write(`[minipower] ${p} không còn trong bộ cài nhưng không phải link của minipower — để nguyên, xoá tay nếu không dùng.\n`)
+      process.stderr.write(`[minipower] ${p} không còn trong catalog nhưng không phải link của minipower — để nguyên, xoá tay nếu không dùng.\n`)
     }
   }
   return notes
 }
 
-function installSkills(target, skillsRel) {
+/** Link đúng các lá `selected` vào thư mục skill của client. */
+function installSkills(target, skillsRel, selected) {
   const destRoot = join(target, skillsRel)
-  const leaves = installableLeaves()
-  const notes = pruneStaleSkills(destRoot, new Set(leaves.map((s) => s.name)))
-  for (const s of leaves) {
-    const dest = join(destRoot, s.name)
-    notes.push(`${s.name}:${linkPath(dirname(s.skillMd), dest)}`)
+  const leaves = new Map(listLeafSkills().map((s) => [s.name, s]))
+  const notes = pruneStaleSkills(destRoot, new Set(leaves.keys()))
+  for (const name of selected) {
+    notes.push(`${name}:${linkPath(dirname(leaves.get(name).skillMd), join(destRoot, name))}`)
   }
   return notes
 }
@@ -342,11 +356,11 @@ function installCursorUserRules() {
   }
 }
 
-function installClient(id, target, dry, opts = {}) {
+function installClient(id, target, dry, opts) {
   const spec = CLIENTS[id]
   if (!spec) die(`Client không hỗ trợ: ${id}. Có: ${Object.keys(CLIENTS).join(", ")}`)
   if (dry) {
-    process.stdout.write(`[dry-run] ${id} → ${target}\n`)
+    process.stdout.write(`[dry-run] ${id} → ${target} · ${opts.skills.length} skill vào ${spec.skillsRel}/\n`)
     if (id === "cursor" && opts.userRules !== false) {
       for (const f of listCursorRuleFiles()) {
         process.stdout.write(`[dry-run] cursor user-rule ${join(cursorUserRulesDir(), f)}\n`)
@@ -356,7 +370,8 @@ function installClient(id, target, dry, opts = {}) {
   }
 
   if (spec.kind === "claude-settings") {
-    const frag = resolveClaudeFrag()
+    // lệnh hook gọi `node .minipower/core/hooks/bin/<shim>.js` từ gốc dự án (link dựng ở installAgents)
+    const frag = claudeSettingsFragment()
     const settings = join(target, spec.settingsRel)
     mkdirSync(dirname(settings), { recursive: true })
     const cur = existsSync(settings) ? JSON.parse(readFileSync(settings, "utf8")) : {}
@@ -393,10 +408,15 @@ function installClient(id, target, dry, opts = {}) {
     const cur = existsSync(cfg) ? JSON.parse(readFileSync(cfg, "utf8")) : {}
     const instructions = [...new Set([...(cur.instructions || []), ...(frag.instructions || [])])]
     writeJson(cfg, { ...cur, ...frag, instructions })
-    const plugSrc = join(HERE, "opencode", "plugins", "minipower.ts")
-    const plugDest = join(target, spec.pluginRel)
-    mkdirSync(dirname(plugDest), { recursive: true })
-    if (!existsSync(plugDest)) copyFileSync(plugSrc, plugDest)
+    // Plugin sinh lại mỗi lần cài (ghi đè bản minipower sinh; bản người dùng tự viết đã chặn ở
+    // opencodePluginConflicts trước khi ghi gì). Hook chạy qua `.minipower/core` (link dựng ở installAgents).
+    const plugin = opencodePluginFiles(spec.pluginRel)
+    for (const f of plugin) {
+      const p = join(target, ...f.rel.split("/"))
+      mkdirSync(dirname(p), { recursive: true })
+      writeFileSync(p, f.content)
+    }
+    process.stdout.write(`✓ opencode plugin ${plugin.map((f) => f.rel).join(" · ")}\n`)
     const rulesSrc = join(HERE, "opencode", "rules")
     if (existsSync(rulesSrc)) {
       mkdirSync(join(target, spec.rulesRel), { recursive: true })
@@ -407,8 +427,11 @@ function installClient(id, target, dry, opts = {}) {
     process.stdout.write(`✓ opencode config ${cfg}\n`)
   }
 
-  const notes = installSkills(target, spec.skillsRel)
-  process.stdout.write(`✓ ${id} skills ${notes.length} (${notes.filter((n) => n.endsWith(":copy")).length} copy)\n`)
+  const notes = installSkills(target, spec.skillsRel, opts.skills)
+  const pruned = notes.filter((n) => n.endsWith(":pruned")).length
+  process.stdout.write(
+    `✓ ${id} skills ${notes.length - pruned} (${notes.filter((n) => n.endsWith(":copy")).length} copy${pruned ? `, gỡ ${pruned} link tên cũ` : ""})\n`,
+  )
 }
 
 function parseCsv(raw) {
@@ -418,10 +441,11 @@ function parseCsv(raw) {
     .filter(Boolean)
 }
 
-async function cmdInstall(flags) {
+async function cmdInstall(flags, rest) {
   if (flags.with || flags["list-modules"]) {
-    die("--with / --list-modules đã bỏ (ADR-047): install cài mọi lá trong src/skills/ trừ tiền tố rules.json → install_exclude_prefixes.")
+    die("--with / --list-modules đã bỏ (ADR-047): install cài theo agent — --agents <id,…|all> hoặc vai trong memory/profile.user.json.")
   }
+  strictArgs("install", flags, rest, INSTALL_FLAGS)
 
   if (flags["print-user-rules"]) {
     const files = listCursorRuleFiles()
@@ -433,28 +457,33 @@ async function cmdInstall(flags) {
 
   if (flags.check && !flags["dry-run"]) {
     let n = 0
-    for (const script of [
-      "token-guard.js",
-      "auto-routing.js",
-      "profile-guard.js",
-      "prereq-gate.js",
-      "decision-staleness.js",
-    ]) {
-      if (!existsSync(join(CORE, "hooks", "bin", script))) die(`Thiếu shim ${script}`)
+    for (const { shim } of INSTALL_HOOKS) {
+      if (!existsSync(join(CORE, "hooks", "bin", `${shim}.js`))) die(`Thiếu shim ${shim}.js`)
       n++
     }
-    process.stdout.write(`(--check) ${n} shim có mặt. Không ghi.\n`)
+    const target = resolve(flags.target || process.cwd())
+    const { names, errors } = checkAgents(target)
+    const clients = recordedClients(target)
+    const opencode = opencodeInstalled(target)
+    if (names.length || clients.length || opencode) errors.push(...checkCoreLink(target))
+    if (clients.includes("claude")) errors.push(...checkClaudeSettings(target))
+    errors.push(...checkProfileAgents(target, names))
+    if (opencode) errors.push(...checkOpencodePlugin(target))
+    if (errors.length) die(errors.map((e) => `FAIL ${e}`).join("\n"))
+    process.stdout.write(
+      `(--check) ${n} shim có mặt · ${names.length} agent: link .agents/ đúng, file trỏ khớp từng byte${clients.includes("claude") ? " · .claude/settings.json đủ hook" : ""}${opencode ? " · plugin OpenCode khớp từng byte" : ""}. Không ghi.\n`,
+    )
     return
   }
 
-  const flagged = flags.client && flags.client !== true
-  let target = resolve(flags.target && flags.target !== true ? flags.target : process.cwd())
+  const flagged = Boolean(flags.client)
+  let target = resolve(flags.target || process.cwd())
   let clients = flagged ? parseCsv(flags.client) : []
   let userRules = flags["no-user-rules"] !== true
 
   if (flags.print) {
     if (!clients.length) die(" --print cần --client claude (hoặc chạy install không flag để hỏi).")
-    if (clients.includes("claude")) process.stdout.write(jsonFile(resolveClaudeFrag()))
+    if (clients.includes("claude")) process.stdout.write(jsonFile(claudeSettingsFragment()))
     return
   }
 
@@ -466,15 +495,302 @@ async function cmdInstall(flags) {
   }
 
   if (!clients.length) die("Thiếu client (cursor / claude / opencode).")
+  for (const id of clients) if (!CLIENTS[id]) die(`Client không hỗ trợ: ${id}. Có: ${Object.keys(CLIENTS).join(", ")}`)
+
+  const roles = resolveAgents(flags.agents, target)
+  const catalog = listLeafSkills().map((s) => s.name)
+  const skills = [...new Set(roles.flatMap((r) => agentSkills(r, catalog)))].sort()
+  const dry = flags["dry-run"] === true
 
   process.stdout.write(
-    `Repo: ${REPO}\nTarget: ${target}\nClient: ${clients.join(", ")}\nSkills: ${installableLeaves().length} lá (trừ ${INSTALL_EXCLUDE_PREFIXES.map((p) => `${p}*`).join(", ")})\n`,
+    [
+      `Repo: ${REPO}`,
+      `Target: ${target}`,
+      `Client: ${clients.join(", ")}`,
+      `Agent: ${roles.map((r) => r.id).join(", ")}${flags.agents ? "" : " (vai trong memory/profile.user.json)"}`,
+      `Skills: ${skills.length} lá — skill của vai + dùng chung (${AGENT_SHARED_PREFIXES.map((p) => `${p}*`).join(", ")}), trừ ${INSTALL_EXCLUDE_PREFIXES.map((p) => `${p}*`).join(", ")}`,
+      "",
+    ].join("\n"),
   )
 
-  for (const id of clients) {
-    installClient(id, target, flags["dry-run"] === true, { userRules })
+  if (!dry && clients.includes("opencode")) {
+    const own = opencodePluginConflicts(target)
+    if (own.length) {
+      die(
+        [
+          `install: ${own.join(" · ")} đã có và không phải bản do minipower sinh (dòng đầu thiếu "${GENERATED_MARK}") — dừng, chưa ghi gì.`,
+          "  File bạn tự viết: đổi tên / dời đi rồi cài lại. Bản cài cũ của minipower (chép trước khi có dòng này) hoặc link tay tới repo: xoá rồi cài lại.",
+        ].join("\n"),
+      )
+    }
   }
-  if (!flags["dry-run"]) recordInstalledClients(target, clients)
+
+  for (const id of clients) installClient(id, target, dry, { userRules, skills })
+  installAgents(target, roles, dry)
+  proposeRemovals(target, roles, skills, clients, catalog)
+  if (!dry) recordInstalledClients(target, clients)
+}
+
+const INSTALL_FLAGS = {
+  client: "string",
+  target: "string",
+  agents: "string",
+  check: "bool",
+  "dry-run": "bool",
+  print: "bool",
+  "print-user-rules": "bool",
+  "no-user-rules": "bool",
+}
+
+const AGENT_PREFIX = "minipower-agent-"
+
+/** `minipower-agent-{id}` hoặc `{id}` → vai; lạ → null. */
+function roleByToken(token) {
+  const id = token.startsWith(AGENT_PREFIX) ? token.slice(AGENT_PREFIX.length) : token
+  return RULES.roles.find((r) => r.id === id) || null
+}
+
+/**
+ * Agent cần cài: `--agents` (id vai / `minipower-agent-{id}` / `all`), không có cờ → `roles` trong
+ * `memory/profile.user.json` của dự án đích. Không có cả hai, hoặc id lạ → dừng, không cài mặc định.
+ */
+function resolveAgents(raw, target) {
+  let tokens
+  let from
+  if (raw) {
+    tokens = parseCsv(raw)
+    from = "--agents"
+  } else {
+    const p = join(target, "memory", "profile.user.json")
+    if (!existsSync(p)) {
+      die(`install: chưa biết vai — ${p} chưa có: chạy \`minipower init\` hoặc truyền --agents <id,…|all> (id: ${RULES.roles.map((r) => r.id).join(", ")})`)
+    }
+    const roles = readJsonOrDie(p).roles
+    if (!Array.isArray(roles) || !roles.length) {
+      die(`install: chưa biết vai — ${p} không có roles: chạy \`minipower init\` hoặc truyền --agents <id,…|all>`)
+    }
+    tokens = roles.map(String)
+    from = p
+  }
+  const unknown = tokens.filter((t) => t !== "all" && !roleByToken(t))
+  if (unknown.length) die(`install: vai lạ trong ${from}: ${unknown.join(", ")} — chỉ nhận: all, ${RULES.roles.map((r) => r.id).join(", ")}`)
+  if (!tokens.length) die("install: --agents rỗng")
+  if (tokens.includes("all")) return [...RULES.roles]
+  const ids = new Set(tokens.map((t) => roleByToken(t).id))
+  return RULES.roles.filter((r) => ids.has(r.id))
+}
+
+/** Nguồn agent trong repo: `src/agents/{name}/AGENT.md` — thiếu thì dừng (catalog lệch rules.json). */
+function agentSource(role) {
+  const a = listAgents().find((x) => x.name === role.name)
+  if (!a || !existsSync(a.path)) die(`Thiếu ${join(REPO, "src", "agents", role.name, "AGENT.md")} — rules.json → roles lệch src/agents/`)
+  return a
+}
+
+/**
+ * Mỗi agent: link `.agents/{agent}/` → `src/agents/{agent}/` (cùng cơ chế `linkPath` của skill) và
+ * ghi hai file trỏ (Claude Code + Cursor dùng chung · OpenCode) — luôn cả hai, client nào cũng vậy.
+ * Link `.minipower/core` → `src/core` để hook `.claude/settings.json` (gồm `role-write-guard`,
+ * `workflow-gate`) và lệnh kiểm của agent chính chạy được.
+ */
+function installAgents(target, roles, dry) {
+  const files = roles.flatMap((r) => agentPointerFiles(r, agentSource(r).path))
+  if (dry) {
+    for (const r of roles) process.stdout.write(`[dry-run] ${AGENT_SOURCE_DIR}/${r.name} → src/agents/${r.name}\n`)
+    for (const f of files) process.stdout.write(`[dry-run] ${f.rel}\n`)
+    return
+  }
+  const coreLink = join(minipowerDir(target), "core")
+  const coreHow = linkPath(CORE, coreLink)
+  if (coreHow === "exists") {
+    process.stderr.write(
+      `[minipower] ${coreLink} đã có và KHÔNG phải link tới ${CORE} (thư mục thật / bản chép cũ) — để nguyên: hook và lệnh kiểm đang chạy bản đó, không phải repo này; install --check FAIL tới khi gỡ tay thư mục đó rồi cài lại.\n`,
+    )
+  }
+  process.stdout.write(`✓ core ${coreLink} (${coreHow})\n`)
+  for (const r of roles) {
+    const how = linkPath(dirname(agentSource(r).path), join(target, AGENT_SOURCE_DIR, r.name))
+    if (how === "exists") {
+      process.stderr.write(`[minipower] ${join(target, AGENT_SOURCE_DIR, r.name)} đã có và không phải link — để nguyên; install --check sẽ FAIL tới khi gỡ tay rồi cài lại.\n`)
+    }
+    process.stdout.write(`✓ agent ${AGENT_SOURCE_DIR}/${r.name} (${how})\n`)
+  }
+  for (const f of files) {
+    const p = join(target, ...f.rel.split("/"))
+    mkdirSync(dirname(p), { recursive: true })
+    writeFileSync(p, f.content)
+  }
+  process.stdout.write(`✓ file trỏ ${files.length}: ${Object.values(AGENT_POINTER_DIRS).map((d) => `${d}/`).join(" · ")}\n`)
+}
+
+/** Agent có dấu vết trên đĩa (link nguồn hoặc file trỏ) — tên `minipower-agent-*`. */
+function installedAgentNames(target) {
+  const names = new Set()
+  const src = join(target, AGENT_SOURCE_DIR)
+  if (existsSync(src)) for (const n of readdirSync(src)) if (n.startsWith(AGENT_PREFIX)) names.add(n)
+  for (const d of Object.values(AGENT_POINTER_DIRS)) {
+    const dir = join(target, ...d.split("/"))
+    if (!existsSync(dir)) continue
+    for (const f of readdirSync(dir)) if (f.startsWith(AGENT_PREFIX) && f.endsWith(".md")) names.add(f.slice(0, -3))
+  }
+  return [...names].sort()
+}
+
+const samePath = (a, b) => (process.platform === "win32" ? resolve(a).toLowerCase() === resolve(b).toLowerCase() : resolve(a) === resolve(b))
+
+/**
+ * `install --check` phần agent: với mọi agent đã cài, link `.agents/{agent}` trỏ đúng `src/agents/{agent}`
+ * và hai file trỏ trùng khít từng byte nội dung sinh lại từ rules.json + AGENT.md. Lệch / thiếu → lỗi.
+ */
+function checkAgents(target) {
+  const names = installedAgentNames(target)
+  const errors = []
+  for (const name of names) {
+    const role = RULES.roles.find((r) => r.name === name)
+    if (!role) {
+      errors.push(`${name}: có trên đĩa nhưng không phải agent trong rules.json → roles — gỡ tay (${AGENT_SOURCE_DIR}/ và file trỏ)`)
+      continue
+    }
+    const link = join(target, AGENT_SOURCE_DIR, name)
+    const want = join(REPO, "src", "agents", name)
+    const t = linkTarget(link)
+    if (!lstatSync(link, { throwIfNoEntry: false })) errors.push(`${AGENT_SOURCE_DIR}/${name}: thiếu — chạy lại minipower install`)
+    else if (!t) errors.push(`${AGENT_SOURCE_DIR}/${name}: không phải link tới repo (bản copy / thư mục tự tạo) — gỡ rồi chạy lại minipower install`)
+    else if (!samePath(t, want)) errors.push(`${AGENT_SOURCE_DIR}/${name}: trỏ ${t}, cần ${want} — chạy lại minipower install`)
+    for (const f of agentPointerFiles(role, agentSource(role).path)) {
+      const p = join(target, ...f.rel.split("/"))
+      if (!existsSync(p)) errors.push(`${f.rel}: thiếu — chạy lại minipower install`)
+      else if (!readFileSync(p).equals(Buffer.from(f.content, "utf8"))) {
+        errors.push(`${f.rel}: lệch nội dung sinh từ rules.json + AGENT.md (file máy sinh — không sửa tay) — chạy lại minipower install`)
+      }
+    }
+  }
+  return { names, errors }
+}
+
+/** Client đã cài theo `.minipower/clients.json`; chưa có file → []. */
+function recordedClients(target) {
+  const p = join(minipowerDir(target), "clients.json")
+  if (!existsSync(p)) return []
+  const clients = readJsonOrDie(p).clients
+  if (!Array.isArray(clients)) die(`${p}: thiếu mảng clients — chạy lại minipower install`)
+  return clients
+}
+
+/**
+ * `.minipower/core` phải là link (symlink / junction) tới `src/core` của repo này — mọi hook
+ * (`.claude/settings.json`, Cursor, plugin OpenCode) và lệnh kiểm của agent chính chạy qua nó. Thư mục
+ * thật / bản chép cũ vẫn "có file" nhưng chạy code cũ.
+ */
+function checkCoreLink(target) {
+  const link = join(minipowerDir(target), "core")
+  if (!lstatSync(link, { throwIfNoEntry: false })) {
+    return [".minipower/core: thiếu — hook và lệnh kiểm của agent chính không chạy được; chạy lại minipower install"]
+  }
+  const t = linkTarget(link)
+  if (!t) return [`.minipower/core: không phải link tới ${CORE} (thư mục thật / bản chép cũ — hook chạy code cũ) — gỡ tay rồi chạy lại minipower install`]
+  if (!samePath(t, CORE)) return [`.minipower/core: trỏ ${t}${existsSync(link) ? "" : " (không còn)"}, cần ${CORE} — chạy lại minipower install`]
+  return []
+}
+
+/** `.claude/settings.json` có đủ mọi hook của fragment — đúng sự kiện, đúng matcher, đúng lệnh từng chữ. */
+function checkClaudeSettings(target) {
+  const rel = CLIENTS.claude.settingsRel
+  const p = join(target, ...rel.split("/"))
+  if (!existsSync(p)) return [`${rel}: thiếu — chạy lại minipower install`]
+  const cur = readJsonOrDie(p)
+  const errors = []
+  for (const [event, groups] of Object.entries(claudeSettingsFragment().hooks)) {
+    const have = Array.isArray(cur.hooks?.[event]) ? cur.hooks[event] : []
+    for (const g of groups) {
+      for (const h of g.hooks) {
+        if (have.some((x) => x && x.matcher === g.matcher && (x.hooks || []).some((y) => y && y.command === h.command))) continue
+        const shim = /bin\/([\w-]+)\.js/.exec(h.command)[1]
+        errors.push(`${rel}: thiếu hook ${shim} (${event}${g.matcher ? ` ${g.matcher}` : ""}) hoặc lệnh lệch bản sinh — chạy lại minipower install`)
+      }
+    }
+  }
+  return errors
+}
+
+/** Vai khai trong `memory/profile.user.json → roles` phải có agent đã cài. */
+function checkProfileAgents(target, names) {
+  const p = join(target, "memory", "profile.user.json")
+  if (!existsSync(p)) return []
+  const roles = readJsonOrDie(p).roles
+  if (!Array.isArray(roles)) return []
+  return roles.map(String).flatMap((id) => {
+    const role = RULES.roles.find((r) => r.id === id)
+    if (!role) return [`memory/profile.user.json: vai "${id}" không có trong rules.json → roles`]
+    return names.includes(role.name) ? [] : [`${role.name}: vai ${id} khai trong memory/profile.user.json mà agent chưa cài — chạy lại minipower install`]
+  })
+}
+
+/** File plugin OpenCode đã có trên đĩa mà không mang dòng sinh của minipower (người dùng tự viết / bản cũ). */
+function opencodePluginConflicts(target) {
+  return opencodePluginFiles(CLIENTS.opencode.pluginRel)
+    .map((f) => f.rel)
+    .filter((rel) => {
+      const p = join(target, ...rel.split("/"))
+      return existsSync(p) && !isGeneratedPlugin(readFileSync(p, "utf8"))
+    })
+}
+
+/** Đã cài OpenCode: `.minipower/clients.json` có `opencode`, hoặc entry plugin có trên đĩa. */
+function opencodeInstalled(target) {
+  const entry = join(target, ...CLIENTS.opencode.pluginRel.split("/"))
+  if (lstatSync(entry, { throwIfNoEntry: false })) return true
+  const p = join(minipowerDir(target), "clients.json")
+  if (!existsSync(p)) return false
+  const clients = readJsonOrDie(p).clients
+  if (!Array.isArray(clients)) die(`${p}: thiếu mảng clients — chạy lại minipower install`)
+  return clients.includes("opencode")
+}
+
+/** `install --check` phần plugin OpenCode: mọi file sinh có mặt, trùng khít từng byte bản sinh lại. */
+function checkOpencodePlugin(target) {
+  const errors = []
+  for (const f of opencodePluginFiles(CLIENTS.opencode.pluginRel)) {
+    const p = join(target, ...f.rel.split("/"))
+    if (!existsSync(p)) errors.push(`${f.rel}: thiếu — chạy lại minipower install`)
+    else if (!readFileSync(p).equals(Buffer.from(f.content, "utf8"))) {
+      errors.push(`${f.rel}: lệch bản sinh từ cli/opencode/plugins/ (file máy sinh — không sửa tay) — chạy lại minipower install`)
+    }
+  }
+  return errors
+}
+
+/**
+ * Chạy lại khi vai đổi: agent / skill đã cài mà không còn trong danh sách → chỉ in đề xuất gỡ kèm lệnh,
+ * không xoá gì (người quyết). Lệnh dùng `unlinkSync`: gỡ link / file, không đi vào thư mục link trỏ tới.
+ */
+function proposeRemovals(target, roles, skills, clients, catalog) {
+  const keepAgents = new Set(roles.map((r) => r.name))
+  const keepSkills = new Set(skills)
+  const inCatalog = new Set(catalog)
+  const out = []
+  const cmd = (paths) => `node -e "for (const p of [${paths.map((p) => `'${p}'`).join(",")}]) require('fs').unlinkSync(p)"`
+  for (const name of installedAgentNames(target).filter((n) => !keepAgents.has(n))) {
+    const paths = [`${AGENT_SOURCE_DIR}/${name}`, ...Object.values(AGENT_POINTER_DIRS).map((d) => `${d}/${name}.md`)]
+    const present = paths.filter((p) => lstatSync(join(target, ...p.split("/")), { throwIfNoEntry: false }))
+    out.push(`  - agent ${name} không còn trong danh sách vai — ${present.join(" · ")}`, `      ${cmd(present)}`)
+  }
+  for (const id of clients) {
+    const rel = CLIENTS[id].skillsRel
+    const dir = join(target, ...rel.split("/"))
+    if (!existsSync(dir)) continue
+    const extra = readdirSync(dir).filter((n) => n.startsWith("minipower-") && inCatalog.has(n) && !keepSkills.has(n)).sort()
+    if (!extra.length) continue
+    const links = extra.filter((n) => linkTarget(join(dir, n)))
+    const real = extra.filter((n) => !linkTarget(join(dir, n)))
+    out.push(`  - ${id}: ${extra.length} skill không thuộc agent nào đang chọn — ${extra.join(", ")}`)
+    if (links.length) out.push(`      ${cmd(links.map((n) => `${rel}/${n}`))}`)
+    if (real.length) out.push(`      thư mục thật (không phải link) — xoá tay nếu không dùng: ${real.map((n) => `${rel}/${n}`).join(", ")}`)
+  }
+  if (!out.length) return
+  process.stdout.write(
+    [`\nĐề xuất gỡ — install không tự xoá; người đồng ý thì chạy lệnh ở thư mục dự án ${target}:`, ...out, ""].join("\n"),
+  )
 }
 
 function minipowerDir(target) {
@@ -739,6 +1055,10 @@ async function promptAnswers(target) {
       0,
     )
     const roles = await askRolesFrom(iter)
+    stdout.write(
+      "\nmember_id — id của bạn trong memory/tasks-config/members.json (people[].open_id, vd ou_AAA) để profile-guard so vai; Enter = bỏ trống: ",
+    )
+    const member_id = await nextLine(iter, "")
     const surfaces = await askSurfacesFrom(iter)
     const minipower_experience = await askChoiceFrom(
       iter,
@@ -750,7 +1070,7 @@ async function promptAnswers(target) {
       0,
     )
     stdout.write(
-      `\n${project_name} · ${surfaces.join("+")} · ${user_name} (${honorific}) · ${roles.join("+")}\n`,
+      `\n${project_name} · ${surfaces.join("+")} · ${user_name} (${honorific}) · ${roles.join("+")} · member_id ${member_id || "bỏ trống"}\n`,
     )
     stdout.write("Ghi cây dự án? [Y/n]\n")
     const ok = (await nextLine(iter, "Y")).toLowerCase()
@@ -763,6 +1083,7 @@ async function promptAnswers(target) {
       user_name,
       honorific,
       roles,
+      member_id,
       surfaces,
       minipower_experience,
     }
@@ -809,8 +1130,10 @@ async function cmdInit(flags, rest) {
   const team = readTeamRoles(target)
 
   const readmeExisted = existsSync(join(target, "README.md"))
+  const gitignoreExisted = existsSync(join(target, ".gitignore"))
   applyLayout(target, surfaces)
   if (!readmeExisted) writeSurfaceIndex(target, surfaces)
+  gitignoreHint(target, gitignoreExisted)
 
   // ADR-035: entry cá nhân — copy khuôn → memory.md (gitignore trên dự án đích)
   const memExample = join(target, "memory", "memory.md.example")
@@ -825,7 +1148,6 @@ async function cmdInit(flags, rest) {
     tasks_provider: a.tasks_provider,
     chat_provider: a.chat_provider,
     code_provider: a.code_provider,
-    trace_store: "sqlite",
     surfaces,
   }
   if (a.mcp && typeof a.mcp === "object") profile.mcp = a.mcp
@@ -842,9 +1164,16 @@ async function cmdInit(flags, rest) {
     minipower_experience: a.minipower_experience,
     os_username: a.os_username || osUser(),
   }
+  // member_id tuỳ chọn: bỏ trống (Enter / "" / không khai) → không ghi trường, in rõ là bỏ trống
+  if (a.member_id !== undefined && a.member_id !== "") user.member_id = a.member_id
   const uv = validateUserProfile(user)
   if (!uv.valid) die(`profile.user: ${uv.errors.join("; ")}`)
   writeFileSync(join(target, "memory", "profile.user.json"), jsonFile(user))
+  process.stdout.write(
+    user.member_id
+      ? `member_id: ${user.member_id}\n`
+      : 'member_id: bỏ trống — profile-guard chưa so được vai của bạn với memory/tasks-config/members.json (khai sau: thêm "member_id" vào memory/profile.user.json)\n',
+  )
 
   const mp = minipowerDir(target)
   mkdirSync(mp, { recursive: true })
@@ -861,6 +1190,29 @@ async function cmdInit(flags, rest) {
 }
 
 const MEMBERS_REL = ["memory", "tasks-config", "members.json"]
+
+/**
+ * `.gitignore` gốc dự án (khuôn `project-skeleton/.gitignore`): chưa có → chép, kể cả khi bỏ bề mặt
+ * docs; đã có → không ghi đè, in các dòng mẫu của khuôn còn thiếu để người tự thêm.
+ */
+function gitignoreHint(target, existed) {
+  const src = join(CORE, "project-skeleton", ".gitignore")
+  const dest = join(target, ".gitignore")
+  if (!existed) {
+    if (!existsSync(dest)) copyFileSync(src, dest)
+    process.stdout.write("✓ .gitignore — .agents/, .minipower/, file trỏ minipower-agent-*, link skill minipower-* là dữ liệu theo máy, không commit\n")
+    return
+  }
+  const have = new Set(readFileSync(dest, "utf8").split(/\r?\n/).map((l) => l.trim()))
+  const missing = readFileSync(src, "utf8")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith("#") && !have.has(l))
+  if (!missing.length) return
+  process.stdout.write(
+    `.gitignore đã có — giữ nguyên, không ghi đè. Thêm tay các dòng sau (dữ liệu theo máy — commit thì agent máy khác gãy):\n${missing.map((l) => `  ${l}`).join("\n")}\n`,
+  )
+}
 
 /**
  * Vai cả đội từ `memory/tasks-config/members.json` → `people[].roles` (nháp §0.1). Chưa có file → null.
@@ -970,7 +1322,7 @@ function checkInit(target) {
     if (!existsSync(join(target, ...rel.split("/")))) errors.push(`${rel}/`)
   }
   if (existsSync(join(target, "memory", "tasks"))) {
-    errors.push("memory/tasks/ (đã bỏ — ADR-035; việc đội → trace.db)")
+    errors.push("memory/tasks/ (đã bỏ — ADR-035; tasks_provider: none → việc theo dõi bằng workflows/: bước + status)")
   }
   const launcher = join(mp, "bin", "minipower")
   if (existsSync(mp) && existsSync(launcher)) {
@@ -1505,16 +1857,20 @@ function usage() {
   process.stdout.write(`minipower — ${REPO}
 
   install                 hỏi thư mục, client (số + Enter)
-  install --client cursor[,claude] [--target DIR]
+  install --client cursor[,claude,opencode] [--target DIR] [--agents id,id|all]
                           [--no-user-rules]   bỏ always-on ~/.cursor/rules/
-                          cài mọi lá src/skills/ trừ rules.json → install_exclude_prefixes
+                          cài theo agent: --agents, không có cờ → roles trong memory/profile.user.json
+                          (không có cả hai → dừng). Skill = skill của vai + rules.json → agent_shared_prefixes,
+                          trừ install_exclude_prefixes. Mỗi agent: .agents/{agent}/ (link) + file trỏ
+                          .claude/agents/{agent}.md, .opencode/agents/{agent}.md. Vai bỏ → chỉ in đề xuất gỡ
   init                    hỏi từng bước. AGENTS.md: in prompt, người tự tạo
   init --answers FILE.json   tuỳ chọn "surfaces": ["docs","backend"]
   init --check [--target DIR]   soát cây doc-graph; FAIL khi còn cây cũ (docs/0[0-6]-*, …)
   migrate [--target DIR]  chạy thử: in kế hoạch chuyển cây cũ → cây doc-graph, không ghi gì
   migrate --apply [--dev-role backend-developer|frontend-developer|mobile-developer]
                           ghi thật; vai DEV cũ bắt buộc chọn --dev-role, không đoán
-  install --check | --dry-run | --print | --print-user-rules
+  install --check [--target DIR]   shim có mặt · link .agents/ đúng · file trỏ khớp từng byte
+  install --dry-run | --print | --print-user-rules
 
 Từ repo factory (lần đầu):
   node cli/minipower.mjs install
@@ -1528,7 +1884,7 @@ if (!cmd || cmd === "help" || flags.help) {
   usage()
   process.exit(cmd ? 0 : 1)
 }
-if (cmd === "install") await cmdInstall(flags)
+if (cmd === "install") await cmdInstall(flags, rest)
 else if (cmd === "init") await cmdInit(flags, rest)
 else if (cmd === "migrate") cmdMigrate(flags, rest)
 else die(`Lệnh lạ: ${cmd}`)

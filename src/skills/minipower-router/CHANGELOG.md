@@ -1,5 +1,12 @@
 # Changelog — minipower-router
 
+## 1.4.0 · 2026-11-30
+
+- Gợi ý **agent** sau khi chọn lá (ADR-047 đợt 4, task 4.5): mục mới *Lá → agent* — bảng lá → agent sinh từ `rules.json → roles[].skills` (vùng generated `router-agents`, `npm run gen`), luật lá một vai / nhiều vai / dùng chung (agent chính) / vai chưa có skill (agent khung). `rules.js → agentForSkill`.
+- Gọi agent vai làm subagent chỉ trong workflow đã duyệt — hook `workflow-gate` chặn lần gọi ngoài workflow; việc ĐƠN không mở workflow thì agent chính làm như cũ.
+- Lời "không agent bàn giao agent" → "agent vai không gọi agent khác; chuyển bước qua agent chính theo workflow đã duyệt" (description + Cách chọn lá + Gọi chung). `description` bỏ chữ "pack", thêm "chọn agent".
+- Bảng gợi ý loại việc: bỏ "prototype" khỏi dòng `minipower-analyze-*` — prototype thuộc vai designer (agent khung).
+
 ## 1.3.0 · 2026-11-30
 
 - Bảng gợi ý theo loại việc (ADR-047 QĐ-1, đợt 2): cột phải đổi từ thư mục pack cũ sang tiền tố lá (`minipower-analyze-*`, `minipower-plan-*`, `minipower-doc-*`, `minipower-test-*`…); thêm dòng review → `minipower-review-*` của vai chủ artifact (QĐ-6). Dấu hiệu PHỨC (a) đếm theo loại việc.

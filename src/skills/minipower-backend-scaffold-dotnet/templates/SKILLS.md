@@ -2,7 +2,7 @@
 
 Template scaffold **đã wire tối thiểu** (F5 Swagger). **Không** nhân đôi hướng dẫn module — mở skill độc lập khi init/add/bổ sung.
 
-Hub: [.opencode/README.md](../../../core/docs/hubs/backend.md) (repo Jarvis gốc).
+Hub: [.opencode/README.md](../../../agents/minipower-agent-backend-developer/README.md) (repo Jarvis gốc).
 
 ## Đã có trong template (chỉ chỉnh khi cần)
 

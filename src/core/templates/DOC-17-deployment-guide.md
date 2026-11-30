@@ -32,10 +32,10 @@
 | # | Item | Owner | Status |
 |---|------|-------|--------|
 | 1 | UAT sign-off (DOC-16) | Business | ☐ |
-| 2 | Migration dry-run pass | DBA | ☐ |
-| 3 | Secrets / certs in vault | DevOps | ☐ |
-| 4 | Monitoring & alerts configured | Ops | ☐ |
-| 5 | Rollback script tested | DevOps | ☐ |
+| 2 | Migration dry-run pass | DevSecOps (thực thi CSDL) | ☐ |
+| 3 | Secrets / certs in vault | DevSecOps | ☐ |
+| 4 | Monitoring & alerts configured | DevSecOps | ☐ |
+| 5 | Rollback script tested | DevSecOps | ☐ |
 | 6 | Communication sent to users | PM | ☐ |
 
 ## 4. Kiến trúc triển khai ▸ full
@@ -48,12 +48,12 @@
 ## 5. Các bước triển khai
 | Step | Action | Command / Link | Owner | Verify |
 |------|--------|----------------|-------|--------|
-| 1 | Enable maintenance mode | `...` | DevOps | Page shows banner |
-| 2 | Backup database | `...` | DBA | Backup ID recorded |
-| 3 | Run DB migration | `flyway migrate` | DBA | Schema version OK |
-| 4 | Deploy application | `kubectl apply` / CI pipeline | DevOps | Health check pass |
-| 5 | Smoke test | TC-smoke-001 … | QA | All pass |
-| 6 | Disable maintenance | | DevOps | Users can login |
+| 1 | Enable maintenance mode | `...` | DevSecOps | Page shows banner |
+| 2 | Backup database | `...` | DevSecOps (thực thi CSDL) | Backup ID recorded |
+| 3 | Run DB migration | `flyway migrate` | DevSecOps (thực thi CSDL) | Schema version OK |
+| 4 | Deploy application | `kubectl apply` / CI pipeline | DevSecOps | Health check pass |
+| 5 | Smoke test | TC-smoke-001 … | QC | All pass |
+| 6 | Disable maintenance | | DevSecOps | Users can login |
 
 ## 6. Di chuyển dữ liệu (nếu có) ▸ full
 | Step | Action | Reconcile rule | Rollback |
@@ -78,9 +78,9 @@
 
 | Step | Action | Owner |
 |------|--------|-------|
-| 1 | Revert app to previous version | DevOps |
-| 2 | Restore DB (if migrated) | DBA |
-| 3 | Verify rollback smoke | QA |
+| 1 | Revert app to previous version | DevSecOps |
+| 2 | Restore DB (if migrated) | DevSecOps (thực thi CSDL) |
+| 3 | Verify rollback smoke | QC |
 | 4 | Notify stakeholders | PM |
 
 ## 9. Hypercare (sau go-live) ▸ full
@@ -91,13 +91,13 @@
 ## 10. Liên hệ ▸ full
 | Role | Name | Phone / Slack |
 |------|------|---------------|
-| DevOps on-call | | |
-| DBA | | |
+| DevSecOps on-call | | |
+| DevSecOps (thực thi CSDL) | | |
 | PM | | |
 
 ## 11. Ký duyệt ▸ full
 | Vai trò | Go / No-go | Ngày |
 |---------|------------|------|
-| DevOps Lead | | |
-| QA Lead | | |
+| DevSecOps | | |
+| QC | | |
 | PM | | |

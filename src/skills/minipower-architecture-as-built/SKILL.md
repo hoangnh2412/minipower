@@ -3,14 +3,14 @@ name: minipower-architecture-as-built
 description: Đọc source để khai quật hệ đang chạy thành tài liệu as-built — trace một luồng theo 6 tầng / 5 câu hỏi, bằng chứng path:line với 4 nhãn, pattern theo stack .NET · Java · React · Flutter, CodeGraph tuỳ chọn. Dùng khi tiếp quản, legacy, hệ cũ không tài liệu, đọc source, reverse-engineer, hiểu luồng, trace flow, codebase lạ — người trigger.
 metadata:
   workflow: github
-  version: 1.0.6
+  version: 1.0.7
 ---
 
 # minipower-architecture-as-built
 
 Khai quật hệ đang chạy thành bản vẽ hoàn công. **Người trigger** — không hook tự gọi.
 
-**Pack:** minipower · **Loại:** skill cross-phase · **Người trigger** — không hook nào tự gọi.
+**Loại việc:** architecture (cross-phase) · **Người trigger** — không hook nào tự gọi.
 
 *As-built* là thuật ngữ xây dựng: **bản vẽ hoàn công** — mô tả cái **đã xây**, ngược chiều bản thiết kế mô tả cái **sắp xây**. Toàn bộ 19 DOC còn lại của minipower đặc tả cái sắp làm; skill này là chiều ngược.
 

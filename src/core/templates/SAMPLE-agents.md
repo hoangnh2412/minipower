@@ -13,9 +13,9 @@ SSOT máy đọc là `memory/profile.json`. Bảng trong file này chỉ là b�
 | Phạm vi | Module và in/out trong BRD `docs/_shared/brd/` (DOC-03). Chưa có dòng module thì phạm vi là `TBD`, không tự thêm module. |
 | Phiên bản hồ sơ | Schema profile **v3**. Artifact trong `docs/` ghi `version` + `status` ở frontmatter: đổi nội dung thì tăng `version`; duyệt thì `status: approved` + `approved_by` / `approved_at` (`docs/_governance/doc-versioning.md`). |
 | Mặt công cụ | docs `local` · tasks `none` · chat `none` · code `local` |
-| Trace | `memory/trace.sql` (khuôn) · `memory/trace.db` (gitignore) |
+| Trace | Frontmatter `traces` của từng artifact → chỉ mục doc-graph `memory/doc-graph.db` (gitignore) |
 
-**Xưng hô.** Mỗi phiên đọc `memory/profile.user.json` (không có thì `~/.minipower/user.json`). Gọi người bằng honorific + `user_name` trong file đó. Agent tự xưng theo `agent_pronoun` (mặc định **em**). Vai trò (`roles`) là lăng kính hỗ trợ — BA, PM, SA, DEV, QC, DevOps, Support — không thay người quyết. File user thiếu, hoặc `os_username` khác user OS: chỉ hỏi khai báo lại, chưa sửa DOC. **Cấm** lấy tên từ `memory/profile.json`.
+**Xưng hô.** Mỗi phiên đọc `memory/profile.user.json` (không có thì `~/.minipower/user.json`). Gọi người bằng honorific + `user_name` trong file đó. Agent tự xưng theo `agent_pronoun` (mặc định **em**). Vai trò (`roles`) là id trong 12 vai — `presales` · `business-analyst` · `designer` · `project-manager` · `solution-architect` · `backend-developer` · `frontend-developer` · `mobile-developer` · `data-engineer` · `quality-control` · `devsecops` · `support` — mỗi vai một agent trợ lý cho người giữ vai, không thay người quyết. File user thiếu, hoặc `os_username` khác user OS: chỉ hỏi khai báo lại, chưa sửa DOC. **Cấm** lấy tên từ `memory/profile.json`.
 
 **Phạm vi một phiên** không phải phạm vi cả dự án. Phạm vi dự án là DOC-03. Phạm vi phiên là slice người vừa giao. Phase `discovery` chỉ nói việc đang ở chặng nào, không cho phép mở mọi DOC của chặng đó.
 
@@ -31,7 +31,7 @@ Năm nhánh ở gốc theo doc-graph. Artifact đã chốt nằm trong `docs/`. 
 | `workflows/` | Mỗi việc một `WF-NNN-slug/`: `workflow.yaml` (kế hoạch đã duyệt) + `NN-step.md` (sản phẩm từng bước, kể cả `00-deliberation.md`). Phân tích tự do → workflow loại `research`. Chốt thì đưa vào `docs/`, không để quyết định chỉ sống ở đây. |
 | `docs/` | Hồ sơ chính thức: tài liệu dùng chung, governance, artifact theo module / feature |
 | `delivery/` | Gói bàn giao biên dịch từ `docs/` |
-| `memory/` | `profile.json` (dự án, commit được), `profile.user.json` + `memory.md` (gitignore), `decision-log.md`, `open-questions.md`, `doc-debt.md`, `agents/{vai}/` (bài học từng vai, commit), `trace.sql` / `trace.db` |
+| `memory/` | `profile.json` (dự án, commit được), `profile.user.json` + `memory.md` (gitignore), `decision-log.md`, `open-questions.md`, `doc-debt.md`, `agents/{vai}/` (bài học từng vai, commit), `doc-graph.db` (chỉ mục doc-graph, gitignore) |
 | `.minipower/` | Marker dự án (identity máy, SQLite local). Có mặt thì bật Minipower. |
 
 `docs/` chia ba loại folder:
@@ -53,7 +53,7 @@ Bề mặt đang có: `docs, backend`. Code backend nằm ở `backend/src/`. `f
 Thứ tự đầu phiên:
 
 0. Rule Cursor always-on đã **verify** `.minipower/` và (nếu có) `.codegraph/` trên disk — không dựa Glob. Có marker → tiếp các bước dưới. Việc là code mà chưa có `.codegraph/`: gợi ý cài CodeGraph một lần theo rule `codegraph-when-indexed`; `.minipower/codegraph-offer.json` đã `offered` hoặc `declined` thì không nhắc lại.
-1. `memory/profile.json` — mode, phase, bốn provider.
+1. `memory/profile.json` — bề mặt, bốn provider.
 2. `memory/profile.user.json` — xưng hô và vai trò.
 3. `memory/memory.md` — hiện trạng của người này, nhắc việc, con trỏ. Thiếu thì copy từ `memory.md.example`. Không nhét nguyên văn SRS vào đây.
 4. BRD `docs/_shared/brd/` (DOC-03) — `_index.md` rồi mục phạm vi: module in scope, prefix `MOD`, in/out. Việc không có trong DOC-03 thì chưa thuộc phạm vi.
@@ -98,12 +98,12 @@ Checklist ngày đầu, làm một lần rồi thôi:
 
 | Vai | Thêm | Bỏ qua lúc đầu |
 |-----|------|----------------|
-| BA | `br` → `uc` → `fr` → `ac` của module, `open-questions.md` | Cả `docs/_shared/sad/`, trace của module khác |
-| SA | DOC-08 và ADR liên quan, `decision-log.md` (DEC-ARC) | Sửa `br` / `uc` / `fr` / `ac` của BA |
-| PM | DOC-15, `doc-debt.md`, sổ CR | Viết FR hộ BA |
-| DEV | DOC-06, DOC-07, slice DOC-12 | Cả vision nếu DOC-03 đã rõ module |
-| QC | `ac.md`, `tc.md`, `doc_graph_coverage` của module | Sinh FR mới |
-| DevOps | DOC-17, NFR (DOC-13) của bề mặt triển khai | Đổi hành vi nghiệp vụ |
+| `business-analyst` | `br` → `uc` → `fr` → `ac` của module, `open-questions.md` | Cả `docs/_shared/sad/`, trace của module khác |
+| `solution-architect` | DOC-08 và ADR liên quan, `decision-log.md` (DEC-ARC) | Sửa `br` / `uc` / `fr` / `ac` của BA |
+| `project-manager` | DOC-15, `doc-debt.md`, sổ CR | Viết FR hộ BA |
+| `backend-developer` · `frontend-developer` · `mobile-developer` | DOC-06, DOC-07, slice DOC-12 | Cả vision nếu DOC-03 đã rõ module |
+| `quality-control` | `ac.md`, `tc.md`, `doc_graph_coverage` của module | Sinh FR mới |
+| `devsecops` | DOC-17, NFR (DOC-13) của bề mặt triển khai | Đổi hành vi nghiệp vụ |
 
 ## 3. Quy tắc
 
@@ -114,16 +114,16 @@ Checklist ngày đầu, làm một lần rồi thôi:
 - Tối đa ba file đọc thêm ngoài file người đã chỉ. Hết mức thì hỏi.
 - Không ghi tay `docs/_shared/doc-registry.md` — bảng sinh bằng `npm run doc:registry`. Trace nằm ở frontmatter `traces` của từng artifact; sửa xong file trong `docs/` thì gọi `doc_graph_index`. `memory.md` chỉ khi người bảo cập nhật sổ.
 - Thiếu tiền đề: liệt kê **hết** một lượt (readiness), không hỏi nhỏ giọt. Người được hoãn có ghi nợ vào `open-questions.md` hoặc `doc-debt.md`.
-- Không xây chuỗi agent tự bàn giao. Người điều phối qua ID. Module xong trước đi tiếp trước, không chờ module khác.
+- Agent vai không gọi agent khác; chuyển bước qua agent chính theo `workflow.yaml` người đã duyệt, điều phối qua ID. Module xong trước đi tiếp trước, không chờ module khác.
 - Micro (typo, format) làm thẳng. Scope mới hoặc đổi hướng thì đủ gate. Không chắc thì coi là light: có kế hoạch ngắn.
-- Provider là `outline` thì body tài liệu sống ở Outline, không nhân bản SRS vào `docs/` rồi sửa hai nơi. Provider task là `none` thì việc đội là hàng trong SQLite, không tạo `memory/tasks/`. Provider `local` trên code nghĩa là git trên đĩa, không gọi GitLab hộ.
+- Provider là `outline` thì body tài liệu sống ở Outline, không nhân bản SRS vào `docs/` rồi sửa hai nơi. Provider task là `none` thì việc theo dõi bằng `workflows/` (bước + `status`), không tạo `memory/tasks/`. Provider `local` trên code nghĩa là git trên đĩa, không gọi GitLab hộ.
 - Init và đổi profile là việc của CLI (`minipower init`). Không phỏng vấn thay script, không ghi `profile.json` bằng tay trong phiên làm DOC.
 
 ## 4. Nguyên tắc
 
 1. **Người quyết, AI chuẩn bị.** Phỏng vấn, soạn, phản biện, nêu trade-off. Người chốt từng chặng. Thiếu dữ kiện thì `TBD`, không bịa số liệu, không bịa hành vi hệ thống.
 2. **Truy vết được.** UC → FR → AC → Test nối bằng ID. Cross-ref bằng ID, không copy nội dung FR sang module khác.
-3. **Giữ cách làm, không giữ dữ liệu.** Quy trình nằm ở skill đã cài. Nghiệp vụ nằm ở `docs/` hoặc công cụ docs (`outline` khi provider là outline). Việc nằm ở provider task hoặc SQLite. Code nằm ở git / GitLab. `memory/` không trở thành kho SRS.
+3. **Giữ cách làm, không giữ dữ liệu.** Quy trình nằm ở skill đã cài. Nghiệp vụ nằm ở `docs/` hoặc công cụ docs (`outline` khi provider là outline). Việc nằm ở provider task hoặc `workflows/`. Code nằm ở git / GitLab. `memory/` không trở thành kho SRS.
 4. **Một owner một artifact.** Một module một owner. Một boundary một producer. Consumer bắt đầu khi đủ input tối thiểu của **đúng module đó**.
 5. **Tài liệu xây dần theo tiến trình.** Đủ tiền đề của việc đang làm trước khi thực thi; khoản bỏ qua ghi `doc-debt.md` ngay trong phiên; cuối cùng tổng hợp rồi duyệt bước bàn giao. Sửa tại chỗ là mặc định (tăng `version`, báo vai bị ảnh hưởng); CR chỉ mở khi người yêu cầu; tài liệu `Approved` của chính vai mình thì hỏi người sửa tại chỗ hay mở CR. Khai quật hệ đang chạy thì mô tả cái đang chạy; lệch tài liệu và thực tế là câu hỏi, không tự sửa cho "đúng".
 6. **Tài liệu — thảo luận trước, ghi sau.** Trong lúc đang trao đổi, agent phân tích và thảo luận trong chat (phương án, trade-off, nháp nội dung) cho đến khi người **xác nhận chốt**; sau đó mới cập nhật `docs/` hoặc artifact DOC. Không ghi vào file nội dung còn đang mở hoặc chưa được người duyệt.
@@ -135,7 +135,7 @@ ID `{MOD}-FR-` / `{MOD}-AC-` dùng từ đầu; trace khép UC–FR–AC–Test 
 
 ## 5. Quy ước
 
-**ID.** `{MOD}-{UC|FR|BR|AC|NFR}-NNN` với `MOD` viết hoa, 3–6 ký tự, lấy từ DOC-03. Quyết định: `DEC-{DIS|REQ|ARC|PLN|DLV|CHG}-NNN` hoặc prefix vai `DEC-BE-` / `DEC-QA-` / `DEC-OPS-` khi pack code dùng. Kiến trúc nặng: `ADR-NNN`, mỗi ADR một file trong `docs/_shared/adr/` (DOC-09). CR: `CR-NNN`, mỗi CR một file trong `docs/_shared/changes/`.
+**ID.** `{MOD}-{UC|FR|BR|AC|NFR}-NNN` với `MOD` viết hoa, 3–6 ký tự, lấy từ DOC-03. Quyết định: `DEC-{DIS|REQ|ARC|PLN|DLV|CHG}-NNN` hoặc prefix vai `DEC-BE-` / `DEC-QA-` / `DEC-OPS-` khi skill code dùng. Kiến trúc nặng: `ADR-NNN`, mỗi ADR một file trong `docs/_shared/adr/` (DOC-09). CR: `CR-NNN`, mỗi CR một file trong `docs/_shared/changes/`.
 
 **DEC** trong `memory/decision-log.md`: Status `proposed` | `accepted` | `superseded-by`, Context / Options / Decision / Why, Trace tới DOC và ID, Confidence. `proposed` là nháp chờ người. `accepted` mới là quyết định đã ghi.
 
@@ -149,8 +149,8 @@ ID `{MOD}-FR-` / `{MOD}-AC-` dùng từ đầu; trace khép UC–FR–AC–Test 
 | H2 Requirements → Architecture | DOC-06 + DOC-13 draft của module |
 | H3 Requirements → Planning | DOC-06 Must-have của module |
 | H4 Architecture → Code | DOC-08 + DOC-11 + slice DOC-12 của module |
-| H5 → QA | DOC-07 AC + DOC-16 |
-| H6 → Ops | Artifact build + DOC-17 |
+| H5 → QC | DOC-07 AC + DOC-16 |
+| H6 → DevSecOps | Artifact build + DOC-17 |
 
 Phần thiếu ghi `TBD`. Không trả cả lô vì một module chưa xong.
 
@@ -184,7 +184,7 @@ Ba cổng đều **mềm**: verdict là phán đoán của người, không có 
 |------|-------------|-------------------|
 | Premise | Skill deliberation: việc này có đáng làm không, trade-off, phương án | PROCEED / RESHAPE / STOP |
 | Execution | Readiness: liệt kê mọi thiếu sót của slice một lượt | Làm / hoãn có ghi nợ / dừng |
-| QC | Review trong pack nghề, finding theo ID | PASS / BLOCK — người ký, không phải máy |
+| QC | Review theo vai (`minipower-review-{vai}`), finding theo ID | PASS / BLOCK — người ký, không phải máy |
 
 Điểm nên chốt (advisory, không phải khoá máy): DOC-03 mở BR theo module; DOC-04 mở prototype; DOC-19 mở SRS; DOC-06 mở kiến trúc; DOC-08 mở việc triển khai; DOC-15 mở test và code; DOC-16 mở code. Chốt một module không chốt hộ module khác.
 
@@ -204,7 +204,7 @@ Mở cổng theo việc, không mở cả ba cho mọi prompt:
 ## 7. Bảo mật
 
 - Không ghi token, mật khẩu, connection string, khoá API, nội dung `.env` vào `docs/`, `workflows/`, `memory/`, `AGENTS.md`, hay hội thoại. Thấy secret trong repo thì nói vị trí file, không dán giá trị.
-- Không commit `memory/profile.user.json`, `memory/memory.md`, `memory/trace.db`, file SQLite trong `.minipower/`. Những file này là dữ liệu máy.
+- Không commit `memory/profile.user.json`, `memory/memory.md`, `memory/doc-graph.db`, file SQLite trong `.minipower/`. Những file này là dữ liệu máy.
 - Không lấy danh bạ, nội dung chat, hay ticket từ MCP để nhét vào tài liệu khi người chưa chỉ đúng bản ghi.
 - Ghi ra ngoài máy (Outline, Lark, GitLab, git push) là L3: kế hoạch nêu đích, người OK rồi mới gọi.
 - Log và ví dụ trong DOC dùng dữ liệu giả. Không dùng dữ liệu khách thật để minh hoạ.

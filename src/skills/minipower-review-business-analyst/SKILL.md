@@ -3,7 +3,7 @@ name: minipower-review-business-analyst
 description: Review tài liệu BA: gói khảo sát DOC-01/02/03 (nguồn có thật, scope không nhảy giải pháp) và SRS (ID, trace UC-FR-AC, testable). Dùng khi QC discovery, soi BRD, QC SRS, soi FR — không 5 chiều mọi DOC.
 metadata:
   workflow: github
-  version: 2.0.0
+  version: 2.0.1
 ---
 
 # minipower-review-business-analyst

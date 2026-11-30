@@ -1,6 +1,6 @@
 # minipower-docs-outline
 
-SOP **Outline** cho mặt `docs`. Pack tự chứa SOP; không phụ thuộc `router/agents`.
+SOP **Outline** cho mặt `docs`. Lá tự chứa SOP; không phụ thuộc lá khác.
 
 ## L1 / L2 / L3
 
@@ -10,7 +10,7 @@ Nếu MCP Outline không lên catalog: báo người sửa kết nối — skill
 
 ## Cài
 
-Atomic pack `docs/`. Điền `mcp.docs` trong `memory/profile.json`.
+Lá kênh `docs`, đơn lẻ — cài kèm agent có lá này (`rules.json → roles[].skills`). Điền `mcp.docs` trong `memory/profile.json`.
 
 ## Không làm
 

@@ -45,4 +45,4 @@ Khi viết code thì không cần gọi tên: mô tả việc như bình thườ
 
 - [minipower-frontend-scaffold-react](../minipower-frontend-scaffold-react/README.md) — nơi các template được đặt vào repo mới
 - [minipower-frontend-architecture-react](../minipower-frontend-architecture-react/README.md) — file nằm ở đâu
-- Bản đồ module: [frontend/README.md](../../core/docs/hubs/frontend.md)
+- Bản đồ vai: [frontend-developer](../../agents/minipower-agent-frontend-developer/README.md)

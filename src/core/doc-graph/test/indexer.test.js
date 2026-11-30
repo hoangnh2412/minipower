@@ -250,6 +250,26 @@ test("indexSingleFile — file deleted → remove from DB", () => {
   }
 })
 
+test("indexRebuild — workflow.yaml hỏng → lỗi ghi rõ file + dòng, không index một nửa", () => {
+  const root = tmp()
+  try {
+    write(root, "workflows/WF-009/workflow.yaml", [
+      "id: WF-009", "type: feature", "steps:", "  - id: 01-a", "\towner: business-analyst",
+    ].join("\n"))
+    const result = indexRebuild(root)
+    assert.equal(result.errors.length, 1)
+    assert.match(result.errors[0], /^workflows\/WF-009\/workflow\.yaml: YAML không đọc được ở dòng 5/)
+    const db = open(root)
+    try {
+      assert.equal(getWorkflow(db, "WF-009"), null)
+    } finally {
+      close(db)
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 test("indexSingleFile — workflow.yaml", () => {
   const root = tmp()
   try {

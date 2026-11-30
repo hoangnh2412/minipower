@@ -8,7 +8,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 
-import { ROLES } from "../lib/rules.js"
+import { ROLE_COMMON_WRITES, ROLES } from "../lib/rules.js"
 import { listLeafSkills } from "../lib/skill-catalog.js"
 
 const FIELDS = [
@@ -29,6 +29,9 @@ const FIELDS = [
 /** Mẫu `writes` nhiều vai được ghi chung: đầu vào thô và file bước workflow. */
 const SHARED_WRITE = /^(?:assets|workflows)\//
 
+/** Mẫu `role_common_writes` của một vai (`{role}` đã thay) — dùng chung có chủ đích, không tính trùng. */
+const commonOf = (id) => new Set(ROLE_COMMON_WRITES.map((p) => p.split("{role}").join(id)))
+
 /**
  * Mọi vi phạm luật vai, mỗi vi phạm một chuỗi `<id>: <lỗi>`.
  * @param {typeof ROLES} roles
@@ -48,8 +51,9 @@ function roleProblems(roles, catalog) {
       if (catalog.has(s)) bad(`skill "${s}" đã có lá thật — chuyển từ skills_planned sang skills`)
     }
     for (const h of r.hands_to || []) if (!ids.has(h)) bad(`hands_to "${h}" không phải id vai`)
+    const common = commonOf(r.id)
     for (const w of r.writes || []) {
-      if (SHARED_WRITE.test(w)) continue
+      if (SHARED_WRITE.test(w) || common.has(w)) continue
       if (writer.has(w)) bad(`writes "${w}" trùng với vai ${writer.get(w)}`)
       else writer.set(w, r.id)
     }
@@ -97,8 +101,9 @@ test("roles — luật vai FAIL thật: skill giả, hands_to giả, writes trù
       skills: [],
       skills_planned: ["minipower-analyze-srs"],
       hands_to: ["khong-co-vai-nay"],
-      writes: ["docs/_shared/brd/**", "assets/links/**"],
+      writes: ["docs/_shared/brd/**", "assets/links/**", "memory/open-questions.md"],
     },
+    { ...base, id: "vai-gia-ba", name: "minipower-agent-vai-gia-ba", skills: [], writes: ["memory/open-questions.md", "memory/doc-debt.md"] },
   ]
   const problems = roleProblems([...fake, ...ROLES], catalog)
   const has = (re) => problems.some((p) => re.test(p))
@@ -108,6 +113,19 @@ test("roles — luật vai FAIL thật: skill giả, hands_to giả, writes trù
   assert.ok(has(/^vai-gia-hai: hands_to "khong-co-vai-nay"/), "phải bắt hands_to giả")
   assert.ok(has(/writes "docs\/_shared\/brd\/\*\*" trùng/), "phải bắt writes trùng")
   assert.ok(!has(/assets\/links/), "assets/** được nhiều vai ghi chung — không báo")
+  assert.ok(!has(/memory\/(?:open-questions|doc-debt)\.md/), "mẫu role_common_writes dùng chung có chủ đích — không báo trùng")
+})
+
+test("role_common_writes: vùng ghi mọi vai đều có — memory riêng vai, câu hỏi mở / nợ tài liệu, file review của chính vai", () => {
+  assert.deepEqual(ROLE_COMMON_WRITES, [
+    "memory/agents/{role}/**",
+    "memory/open-questions.md",
+    "memory/doc-debt.md",
+    "workflows/*/??-review-{role}.md",
+  ])
+  for (const r of ROLES) {
+    for (const w of r.writes) assert.ok(!commonOf(r.id).has(w), `${r.id}: writes "${w}" đã nằm trong role_common_writes — bỏ dòng thừa`)
+  }
 })
 
 test("roles — PM nắm đầu mục: chỉ project-manager ghi docs/_shared/*/_index.md", () => {

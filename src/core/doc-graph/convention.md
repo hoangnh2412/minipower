@@ -118,11 +118,25 @@ sections:
 | `feature` | discovery → requirements → design → plan → develop → test → review → deliver | Tính năng mới |
 | `bugfix` | diagnose → plan → fix → test → review → deliver | Sửa lỗi |
 | `refactor` | analyze → design → plan → refactor → test → review | Cải tiến code |
-| `research` | discovery → brainstorm → research → prototype → evaluate → decision | Nghiên cứu/POC |
+| `research` | discovery → explore → research → prototype → evaluate → decision | Nghiên cứu/POC, phân tích tự do |
 
-Bước có thể skip: `status: skipped` + `skip_reason` trong workflow.yaml.
+Bảng là gợi ý; bước thật do kế hoạch quyết (`minipower-router-plan`: mỗi task một bước). Bước có thể skip: `status: skipped` + `skip_reason`.
 
-Mỗi bước cần người phê duyệt: `status: review` → người duyệt → `status: approved`.
+Người duyệt ở ba chỗ, cộng production: `workflow.yaml` (phần tử `approvals` của workflow — chưa có thì không chạy bước nào) · bước `gate: review` · bước `gate: deliver` · bước `gate: production` (duyệt trước khi chạy). Bước `gate: none` agent tự đánh `done` sau tự kiểm. Bản ghi duyệt là danh sách `approved_by` · `approved_at` · `content` (+ `source`, `evidence` tuỳ chọn) — bản ghi, chưa phải chữ ký máy xác thực được.
+
+### `workflow.yaml`
+
+Khuôn: [`templates/TPL-workflow.yaml`](../templates/TPL-workflow.yaml). Chỉ agent chính ghi; vai sở hữu bước ghi file bước `NN-name.md`.
+
+| Trường | Ghi chú |
+|---|---|
+| `id` · `type` | bắt buộc — máy chặn khi thiếu (`workflow:check`) |
+| `status` | `draft \| approved \| running \| done \| stopped`; `stopped` cần `stop_reason` |
+| `approvals[]` | `approved_by` (id người trong `memory/tasks-config/members.json`) · `approved_at` (ISO 8601 có múi giờ) · `content` |
+| `steps[]` | `id` (`NN-name` ≡ tên file bước) · `owner` (id vai, `rules.json → roles[].id`) · `gate` (`none \| review \| deliver \| production`) · `status` (`todo \| doing \| done \| skipped`) · `inputs` · `acceptance` · `approvals[]` · `skill` tuỳ chọn |
+| `runs[]` | `step` · `role` · `at` — agent chính thêm trước mỗi lần gọi agent vai, không sửa dòng cũ |
+
+Parse ở chế độ strict: YAML hỏng (thụt lề tab, khoá trùng, nháy / ngoặc không đóng, `|` `>` `{ }`) → lỗi kèm số dòng, file không được index. Index chỉ lưu thứ `doc_graph_workflow_*` cần: hàng workflow + bước (khoá theo `id` bước; `approved_by` / `approved_at` lấy từ phần tử `approvals` đủ hai trường cuối cùng) + `impacts`.
 
 ## Doc-graph index scope
 
@@ -131,7 +145,7 @@ Mỗi bước cần người phê duyệt: `status: review` → người duyệt
 | `assets/links/` | ✅ | Chỉ frontmatter · type = link |
 | `assets/meeting-note/` | ✅ | Chỉ frontmatter · type = meeting |
 | `assets/` còn lại (`client/` `survey/` `archive/`) | ❌ | Tài nguyên thô |
-| `workflows/` | ✅ | Parse workflow.yaml |
+| `workflows/` | ✅ | Parse workflow.yaml (strict) |
 | `docs/` | ✅ | Parse frontmatter + regex |
 | `docs/_shared/**/_index.md` | ✅ | `kind: doc-index` → bảng `doc_index` / `doc_section`, không phải artifact |
 | `docs/_governance/` | ✅ | Type = governance |
@@ -145,6 +159,7 @@ Mỗi bước cần người phê duyệt: `status: review` → người duyệt
 | `npm run doc:check` | kiểm trace trên index | FAIL khi ID sai / trùng |
 | `npm run doc:links` | rà sổ link theo 8 tiêu chí (bên dưới), nhóm theo `added_by`; đọc thẳng file, **không mở URL**, không gọi mạng | không — luôn exit 0 |
 | `npm run doc:registry` | sinh `docs/_shared/doc-registry.md` từ mọi `_index.md`; `-- --check` exit 1 khi lệch | `--check` |
+| `npm run workflow:check` (dự án khách: `node .minipower/core/hooks/bin/workflow-check.js [file \| thư mục]`) | soát `workflow.yaml`: chạy ngoài `steps` · `role` khác `owner` · chạy / `approved` khi chưa có `approved_by` + `approved_at` · chạy trước lúc duyệt · bước review / deliver / production thiếu người duyệt · sai khuôn · YAML hỏng; thiếu `content` chỉ cảnh báo. Không gọi mạng | FAIL (exit 1) |
 
 Tiêu chí `doc:links`: (1) link `active` có `last_checked` cũ hơn N ngày — N = `rules.json → link_review_days`, chưa khai thì 30 (`DEFAULT_LINK_REVIEW_DAYS`), báo cáo in N và nguồn · (2) `active` mà `used_by` rỗng · (3) `used_by` trỏ ID không có trong graph · (4) artifact `derived_from` LNK không có trong `assets/links/` · (5) artifact `approved` có `derived_from` link chưa có `snapshot` · (6) hai file cùng `url` · (7) `access: none` hoặc `status: revoked` mà còn artifact `used_by` chưa `deprecated` · (8) thiếu `id` · `url` · `owner_external` · `added_by` · `last_checked`.
 

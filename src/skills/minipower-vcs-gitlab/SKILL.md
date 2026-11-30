@@ -3,7 +3,7 @@ name: minipower-vcs-gitlab
 description: Tra GitLab (search, issue, pipeline, MR), soạn MR/comment, tạo MR và commit/push sau L2. Dùng khi merge request, GitLab MCP, code_provider gitlab — không scaffold .NET, không force-push.
 metadata:
   workflow: github
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # minipower-vcs-gitlab
@@ -27,7 +27,7 @@ SOP mặt **`code`**. Wrap GitLab MCP + git local. Không copy schema. Hướng 
 - L3 MCP: `create_merge_request`, `create_merge_request_note`, `create_issue`, `manage_pipeline` (Create), `link_work_items` — chỉ dòng còn tick.
 - **Cấm** force-push, sửa lịch sử, `--no-verify` trừ khi người ra lệnh đúng từng chữ.
 - Commit: người đã đồng ý nội dung hunk + message (quy ước repo Minipower: không tự commit).
-- Không đụng skill backend (scaffold/cache) — pack này là kênh VCS.
+- Không đụng skill backend (scaffold/cache) — lá này là kênh VCS.
 
 ## Output
 

@@ -61,4 +61,4 @@ Bốn bước, chi tiết trong [workflows/init.md](workflows/init.md): `dotnet 
 
 - [minipower-backend-scaffold-dotnet](../minipower-backend-scaffold-dotnet/README.md) — nơi 2 template được đặt vào repo mới
 - [minipower-review-backend-developer-dotnet](../minipower-review-backend-developer-dotnet/README.md) — review PR
-- Bản đồ module: [backend/README.md](../../core/docs/hubs/backend.md)
+- Bản đồ vai: [backend-developer](../../agents/minipower-agent-backend-developer/README.md)

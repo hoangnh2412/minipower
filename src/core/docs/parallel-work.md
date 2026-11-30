@@ -1,12 +1,12 @@
 # Làm việc song song (multi-BA / SA / PM)
 
-[← Pipeline](pipeline.md) · [README](hubs/router.md)
+[← Pipeline](pipeline.md) · [README](../../agents/README.md#skill-dùng-chung-agent-chính)
 
 Dự án lớn thường chia **theo bounded context (module)** và **theo vai trò**. Minipower hỗ trợ song song khi có **hợp đồng tại biên** (integration spec, entity dùng chung, API contract).
 
 > **Hai kiểu song song:** (1) **nhiều người** (multi-BA/SA/PM) — trang này; (2) **AI fan-out** theo module, hoặc theo task độc lập (`∥`) của kế hoạch người đã OK (ADR-043) — harness client (1 subagent / chiều, / module hoặc / task), đích về agent chính; Minipower không viết runtime fan-out. Cả hai **dùng chung** quy tắc bên dưới: một module = một owner, tránh sửa file chung đồng thời.
 >
-> **Mô hình: pipeline theo module, không phải barrier** (ADR-020 QĐ-14). Mỗi module một nhịp riêng; module xong trước đi tiếp trước, **không chờ nhau**. Con người mở từng nhánh — không agent bàn giao cho agent.
+> **Mô hình: pipeline theo module, không phải barrier** (ADR-020 QĐ-14). Mỗi module một nhịp riêng; module xong trước đi tiếp trước, **không chờ nhau**. Người duyệt workflow mở từng nhánh; trong workflow đã duyệt, agent chính gọi vai kế khi bước kế có trong kế hoạch và đủ đầu vào tối thiểu — agent vai không gọi agent khác.
 >
 > **Mỗi module một nhịp riêng** ([ADR-020](../../../ADRs/cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) QĐ-14): module xong trước đi tiếp trước, **không** chờ nhau ở vạch đích nào. Con người quyết từng nhánh đã đủ thông tin để chảy tiếp chưa — đó chính là mô hình cả trang này mô tả.
 
@@ -14,10 +14,10 @@ Dự án lớn thường chia **theo bounded context (module)** và **theo vai t
 
 | Vai trò | Phase chính | Folder sở hữu | Ví dụ công việc |
 |---------|-------------|---------------|-----------------|
-| **BA1** | Requirements | `docs/{module-a}/` (`br` · `uc` · `fr` · `ac` · `nfr`) | Thu thập, phân tích module A |
-| **BA2** | Requirements | `docs/{module-b}/` (`br` · `uc` · `fr` · `ac` · `nfr`) | Thu thập, phân tích module B |
-| **SA** | Architecture | `docs/_shared/sad/` · `adr/` · `integration/` · `db/` · `api/` · `nfr/` + `sad.md` của feature | SAD, ERD, API, integration — phần dùng chung |
-| **PM** | Discovery, Planning | `docs/_shared/project-plan/` · `wbs/` · `*/_index.md` (đầu mục), `memory/` (DEC / open-Q) | Scope, WBS, timeline, milestone |
+| **BA1** — `business-analyst` | Requirements | `docs/{module-a}/` (`br` · `uc` · `fr` · `ac` · `nfr`) | Thu thập, phân tích module A |
+| **BA2** — `business-analyst` | Requirements | `docs/{module-b}/` (`br` · `uc` · `fr` · `ac` · `nfr`) | Thu thập, phân tích module B |
+| **SA** — `solution-architect` | Architecture | `docs/_shared/sad/` · `adr/` · `integration/` · `db/` · `api/` · `nfr/` + `sad.md` của feature | SAD, ERD, API, integration — phần dùng chung |
+| **PM** — `project-manager` | Discovery, Planning | `docs/_shared/project-plan/` · `wbs/` · `*/_index.md` (đầu mục), `memory/` (DEC / open-Q) | Scope, WBS, timeline, milestone |
 
 ```mermaid
 flowchart LR

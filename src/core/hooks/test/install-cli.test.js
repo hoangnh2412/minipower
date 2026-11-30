@@ -6,8 +6,9 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
-import { INSTALL_EXCLUDE_PREFIXES, ROLES } from "../lib/rules.js"
+import { INSTALL_EXCLUDE_PREFIXES, INSTALL_HOOKS, ROLES } from "../lib/rules.js"
 import { CORE, listLeafSkills } from "../lib/skill-catalog.js"
+import { claudeSettingsFragment } from "../lib/install-fragments.js"
 
 const HOOKS = dirname(dirname(fileURLToPath(import.meta.url)))
 const CLI = join(HOOKS, "..", "..", "..", "cli", "minipower.mjs")
@@ -53,7 +54,7 @@ test("install --with / --list-modules đã bỏ (ADR-047) → FAIL rõ, không l
 test("install không --client thì hỏi (stdin)", () => {
   const dir = mkdtempSync(join(tmpdir(), "mp-ask-i-"))
   try {
-    const out = execFileSync(node, [CLI, "install", "--dry-run"], {
+    const out = execFileSync(node, [CLI, "install", "--dry-run", "--agents", "business-analyst"], {
       encoding: "utf8",
       input: `${dir}\n1\n\nY\n`,
       stdio: ["pipe", "pipe", "pipe"],
@@ -62,16 +63,17 @@ test("install không --client thì hỏi (stdin)", () => {
     assert.match(out, /cursor/)
     assert.match(out, /dry-run/)
     assert.match(out, /user-rule/)
+    assert.match(out, /Agent: business-analyst/)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
 })
 
-test("install --client cursor — link .minipower/core, hook gọi .minipower/core, cài mọi lá trừ tiền tố loại trừ", () => {
+test("install --client cursor --agents all — link .minipower/core, hook gọi .minipower/core, cài mọi lá trừ tiền tố loại trừ", () => {
   const dir = mkdtempSync(join(tmpdir(), "mp-install-"))
   const home = mkdtempSync(join(tmpdir(), "mp-curu-"))
   try {
-    run(["install", "--client", "cursor", "--target", dir], undefined, {
+    run(["install", "--client", "cursor", "--target", dir, "--agents", "all"], undefined, {
       MINIPOWER_CURSOR_HOME: home,
     })
     assert.ok(existsSync(join(dir, ".cursor", "hooks.json")))
@@ -85,7 +87,7 @@ test("install --client cursor — link .minipower/core, hook gọi .minipower/co
     const excluded = (n) => INSTALL_EXCLUDE_PREFIXES.some((p) => n.startsWith(p))
     const want = listLeafSkills().map((s) => s.name).filter((n) => !excluded(n)).sort()
     const got = readdirSync(join(dir, ".cursor", "skills")).sort()
-    assert.deepEqual(got, want, "cài đúng mọi lá src/skills/ trừ install_exclude_prefixes")
+    assert.deepEqual(got, want, "đủ 12 vai: skill của mọi vai + dùng chung = mọi lá src/skills/ trừ install_exclude_prefixes")
     assert.ok(listLeafSkills().some((s) => excluded(s.name)), "tiền đề: repo có lá thuộc tiền tố loại trừ")
     assert.ok(existsSync(join(dir, ".minipower", "clients.json")))
     assert.ok(existsSync(join(dir, ".minipower", "bin", "minipower")))
@@ -107,7 +109,7 @@ test("install --client cursor — link .minipower/core, hook gọi .minipower/co
     for (const h of hooks.hooks.beforeSubmitPrompt) {
       assert.match(h.command, /^node \.minipower\/core\/hooks\/bin\/[\w-]+\.js$/)
     }
-    run(["install", "--client", "cursor", "--target", dir], undefined, {
+    run(["install", "--client", "cursor", "--target", dir, "--agents", "all"], undefined, {
       MINIPOWER_CURSOR_HOME: home,
     })
     const hooks2 = JSON.parse(readFileSync(join(dir, ".cursor", "hooks.json"), "utf8"))
@@ -123,7 +125,7 @@ test("install --no-user-rules không ghi ~/.cursor/rules", () => {
   const home = mkdtempSync(join(tmpdir(), "mp-nourh-"))
   try {
     run(
-      ["install", "--client", "cursor", "--target", dir, "--no-user-rules"],
+      ["install", "--client", "cursor", "--target", dir, "--no-user-rules", "--agents", "business-analyst"],
       undefined,
       { MINIPOWER_CURSOR_HOME: home },
     )
@@ -452,6 +454,135 @@ test("init surfaces backend — không dựng cây docs", () => {
   }
 })
 
+/** Dòng mẫu (không comment, không trống) của khuôn `.gitignore` gốc dự án. */
+const GITIGNORE_PATTERNS = readFileSync(join(CORE, "project-skeleton", ".gitignore"), "utf8")
+  .split(/\r?\n/)
+  .map((l) => l.trim())
+  .filter((l) => l && !l.startsWith("#"))
+
+test("init chép .gitignore gốc (cả khi bỏ bề mặt docs); đã có thì không ghi đè, in dòng cần thêm", async (t) => {
+  await t.test("chưa có .gitignore → chép khuôn, có đủ mẫu dữ liệu theo máy", () => {
+    for (const surfaces of [["docs"], ["backend"]]) {
+      const dir = mkdtempSync(join(tmpdir(), "mp-gi-"))
+      try {
+        const out = run(["init", "--answers", answersFile(dir, { surfaces }), "--target", dir])
+        const gi = readFileSync(join(dir, ".gitignore"), "utf8")
+        for (const p of [".agents/", ".minipower/", ".claude/agents/minipower-agent-*.md", ".opencode/agents/minipower-agent-*.md"]) {
+          assert.ok(gi.split(/\r?\n/).includes(p), `${surfaces}: .gitignore thiếu ${p}`)
+        }
+        assert.match(out, /✓ \.gitignore/)
+      } finally {
+        rmSync(dir, { recursive: true, force: true })
+      }
+    }
+  })
+  await t.test("đã có .gitignore → giữ nguyên từng byte, in đúng các dòng còn thiếu", () => {
+    const dir = mkdtempSync(join(tmpdir(), "mp-gi-own-"))
+    try {
+      const mine = "node_modules/\n.agents/\n"
+      writeFileSync(join(dir, ".gitignore"), mine)
+      const out = run(["init", "--answers", answersFile(dir), "--target", dir])
+      assert.equal(readFileSync(join(dir, ".gitignore"), "utf8"), mine, "không ghi đè .gitignore của dự án")
+      assert.match(out, /\.gitignore đã có — giữ nguyên, không ghi đè/)
+      for (const p of GITIGNORE_PATTERNS.filter((x) => x !== ".agents/")) assert.ok(out.includes(`  ${p}\n`), `phải in dòng cần thêm: ${p}`)
+      assert.ok(!out.includes("  .agents/\n"), "dòng đã có thì không in")
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+})
+
+test("init + install 3 client rồi git init: link skill / agent / .minipower theo máy bị ignore; settings hook + plugin OpenCode commit được", () => {
+  const dir = mkdtempSync(join(tmpdir(), "mp-gi-git-"))
+  try {
+    run(["init", "--answers", answersFile(dir, { roles: ["business-analyst"] }), "--target", dir])
+    run(["install", "--client", "claude,cursor,opencode", "--target", dir, "--no-user-rules"])
+    execFileSync("git", ["init", "-q"], { cwd: dir })
+    const ignored = (rel) => {
+      try {
+        execFileSync("git", ["check-ignore", "-q", rel], { cwd: dir, stdio: "ignore" })
+        return true
+      } catch (e) {
+        if (e.status === 1) return false
+        throw e
+      }
+    }
+    const clients = JSON.parse(readFileSync(join(HOOKS, "..", "..", "..", "cli", "clients.json"), "utf8"))
+    for (const c of Object.values(clients)) {
+      const links = readdirSync(join(dir, ...c.skillsRel.split("/"))).filter((n) => n.startsWith("minipower-"))
+      assert.ok(links.length > 0, `${c.id}: tiền đề — có link skill`)
+      for (const n of links) assert.ok(ignored(`${c.skillsRel}/${n}`), `${c.id}: ${c.skillsRel}/${n} phải bị ignore (link theo máy)`)
+    }
+    const ba = "minipower-agent-business-analyst"
+    for (const rel of [`.agents/${ba}`, ".minipower/core", `.claude/agents/${ba}.md`, `.opencode/agents/${ba}.md`]) {
+      assert.ok(ignored(rel), `${rel} phải bị ignore (theo máy)`)
+    }
+    for (const rel of [".claude/settings.json", ".cursor/hooks.json", ".opencode/plugins/minipower.ts", ".opencode/plugins/lib/parts.ts", "opencode.json", "memory/profile.json"]) {
+      assert.ok(!ignored(rel), `${rel} portable — không được ignore`)
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("init: member_id tuỳ chọn — có thì ghi profile.user.json, bỏ trống thì không ghi trường và in rõ", async (t) => {
+  await t.test("--answers có member_id → ghi", () => {
+    const dir = mkdtempSync(join(tmpdir(), "mp-mid-"))
+    try {
+      const out = run(["init", "--answers", answersFile(dir, { member_id: "ou_AAA" }), "--target", dir])
+      assert.equal(JSON.parse(readFileSync(join(dir, "memory", "profile.user.json"), "utf8")).member_id, "ou_AAA")
+      assert.match(out, /member_id: ou_AAA/)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+  await t.test("bỏ trống (--answers rỗng / không khai) → không có trường, in 'bỏ trống'", () => {
+    for (const extra of [{ member_id: "" }, {}]) {
+      const dir = mkdtempSync(join(tmpdir(), "mp-mid-"))
+      try {
+        const out = run(["init", "--answers", answersFile(dir, extra), "--target", dir])
+        assert.equal(Object.hasOwn(JSON.parse(readFileSync(join(dir, "memory", "profile.user.json"), "utf8")), "member_id"), false)
+        assert.match(out, /member_id: bỏ trống/)
+      } finally {
+        rmSync(dir, { recursive: true, force: true })
+      }
+    }
+  })
+  await t.test("init hỏi member_id sau câu vai: Enter = bỏ trống; gõ id → ghi", () => {
+    for (const [answer, want] of [["", undefined], ["ou_CCC", "ou_CCC"]]) {
+      const dir = mkdtempSync(join(tmpdir(), "mp-mid-ask-"))
+      try {
+        const input = [...Array(8).fill(""), "1", answer, ...Array(12).fill("")].join("\n") + "\n"
+        const out = execFileSync(node, [CLI, "init", "--target", dir], { encoding: "utf8", input, stdio: ["pipe", "pipe", "pipe"] })
+        assert.match(out, /member_id — id của bạn trong memory\/tasks-config\/members\.json .*Enter = bỏ trống/)
+        assert.equal(JSON.parse(readFileSync(join(dir, "memory", "profile.user.json"), "utf8")).member_id, want)
+      } finally {
+        rmSync(dir, { recursive: true, force: true })
+      }
+    }
+  })
+})
+
+test("init: profile.json không còn khoá kho trace cũ; init --check không nhắc trace", () => {
+  const dir = mkdtempSync(join(tmpdir(), "mp-notrace-"))
+  try {
+    run(["init", "--answers", answersFile(dir), "--target", dir])
+    const p = JSON.parse(readFileSync(join(dir, "memory", "profile.json"), "utf8"))
+    assert.equal(Object.hasOwn(p, "trace_store"), false) // nhắc tên cũ có chủ đích: canh khoá đã bỏ không quay lại
+    mkdirSync(join(dir, "memory", "tasks"))
+    let err = ""
+    try {
+      run(["init", "--check", "--target", dir])
+    } catch (e) {
+      err = String(e.stderr)
+    }
+    assert.match(err, /FAIL memory\/tasks\/ \(đã bỏ — ADR-035; tasks_provider: none → việc theo dõi bằng workflows\//)
+    assert.doesNotMatch(err, /trace/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test("init surfaces id lạ → FAIL", () => {
   const dir = mkdtempSync(join(tmpdir(), "mp-badsurf-"))
   try {
@@ -535,34 +666,82 @@ test("install chạy lại dọn hook của minipower ở sự kiện fragment k
         ],
       },
     }))
-    run(["install", "--client", "claude,cursor", "--target", dir, "--no-user-rules"], undefined, {
+    run(["install", "--client", "claude,cursor", "--target", dir, "--no-user-rules", "--agents", "business-analyst"], undefined, {
       MINIPOWER_CURSOR_HOME: home,
     })
     const claude = JSON.parse(readFileSync(claudeSettings, "utf8"))
     const allClaude = Object.values(claude.hooks).flat().flatMap((g) => g.hooks || []).map((h) => h.command)
     assert.ok(!allClaude.includes(ours), "hook cũ của minipower phải bị dọn")
-    assert.deepEqual(claude.hooks.PreToolUse.map((g) => g.hooks[0].command), [mine], "hook của người dùng giữ nguyên")
+    const pre = claudeSettingsFragment().hooks.PreToolUse
+    assert.deepEqual(
+      claude.hooks.PreToolUse.map((g) => [g.matcher, g.hooks[0].command]),
+      [["Bash", mine], ...pre.map((g) => [g.matcher, g.hooks[0].command])],
+      "hook của người dùng giữ nguyên; hook cũ của minipower bị dọn; workflow-gate + role-write-guard (slot pre_tool) được thêm",
+    )
+    assert.deepEqual(pre.map((g) => g.matcher), ["Agent|Task", "Write|Edit|MultiEdit|NotebookEdit"])
     assert.equal(claude.hooks.Stop, undefined, "sự kiện chỉ còn hook cũ của minipower → bỏ hẳn")
     assert.ok(claude.hooks.UserPromptSubmit.length >= 1, "hook mới vẫn được thêm")
     const fresh = claude.hooks.UserPromptSubmit.flatMap((g) => g.hooks || []).map((h) => h.command)
     for (const c of fresh) {
-      assert.ok(c.includes(CORE), `hook Claude phải gọi đường dẫn tuyệt đối tới src/core: ${c}`)
-      assert.match(c, /hooks\/bin\/[\w-]+\.js"$/)
+      assert.match(c, /^cd "\$CLAUDE_PROJECT_DIR" && node \.minipower\/core\/hooks\/bin\/[\w-]+\.js$/, `hook Claude gọi đường dẫn tương đối gốc dự án: ${c}`)
     }
     const cursor = JSON.parse(readFileSync(cursorHooks, "utf8"))
     assert.deepEqual(cursor.hooks.beforeReadFile.map((h) => h.command), [mine])
     assert.ok(cursor.hooks.beforeSubmitPrompt.length >= 1)
     // cài lại lần hai: hook bản mới cũng được nhận là của minipower → không nhân đôi
-    run(["install", "--client", "claude,cursor", "--target", dir, "--no-user-rules"], undefined, {
+    run(["install", "--client", "claude,cursor", "--target", dir, "--no-user-rules", "--agents", "business-analyst"], undefined, {
       MINIPOWER_CURSOR_HOME: home,
     })
     const again = JSON.parse(readFileSync(claudeSettings, "utf8"))
     assert.deepEqual(again.hooks.UserPromptSubmit, claude.hooks.UserPromptSubmit, "Claude: cài lại không nhân đôi hook")
+    assert.deepEqual(again.hooks.PreToolUse, claude.hooks.PreToolUse, "Claude: cài lại không nhân đôi workflow-gate / role-write-guard")
+    const guardCount = again.hooks.PreToolUse.flatMap((g) => g.hooks).filter((h) => h.command.includes("/role-write-guard.js")).length
+    assert.equal(guardCount, 1, "role-write-guard đúng một bản sau hai lần cài")
     const cursor2 = JSON.parse(readFileSync(cursorHooks, "utf8"))
     assert.deepEqual(cursor2.hooks.beforeSubmitPrompt, cursor.hooks.beforeSubmitPrompt, "Cursor: cài lại không nhân đôi hook")
   } finally {
     rmSync(dir, { recursive: true, force: true })
     rmSync(home, { recursive: true, force: true })
+  }
+})
+
+test("Claude settings: lệnh hook tương đối .minipower/core — không đường dẫn tuyệt đối; cài lại trên settings cũ (tuyệt đối) còn đúng một bản mỗi hook", () => {
+  const dir = mkdtempSync(join(tmpdir(), "mp-claude-rel-"))
+  const mine = "node my-own-guard.js"
+  try {
+    const settings = join(dir, ".claude", "settings.json")
+    mkdirSync(dirname(settings), { recursive: true })
+    // Settings do installer bản trước ghi: `node "<src/core tuyệt đối>/hooks/bin/<shim>.js"` — máy này
+    // (Windows: `…\src\core/hooks/bin/…`) và máy khác (POSIX) — kèm một hook của người dùng.
+    const old = (root) => (h) => ({ type: "command", command: `node "${root}/hooks/bin/${h.shim}.js"` })
+    const prompt = INSTALL_HOOKS.filter((h) => h.slot === "prompt")
+    const pre = INSTALL_HOOKS.filter((h) => h.slot === "pre_tool")
+    writeFileSync(settings, JSON.stringify({
+      hooks: {
+        UserPromptSubmit: [
+          { hooks: prompt.map(old(CORE)) },
+          { hooks: [...prompt.map(old("/home/ai/minipower/src/core")), { type: "command", command: mine }] },
+        ],
+        // bản cài ngay trước: lệnh tương đối không `cd "$CLAUDE_PROJECT_DIR"` — cũng phải được dọn
+        PreToolUse: pre.map((h) => ({ matcher: h.matcher, hooks: [old(CORE)(h), { type: "command", command: `node .minipower/core/hooks/bin/${h.shim}.js` }] })),
+      },
+    }))
+    run(["install", "--client", "claude", "--target", dir, "--agents", "business-analyst"])
+    const text = readFileSync(settings, "utf8")
+    const cmds = Object.values(JSON.parse(text).hooks).flat().flatMap((g) => g.hooks).map((h) => h.command)
+    const fresh = Object.values(claudeSettingsFragment().hooks).flat().flatMap((g) => g.hooks).map((h) => h.command)
+    for (const h of INSTALL_HOOKS) {
+      const want = fresh.find((c) => c.includes(`/${h.shim}.js`))
+      assert.equal(cmds.filter((c) => c.includes(`${h.shim}.js`)).length, 1, `${h.shim}: đúng một bản`)
+      assert.ok(cmds.includes(want), `${h.shim}: lệnh mới ${want}`)
+      assert.ok(existsSync(join(dir, ".minipower", "core", "hooks", "bin", `${h.shim}.js`)), `${h.shim}: lệnh chạy được từ gốc dự án`)
+    }
+    assert.ok(cmds.includes(mine), "hook của người dùng giữ nguyên")
+    for (const p of [CORE, CORE.split("\\").join("/"), "/home/ai/minipower"]) {
+      assert.ok(!text.includes(p) && !text.includes(JSON.stringify(p).slice(1, -1)), `settings không còn đường dẫn tuyệt đối ${p}`)
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
   }
 })
 
@@ -580,10 +759,10 @@ test("install chạy lại gỡ link skill cũ của minipower, giữ thư mục
     const mine = join(skills, "minipower-cua-toi")
     mkdirSync(mine)
     writeFileSync(join(mine, "SKILL.md"), "---\nname: minipower-cua-toi\n---\n")
-    run(["install", "--client", "claude", "--target", dir, "--no-user-rules"], undefined, { MINIPOWER_CURSOR_HOME: home })
+    run(["install", "--client", "claude", "--target", dir, "--no-user-rules", "--agents", "business-analyst"], undefined, { MINIPOWER_CURSOR_HOME: home })
     assert.equal(lstatSync(stale, { throwIfNoEntry: false }), undefined, "link lá cũ phải bị gỡ")
     assert.ok(existsSync(join(mine, "SKILL.md")), "thư mục người dùng giữ nguyên")
-    assert.ok(existsSync(join(skills, listLeafSkills()[0].name)), "lá hiện hành vẫn được cài")
+    assert.ok(existsSync(join(skills, "minipower-router", "SKILL.md")), "lá hiện hành (dùng chung) vẫn được cài")
   } finally {
     rmSync(dir, { recursive: true, force: true })
     rmSync(home, { recursive: true, force: true })

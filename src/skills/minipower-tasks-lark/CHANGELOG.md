@@ -1,5 +1,9 @@
 # Changelog — minipower-tasks-lark
 
+## 1.4.3 · 2026-11-30
+
+- README: cài theo agent (ADR-047 QĐ-5) thay "pack `tasks/`" / "cài cùng mọi lá". SKILL: `none` → việc theo dõi bằng `workflows/` (bỏ SQLite `artifact`). persona: "không agent bàn giao agent" → "không gọi agent khác".
+
 ## 1.4.2 · 2026-11-30
 
 - Tham chiếu tới các lá vừa đổi tên / gộp / tách (ADR-047 QĐ-1, đợt 2) đổi sang tên mới; nội dung không đổi.

@@ -3,14 +3,14 @@ name: minipower-router-readiness
 description: Soát tiền đề trước khi viết code/test/deploy: liệt kê mọi thiếu một lượt, hoãn có ghi nợ. Dùng khi readiness-gate, thực thi, đủ chưa — không tự BLOCK máy.
 metadata:
   workflow: github
-  version: 1.0.5
+  version: 1.0.6
 ---
 
 # minipower-router-readiness
 
 Gate mềm — soát tiền đề trước thực thi. Verdict cuối của **người**.
 
-**Pack:** minipower · **Loại:** skill cross-phase · **Không** sinh DOC — sinh *checklist tiền đề + verdict đi tiếp*.
+**Loại việc:** router (cross-phase) · **Không** sinh DOC — sinh *checklist tiền đề + verdict đi tiếp*.
 
 Nguyên tắc nền tảng: **AI chỉ chuyển sang thực thi khi tài liệu đủ rõ.** Gate này canh ranh giới đó — nhưng **không chặn cứng**: "đủ" = *đủ ở mức chấp nhận được* do con người quyết, không phải đủ tuyệt đối.
 

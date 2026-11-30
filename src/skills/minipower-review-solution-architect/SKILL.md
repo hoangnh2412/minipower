@@ -3,7 +3,7 @@ name: minipower-review-solution-architect
 description: Review kiến trúc chức năng cho người đọc: view, ADR header, không convention C#. Dùng khi QC SAD, soi ADR, review ERD DOC-11, soát hợp đồng API DOC-12 — không bảo mật thiết kế.
 metadata:
   workflow: github
-  version: 2.0.1
+  version: 2.0.2
 ---
 
 # minipower-review-solution-architect

@@ -52,4 +52,4 @@ Dựng frontend:
 - [minipower-frontend-architecture-react](../minipower-frontend-architecture-react/README.md) — thêm feature sau scaffold
 - [minipower-frontend-navigation-react](../minipower-frontend-navigation-react/README.md) — route, menu, bridge
 - [minipower-backend-scaffold-dotnet](../minipower-backend-scaffold-dotnet/README.md) — backend Jarvis phía sau proxy
-- Bản đồ module: [frontend/README.md](../../core/docs/hubs/frontend.md)
+- Bản đồ vai: [frontend-developer](../../agents/minipower-agent-frontend-developer/README.md)

@@ -1,5 +1,10 @@
 # Changelog — minipower-router-retro
 
+## 2.0.1 · 2026-11-30
+
+- README: dòng "Atomic pack" → loại việc `router`; link hub router (đã gộp) → [src/agents/README.md § Skill dùng chung](../../agents/README.md#skill-dùng-chung-agent-chính).
+- `workflows/capture.md`: mục Bối cảnh / Mức ảnh hưởng "pack" → "agent / loại việc" (form `lesson.yml` trên GitHub còn chữ cũ — sửa ngoài lá).
+
 ## 2.0.0 · 2026-11-30
 
 - **Major — đổi khuôn output:** sổ bài học dự án dời sang `docs/_governance/lessons.md` (ADR-047 đợt 3 — cây dự án theo doc-graph) và ghi mỗi bài học thành một mục theo khuôn `TPL-lesson` (`## LSN-NNN · ngày · open` + Bối cảnh · Sai · Làm đúng · Skill liên quan · Đã đưa vào skill) thay cho dòng bảng. Trạng thái đăng issue ghi ở dòng `Đã đưa vào skill`.

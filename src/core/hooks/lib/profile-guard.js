@@ -14,13 +14,14 @@ import { join } from "node:path"
 import { shouldBypass } from "./bypass.js"
 import { RULES, stripDiacritics } from "./rules.js"
 
-/** @typedef {{action:"allow"}|{action:"block",message:string}} ProfileGuardResult */
+/** @typedef {{action:"allow"}|{action:"block"|"warn",message:string}} ProfileGuardResult */
 
 /**
  * Schema hiện hành. **v1 và v2 vẫn hợp lệ** — dự án cài bản cũ không bị chặn oan
  * (tương thích ngược, ADR-020 QĐ-2a). v3 = dự án + identity tách file (ADR-033).
  * `current_phase` đã bỏ (ADR-047 đợt 3): không đọc, không đòi ở mọi version — profile cài trước
- * còn trường này vẫn hợp lệ, `minipower migrate` gỡ nó.
+ * còn trường này vẫn hợp lệ, `minipower migrate` gỡ nó. Khoá đã bỏ khác (ADR-047 đợt 4) cũng thế:
+ * không đọc, không chặn. `tasks_provider: none` thì việc theo dõi bằng `workflows/` (bước + `status`).
  */
 export const PROFILE_VERSION = 3
 const SUPPORTED_VERSIONS = new Set([1, 2, 3])
@@ -153,8 +154,6 @@ function validateProjectV3(p, errors) {
   for (const key of ["project_name", "project_summary"]) {
     if (typeof p[key] !== "string" || !String(p[key]).trim()) errors.push(`thiếu ${key}`)
   }
-  const store = p.trace_store == null || p.trace_store === "" ? "sqlite" : String(p.trace_store)
-  if (store !== "sqlite") errors.push("trace_store phải là sqlite")
 
   for (const face of FACES) {
     const field = `${face}_provider`
@@ -223,7 +222,48 @@ export function validateUserProfile(obj) {
   if (typeof p.os_username !== "string" || !p.os_username.trim()) {
     errors.push("thiếu os_username")
   }
+  if (p.member_id !== undefined && (typeof p.member_id !== "string" || !p.member_id.trim())) {
+    errors.push("member_id phải là id người trong members.json (people[].open_id) — bỏ trống thì không ghi trường này")
+  }
   return { valid: errors.length === 0, errors }
+}
+
+const MEMBERS_REL = ["memory", "tasks-config", "members.json"]
+
+/**
+ * So vai của người ngồi máy (`profile.user.json → roles`) với `members.json → people[].roles` qua
+ * `member_id` (= `people[].open_id`). Chỉ cảnh báo, không chặn. Chưa có `members.json` → null.
+ * @param {string} root
+ * @param {Record<string, unknown>} user profile.user đã hợp lệ
+ * @returns {string|null} thông điệp cảnh báo; null = khớp hoặc không có gì để so
+ */
+export function memberRolesWarning(root, user) {
+  const p = join(root, ...MEMBERS_REL)
+  if (!existsSync(p)) return null
+  const rel = MEMBERS_REL.join("/")
+  let data
+  try {
+    data = JSON.parse(readFileSync(p, "utf8"))
+  } catch (e) {
+    return `[profile-guard] ${rel} không đọc được (${e.message}) — không so được vai của bạn với danh sách đội.`
+  }
+  if (!data || !Array.isArray(data.people)) return `[profile-guard] ${rel} thiếu mảng people[] — không so được vai.`
+  if (user.member_id === undefined) {
+    return `[profile-guard] chưa khai member_id trong memory/profile.user.json — không so được vai với ${rel}.`
+  }
+  const person = data.people.find((x) => x && x.open_id === user.member_id)
+  if (!person) {
+    return `[profile-guard] member_id "${user.member_id}" không có trong ${rel} (people[].open_id) — sửa member_id hoặc nhờ người giữ danh sách đội thêm bạn.`
+  }
+  const mine = [...new Set(/** @type {string[]} */ (user.roles))].sort()
+  const team = [...new Set(Array.isArray(person.roles) ? person.roles.map(String) : [])].sort()
+  if (mine.join(",") === team.join(",")) return null
+  return [
+    `[profile-guard] vai lệch giữa máy này và danh sách đội (member_id ${user.member_id}):`,
+    `  memory/profile.user.json → roles: ${mine.join(", ") || "(rỗng)"}`,
+    `  ${rel} → people[].roles: ${team.join(", ") || "(rỗng)"}`,
+    "  Người quyết bên nào đúng: sửa profile.user.json (rồi minipower install để cài lại agent theo vai) hoặc sửa members.json + một dòng DEC- vào memory/decision-log.md. Không chặn.",
+  ].join("\n")
 }
 
 /**
@@ -362,6 +402,8 @@ Chạy: **Khai báo tôi là ai** / **Hoàn tất profile** — tên, xưng hô,
 Gỡ tạm: BYPASS ở đầu dòng.`
 
 /**
+ * Chặn khi thiếu / sai profile dự án hoặc identity máy. Đủ cả hai mà vai lệch `members.json`
+ * (`memberRolesWarning`) → cảnh báo, vẫn cho gửi.
  * @param {string|null|undefined} prompt
  * @param {string[]|null|undefined} [filePaths]
  * @param {{root?:string, osUsername?:string, homeDir?:string}|null|undefined} [opts]
@@ -375,5 +417,6 @@ export function checkProfileGuard(prompt, filePaths, opts) {
   if (!isProfileComplete(root)) return { action: "block", message: BLOCK_PROJECT }
   const id = checkUserIdentity(root, opts || {})
   if (!id.ok) return { action: "block", message: BLOCK_IDENTITY }
-  return { action: "allow" }
+  const warn = memberRolesWarning(root, /** @type {Record<string, unknown>} */ (loadUserProfile(root, opts || {})))
+  return warn ? { action: "warn", message: warn } : { action: "allow" }
 }

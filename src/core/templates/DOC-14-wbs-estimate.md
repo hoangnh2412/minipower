@@ -6,7 +6,7 @@
 
 **Tiêu chuẩn tham khảo:** **PMBOK WBS**; Agile Epic · Feature · User Story · Story Points
 
-> WBS/estimate là **phân rã phạm vi + điểm**. Tracker việc (todo/doing/done) **không** nằm trong DOC này — SQLite `artifact` khi `tasks_provider=none`, hoặc board OpenProject/Lark. Cột *Story ID* không thay `T-NNN`.
+> WBS/estimate là **phân rã phạm vi + điểm**. Tracker việc (todo/doing/done) **không** nằm trong DOC này — `workflows/` (bước + `status`) khi `tasks_provider=none`, hoặc board OpenProject/Lark. Cột *Story ID* không thay mã việc trên board.
 
 ---
 
@@ -63,8 +63,8 @@ Story không có AC chưa phải story (DOC-07). Tách theo sản phẩm / luồ
 | BA | | |
 | Backend | | |
 | Frontend | | |
-| QA | | |
-| DevOps | | |
+| QC | | |
+| DevSecOps | | |
 | PM | | |
 | **Total** | | |
 

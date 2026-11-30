@@ -1,8 +1,11 @@
 /**
  * Intent → gợi ý skill (test vàng / khóa). Route lúc làm việc = LLM (ADR-034 QĐ-4).
  *
- * Không đặt trong `hooks/lib` — tầng cứng hook cấm phụ thuộc tầng SOP.
+ * Không đặt trong `hooks/lib` — tầng cứng hook cấm phụ thuộc tầng SOP (chiều ngược được: file này
+ * đọc vai từ `hooks/lib/rules.js` để gợi ý agent).
  */
+
+import { ROLES, agentForSkill } from "../hooks/lib/rules.js"
 
 function fold(s) {
   return String(s).normalize("NFC").toLowerCase()
@@ -23,11 +26,11 @@ export const INTENT_RULES = [
   { skill: "minipower-review-business-analyst", keys: ["review khảo sát", "soi doc-03", "review srs", "qc ba"] },
   { skill: "minipower-analyze-cr", keys: ["soạn cr", "đổi fr", "change request nội dung"] },
   { skill: "minipower-architecture-solution-lite", keys: ["giải pháp mức bán", "phương án module", "solution lite"] },
-  { skill: "minipower-architecture-sad", keys: ["viết sad", "doc-08", "doc-12", "viết adr"] },
+  { skill: "minipower-architecture-sad", keys: ["viết sad", "doc-08", "doc-12", "viết adr", "thiết kế kiến trúc"] },
   { skill: "minipower-review-solution-architect", keys: ["review sad", "soi adr"] },
   { skill: "minipower-architecture-as-built", keys: ["khai quật", "bounded context đang chạy", "tiếp quản hệ cũ"] },
   { skill: "minipower-architecture-tenant-org", keys: ["xếp tenant", "tenant con", "orgstructure", "multi-org", "phân loại tenant"] },
-  { skill: "minipower-plan-project", keys: ["lập kế hoạch", "wbs", "story point", "doc-14", "doc-15"] },
+  { skill: "minipower-plan-project", keys: ["lập kế hoạch", "kế hoạch dự án", "wbs", "story point", "doc-14", "doc-15"] },
   { skill: "minipower-plan-cr-track", keys: ["ticket cr", "ghi cr", "board cr"] },
   { skill: "minipower-doc-registry", keys: ["registry", "thiếu doc theo mode"] },
   { skill: "minipower-doc-publish", keys: ["công bố", "publish outline"] },
@@ -36,9 +39,9 @@ export const INTENT_RULES = [
   { skill: "minipower-presales-estimation-ulnl", keys: ["ulnl", "ước lượng mh", "mã loại"] },
   { skill: "minipower-presales-quotation", keys: ["báo giá", "quotation", "tờ giá"] },
   { skill: "minipower-ops-metrics", keys: ["grafana", "prometheus", "lấy panel"] },
-  { skill: "minipower-ops-deploy", keys: ["runbook deploy", "doc-17", "cutover"] },
+  { skill: "minipower-ops-deploy", keys: ["runbook deploy", "doc-17", "cutover", "deploy"] },
   { skill: "minipower-ops-incident", keys: ["incident", "postmortem", "sev"] },
-  { skill: "minipower-backend-scaffold-dotnet", keys: ["scaffold backend", "solution mới"] },
+  { skill: "minipower-backend-scaffold-dotnet", keys: ["scaffold backend", "solution mới", "dựng api .net"] },
   { skill: "minipower-backend-architecture-dotnet", keys: ["layer ddd", "archunit", "cắt dọc"] },
   { skill: "minipower-backend-convention-dotnet", keys: ["convention", "cách viết c#"] },
   { skill: "minipower-backend-authentication-dotnet", keys: ["jwt", "api key", "cognito", "bearer"] },
@@ -55,7 +58,7 @@ export const INTENT_RULES = [
   { skill: "minipower-frontend-convention-react", keys: ["convention react", "convention typescript", "cách viết react"] },
   { skill: "minipower-frontend-api-react", keys: ["platformhttp", "nối api màn hình", "mock api frontend"] },
   { skill: "minipower-frontend-form-react", keys: ["react-hook-form", "zod schema", "form zod"] },
-  { skill: "minipower-frontend-crud-react", keys: ["màn danh sách", "trang danh sách", "màn crud"] },
+  { skill: "minipower-frontend-crud-react", keys: ["màn danh sách", "trang danh sách", "màn crud", "màn hình react"] },
   { skill: "minipower-frontend-navigation-react", keys: ["navigatebridge", "menu sidebar", "configure navigate"] },
   { skill: "minipower-frontend-customization-react", keys: ["tuỳ biến page", "tùy biến page", "slot content"] },
   { skill: "minipower-review-frontend-developer-react", keys: ["review react", "review tsx", "review frontend"] },
@@ -65,23 +68,12 @@ export const INTENT_RULES = [
   { skill: "minipower-tasks-lark", keys: ["tasklist", "lark task"] },
   { skill: "minipower-chat-lark", keys: ["tin nhắn lark", "lark im"] },
   { skill: "minipower-vcs-gitlab", keys: ["merge request", "gitlab", "pipeline"] },
-  { skill: "minipower-router", keys: ["làm gì tiếp", "chọn pack", "chọn skill"] },
+  { skill: "minipower-router", keys: ["làm gì tiếp", "chọn skill"] },
 ]
 
 export function matchIntent(prompt) {
-  const t = fold(prompt)
-  let best = null
-  let bestLen = -1
-  for (const rule of INTENT_RULES) {
-    for (const key of rule.keys) {
-      const k = fold(key)
-      if (k.length > bestLen && t.includes(k)) {
-        best = rule.skill
-        bestLen = k.length
-      }
-    }
-  }
-  return best
+  const { rule } = longest(fold(prompt), INTENT_RULES)
+  return rule ? rule.skill : null
 }
 
 /** Lá dispatcher — không phải lá làm việc, không tính vào tín hiệu "chạm mấy skill". */
@@ -107,4 +99,53 @@ export function matchIntents(prompt) {
 
 export function announceLine(skill, task) {
   return `Sẽ chạy \`${skill}\` để xử lý ${String(task).trim()}.`
+}
+
+/**
+ * Việc của vai mà chưa có lá riêng → khoá trỏ thẳng **vai** (id trong `rules.json → roles`):
+ * vai khung chưa có skill (designer, mobile-developer, data-engineer) và việc support (mọi lá của
+ * support đều dùng chung với vai khác). Cùng luật khoá dài thắng với INTENT_RULES.
+ */
+export const AGENT_INTENT_RULES = [
+  { role: "designer", keys: ["prototype", "wireframe", "mockup", "thiết kế giao diện"] },
+  { role: "mobile-developer", keys: ["app mobile", "ứng dụng di động", "flutter", "react native"] },
+  { role: "data-engineer", keys: ["pipeline dữ liệu", "data pipeline", "kho dữ liệu", "data warehouse"] },
+  { role: "support", keys: ["ticket khách", "phiếu khách", "trả lời khách", "sự cố từ khách"] },
+]
+
+/** Khoá dài nhất khớp trong một bảng luật → { rule, len }; không khớp → len -1. */
+function longest(t, rules) {
+  let rule = null
+  let len = -1
+  for (const r of rules) {
+    for (const key of r.keys) {
+      const k = fold(key)
+      if (k.length > len && t.includes(k)) {
+        rule = r
+        len = k.length
+      }
+    }
+  }
+  return { rule, len }
+}
+
+/**
+ * Router gợi ý agent (ADR-047 đợt 4): prompt → lá (INTENT_RULES) → agent của lá (`agentForSkill`);
+ * khoá của AGENT_INTENT_RULES dài hơn → thẳng vai đó (`skill: null`). Không khớp → null (hỏi người).
+ * Chỉ gợi ý / test vàng — route lúc làm việc = LLM.
+ * @param {string} prompt
+ * @returns {{skill: string|null, agents: string[], label: string}|null}
+ */
+export function suggestAgent(prompt) {
+  const t = fold(prompt)
+  const bySkill = longest(t, INTENT_RULES)
+  const byRole = longest(t, AGENT_INTENT_RULES)
+  if (!bySkill.rule && !byRole.rule) return null
+  if (bySkill.len >= byRole.len) return { skill: bySkill.rule.skill, ...agentForSkill(bySkill.rule.skill) }
+  const role = ROLES.find((r) => r.id === byRole.rule.role)
+  if (!role) throw new Error(`AGENT_INTENT_RULES trỏ vai không có trong rules.json → roles: ${byRole.rule.role}`)
+  const label = role.skills.length
+    ? `${role.name} — chưa có lá riêng cho việc này, agent làm theo AGENT.md`
+    : `${role.name} — chưa có skill — agent khung`
+  return { skill: null, agents: [role.id], label }
 }

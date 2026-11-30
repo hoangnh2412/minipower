@@ -1,3 +1,3 @@
 # minipower-ops-incident
 
-SOP sự cố / postmortem. Pack `ops/`.
+SOP sự cố / postmortem. Loại việc `ops`.

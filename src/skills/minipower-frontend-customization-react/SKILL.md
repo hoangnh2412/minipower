@@ -3,7 +3,7 @@ name: minipower-frontend-customization-react
 description: Tuỳ biến page có sẵn của kit @platform/core mà không fork — slot content, callback before/success/error, chế độ controlled, ẩn thao tác theo quyền. Dùng khi thêm nút toolbar hoặc banner vào page kit, nối login với backend, đổi API mặc định, ẩn nút theo quyền, nhúng page kit vào dialog hoặc layout riêng.
 metadata:
   workflow: github
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # Tuỳ biến page của kit — Orchestrator

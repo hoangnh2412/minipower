@@ -61,4 +61,4 @@ Dữ liệu giả (mock) **không** nằm trong luồng thêm feature: chỉ là
 - [minipower-frontend-scaffold-react](../minipower-frontend-scaffold-react/README.md) — app mới đã kèm sẵn lint kiến trúc
 - [minipower-frontend-convention-react](../minipower-frontend-convention-react/README.md) — quy ước viết code
 - [minipower-review-frontend-developer-react](../minipower-review-frontend-developer-react/README.md) — review PR
-- Bản đồ module: [frontend/README.md](../../core/docs/hubs/frontend.md)
+- Bản đồ vai: [frontend-developer](../../agents/minipower-agent-frontend-developer/README.md)

@@ -1,8 +1,10 @@
+> Giữ hub — quyết định chủ repo 2026-11-30 (ADR-047 đợt 4): `minipower-work-*` là tầng nghiệp vụ dùng chung trên lá kênh `tasks`, nhiều vai dùng (ADR-046 C4), cần một chỗ mô tả ba lớp + năm file cấu hình `memory/tasks-config/` — không gộp vào README một agent.
+
 # work — nghiệp vụ quản lý công việc
 
 Tầng nghiệp vụ `minipower-work-*` nằm **trên** lá kênh `minipower-tasks-*`. Lá kênh biết gọi công cụ; nhóm lá này biết quy trình của đội.
 
-Không gắn vai — BA, dev, QA, PM đều dùng ([ADR-046](../../../../ADRs/todo/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) C4).
+Không gắn một vai — `business-analyst`, vai DEV, `quality-control`, `project-manager` đều dùng ([ADR-046](../../../../ADRs/todo/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) C4).
 
 ## Bốn lá
 
@@ -37,7 +39,7 @@ Năm file ở `memory/tasks-config/` của workspace dự án:
 profile.json    board nào · trường nào đóng vai gì · loại việc · cây phân cấp
 status.json     các trạng thái · luồng đi · đường lỗi · khi nào đóng việc
 projects.json   danh mục dự án
-members.json    nhân sự và vai
+members.json    nhân sự và vai (id trong 12 vai; lead khai theo nhánh ở leads)
 scope.json      mặc định lọc gì khi người không nói rõ
 ```
 
@@ -50,5 +52,5 @@ Khuôn và ví dụ: [project-skeleton/memory/tasks-config/](../../project-skele
 - Gọi MCP → lá kênh `minipower-tasks-*`
 - Gửi báo cáo vào nhóm chat → mặt `chat`
 - Lưu báo cáo thành tài liệu → mặt `docs`
-- Chia việc lớn, ước lượng, lập kế hoạch → [pm/](pm.md)
+- Chia việc lớn, ước lượng, lập kế hoạch → [project-manager](../../../agents/minipower-agent-project-manager/README.md)
 - Chạy nền theo lịch → ngoài Minipower

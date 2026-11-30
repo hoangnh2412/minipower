@@ -3,7 +3,7 @@ name: minipower-frontend-crud-react
 description: Màn CRUD theo kit @platform/core — danh sách (DataTable, phân trang, tìm kiếm, lọc, RowActions, xoá qua ConfirmDialog), trang tạo/sửa, trang chi tiết; chọn mẫu theo route hoặc theo dialog. Dùng khi làm màn quản lý danh mục / hồ sơ, bảng có phân trang, form thêm-sửa-xoá, trang chi tiết bản ghi.
 metadata:
   workflow: github
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # Màn CRUD (@platform/core) — Orchestrator

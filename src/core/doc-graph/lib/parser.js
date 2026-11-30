@@ -80,65 +80,139 @@ export function extractFrontmatter(text) {
  *       status: approved
  *     - name: plan
  *       status: pending
+ *   key:                    ← mảng object lồng trong một mục (workflow steps[].approvals[])
+ *     - id: 05-review
+ *       approvals:
+ *         - approved_by: ou_AAA
+ *           approved_at: 2026-11-29T10:30:00+07:00
  *
  * @param {string} yaml
+ * @param {{ strict?: boolean }} [opts] strict — dòng không đọc được, thụt lề lệch, khoá trùng,
+ *   ngoặc / nháy không đóng, chuỗi nhiều dòng (`|` `>`), `{ }` → ném lỗi kèm số dòng thay vì bỏ qua.
+ *   Dùng cho `workflow.yaml` (máy ghi, `workflow:check` phải FAIL rõ). Frontmatter giữ chế độ thường.
  * @returns {Record<string,any>}
  */
-export function parseSimpleYaml(yaml) {
+export function parseSimpleYaml(yaml, opts = {}) {
+  const strict = opts.strict === true
   const result = {}
-  const lines = yaml.split(/\r?\n/)
+  const lines = yaml.replace(/^\uFEFF/, "").split(/\r?\n/) // BOM UTF-8 (Notepad) không phải nội dung YAML
 
   let topKey = null       // current top-level key
   let subKey = null       // current sub-key (nested object)
   let inArrayOfObjects = false
   let currentArrayObj = null
+  let itemIndent = -1     // thụt lề dấu `-` của mục mảng object cấp 1
+  let nested = null       // { key, indent, obj } — mục của mảng object lồng trong currentArrayObj[key]
+  let topHasValue = false // khoá cấp 1 đã có giá trị cùng dòng (strict: không nhận dòng con)
+  let subIndent = -1      // thụt lề khoá con của map cấp 1 (strict: chỉ hai cấp)
+  let sawContent = false
 
-  for (const line of lines) {
+  const fail = (n, msg) => { throw new Error(`YAML không đọc được ở dòng ${n}: ${msg}`) }
+  const value = (val, n) => {
+    if (strict) checkStrictScalar(val, n, fail)
+    return parseInlineValue(val, strict)
+  }
+  const setOnce = (obj, key, val, n) => {
+    if (strict && Object.prototype.hasOwnProperty.call(obj, key)) fail(n, `khoá \`${key}\` khai hai lần`)
+    obj[key] = val
+  }
+
+  for (let li = 0; li < lines.length; li++) {
+    const line = lines[li]
+    const n = li + 1
     if (!line.trim() || line.trim().startsWith("#")) continue
 
     const indent = line.search(/\S/)
     const trimmed = line.trim()
 
+    if (strict) {
+      if (line.slice(0, indent).includes("\t")) fail(n, "thụt lề bằng tab — dùng dấu cách")
+      if (trimmed === "---" && !sawContent) { sawContent = true; continue }
+      if (trimmed === "-") fail(n, "mục danh sách rỗng (`-` đứng một mình) chưa hỗ trợ")
+      if (topHasValue && (indent > 0 || trimmed.startsWith("- "))) {
+        fail(n, `khoá \`${topKey}\` đã có giá trị trên cùng dòng, không nhận dòng con`)
+      }
+    }
+    sawContent = true
+
     // ── Array item ──
     if (trimmed.startsWith("- ")) {
       const afterDash = stripYamlComment(trimmed.slice(2).trim())
-      const kvMatch = afterDash.match(/^([A-Za-z_][\w-]*):\s*(.*)$/)
+      const kvMatch = afterDash.match(strict ? KV_ITEM_STRICT : KV_ITEM)
+      if (strict && !topKey) fail(n, "mục danh sách không thuộc khoá nào")
 
       if (kvMatch && topKey) {
+        const itemVal = value((kvMatch[2] ?? "").trim(), n)
+        if (inArrayOfObjects && currentArrayObj && indent > itemIndent && subKey) {
+          // `- k: v` sâu hơn mục cấp 1, dưới khoá rỗng của mục → mục của mảng object lồng
+          // (steps[].approvals[]). Đang trong mảng lồng thì subKey chính là khoá của nó.
+          if (strict && nested && indent !== nested.indent) fail(n, "thụt lề mục danh sách lồng lệch nhau")
+          const key = subKey
+          if (!Array.isArray(currentArrayObj[key])) {
+            if (strict && currentArrayObj[key] != null) fail(n, `khoá \`${key}\` vừa có giá trị vừa có danh sách`)
+            currentArrayObj[key] = []
+          } else if (strict && currentArrayObj[key].some((x) => x === null || typeof x !== "object")) {
+            fail(n, `danh sách \`${key}\` trộn object với giá trị đơn`)
+          }
+          const obj = { [kvMatch[1]]: itemVal }
+          currentArrayObj[key].push(obj)
+          nested = { key, indent, obj }
+          subKey = key
+          continue
+        }
+        if (strict) {
+          if (inArrayOfObjects && indent !== itemIndent) fail(n, "thụt lề mục danh sách lệch nhau")
+          if (!inArrayOfObjects && result[topKey] !== undefined) {
+            fail(n, `khoá \`${topKey}\` vừa có giá trị vừa có danh sách object`)
+          }
+        }
         // `- name: value` → array of objects
         inArrayOfObjects = true
+        if (itemIndent < 0) itemIndent = indent
+        nested = null
         // Save previous object
         if (currentArrayObj) {
           if (!Array.isArray(result[topKey])) result[topKey] = []
           result[topKey].push(currentArrayObj)
         }
         currentArrayObj = {}
-        currentArrayObj[kvMatch[1]] = parseInlineValue(kvMatch[2].trim())
+        currentArrayObj[kvMatch[1]] = itemVal
         subKey = null
       } else if (subKey && topKey) {
         // `- value` under subkey
+        if (strict && nested && nested.key === subKey) fail(n, `danh sách \`${subKey}\` trộn object với giá trị đơn`)
+        const item = strict ? value(afterDash, n) : afterDash
         if (inArrayOfObjects && currentArrayObj) {
-          if (!Array.isArray(currentArrayObj[subKey])) currentArrayObj[subKey] = []
-          currentArrayObj[subKey].push(afterDash)
+          if (!Array.isArray(currentArrayObj[subKey])) {
+            if (strict && currentArrayObj[subKey] != null) fail(n, `khoá \`${subKey}\` vừa có giá trị vừa có danh sách`)
+            currentArrayObj[subKey] = []
+          }
+          currentArrayObj[subKey].push(item)
         } else {
           if (!result[topKey]) result[topKey] = {}
           if (!Array.isArray(result[topKey][subKey])) result[topKey][subKey] = []
-          result[topKey][subKey].push(afterDash)
+          result[topKey][subKey].push(item)
         }
       } else if (topKey) {
         // `- value` directly under topKey (simple array)
+        if (strict && (inArrayOfObjects || (result[topKey] !== undefined && !Array.isArray(result[topKey])))) {
+          fail(n, `danh sách \`${topKey}\` trộn object với giá trị đơn`)
+        }
         if (!Array.isArray(result[topKey])) result[topKey] = []
-        result[topKey].push(afterDash)
+        result[topKey].push(strict ? value(afterDash, n) : afterDash)
       }
       continue
     }
 
     // ── Key: value ──
-    const m = line.match(/^(\s*)([A-Za-z_][\w-]*):\s*(.*)$/)
-    if (!m) continue
+    const m = line.match(strict ? KV_LINE_STRICT : KV_LINE)
+    if (!m) {
+      if (strict) fail(n, "không phải `khoá: giá trị` hay `- mục`")
+      continue
+    }
 
     const [, sp, key, rawVal] = m
-    const val = stripYamlComment(rawVal.trim())
+    const val = stripYamlComment((rawVal ?? "").trim())
 
     if (sp.length === 0) {
       // Flush previous array-of-objects
@@ -146,28 +220,52 @@ export function parseSimpleYaml(yaml) {
         if (!Array.isArray(result[topKey])) result[topKey] = []
         result[topKey].push(currentArrayObj)
       }
+      if (strict && Object.prototype.hasOwnProperty.call(result, key)) fail(n, `khoá \`${key}\` khai hai lần`)
       // Top-level key
       topKey = key
       subKey = null
       inArrayOfObjects = false
       currentArrayObj = null
+      itemIndent = -1
+      nested = null
+      subIndent = -1
+      topHasValue = Boolean(val)
       if (val) {
-        result[key] = parseInlineValue(val)
+        result[key] = value(val, n)
       }
     } else if (inArrayOfObjects && currentArrayObj) {
+      if (strict && indent <= itemIndent) fail(n, `khoá \`${key}\` lệch thụt lề so với mục danh sách`)
+      if (nested && indent > nested.indent) {
+        // Property of nested object: `      approved_at: …`
+        if (strict && !val) fail(n, `khoá \`${key}\` lồng quá sâu — mục trong \`${nested.key}\` chỉ nhận giá trị đơn`)
+        setOnce(nested.obj, key, val ? value(val, n) : null, n)
+        continue
+      }
+      nested = null
       // Property of current array object: `  status: approved`
-      currentArrayObj[key] = parseInlineValue(val || null)
+      setOnce(currentArrayObj, key, val ? value(val, n) : null, n)
       if (!val) subKey = key
+      else if (strict) subKey = null
     } else if (topKey && sp.length > 0) {
       // Nested key under topKey
+      if (strict) {
+        if (result[topKey] !== undefined && (typeof result[topKey] !== "object" || Array.isArray(result[topKey]))) {
+          fail(n, `khoá \`${topKey}\` đã có giá trị, không lồng thêm được`)
+        }
+        if (subIndent < 0) subIndent = indent
+        else if (indent !== subIndent) fail(n, `khoá \`${key}\` lồng quá hai cấp hoặc lệch thụt lề`)
+        if (result[topKey] && Object.prototype.hasOwnProperty.call(result[topKey], key)) fail(n, `khoá \`${key}\` khai hai lần`)
+      }
       if (typeof result[topKey] !== "object" || Array.isArray(result[topKey])) {
         result[topKey] = {}
       }
       subKey = key
       if (val) {
-        result[topKey][key] = parseInlineValue(val)
+        result[topKey][key] = value(val, n)
         subKey = null
       }
+    } else if (strict) {
+      fail(n, `khoá \`${key}\` thụt lề mà không có khoá cha`)
     }
   }
 
@@ -178,6 +276,52 @@ export function parseSimpleYaml(yaml) {
   }
 
   return result
+}
+
+/** `khoá: giá trị`. Chế độ thường giữ như cũ (`a:b` vẫn là khoá); strict theo YAML: sau `:` phải là khoảng trắng hoặc hết dòng. */
+const KV_LINE = /^(\s*)([A-Za-z_][\w-]*):\s*(.*)$/
+const KV_LINE_STRICT = /^(\s*)([A-Za-z_][\w-]*):(?:\s+(.*))?$/
+const KV_ITEM = /^([A-Za-z_][\w-]*):\s*(.*)$/
+const KV_ITEM_STRICT = /^([A-Za-z_][\w-]*):(?:\s+(.*))?$/
+
+/** Strict: giá trị một dòng phải đóng nháy / ngoặc; chuỗi nhiều dòng và `{ }` chưa hỗ trợ. */
+function checkStrictScalar(val, n, fail) {
+  if (!val) return
+  if (/^[|>][+-]?\d*$/.test(val)) fail(n, "chuỗi nhiều dòng (`|` `>`) chưa hỗ trợ — viết một dòng trong ngoặc kép")
+  if (val.startsWith("{")) fail(n, "khối `{ }` chưa hỗ trợ — viết dạng nhiều dòng `khoá: giá trị`")
+  for (const q of ['"', "'"]) {
+    if (val.startsWith(q) && (val.length < 2 || !val.endsWith(q))) fail(n, `thiếu dấu ${q} đóng`)
+  }
+  if (val.startsWith("[")) {
+    if (!val.endsWith("]")) fail(n, "thiếu dấu `]` đóng")
+    for (const item of splitInlineArray(val.slice(1, -1))) {
+      if (item.startsWith("[")) fail(n, "danh sách lồng trong `[ ]` chưa hỗ trợ")
+      checkStrictScalar(item, n, fail)
+    }
+  }
+}
+
+/** Tách `a, "b, c", d` theo dấu phẩy ngoài nháy. */
+function splitInlineArray(body) {
+  const out = []
+  let cur = ""
+  let quote = null
+  for (const ch of body) {
+    if (quote) {
+      if (ch === quote) quote = null
+      cur += ch
+    } else if (ch === '"' || ch === "'") {
+      quote = ch
+      cur += ch
+    } else if (ch === ",") {
+      out.push(cur.trim())
+      cur = ""
+    } else {
+      cur += ch
+    }
+  }
+  out.push(cur.trim())
+  return out.filter(Boolean)
 }
 
 /**
@@ -195,11 +339,12 @@ function stripYamlComment(val) {
   return val.replace(/\s+#.*$/, "")
 }
 
-function parseInlineValue(val) {
+function parseInlineValue(val, strict = false) {
   // `key:` rỗng trong mảng object (vd `writer:` chưa gán)
   if (val == null) return null
-  // Inline array: [a, b, c]
+  // Inline array: [a, b, c] — strict tách ngoài nháy và đọc từng phần tử như giá trị đơn
   if (val.startsWith("[") && val.endsWith("]")) {
+    if (strict) return splitInlineArray(val.slice(1, -1)).map((s) => parseInlineValue(s, true))
     return val.slice(1, -1).split(",").map(s => s.trim()).filter(Boolean)
   }
   // Number
@@ -381,14 +526,23 @@ export function parseDocIndex(filePath, relPath) {
 // ── Workflow parser ──────────────────────────────────────────────────────────
 
 /**
+ * Parse `workflow.yaml` (khuôn `templates/TPL-workflow.yaml`). YAML đọc ở chế độ strict:
+ * file hỏng → ném lỗi có số dòng, không index một nửa.
+ *
+ * `workflow` / `steps` là hàng DB cho `doc_graph_workflow_*` (lưu tối thiểu): bước khoá theo
+ * `id` (`NN-name`, ≡ tên file bước) — khuôn cũ chưa có `id` thì theo `name`; `approved_by` /
+ * `approved_at` của bước lấy từ phần tử `approvals` đủ hai trường cuối cùng.
+ * `data` là YAML gốc chưa gán mặc định — `workflow:check` kiểm `approvals`, `runs`,
+ * `steps[].owner/gate` trên đây.
+ *
  * @param {string} filePath - absolute path to workflow.yaml
  * @param {string} relPath  - relative to project root
- * @returns {{ workflow: object, steps: object[], impacts: object[], hash: string, filePath: string }}
+ * @returns {{ workflow: object, steps: object[], impacts: object[], data: Record<string,any>, hash: string, filePath: string }}
  */
 export function parseWorkflow(filePath, relPath) {
   const text = readFileSync(filePath, "utf8")
   const hash = sha256(text)
-  const data = parseSimpleYaml(text)
+  const data = parseSimpleYaml(text, { strict: true })
 
   const workflow = {
     id: data.id ?? null,
@@ -400,19 +554,24 @@ export function parseWorkflow(filePath, relPath) {
     owner: data.owner ?? null,
     created_at: data.created_at ?? null,
     updated_at: data.updated_at ?? null,
+    stop_reason: data.stop_reason ?? null,
     file_path: relPath,
   }
 
   const steps = []
   if (Array.isArray(data.steps)) {
     data.steps.forEach((s, i) => {
+      if (!s || typeof s !== "object" || Array.isArray(s)) {
+        throw new Error(`steps[${i}] phải là object (\`- id: …\`), gặp: ${JSON.stringify(s)}`)
+      }
+      const approval = lastFullApproval(s.approvals)
       steps.push({
         workflow_id: workflow.id,
-        name: s.name ?? `step-${i + 1}`,
+        name: s.id ?? s.name ?? `step-${i + 1}`,
         seq: i + 1,
         status: s.status ?? "pending",
-        approved_by: s.approved_by ?? null,
-        approved_at: s.approved_at ?? null,
+        approved_by: approval?.approved_by ?? s.approved_by ?? null,
+        approved_at: approval?.approved_at ?? s.approved_at ?? null,
         skip_reason: s.skip_reason ?? null,
       })
     })
@@ -429,7 +588,14 @@ export function parseWorkflow(filePath, relPath) {
     }
   }
 
-  return { workflow, steps, impacts, hash, filePath: relPath }
+  return { workflow, steps, impacts, data, hash, filePath: relPath }
+}
+
+/** Phần tử `approvals` cuối cùng có đủ `approved_by` + `approved_at`; không có → null. */
+function lastFullApproval(list) {
+  if (!Array.isArray(list)) return null
+  const full = list.filter((a) => a && typeof a === "object" && a.approved_by && a.approved_at)
+  return full.length ? full[full.length - 1] : null
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────

@@ -23,4 +23,4 @@ Trước khi sửa `DOC-08`/`11`/`12`, hoặc khi cần biết một thay đổi
 ## Liên quan
 
 - Góc nghiệp vụ — [minipower-analyze-impact](../minipower-analyze-impact/README.md)
-- Bản đồ module: [architecture/README.md](../../core/docs/hubs/architecture.md)
+- Bản đồ vai: [solution-architect](../../agents/minipower-agent-solution-architect/README.md)

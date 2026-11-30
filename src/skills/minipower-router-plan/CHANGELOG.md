@@ -1,5 +1,15 @@
 # Changelog — minipower-router-plan
 
+## 2.0.0 · 2026-11-30
+
+- **Đổi output** (ADR-047 đợt 4, task 4.4): kế hoạch không còn chỉ nằm trong hội thoại mà ghi ra file. Dự án khách (có `memory/profile.json`) → `workflows/WF-NNN-slug/workflow.yaml` theo khuôn mới `TPL-workflow.yaml`: mỗi task một bước (`id` ≡ file bước, `owner` = id vai, `inputs`, `acceptance`, `gate` none / review / deliver / production), `approvals` dạng danh sách (`approved_by` · `approved_at` · `content`), nhật ký `runs`. Repo minipower → `staging/plan-{slug}.md` theo `TPL-plan.md`. Không rõ trường hợp nào → hỏi người.
+- Chỉ agent chính ghi `workflow.yaml`; agent vai ghi file bước của mình. Chưa có `approvals` thì không chạy bước nào; trước mỗi lần gọi agent vai: thêm dòng `runs`, chạy `workflow:check`, FAIL → dừng báo người.
+- Ghi rõ giới hạn: bước thêm sau khi duyệt mà không duyệt lại — máy không tự biết; luật lời: thêm / đổi bước ⇒ thêm phần tử `approvals` mới.
+- Kiểm vùng ghi quanh mỗi lần gọi agent vai (task 4.3): trước khi gọi → `role-write-check --snapshot` ra file tạm; agent vai trả về → `role-write-check --role {owner} --since <file>`; exit ≠ 0 ⇒ bước chưa đạt, không sang bước kế, báo người.
+- `description` đổi phần mô tả output; câu triết lý giữ nguyên. Các luật cũ giữ nguyên: tự kiểm ≤ 3 lần, bốn điều kiện dừng, review cuối trần 3 vòng, `⏸ người`, dedup finding.
+- Snapshot `role-write-check` ghi vào `.minipower/snap-<WF>-<bước>.json` (chạy thật: Claude Code đòi duyệt khi agent ghi ra ngoài thư mục dự án, và chặn ghi vào `.git/`; lệnh kiểm tự bỏ file snapshot khỏi danh sách đổi). Giao `∥` → một snapshot chung, mỗi `owner` một `--role`. README ghi rõ hai lớp vùng ghi: `Bash` không qua lớp chặn trước; lớp sau không thấy `.gitignore` / `skip-worktree`; `SendMessage` không qua `workflow-gate`.
+- Task 4.5: thứ tự mỗi lần gọi agent vai ghi rõ — ghi `runs` → `workflow:check` → snapshot `role-write-check` → gọi agent (hook `workflow-gate` chặn nếu workflow chưa duyệt / có lỗi / dòng `runs` mới nhất khác vai) → `role-write-check --since`; giao `∥` nhiều bước một lượt thì các dòng `runs` cùng `at`. Lời "không agent bàn giao agent" (description, Ranh giới, README) → "agent vai không gọi agent khác; chuyển bước qua agent chính theo workflow đã duyệt"; README bỏ chữ "pack".
+
 ## 1.1.1 · 2026-11-30
 
 - Ví dụ kế hoạch trong README trỏ theo cây dự án doc-graph (`docs/{module}/{feature}/`) — ADR-047 đợt 3; luật không đổi.

@@ -3,12 +3,12 @@ name: minipower-presales-estimation-ulnl
 description: Ước lượng ULNL — điền số đếm được, máy chọn mã và cộng MH. Dùng khi báo giá trước ký, catalog chức năng, man-hour, estimate-v1 — không khảo sát lại, không nhân đơn giá.
 metadata:
   workflow: github
-  version: 1.0.1
+  version: 1.0.2
 ---
 
 # minipower-presales-estimation-ulnl
 
-Input tối thiểu = gói khảo sát discovery **và** `SOL-*` (architecture solution-lite). Thiếu khảo sát → [discovery](../minipower-discovery-survey/SKILL.md). Thiếu giải pháp mức bán → [solution-lite](../minipower-architecture-solution-lite/SKILL.md). Không soạn hai thứ đó trong pack này.
+Input tối thiểu = gói khảo sát discovery **và** `SOL-*` (architecture solution-lite). Thiếu khảo sát → [discovery](../minipower-discovery-survey/SKILL.md). Thiếu giải pháp mức bán → [solution-lite](../minipower-architecture-solution-lite/SKILL.md). Không soạn hai thứ đó trong lá này.
 
 ## LLM làm gì
 

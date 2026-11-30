@@ -3,7 +3,7 @@ name: minipower-frontend-navigation-react
 description: Điều hướng, menu và quyền theo kit @platform/core — hằng {FEATURE}_ROUTES, navigate{Feature} để feature không import react-router, NavigateBridge ở host, route :id, mainNav/secondaryNav, lọc menu theo quyền. Dùng khi thêm route hoặc màn hình, thêm mục sidebar, ẩn menu theo quyền, hoặc nút trong page bấm không chuyển trang.
 metadata:
   workflow: github
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # Điều hướng · menu · quyền (@platform/core) — Orchestrator

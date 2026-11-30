@@ -28,5 +28,5 @@ Hoặc mô tả việc bằng lời — skill kích hoạt qua `description`.
 
 ## Liên quan
 
-- Bản đồ module: [architecture/README.md](../../core/docs/hubs/architecture.md)
+- Bản đồ vai: [solution-architect](../../agents/minipower-agent-solution-architect/README.md)
 - Mẫu cây Jarvis: `jarvis/docs/guides/multitenancy/multi-tenant-multi-org.md` khi repo Jarvis có trong workspace

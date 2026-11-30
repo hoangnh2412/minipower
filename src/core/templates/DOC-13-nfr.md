@@ -91,5 +91,5 @@
 ## 6. Phê duyệt ▸ full
 | Vai trò | Ngày |
 |---------|------|
-| Architect | |
-| Security | |
+| SA | |
+| DevSecOps | |

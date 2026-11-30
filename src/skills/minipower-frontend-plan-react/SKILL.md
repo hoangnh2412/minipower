@@ -3,7 +3,7 @@ name: minipower-frontend-plan-react
 description: Breakdown kỹ thuật frontend React (feature/page/component) cho một module, gắn độ phức tạp và trace {MOD}-UC-*/{MOD}-FR-*/{MOD}-AC-*. Dùng khi PM cần input kỹ thuật frontend để lập WBS/Story Point — không gán Story Point cuối, không tạo ticket, không quyết cây import/folder.
 metadata:
   workflow: github
-  version: 0.1.2
+  version: 0.1.3
 ---
 
 # minipower-frontend-plan-react

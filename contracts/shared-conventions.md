@@ -1,16 +1,16 @@
 # Shared conventions — quy ước dùng chung (QUY ƯỚC)
 
-**Trạng thái:** 🟡 Đang sống trong `src/core/` (memory · decision-log · versioning · ownership); phần mở rộng prefix DEC theo vai (`DEC-BE-`…) **chưa áp dụng** — bật cùng pack code cắm vào spine.
+**Trạng thái:** 🟡 Đang sống trong `src/core/` (memory · decision-log · versioning · ownership); phần mở rộng prefix DEC theo vai (`DEC-BE-`…) **chưa áp dụng** — bật cùng skill code cắm vào spine.
 
-Mọi pack — bất kể repo — "nói cùng ngôn ngữ". Đây là phần khiến agent ở pack A hiểu output của pack B mà không cần đọc lại từ đầu.
+Mọi skill và agent — bất kể repo — "nói cùng ngôn ngữ". Đây là phần khiến agent vai A hiểu output của vai B mà không cần đọc lại từ đầu.
 
 | Primitive | Nguồn (đã có) | Chuẩn chung |
 |-----------|---------------|-------------|
-| `memory/memory.md` | `sdlc` | Đọc **đầu phiên** (cá nhân, gitignore); DEC/open-Q phẳng cạnh đó |
+| `memory/memory.md` | [project-skeleton](../src/core/project-skeleton/README.md) | Đọc **đầu phiên** (cá nhân, gitignore); DEC/open-Q phẳng cạnh đó |
 | `decision-log.md` | [schema](../src/core/docs/decision-log.md) | Prefix ID mở rộng theo vai trò: `DEC-BE-`, `DEC-FE-`, `DEC-QA-`, `DEC-OPS-` (bên cạnh `DEC-DIS/REQ/ARC/PLN/DLV/CHG`) |
 | Versioning | [doc-versioning](../src/core/docs-skeleton/_governance/doc-versioning.md) | `version` ở frontmatter, tăng mỗi lần đổi nội dung (sửa tại chỗ); duyệt → `status: approved` + `approved_by` / `approved_at` — áp cho mọi artifact cần duyệt |
 | Ownership | [parallel-work.md](../src/core/docs/parallel-work.md) | Một module — một owner; một boundary — một producer |
-| Anatomy skill | backend + sdlc | Mọi pack: `SKILL.md` (agent) + `README.md` (người) + `workflows/` + `templates/` |
+| Anatomy skill | mọi lá `src/skills/` | `SKILL.md` (agent) + `README.md` (người) + `workflows/` + `templates/` |
 
 ## decision-log — schema chung
 
@@ -22,16 +22,16 @@ Mọi pack — bất kể repo — "nói cùng ngôn ngữ". Đây là phần kh
 - Confidence: cao | vừa | thấp
 ```
 
-Quyết định kiến trúc nặng → nâng lên ADR (DOC-09). Decision-log là bản nhẹ cho **mọi** pack.
+Quyết định kiến trúc nặng → nâng lên ADR (DOC-09). Decision-log là bản nhẹ cho **mọi** vai.
 
 ## Bảo mật artifact — luật ứng xử của agent
 
-Áp cho mọi pack, mọi kênh (ADR-041 QĐ-6). Đây là *cách làm* của agent khi tạo hoặc đẩy artifact — không thay convention bảo mật của từng bề mặt code (dự án giữ trong `docs/_governance/`), không thay pentest.
+Áp cho mọi skill, mọi kênh (ADR-041 QĐ-6). Đây là *cách làm* của agent khi tạo hoặc đẩy artifact — không thay convention bảo mật của từng bề mặt code (dự án giữ trong `docs/_governance/`), không thay pentest.
 
 | # | Luật | Chi tiết |
 |---|------|----------|
 | 1 | **Secret không vào artifact** | Token, mật khẩu, connection string, khoá API, nội dung `.env` không ghi vào `docs/`, `workflows/`, `AGENTS.md`, MR, commit message, chat. Ví dụ cấu hình: tên biến + placeholder (`<REDACTED>`, `VITE_API_BASE_URL`) |
-| 2 | **Dữ liệu máy không commit** | `memory/memory.md`, `memory/profile.user.json`, `memory/trace.db`, SQLite trong `.minipower/` — chỉ local (đã gitignore trong skeleton) |
+| 2 | **Dữ liệu máy không commit** | `memory/memory.md`, `memory/profile.user.json`, `memory/doc-graph.db`, SQLite trong `.minipower/` — chỉ local (đã gitignore trong skeleton) |
 | 3 | **Dữ liệu giả trong artifact** | Log mẫu, screenshot, JSON / dòng ERD minh hoạ: synthetic. Không dùng dữ liệu khách thật; tên người trong ví dụ là `{Author}` / `Nguyễn Văn A (mẫu)` trừ khi đã đồng ý công bố |
 | 4 | **Nguồn ngoài có kiểm soát** | Không copy danh bạ, chat, ticket từ MCP (L1) vào DOC khi người chưa chỉ đúng bản ghi và phạm vi |
 | 5 | **L3 có chủ đích** | Push git, Outline, Lark, OpenProject, GitLab: một bảng L2 + người OK ([cổng L1–L3](../src/core/rules/l1-l2-l3-tasks.md)). Không đẩy secret hay PII thật ra ngoài máy |
@@ -41,7 +41,7 @@ Secret scan là việc CI của repo đích (gitleaks hoặc tương đương) �
 
 ## Viết code — luật ứng xử của agent
 
-Áp cho mọi pack sinh hoặc sửa code — backend · frontend · mobile · script ops · hook của chính minipower — mọi stack. Rút từ [Ponytail](https://github.com/DietrichGebert/ponytail) (MIT, "lazy senior dev") và yêu cầu chủ repo 2026-10-29: giữ phần *cách làm*, **không** nhập cấp độ `lite/full/ultra` (minipower đã có phân tầng micro / light / full và Premise gate), **không** nhập số liệu benchmark. Toàn bộ là **lời**: không hook nào gác; `*-review` của pack soát, người quyết.
+Áp cho mọi skill sinh hoặc sửa code — backend · frontend · mobile · script ops · hook của chính minipower — mọi stack. Rút từ [Ponytail](https://github.com/DietrichGebert/ponytail) (MIT, "lazy senior dev") và yêu cầu chủ repo 2026-10-29: giữ phần *cách làm*, **không** nhập cấp độ `lite/full/ultra` (minipower đã có phân tầng micro / light / full và Premise gate), **không** nhập số liệu benchmark. Toàn bộ là **lời**: không hook nào gác; lá `minipower-review-*` theo vai soát, người quyết.
 
 **Trước khi viết.** Đọc task và code nó chạm. Liệt kê mọi chỗ thay đổi phải với tới (caller, test, fixture, config, export) và cái nó có thể phá (dữ liệu mất hay lộ, caller ngừng chạy). Đó là phạm vi — tính năng thêm không phải.
 

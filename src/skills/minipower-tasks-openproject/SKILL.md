@@ -3,7 +3,7 @@ name: minipower-tasks-openproject
 description: Đọc, lọc, tìm, soạn nháp và ghi work package OpenProject theo L1–L3; hướng dẫn cài MCP nếu chưa kết nối. Dùng khi việc trên OpenProject, work package, WP, tasks_provider openproject — không dùng cho Outline hay GitLab.
 metadata:
   workflow: github
-  version: 1.0.3
+  version: 1.0.4
 ---
 
 # minipower-tasks-openproject
@@ -23,7 +23,7 @@ SOP MCP mặt **`tasks`**, provider OpenProject. Wrap tool, không copy schema A
 
 ## Quy tắc cốt lõi
 
-- `memory/profile.json` → `tasks_provider`. Khác `openproject` → **dừng**, không gọi MCP OpenProject. `none` → SQLite artifact. Đổi provider → `minipower init`.
+- `memory/profile.json` → `tasks_provider`. Khác `openproject` → **dừng**, không gọi MCP OpenProject. `none` → việc theo dõi bằng `workflows/` (không MCP). Đổi provider → `minipower init`.
 - **Đầu phiên:** `GetDynamicTools` namespace `profile.mcp.tasks`. Không thấy / lỗi / `needsAuth` → [connect.md](workflows/connect.md), không bịa dữ liệu WP.
 - Schema tool = SSOT runtime. Tên hay gặp: `search_work_packages`, `get_work_package`, `search_projects`, `create_work_package`, `update_work_package` — **chỉ gọi tên có trong catalog**.
 - Tìm WP = L1, không skill riêng.

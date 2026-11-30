@@ -34,6 +34,8 @@
 
 import test from "node:test"
 import assert from "node:assert/strict"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 
 import { checkTokenGuard } from "../lib/token-guard.js"
 
@@ -185,6 +187,16 @@ test("token-guard: nhận dạng scope target", async (t) => {
 
   await t.test("file ngay dưới docs/ KHÔNG tính là module", () => {
     assert.equal(action("Phase: requirements — sửa DOC-06 trong docs/README.md"), "warn")
+  })
+
+  await t.test("module neo đầu đường dẫn tương đối gốc dự án — URL / docs/ sâu trong code KHÔNG tính (như prereq-gate 3.R)", () => {
+    assert.equal(action("Phase: requirements — sửa DOC-06 theo https://nodejs.org/docs/latest/api/fs.html"), "warn")
+    assert.equal(action("Phase: requirements — sửa DOC-06 trong frontend/src/docs/billing"), "warn")
+    assert.equal(action("Phase: requirements — sửa DOC-06 theo @docs/billing/invoice"), "allow", "@ đường dẫn tương đối vẫn nhận")
+    const root = join(tmpdir(), "mp-tg-root")
+    const at = (files) => checkTokenGuard("minipower sửa DOC-06 Phase: requirements", files, { root }).action
+    assert.equal(at([join(root, "docs", "billing")]), "allow", "attachment tuyệt đối trong gốc dự án")
+    assert.equal(at([join(tmpdir(), "du-an-khac", "docs", "billing")]), "warn", "attachment ngoài gốc dự án")
   })
 
   await t.test("ID có prefix module (BIL-FR-012) tính là module", () => {

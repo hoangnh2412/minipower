@@ -14,13 +14,19 @@
  * có. Đây đúng loại lỗi tệ hơn tài liệu lệch: cổng không chạy mà máy vẫn báo an
  * toàn.
  *
- * Bốn luật, đọc từ dữ liệu:
- *   (a) khai `kind: "hook"` → id phải có trong `install_hooks[].shim`;
+ * Năm luật, đọc từ dữ liệu:
+ *   (a) khai `kind: "hook"` → id phải có trong `install_hooks[].shim` (cả hook
+ *       `pre_tool` như `role-write-guard` — Claude Code không chạy hook khai
+ *       trong frontmatter file trỏ agent, nên không còn loại `agent-hook`);
  *   (b) khai `kind: "ci"`   → phải có dòng `run:` trong `.github/workflows/`
  *       gọi tới id đó;
  *   (c) ngược — mọi `shim` trong `install_hooks` mà không được khai;
  *   (d) ngược — mọi cổng npm chạy trong CI (`*:check` hoặc `test`) mà không
- *       được khai.
+ *       được khai;
+ *   (e) khai `kind: "step-check"` (lệnh agent chính chạy quanh mỗi bước) → có
+ *       `bin/<id>.js` và ít nhất một `src/skills/*\/SKILL.md` gọi `bin/<id>.js`.
+ *       Không có chiều ngược: lệnh skill gọi không mặc nhiên là điều kiện cứng
+ *       (`workflow-check` là lệnh kiểm khuôn — khai hay không do người quyết).
  *
  * Hai chiều ngược quan trọng ngang chiều thuận: một cổng chạy thật mà không ai
  * khai thì nó biến mất khỏi danh sách khi có người dọn, và không ai biết vừa
@@ -44,6 +50,18 @@ import { walk, readText, relTo, result, REPO_ROOT } from "./lib.mjs"
 
 const RULES_REL = ["src", "core", "hooks", "lib", "rules.json"]
 const WORKFLOWS_REL = [".github", "workflows"]
+const BIN_REL = ["src", "core", "hooks", "bin"]
+const SKILLS_REL = ["src", "skills"]
+
+/** Mọi `SKILL.md` của lá — nơi agent chính được dặn chạy lệnh kiểm của bước. */
+function skillTexts(root) {
+  const dir = join(root, ...SKILLS_REL)
+  if (!existsSync(dir)) return []
+  return walk(dir, { exts: [".md"] })
+    .filter((f) => f.endsWith("SKILL.md"))
+    .map((f) => readText(f))
+    .filter((t) => t !== null)
+}
 
 /** Cổng npm đáng khai: `*:check`, hoặc `test`. */
 const GATE_SCRIPT = /^(?:[a-z-]+:check|test)$/
@@ -101,6 +119,8 @@ export function run(root = REPO_ROOT) {
 
   const declared = Array.isArray(rules.hard_conditions) ? rules.hard_conditions : []
   const shims = new Set((rules.install_hooks || []).map((h) => h && h.shim).filter(Boolean))
+  const hasBin = (id) => existsSync(join(root, ...BIN_REL, `${id}.js`))
+  let skills = null
   const runLines = ciRunLines(root)
   const gates = ciGates(runLines)
   const declaredIds = new Set(declared.map((h) => h && h.id).filter(Boolean))
@@ -131,9 +151,23 @@ export function run(root = REPO_ROOT) {
       }
       continue
     }
+    if (h.kind === "step-check") {
+      if (!hasBin(h.id)) {
+        findings.push({ file: rulesFile, message: `khai \`${h.id}\` là lệnh kiểm sau bước, nhưng không có bin/${h.id}.js` })
+        continue
+      }
+      skills ??= skillTexts(root)
+      if (!skills.some((t) => t.includes(`bin/${h.id}.js`))) {
+        findings.push({
+          file: rulesFile,
+          message: `khai \`${h.id}\` là lệnh kiểm sau bước, nhưng không SKILL.md nào dặn agent chạy \`bin/${h.id}.js\` — lệnh có mà không ai gọi`,
+        })
+      }
+      continue
+    }
     findings.push({
       file: rulesFile,
-      message: `\`${h.id}\` khai \`kind: "${h.kind}"\` — chỉ nhận \`hook\` hoặc \`ci\``,
+      message: `\`${h.id}\` khai \`kind: "${h.kind}"\` — chỉ nhận \`hook\`, \`ci\` hoặc \`step-check\``,
     })
   }
 

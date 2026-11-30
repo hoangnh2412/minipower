@@ -32,4 +32,4 @@ Hoặc mô tả việc bằng lời — skill tự kích hoạt qua `description
 
 - [minipower-plan-project](../minipower-plan-project/README.md) — dùng output này để lập WBS
 - [minipower-frontend-architecture-react](../minipower-frontend-architecture-react/README.md) — luật cây feature/import
-- Bản đồ module: [frontend/README.md](../../core/docs/hubs/frontend.md)
+- Bản đồ vai: [frontend-developer](../../agents/minipower-agent-frontend-developer/README.md)

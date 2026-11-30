@@ -33,7 +33,7 @@ Khuôn cố định: *"Trong tình huống X, làm Y thay vì Z."* Không viết
 
 Điền đủ 11 trường theo [lesson.yml](../../../../.github/ISSUE_TEMPLATE/lesson.yml), in ra chat dạng bảng hoặc khối text để người đọc trước khi đăng:
 
-1. Bối cảnh — loại dự án, pack, stack
+1. Bối cảnh — loại dự án, agent / loại việc đang dùng, stack
 2. Công việc — yêu cầu gì, skill nào, input tóm tắt
 3. Hiện tượng — trích đoạn đã ẩn danh
 4. Nguyên nhân — dòng/mục cụ thể, hoặc "không rõ"
@@ -41,7 +41,7 @@ Khuôn cố định: *"Trong tình huống X, làm Y thay vì Z."* Không viết
 6. `Skill@version`
 7. Loại (`kind:*`)
 8. Ưu tiên — P1 artifact sai người không thấy ngay · P2 sai nhưng dễ thấy · P3 chỉ câu chữ
-9. Mức ảnh hưởng — cao ≥2 pack/contract/hook · vừa một lá · thấp một workflow/provider
+9. Mức ảnh hưởng — cao ≥2 loại việc/contract/hook · vừa một lá · thấp một workflow/provider
 10. Phần ảnh hưởng — đường dẫn trong repo minipower, một dòng một mục
 11. Checklist xác nhận ẩn danh
 

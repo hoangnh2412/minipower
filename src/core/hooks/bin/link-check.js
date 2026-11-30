@@ -11,7 +11,7 @@ import { dirname, resolve } from "node:path"
 import { readFileSync, writeFileSync, existsSync } from "node:fs"
 import { checkRepo, formatReport, parseBaseline, diffBaseline, toBaseline } from "../lib/link-check.js"
 
-// bin/ → hooks/ → pack → repo root
+// bin/ → hooks/ → core/ → src/ → gốc repo
 const HERE = dirname(fileURLToPath(import.meta.url))
 const DEFAULT_ROOT = dirname(dirname(dirname(dirname(HERE))))
 const DEFAULT_BASELINE = resolve(HERE, "..", "link-check.baseline.txt")

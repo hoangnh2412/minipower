@@ -81,5 +81,5 @@ cd src/core/hooks && npm test && npm run link:check
 
 ## Liên quan
 
-- Hub: [backend](../../core/docs/hubs/backend.md) · [ops](../../core/docs/hubs/ops.md) · [toolbox](../../core/docs/hubs/toolbox.md)
+- Hub: [backend](../../agents/minipower-agent-backend-developer/README.md) · [ops](../../agents/minipower-agent-devsecops/README.md) · [toolbox](../../core/docs/hubs/toolbox.md)
 - Quy ước đặt tên & thư mục toàn repo: [AGENTS.md](../../../AGENTS.md)

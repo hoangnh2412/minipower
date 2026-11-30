@@ -1,8 +1,8 @@
 # Trace spine — xương sống ID (LUẬT)
 
-**Trạng thái:** 🟡 Một phần sống — luật `UC→FR→AC→Test` + `doc:check` đang chạy thật trong `src/core/doc-graph/`; ba ID mở rộng (`CMP`/`TEST`/`DEPLOY`) **chưa áp dụng** — bật khi pack code cắm vào spine.
+**Trạng thái:** 🟡 Một phần sống — luật `UC→FR→AC→Test` + `doc:check` đang chạy thật trong `src/core/doc-graph/`; ba ID mở rộng (`CMP`/`TEST`/`DEPLOY`) **chưa áp dụng** — bật khi skill code cắm vào spine.
 
-`sdlc` trace `Goal → … → AC → Test`. Contract **kéo dài xuống code + ops** để pack downstream (backend, frontend, QA, ops) cắm vào cùng một xương sống.
+Skill tài liệu trace `Goal → … → AC → Test`. Contract **kéo dài xuống code + ops** để skill downstream (backend, frontend, test, ops) cắm vào cùng một xương sống.
 
 ```text
 Goal → Stakeholder → BR → UC → FR → AC ─┬→ Design → Code → Test → Deploy
@@ -23,9 +23,9 @@ DOC-01   DOC-02    04   05   06   07    │  09/11/12  CMP   TEST   17
 
 | ID | Ý nghĩa | Ai tạo | Trace về |
 |----|---------|--------|----------|
-| `{MOD}-CMP-NNN` | Component / module code | Backend/Frontend pack | `{MOD}-FR-*` |
-| `{MOD}-TEST-NNN` | Test case | QA pack | `{MOD}-AC-*` |
-| `{MOD}-DEPLOY-NNN` | Đơn vị triển khai (service, job, pipeline) | Ops/Delivery pack | DOC-17 · `{MOD}-CMP-*` |
+| `{MOD}-CMP-NNN` | Component / module code | `backend-developer` · `frontend-developer` · `mobile-developer` | `{MOD}-FR-*` |
+| `{MOD}-TEST-NNN` | Test case | `quality-control` | `{MOD}-AC-*` |
+| `{MOD}-DEPLOY-NNN` | Đơn vị triển khai (service, job, pipeline) | `devsecops` | DOC-17 · `{MOD}-CMP-*` |
 
 **Luật chung:** *mọi artifact trace được về một FR/AC.* Ví dụ ràng buộc thực thi:
 - Commit/PR ở repo code nhắc ID upstream: `feat(billing): retry policy — BILL-FR-021`.
