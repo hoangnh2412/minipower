@@ -1,13 +1,13 @@
 ---
 wrk: WRK-001
 title: Proposal Suite — GPKT · Báo giá · Timeline
-github: —
+github: 24
 created: 2026-11-30
 ---
 
 # Proposal Suite — GPKT · Báo giá · Timeline
 
-GitHub: (chưa tạo)
+GitHub: #24
 
 ## Bối cảnh
 
