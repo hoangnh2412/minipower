@@ -17,7 +17,7 @@ Skill là **lá-rời** — mô tả việc bằng lời (*"tạo skill cho vi�
 
 | Skill dự kiến | Việc |
 |---|---|
-| `minipower-toolbox-adr` | Viết ADR theo `ADRs/TEMPLATE.md` + cập nhật index trong cùng commit |
+| `minipower-toolbox-adr` | Viết ADR theo `issues/archive/TEMPLATE.md` + cập nhật index trong cùng commit |
 
 Chưa có nội dung thật thì **chưa tạo thư mục** — dòng trên là ý định, không phải cam kết.
 
@@ -53,4 +53,4 @@ Không rsync lá `minipower-toolbox-*` sang `{product}-backend/.opencode/` — r
 
 - Bản đồ Minipower: [README.md](../../../../README.md)
 - Quy ước đặt tên & thư mục: [AGENTS.md](../../../../AGENTS.md)
-- Quyết định mở nhóm này: `ADR-027` (xem [ADRs/README.md](../../../../ADRs/README.md))
+- Quyết định mở nhóm này: `ADR-027` (xem [issues/archive/ADRs-README.md](../../../../issues/archive/ADRs-README.md))

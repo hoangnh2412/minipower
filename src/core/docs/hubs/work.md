@@ -4,7 +4,7 @@
 
 Tầng nghiệp vụ `minipower-work-*` nằm **trên** lá kênh `minipower-tasks-*`. Lá kênh biết gọi công cụ; nhóm lá này biết quy trình của đội.
 
-Không gắn một vai — `business-analyst`, vai DEV, `quality-control`, `project-manager` đều dùng ([ADR-046](../../../../ADRs/todo/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) C4).
+Không gắn một vai — `business-analyst`, vai DEV, `quality-control`, `project-manager` đều dùng ([ADR-046](../../../../issues/archive/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) C4).
 
 ## Bốn lá
 

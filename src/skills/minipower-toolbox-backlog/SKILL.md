@@ -35,7 +35,7 @@ Không chắc loại nào → **hỏi, không đoán**. Loại quyết định c
 
 ## Quy tắc cốt lõi
 
-- **Chỉ chạy trên repo Minipower.** Dấu hiệu: thư mục làm việc có `AGENTS.md` cùng `ADRs/`, và `git remote` trỏ về repo minipower. Lệch → dừng, nói rõ đây là skill nội bộ.
+- **Chỉ chạy trên repo Minipower.** Dấu hiệu: thư mục làm việc có `AGENTS.md` cùng `issues/`, và `git remote` trỏ về repo minipower. Lệch → dừng, nói rõ đây là skill nội bộ.
 - **Không gọi GitHub trực tiếp.** Mọi lần đọc và ghi đi qua [minipower-tasks-github](../minipower-tasks-github/SKILL.md), và lá đó chỉ đi bằng MCP. Cấm `gh`, cấm `curl`. Ba tầng L1 đọc, L2 đề xuất, L3 ghi do lá đó giữ — lá này **không** giữ bản sao luật nào.
 - **Thân issue là lời của anh, bình luận là chỗ của AI.** Nội dung người gửi thành thân thẻ, giữ nguyên câu chữ. Phân tích, câu hỏi, đề xuất, bản chốt yêu cầu, mã ADR — tất cả xuống bình luận. **Không sửa thân thẻ** trừ khi người yêu cầu rõ ràng.
 - **Chỉ bài học có form.** `.github/ISSUE_TEMPLATE/lesson.yml` — nội dung do AI soạn và khuyến nghị ẩn danh nên cần ô cố định. Mở file đó đọc các ô **có thật**; **không** chép danh sách ô vào skill.
@@ -43,7 +43,7 @@ Không chắc loại nào → **hỏi, không đoán**. Loại quyết định c
 - **Nhãn đọc sống từ GitHub**, không khai ở đây. Nhãn chưa tồn tại → đề xuất cho người tạo, không tự tạo.
 - **Nhãn nhóm `decision:` chỉ người gắn.** Đó là kết cục do chủ repo quyết. Skill đọc lại rồi làm phần hành chính tương ứng, không tự gắn, không tự đổi.
 - **Luôn tìm trùng trước khi đề xuất tạo**, gồm cả issue đã đóng.
-- **Repo công khai.** Soát trước khi đăng: không secret, không tên khách hàng, không tên người. Nêu tên công cụ nội bộ thì được, theo đúng ngưỡng đang áp cho `ADRs/`.
+- **Repo công khai.** Soát trước khi đăng: không secret, không tên khách hàng, không tên người. Nêu tên công cụ nội bộ thì được, theo đúng ngưỡng đang áp cho `issues/`.
 - **Đóng issue luôn kèm lý do.**
 
 ## Ranh giới — việc KHÔNG thuộc lá này
@@ -53,7 +53,7 @@ Không chắc loại nào → **hỏi, không đoán**. Loại quyết định c
 | Thao tác GitHub: gọi tool, phân trang, xử lý 401/403 | [minipower-tasks-github](../minipower-tasks-github/SKILL.md) |
 | Bàn xem một ý tưởng có đáng làm không | [minipower-router-deliberation](../minipower-router-deliberation/SKILL.md) |
 | Bắt bài học tại dự án khách hàng rồi gửi về | [minipower-router-retro](../minipower-router-retro/SKILL.md) |
-| Viết ADR | `ADRs/TEMPLATE.md`, chủ repo cấp mã và đặt file |
+| Viết ADR | `issues/archive/TEMPLATE.md`, chủ repo cấp mã và đặt file |
 | Nâng cấp một skill từ bài học | [minipower-toolbox-skill-author](../minipower-toolbox-skill-author/SKILL.md) |
 | Chia task khi bắt tay làm việc phức | [minipower-router-plan](../minipower-router-plan/SKILL.md) |
 

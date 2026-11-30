@@ -2,7 +2,7 @@
 
 ## 1. Kiểm chỗ đứng
 
-Thư mục làm việc phải là repo Minipower: có `AGENTS.md`, có `ADRs/`, `git remote` trỏ về repo minipower. Lệch → dừng, nói rõ đây là skill nội bộ.
+Thư mục làm việc phải là repo Minipower: có `AGENTS.md`, có `issues/`, `git remote` trỏ về repo minipower. Lệch → dừng, nói rõ đây là skill nội bộ.
 
 ## 2. Nhận loại thẻ
 

@@ -14,7 +14,7 @@ Skill để **viết và soát skill Minipower**. Agent đọc [SKILL.md](SKILL.
 | Muốn mở **loại việc** mới, không phải skill | [workflows/new-skill.md § Loại việc mới](workflows/new-skill.md#loại-việc-mới) — cần ADR trước |
 | Nâng skill từ GitHub Issue nhãn `lesson` (ADR-044) — chủ repo chạy định kỳ hoặc gọi tay | [workflows/upgrade-from-lesson.md](workflows/upgrade-from-lesson.md) |
 
-**Không dùng cho:** viết SOP dispatcher/gate (xem [minipower-router](../minipower-router/SKILL.md)) · viết ADR (theo [ADRs/TEMPLATE.md](../../../ADRs/TEMPLATE.md)) · viết tài liệu nền không phải skill (→ [`staging/`](../../../staging/), kho tạm đang rút).
+**Không dùng cho:** viết SOP dispatcher/gate (xem [minipower-router](../minipower-router/SKILL.md)) · viết ADR (theo [issues/archive/TEMPLATE.md](../../../issues/archive/TEMPLATE.md)) · viết tài liệu nền không phải skill (→ [`staging/`](../../../staging/), kho tạm đang rút).
 
 Agent **không tự chốt** nội dung skill: nêu phương án, dừng chờ bạn xác nhận, rồi mới ghi file. Đọc/kiểm tra (`npm test`, `link:check`) thì làm luôn.
 

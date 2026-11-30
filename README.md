@@ -256,7 +256,7 @@ Lá-rời theo kit `@platform/core`: **mô tả việc**. Pattern con chỉ đ�
 
 ### Work — `minipower-work-*` · [hub](src/core/docs/hubs/work.md) (nghiệp vụ, không gắn vai)
 
-Tầng trên lá kênh `tasks`. Không một tên trường, trạng thái hay dự án nào nằm trong lá `minipower-work-*` — tất cả đọc từ `memory/tasks-config/` của workspace ([ADR-046](ADRs/todo/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md)).
+Tầng trên lá kênh `tasks`. Không một tên trường, trạng thái hay dự án nào nằm trong lá `minipower-work-*` — tất cả đọc từ `memory/tasks-config/` của workspace ([ADR-046](issues/archive/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md)).
 
 | Skill | Khi nào | Prompt mẫu |
 |-------|---------|------------|
@@ -304,7 +304,7 @@ minipower/
 │   │                      #   templates/ (TPL + DOC-*) · docs/ (+ hubs/) · *-skeleton/
 │   └── agents/            # 12 agent theo vai minipower-agent-{vai}/ (AGENT.md · README.md · CHANGELOG.md)
 ├── cli/                   # minipower install / init + fragment IDE
-├── contracts/ · ADRs/     # tầng nền
+├── contracts/ · issues/   # tầng nền — issues/WRK-NNN-slug/ gắn GitHub Issue
 ├── evals/                 # check toàn vẹn repo
 └── staging/               # kho tạm
 ```

@@ -10,7 +10,7 @@ metadata:
 
 Một việc: **biến dữ liệu board và cảnh báo sổ link thành một bản ngắn, chỉ gồm việc đọc được.**
 
-Người: [README.md](README.md). Luật board: `memory/tasks-config/`. Nền: [ADR-046](../../../ADRs/todo/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) QĐ-2. Đọc comment qua lá kênh — [tasks-lark › l1-read](../minipower-tasks-lark/workflows/l1-read.md) § Comment. Ranh giới: [reference/boundaries.md](reference/boundaries.md).
+Người: [README.md](README.md). Luật board: `memory/tasks-config/`. Nền: [ADR-046](../../../issues/archive/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) QĐ-2. Đọc comment qua lá kênh — [tasks-lark › l1-read](../minipower-tasks-lark/workflows/l1-read.md) § Comment. Ranh giới: [reference/boundaries.md](reference/boundaries.md).
 
 ## Khi nào dùng workflow nào
 

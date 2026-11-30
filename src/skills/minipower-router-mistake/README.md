@@ -10,7 +10,7 @@ Ghi nhật ký sai lầm/lần thử theo một khuôn chung, để các skill t
 | Review cuối trong kế hoạch của `minipower-router-plan` ra góp ý | Ghi dòng nhật ký |
 | Thực thi một bước bị sai, muốn nhớ lại để không lặp | Ghi dòng nhật ký |
 
-**Không dùng cho:** báo lỗi của chính một skill Minipower (công cụ) → [ADR-044 §6](../../../ADRs/doing/ADR-044-2026-10-29-vong-phan-hoi-bai-hoc-github-issue-version-skill.md) / `minipower-router-retro`.
+**Không dùng cho:** báo lỗi của chính một skill Minipower (công cụ) → [ADR-044 §6](../../../issues/archive/ADR-044-2026-10-29-vong-phan-hoi-bai-hoc-github-issue-version-skill.md) / `minipower-router-retro`.
 
 ## Cách gọi
 

@@ -23,7 +23,7 @@ Người nói *"không cần plan"* → trả về router, đi thẳng lá đầ
 | Dấu hiệu ở gốc repo | Ghi vào | Khuôn |
 |---|---|---|
 | Có `memory/profile.json` — dự án khách | `workflows/WF-NNN-slug/workflow.yaml`; `NNN` kế tiếp số lớn nhất trong `workflows/`, hoặc folder deliberation đã mở cho việc này | [TPL-workflow.yaml](../../core/templates/TPL-workflow.yaml) |
-| Không có `memory/profile.json`, có `src/skills/minipower-router-plan/` — repo minipower | `staging/plan-{slug}.md` | [TPL-plan.md](../../core/templates/TPL-plan.md) |
+| Không có `memory/profile.json`, có `src/skills/minipower-router-plan/` — repo minipower | `issues/WRK-NNN-slug/plan.md` (tạo thư mục WRK trước, xem [issues/README.md](../../../issues/README.md)) | [TPL-plan.md](../../core/templates/TPL-plan.md) |
 
 Không khớp dòng nào → **hỏi người**, không đoán. Kế hoạch nằm trong file đó — không chép sang `memory/memory.md`.
 

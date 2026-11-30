@@ -2,7 +2,7 @@
 
 **Trạng thái:** 🟡 Một phần sống — nhóm A có <!--f:checks.total-->12<!--/f--> check (<!--f:checks.ids-->A03 · A04 · A05 · A06 · A07 · A09 · A10 · A11 · A12 · A13 · A16 · A17<!--/f-->); nhóm B đã kiểm chứng runner chạy được nhưng chưa có case nào.
 
-Bộ này đo **chính repo Minipower**, không đo dự án khách. Thiết kế gốc: [ADR-026](../ADRs/doing/ADR-026-2026-08-27-phuong-phap-danh-gia-chat-luong-minipower.md).
+Bộ này đo **chính repo Minipower**, không đo dự án khách. Thiết kế gốc: [ADR-026](../issues/archive/ADR-026-2026-08-27-phuong-phap-danh-gia-chat-luong-minipower.md).
 
 ## Hai nhóm, hai cách chạy
 
@@ -68,7 +68,7 @@ Một file có thể tự khai `evals: không soát — <lý do>` ở header đ�
 
 ## Mức cưỡng chế
 
-**A05 ở mức chặn** — nó canh QĐ-7, và một lần lọt là CI tự tiêu tiền. Chín check còn lại ở mức **WARN** — in ra, `exit 0`. Cùng luật với `version:check` ([ADR-044](../ADRs/doing/ADR-044-2026-10-29-vong-phan-hoi-bai-hoc-github-issue-version-skill.md) §8.1): nâng lên chặn sau khi check đã bắt đúng ít nhất hai lần trên thay đổi thật. Nâng bằng cách đổi `level` của check sang `"block"`.
+**A05 ở mức chặn** — nó canh QĐ-7, và một lần lọt là CI tự tiêu tiền. Chín check còn lại ở mức **WARN** — in ra, `exit 0`. Cùng luật với `version:check` ([ADR-044](../issues/archive/ADR-044-2026-10-29-vong-phan-hoi-bai-hoc-github-issue-version-skill.md) §8.1): nâng lên chặn sau khi check đã bắt đúng ít nhất hai lần trên thay đổi thật. Nâng bằng cách đổi `level` của check sang `"block"`.
 
 ## Đọc kết quả
 
