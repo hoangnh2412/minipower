@@ -129,7 +129,7 @@ Trace matrix (DOC-16 mục trace): **Pass** / **Fail** trên từng dòng FR↔T
 | Cột | Ý nghĩa |
 |-----|---------|
 | **TC ID** | `{MOD}-TC-{NNN}` |
-| **AC** | `{MOD}-AC-{NNN}` dòng này kiểm — doc-graph nối TC → AC (cạnh `tests`); TC hiệu năng trỏ thêm `{MOD}-NFR-{NNN}` có ngưỡng |
+| **AC** | `{MOD}-AC-{NNN}` dòng này kiểm — docgraph nối TC → AC (cạnh `tests`); TC hiệu năng trỏ thêm `{MOD}-NFR-{NNN}` có ngưỡng |
 | **Mô tả** | Tóm tắt kịch bản |
 | **Kết quả mong muốn** | Expected outcome ngắn — kiểm được bằng máy |
 | **Layer** | [Layer, Path, Priority](#6-doc-16--layer-path-priority) |

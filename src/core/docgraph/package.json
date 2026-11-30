@@ -1,0 +1,10 @@
+{
+  "name": "minipower-docgraph",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Docgraph — SQLite graph index cho tài liệu dự án. MCP server + CLI + CI gate.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

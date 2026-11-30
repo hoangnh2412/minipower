@@ -60,7 +60,7 @@ Ngân sách mô tả skill đã chạm ngưỡng cắt của một số client �
 
 ## §5. Các điểm đã chốt trong trao đổi
 
-Đã chốt 2026-11-29: tên đổi tối thiểu (chỉ skill mang tên vai), phần cứng của vai nằm trong rules-as-data, tài liệu gom về một nơi theo cấu trúc doc-graph. Nội dung 12 vai đang ở nháp [`staging/agents-12-vai-draft.md`](../../staging/agents-12-vai-draft.md).
+Đã chốt 2026-11-29: tên đổi tối thiểu (chỉ skill mang tên vai), phần cứng của vai nằm trong rules-as-data, tài liệu gom về một nơi theo cấu trúc docgraph. Nội dung 12 vai đang ở nháp [`staging/agents-12-vai-draft.md`](../../staging/agents-12-vai-draft.md).
 
 Cũng đã chốt: NFR chia hai — NFR theo chức năng thuộc BA, NFR xuyên hệ thống thuộc SA. Biên bản họp có một skill dùng chung kèm khuôn mẫu, vai nào cũng dùng được. Platform của mobile, data, DevSecOps, QC làm sau. Bỏ vai DBA: thiết kế dữ liệu về SA, thực thi (cấu hình, script, pipeline) về DevSecOps. Luật "sửa tại chỗ, CR chỉ khi người yêu cầu" áp cho mọi vai. Tài liệu dùng chung không thuộc vai nào: PM nắm đầu mục, các vai viết nội dung; mỗi tài liệu chia thành file nhỏ theo mục để máy kiểm vùng ghi tới từng mục. Bỏ `brainstorm/`: kết quả cân nhắc "có đáng làm không" ghi vào workflow. Bỏ baseline và `_legacy` (QĐ-11). Cả bốn client đều đã có subagent thật (research 2026-11-30); vùng ghi kiểm hai lớp — chặn trước ở client cho phép, kiểm sau mỗi bước ở mọi client.
 
@@ -75,10 +75,10 @@ Không còn mục mở. Chi tiết thi hành viết thành kế hoạch riêng k
 - `src/*/skills/**` — dời và đổi tên theo QĐ-1; `PACK.md` từng module
 - `src/router/hooks/lib/rules.json` — bảng `roles` theo QĐ-3; `npm run gen`
 - Agent theo vai (mới) + test canh tên skill agent tham chiếu tồn tại
-- `cli/minipower.mjs` — `init` hỏi 12 vai, cây tài liệu doc-graph, lệnh chuyển dự án cũ (nháp §16); sinh file agent cho từng client từ một nguồn (nháp §17); cài theo agent (QĐ-5); cài skill tuỳ chọn theo provider / cấu hình dự án (QĐ-10)
+- `cli/minipower.mjs` — `init` hỏi 12 vai, cây tài liệu docgraph, lệnh chuyển dự án cũ (nháp §16); sinh file agent cho từng client từ một nguồn (nháp §17); cài theo agent (QĐ-5); cài skill tuỳ chọn theo provider / cấu hình dự án (QĐ-10)
 - Gỡ `baseline-guard` (lib, bin, test, fragment ba client), phần baseline trong `token-guard*`, dòng trong `hard_conditions`, cây `02-baseline`, các đoạn nói baseline theo nghĩa snapshot đã ký (QĐ-11)
 - `rules.json` bảng `roles` — thêm danh sách skill tuỳ chọn kèm điều kiện (QĐ-10)
-- `docs-skeleton` → cây doc-graph; tài liệu dùng chung mỗi tài liệu một folder có `_index.md`
+- `docs-skeleton` → cây docgraph; tài liệu dùng chung mỗi tài liệu một folder có `_index.md`
 - `minipower-router-deliberation` ghi kết quả vào workflow; bỏ `brainstorm/` khỏi `project-skeleton`, `SAMPLE-agents.md`, `pipeline.md`, `shared-conventions.md`
 - Lá `minipower-backend-*` — gộp theo sản phẩm đầu ra (QĐ-10), làm cùng đợt đổi tên
 - Các lá `*-review` → `minipower-review-{vai}` (QĐ-6)

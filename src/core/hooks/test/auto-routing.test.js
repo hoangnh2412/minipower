@@ -342,7 +342,7 @@ test("auto-routing: đầu vào không hợp lệ", async (t) => {
   })
 })
 
-test("auto-routing: file cây doc-graph → DOC qua rules.json doc_paths (ADR-047 đợt 3)", async (t) => {
+test("auto-routing: file cây docgraph → DOC qua rules.json doc_paths (ADR-047 đợt 3)", async (t) => {
   await t.test("mọi mẫu doc_paths → đúng phase của DOC đó (không bảng tay)", () => {
     for (const [doc, pattern] of Object.entries(DOC_PATHS)) {
       const sample = pattern.replace("{module}", "billing").replace("*", "dat-hang") + (pattern.endsWith("/") ? "01-muc.md" : "")

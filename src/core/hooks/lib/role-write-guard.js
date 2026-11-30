@@ -24,7 +24,7 @@
 import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs"
 import { basename, dirname, isAbsolute, join, posix, resolve } from "node:path"
 
-import { parseSimpleYaml } from "../../doc-graph/lib/parser.js"
+import { parseSimpleYaml } from "../../docgraph/lib/parser.js"
 import { projectRelative } from "./project-paths.js"
 import { ROLE_COMMON_WRITES, ROLES } from "./rules.js"
 
@@ -96,7 +96,7 @@ export function rolePatterns(role, common = ROLE_COMMON_WRITES) {
 }
 
 /**
- * Đọc đầu mục `<doc>/_index.md` (YAML strict của doc-graph; bỏ BOM UTF-8 đầu file).
+ * Đọc đầu mục `<doc>/_index.md` (YAML strict của docgraph; bỏ BOM UTF-8 đầu file).
  * @returns {{writer_default: string|null, sections: {file:string, writer:string|null}[]} | {error: string}}
  */
 export function readDocIndex(root, doc) {

@@ -1,7 +1,7 @@
 # Minipower — CI cho dự án đích.
 #
-# Một job: doc:check — index lại toàn bộ docs/ + workflows/ + assets/links/ + assets/meeting-note/
-# rồi kiểm xương sống trace UC → FR → AC → TC (không cần bước doc:index riêng).
+# Một job: docgraph:check — index lại toàn bộ docs/ + workflows/ + assets/links/ + assets/meeting-note/
+# rồi kiểm xương sống trace UC → FR → AC → TC (không cần bước docgraph:index riêng).
 #
 # FAIL (chặn pipeline): ID khai trùng · file không index được.
 # WARN (không chặn):    FR chưa có AC · AC chưa có Test.
@@ -13,13 +13,13 @@
 stages:
   - verify
 
-doc:check:
+docgraph:check:
   stage: verify
   image: node:22-alpine
   variables:
     MINIPOWER_PATH: "./vendor/ai-skills/minipower"
   script:
-    - node "$MINIPOWER_PATH/src/core/doc-graph/bin/check.js" "$CI_PROJECT_DIR"
+    - node "$MINIPOWER_PATH/src/core/docgraph/bin/check.js" "$CI_PROJECT_DIR"
   rules:
     - changes:
         - "docs/**/*"

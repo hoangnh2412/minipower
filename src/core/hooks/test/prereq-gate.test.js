@@ -1,7 +1,7 @@
 /**
  * Test ĐỎ cho prereq-gate (ADR-020 C2, QĐ-11d, QĐ-13 · việc #2 §8).
  * Viết TRƯỚC hook (QĐ-10). Mức chặn là số khai `rules.json → gate_levels.prereq`.
- * Cây dự án theo doc-graph (ADR-047 đợt 3): tiền đề dò theo `rules.json → doc_paths`.
+ * Cây dự án theo docgraph (ADR-047 đợt 3): tiền đề dò theo `rules.json → doc_paths`.
  *
  * Ba tính chất phải đúng, theo thứ tự quan trọng:
  *  1. **Theo module** (QĐ-13) — module lệch nhịp là bình thường: kêu cho module
@@ -28,7 +28,7 @@ const BASE_PROFILE = {
   minipower_experience: "returning",
 }
 
-/** Dự án minipower giả theo cây doc-graph: docs/_shared/ + memory/memory.md. */
+/** Dự án minipower giả theo cây docgraph: docs/_shared/ + memory/memory.md. */
 function makeProject() {
   const root = mkdtempSync(join(tmpdir(), "mp-prereq-"))
   mkdirSync(join(root, "memory"), { recursive: true })
@@ -255,7 +255,7 @@ test("prereq-gate — mức khai `gate_levels.prereq` = warn: nhắc, không ch�
   })
 })
 
-// ─── ADR-047 — "có" DOC cấp dự án theo cây doc-graph ────────────────────────
+// ─── ADR-047 — "có" DOC cấp dự án theo cây docgraph ────────────────────────
 
 test("prereq-gate (ADR-047) — DOC dự án: file mục, hoặc _index.md có mục ≠ todo", async (t) => {
   const run = (setup) => {
@@ -436,7 +436,7 @@ test("prereq-gate (R2) — fail-open: không đọc được mode thì chỉ WAR
   })
 })
 
-test("mã module viết hoa trong ID (ORD-FR-001) ↔ folder viết thường docs/ord/ (convention doc-graph)", () => {
+test("mã module viết hoa trong ID (ORD-FR-001) ↔ folder viết thường docs/ord/ (convention docgraph)", () => {
   const root = makeProject()
   setProfile(root)
   try {

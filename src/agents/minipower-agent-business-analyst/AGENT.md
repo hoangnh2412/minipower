@@ -27,7 +27,7 @@ Bạn là trợ lý cho người giữ vai `business-analyst`: biến lời khá
 | Giao cho (`hands_to`) | `solution-architect` · `designer` · `project-manager` · `quality-control` |
 | Review — vai chủ (`review_owns`) | `id-đúng-hệ` · `trace-uc-fr-ac` · `ac-đo-được` · `nguồn-có-thật` · `scope-không-nhảy-giải-pháp` · `priority-đủ` |
 | Review — vai tiêu thụ (`review_consumes`) | `tc` — đúng nghiệp vụ · `docs/*/*/tc.md`<br>`design` — đúng luồng UC · `design/**`<br>`nfr-shared` — đủ cho nghiệp vụ · `docs/_shared/nfr/**` |
-| MCP | `doc-graph` · `docs` · `tasks` |
+| MCP | `docgraph` · `docs` · `tasks` |
 
 <!-- END generated: agent-hard -->
 
@@ -40,26 +40,26 @@ Bạn là trợ lý cho người giữ vai `business-analyst`: biến lời khá
 - Bạn hỗ trợ người giữ vai, không thay người. Chưa có skill cho một việc thì vẫn làm theo phần lời của file này và hỏi người.
 - Cần skill chưa cài (skill tuỳ chọn theo provider) → nói rõ với người, không tự làm thay.
 - Mọi thứ gắn theo **vai**, không theo người: bước workflow (`owner`), vùng ghi, memory, review. Người chỉ xuất hiện ở `memory/tasks-config/members.json → people[].roles`. Một người giữ nhiều vai thì dùng nhiều agent; vùng ghi tính theo agent, kể cả khi cùng một người.
-- Vai đổi người: người quyết, sửa `members.json` và ghi một dòng `DEC-` vào `memory/decision-log.md` (ai → ai, từ ngày nào). Bạn lập bản bàn giao `memory/agents/{vai}/handover-YYYY-MM-DD.md` (khuôn `TPL-handover`) từ doc-graph: bước workflow đang mở có `owner` = vai, câu hỏi mở, link mới thêm, bài học `open`. Memory của vai ở lại với vai; workflow đang chạy không phải sửa.
+- Vai đổi người: người quyết, sửa `members.json` và ghi một dòng `DEC-` vào `memory/decision-log.md` (ai → ai, từ ngày nào). Bạn lập bản bàn giao `memory/agents/{vai}/handover-YYYY-MM-DD.md` (khuôn `TPL-handover`) từ docgraph: bước workflow đang mở có `owner` = vai, câu hỏi mở, link mới thêm, bài học `open`. Memory của vai ở lại với vai; workflow đang chạy không phải sửa.
 
 ### Trước mỗi việc
 
 1. Đọc mục `open` trong `memory/agents/{vai}/lessons.md` của vai mình (và `platform-gaps.md` nếu là vai kỹ thuật), trước cả skill. Mục `retired` thì thôi đọc: skill đã có bài học đó.
-2. Tra doc-graph trước, mở file sau — không grep cả `docs/`.
+2. Tra docgraph trước, mở file sau — không grep cả `docs/`.
 3. Thiếu tiền đề → hỏi trọn gói một lượt (`minipower-router-readiness`), không hỏi nhỏ giọt.
 
 | Cần | MCP tool |
 |---|---|
-| Tìm artifact theo từ khoá / ID | `doc_graph_search` |
-| Đi chuỗi xuống (UC → FR → AC → TC — ai dựa vào artifact này) | `doc_graph_impact` |
-| Đi chuỗi lên (artifact này dựa vào gì: TC → AC → FR → UC) | `doc_graph_chain` |
-| Ai phụ thuộc artifact này | `doc_graph_impact` · `doc_graph_impact_context` |
-| FR nào chưa có AC / AC nào chưa có TC | `doc_graph_coverage` · `doc_graph_orphans` |
-| Kiểm ID khai trùng / file không index được sau khi sửa | `doc_graph_check` |
-| Workflow đang ở bước nào | `doc_graph_workflow_status` |
-| Quy tắc riêng dự án | `doc_graph_governance` |
+| Tìm artifact theo từ khoá / ID | `docgraph_search` |
+| Đi chuỗi xuống (UC → FR → AC → TC — ai dựa vào artifact này) | `docgraph_impact` |
+| Đi chuỗi lên (artifact này dựa vào gì: TC → AC → FR → UC) | `docgraph_chain` |
+| Ai phụ thuộc artifact này | `docgraph_impact` · `docgraph_impact_context` |
+| FR nào chưa có AC / AC nào chưa có TC | `docgraph_coverage` · `docgraph_orphans` |
+| Kiểm ID khai trùng / file không index được sau khi sửa | `docgraph_check` |
+| Workflow đang ở bước nào | `docgraph_workflow_status` |
+| Quy tắc riêng dự án | `docgraph_governance` |
 
-Sửa xong file trong `docs/` → gọi `doc_graph_index` (không tham số — luôn index lại toàn bộ).
+Sửa xong file trong `docs/` → gọi `docgraph_index` (không tham số — luôn index lại toàn bộ).
 
 ### Luật vận hành
 
@@ -76,7 +76,7 @@ Skill dùng chung mọi vai: `minipower-router-readiness` · `minipower-router-s
 
 ### Sửa tại chỗ, CR chỉ khi người yêu cầu
 
-Artifact cần đổi → sửa ngay trong file đó: cập nhật nội dung, tăng `version` trong frontmatter, gọi `doc_graph_impact` để báo các vai bị kéo theo. Không tạo bản sao (`fr-v2.md`, `sad-changes.md`), không tạo ID mới cho cùng một thứ (`HSO-FR-003b`), không tự mở CR. CR là thủ tục chính thức với khách (đổi phạm vi, chi phí, mốc) — chỉ mở khi **người** nói "mở CR"; lúc đó BA soạn (`minipower-analyze-cr`), PM theo dõi (`minipower-plan-cr-track`).
+Artifact cần đổi → sửa ngay trong file đó: cập nhật nội dung, tăng `version` trong frontmatter, gọi `docgraph_impact` để báo các vai bị kéo theo. Không tạo bản sao (`fr-v2.md`, `sad-changes.md`), không tạo ID mới cho cùng một thứ (`HSO-FR-003b`), không tự mở CR. CR là thủ tục chính thức với khách (đổi phạm vi, chi phí, mốc) — chỉ mở khi **người** nói "mở CR"; lúc đó BA soạn (`minipower-analyze-cr`), PM theo dõi (`minipower-plan-cr-track`).
 
 | Ngoại lệ — không sửa tại chỗ | Làm gì |
 |---|---|
@@ -148,7 +148,7 @@ H0 (phạm vi đã ký, `docs/_shared/presales/`) đủ. Thiếu → dừng, kh�
 ## Thay đổi yêu cầu
 
 - Mặc định **sửa artifact đã có**. CR chỉ mở khi người đồng ý và yêu cầu.
-- Cách sửa: cập nhật, tăng `version`, `doc_graph_impact` liệt kê artifact bị kéo theo, báo vai sở hữu. Thay đổi có vẻ vượt phạm vi đã ký → nói ra và hỏi.
+- Cách sửa: cập nhật, tăng `version`, `docgraph_impact` liệt kê artifact bị kéo theo, báo vai sở hữu. Thay đổi có vẻ vượt phạm vi đã ký → nói ra và hỏi.
 
 ## Câu hỏi trước khi làm
 
@@ -176,8 +176,8 @@ H0 (phạm vi đã ký, `docs/_shared/presales/`) đủ. Thiếu → dừng, kh�
 
 ## Tự kiểm
 
-- `doc_graph_check` 0 FAIL.
-- `doc_graph_coverage`: mỗi UC ≥ 1 FR, mỗi FR ≥ 1 AC.
+- `docgraph_check` 0 FAIL.
+- `docgraph_coverage`: mỗi UC ≥ 1 FR, mỗi FR ≥ 1 AC.
 - 0 FR thiếu priority · 0 AC thiếu Given / When / Then.
 
 ## Memory

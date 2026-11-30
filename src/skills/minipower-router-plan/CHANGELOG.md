@@ -23,7 +23,7 @@
 
 ## 1.1.1 · 2026-11-30
 
-- Ví dụ kế hoạch trong README trỏ theo cây dự án doc-graph (`docs/{module}/{feature}/`) — ADR-047 đợt 3; luật không đổi.
+- Ví dụ kế hoạch trong README trỏ theo cây dự án docgraph (`docs/{module}/{feature}/`) — ADR-047 đợt 3; luật không đổi.
 
 ## 1.1.0 · 2026-11-30
 
@@ -44,7 +44,7 @@
 
 ## 1.0.2 · 2026-11-29
 
-- `trace:check` → `doc:check` (alias cũ đã gỡ, doc-graph thay thế).
+- `trace:check` → `docgraph:check` (alias cũ đã gỡ, docgraph thay thế).
 
 ## 1.0.1 · 2026-11-24
 

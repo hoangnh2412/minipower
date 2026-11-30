@@ -7,7 +7,7 @@
 
 ## 1.1.0 · 2026-11-30
 
-- Chỗ ghi kết quả theo cây dự án doc-graph (ADR-047 đợt 3): DOC-01–03 vào `docs/_shared/vision/` · `stakeholder/` · `brd/` (mỗi mục một file theo `_index.md`); danh sách module nằm trong BRD, mỗi module một folder `docs/{module}/`.
+- Chỗ ghi kết quả theo cây dự án docgraph (ADR-047 đợt 3): DOC-01–03 vào `docs/_shared/vision/` · `stakeholder/` · `brd/` (mỗi mục một file theo `_index.md`); danh sách module nằm trong BRD, mỗi module một folder `docs/{module}/`.
 
 ## 1.0.2 · 2026-11-30
 

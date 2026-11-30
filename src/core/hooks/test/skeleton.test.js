@@ -1,7 +1,7 @@
 /**
  * Golden test — skeleton dự án đích (ADR-020 QĐ-2 · ADR-035 · ADR-047 đợt 3).
  *
- * Cây dự án theo doc-graph: `assets/{client,survey,meeting-note,links,archive}` · `workflows/`
+ * Cây dự án theo docgraph: `assets/{client,survey,meeting-note,links,archive}` · `workflows/`
  * · `docs/{_shared,_governance,_template}` · `delivery/` · `memory/agents/`. Cây cũ `00–06`, (nhắc tên cũ có chủ đích: test canh cây cũ đã gỡ)
  * `brainstorm/`, `assets/public|internal` đã bỏ. ADR-035: memory phẳng (không phase/),
  * không overview.md, không memory/tasks/.
@@ -53,7 +53,7 @@ const FEATURE_FILES = ["br.md", "uc.md", "fr.md", "ac.md", "nfr.md", "sad.md", "
 /** Frontmatter thô giữa hai dòng `---`. */
 const fmOf = (text) => (/^---\r?\n([\s\S]*?)\r?\n---/.exec(text) || [])[1] || ""
 
-test("project-skeleton — đủ nhánh cây doc-graph + FAQ (exit init §SKILL.md)", () => {
+test("project-skeleton — đủ nhánh cây docgraph + FAQ (exit init §SKILL.md)", () => {
   for (const p of [
     "README.md",
     "FAQ.md",
@@ -153,7 +153,7 @@ test("ADR-047 — writer_default của _index.md có trong writes của đúng v
   }
 })
 
-test("ADR-047 — _template/feature/ đủ 7 file, frontmatter theo convention doc-graph", () => {
+test("ADR-047 — _template/feature/ đủ 7 file, frontmatter theo convention docgraph", () => {
   for (const f of FEATURE_FILES) {
     const p = join(DOCS_SKELETON, "_template", "feature", f)
     assert.ok(existsSync(p), `thiếu _template/feature/${f}`)
@@ -210,7 +210,7 @@ test("ADR-035 — memory phẳng: decision-log + open-questions + memory.md.exam
   const gi = readFileSync(join(MEMORY, ".gitignore"), "utf8")
   assert.match(gi, /^memory\.md$/m)
   assert.doesNotMatch(gi, /agents/, "memory/agents/ phải được commit (bài học dùng chung cả đội)")
-  // nhắc tên cũ có chủ đích: canh mẫu kho trace SQLite cũ (khái niệm đã bỏ — doc-graph + workflows/ thay) không quay lại
+  // nhắc tên cũ có chủ đích: canh mẫu kho trace SQLite cũ (khái niệm đã bỏ — docgraph + workflows/ thay) không quay lại
   assert.doesNotMatch(gi, /trace/, "memory/.gitignore không còn mẫu kho trace cũ")
 })
 

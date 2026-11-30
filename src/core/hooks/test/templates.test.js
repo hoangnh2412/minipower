@@ -164,7 +164,7 @@ test("ADR-047 — TPL-lesson / TPL-platform-gap: khối một mục đúng khuô
   }
 })
 
-test("ADR-047 — TPL-handover: bàn giao vai từ doc-graph (§0.1), ghi id người, không ghi tên", () => {
+test("ADR-047 — TPL-handover: bàn giao vai từ docgraph (§0.1), ghi id người, không ghi tên", () => {
   const text = readTpl("TPL-handover.md")
   const fm = fmOf(text)
   assert.deepEqual(fmKeys(fm), ["kind", "role", "from", "to", "effective_from", "decision", "status"])

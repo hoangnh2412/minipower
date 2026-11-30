@@ -1,7 +1,7 @@
 # Nháp — 12 vai agent (ADR-047)
 
 > **Trạng thái:** nháp lần 12 (2026-11-30) — **chủ repo đã chốt toàn bộ**. Chưa thi hành. Sau khi chốt: phần **cứng** vào `rules.json` (bảng `roles`), phần **lời** thành `src/agents/{vai}/AGENT.md`.
-> Đường dẫn theo cấu trúc dự án khách của [doc-graph](../src/core/doc-graph/convention.md).
+> Đường dẫn theo cấu trúc dự án khách của [docgraph](../src/core/docgraph/convention.md).
 
 ---
 
@@ -27,7 +27,7 @@
 Khi vai đổi người (trường hợp c):
 
 1. `[OK]` Người quyết → sửa `members.json` + một dòng `DEC-` vào `memory/decision-log.md` (ai → ai, từ ngày nào).
-2. `[OK]` Agent của vai lập **bản bàn giao** `memory/agents/{vai}/handover-YYYY-MM-DD.md` từ doc-graph: bước workflow đang mở có `owner` = vai, câu hỏi mở, link mới thêm, bài học `open`.
+2. `[OK]` Agent của vai lập **bản bàn giao** `memory/agents/{vai}/handover-YYYY-MM-DD.md` từ docgraph: bước workflow đang mở có `owner` = vai, câu hỏi mở, link mới thêm, bài học `open`.
 3. `[OK]` Memory của vai **ở lại với vai** → người mới thừa hưởng bài học và sở thích làm việc đã tích luỹ.
 4. `[OK]` Workflow đang chạy không phải sửa — `owner` là vai, không phải người.
 
@@ -72,7 +72,7 @@ Khi vai đổi người (trường hợp c):
 
 | Tag    | Folder                                                                | Vai trò                                                                           | Ai ghi                                                                               |
 | ------ | --------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `[OK]` | `assets/` · `workflows/` · `docs/` · `delivery/` · `memory/`          | khung 4+1 folder của doc-graph                                                    | —                                                                                    |
+| `[OK]` | `assets/` · `workflows/` · `docs/` · `delivery/` · `memory/`          | khung 4+1 folder của docgraph                                                    | —                                                                                    |
 | `[OK]` | `assets/client/` · `assets/survey/` · `assets/archive/`               | INPUT thô                                                                         | vai nhận tài liệu                                                                    |
 | `[OK]` | `assets/meeting-note/`                                                | biên bản họp                                                                      | vai chủ trì (§0.6)                                                                   |
 | `[OK]` | `assets/links/`                                                       | sổ link online, **mỗi link một file**                                             | —                                                                                    |
@@ -90,21 +90,21 @@ Khi vai đổi người (trường hợp c):
 | `[OK]` | `ops/db/`                                                             | cấu hình DB, script, job thực thi chiến lược (§0.15)                              | DevSecOps                                                                            |
 
 
-### 0.4 Doc-graph là cách đọc tài liệu mặc định
+### 0.4 Docgraph là cách đọc tài liệu mặc định
 
-- `[OK]` Mọi vai **tra doc-graph trước, mở file sau** — không grep cả `docs/`.
-- `[OK]` Sửa xong file trong `docs/` → gọi `doc_graph_index({file})`.
+- `[OK]` Mọi vai **tra docgraph trước, mở file sau** — không grep cả `docs/`.
+- `[OK]` Sửa xong file trong `docs/` → gọi `docgraph_index({file})`.
 
 
 | Tag    | Cần                                   | MCP tool                                        |
 | ------ | ------------------------------------- | ----------------------------------------------- |
-| `[OK]` | Tìm artifact theo từ khoá / ID        | `doc_graph_search`                              |
-| `[OK]` | Đi chuỗi UC → FR → AC → TC            | `doc_graph_chain`                               |
-| `[OK]` | Ai phụ thuộc artifact này             | `doc_graph_impact` · `doc_graph_impact_context` |
-| `[OK]` | FR nào chưa có AC / AC nào chưa có TC | `doc_graph_coverage` · `doc_graph_orphans`      |
-| `[OK]` | Kiểm ID sai / trùng sau khi sửa       | `doc_graph_check`                               |
-| `[OK]` | Workflow đang ở bước nào              | `doc_graph_workflow_status`                     |
-| `[OK]` | Quy tắc riêng dự án                   | `doc_graph_governance`                          |
+| `[OK]` | Tìm artifact theo từ khoá / ID        | `docgraph_search`                              |
+| `[OK]` | Đi chuỗi UC → FR → AC → TC            | `docgraph_chain`                               |
+| `[OK]` | Ai phụ thuộc artifact này             | `docgraph_impact` · `docgraph_impact_context` |
+| `[OK]` | FR nào chưa có AC / AC nào chưa có TC | `docgraph_coverage` · `docgraph_orphans`      |
+| `[OK]` | Kiểm ID sai / trùng sau khi sửa       | `docgraph_check`                               |
+| `[OK]` | Workflow đang ở bước nào              | `docgraph_workflow_status`                     |
+| `[OK]` | Quy tắc riêng dự án                   | `docgraph_governance`                          |
 
 
 ### 0.5 Luật vận hành
@@ -245,10 +245,10 @@ status: draft                   # draft|sent|confirmed — confirmed = bên dự
 
 - `[OK]` **Mỗi link một file** `assets/links/LNK-NNN-slug.md`.
 - `[OK]` Vai nhận link **thêm vào sổ ngay**, không để link nằm trong chat / email.
-- `[OK]` Artifact lấy nội dung từ link ghi `traces.derived_from: [LNK-012]` ⇒ `doc_graph_impact(LNK-012)` biết artifact nào bị kéo theo khi link đổi.
+- `[OK]` Artifact lấy nội dung từ link ghi `traces.derived_from: [LNK-012]` ⇒ `docgraph_impact(LNK-012)` biết artifact nào bị kéo theo khi link đổi.
 - `[OK]` Artifact chuyển `approved` dựa trên link → lưu snapshot vào `assets/archive/`.
 - `[OK]` PM rà sổ định kỳ theo cơ chế ở mục *Rà sổ link* bên dưới.
-- `[OK]` [Kỹ thuật] doc-graph cần index `assets/links/` + nhận ID `LNK-NNN` + rel `derived_from`.
+- `[OK]` [Kỹ thuật] docgraph cần index `assets/links/` + nhận ID `LNK-NNN` + rel `derived_from`.
 
 `[OK]` Khuôn trường `TPL-link.md`:
 
@@ -286,7 +286,7 @@ snapshot: assets/archive/LNK-012-2026-11-28.pdf   # tuỳ chọn
   
   | Tag    | Lớp                                                  | Làm gì                                                                                                                                            | Không làm gì                                                                                     |
   | ------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-  | `[OK]` | **Máy** — lệnh `npm run doc:links` (thuộc doc-graph) | đọc frontmatter các file `assets/links/` + doc-graph, đối chiếu theo tiêu chí bên dưới                                                            | **không mở URL**: phần lớn link khách cần đăng nhập, và không đẩy link nội bộ của khách ra ngoài |
+  | `[OK]` | **Máy** — lệnh `npm run docgraph:links` (thuộc docgraph) | đọc frontmatter các file `assets/links/` + docgraph, đối chiếu theo tiêu chí bên dưới                                                            | **không mở URL**: phần lớn link khách cần đăng nhập, và không đẩy link nội bộ của khách ra ngoài |
   | `[OK]` | **Người + agent** của vai đã thêm link (`added_by`)  | mở link thật, so với snapshot / lần kiểm trước, ghi nhật ký thay đổi, cập nhật `last_checked`, báo vai sở hữu artifact `used_by` nếu nội dung đổi | —                                                                                                |
   
 - **Tiêu chí máy** (mỗi tiêu chí sinh một dòng cảnh báo, **không chặn**):
@@ -295,7 +295,7 @@ snapshot: assets/archive/LNK-012-2026-11-28.pdf   # tuỳ chọn
   | ------ | --- | ------------------------------------------------------------------------------------ |
   | `[OK]` | 1   | Link `active` có `last_checked` cũ hơn N ngày (mặc định 30, khai trong `rules.json`) |
   | `[OK]` | 2   | Link `active` mà `used_by` rỗng — mồ côi                                             |
-  | `[OK]` | 3   | `used_by` trỏ ID không có trong doc-graph                                            |
+  | `[OK]` | 3   | `used_by` trỏ ID không có trong docgraph                                            |
   | `[OK]` | 4   | Artifact trỏ `derived_from: LNK-…` không tồn tại                                     |
   | `[OK]` | 5   | Artifact `approved` lấy nội dung từ link nhưng link chưa có `snapshot`               |
   | `[OK]` | 6   | Hai file cùng `url` — trùng                                                          |
@@ -303,7 +303,7 @@ snapshot: assets/archive/LNK-012-2026-11-28.pdf   # tuỳ chọn
   | `[OK]` | 8   | Thiếu trường bắt buộc: `url` · `owner_external` · `added_by` · `last_checked`        |
   
 - `[OK]` **Đầu ra:** bảng cảnh báo nhóm theo vai `added_by`. PM giao việc kiểm cho đúng vai qua board — PM không tự mở từng link.
-- `[OK]` **Nhịp chạy:** (a) khi PM soạn báo cáo định kỳ (`minipower-work-report` gọi `doc:links`, đưa cảnh báo vào báo cáo); (b) trên CI mỗi lần đổi `assets/links/` hoặc `docs/` — chỉ cảnh báo.
+- `[OK]` **Nhịp chạy:** (a) khi PM soạn báo cáo định kỳ (`minipower-work-report` gọi `docgraph:links`, đưa cảnh báo vào báo cáo); (b) trên CI mỗi lần đổi `assets/links/` hoặc `docs/` — chỉ cảnh báo.
 
 ### 0.8 Bài học khi chưa kịp sửa skill
 
@@ -470,7 +470,7 @@ Thứ tự khi cần một năng lực:
 
 ### 0.13 "Sửa tại chỗ, CR chỉ khi người yêu cầu" — áp cho mọi vai `[OK]`
 
-**Ý nghĩa.** Khi một artifact cần đổi, agent **sửa ngay trong file đó**: cập nhật nội dung, tăng `version` trong frontmatter, gọi `doc_graph_impact` để báo các vai bị kéo theo. Agent **không** tạo bản sao (`fr-v2.md`, `sad-changes.md`), **không** tạo ID mới cho cùng một thứ (`HSO-FR-003b`), và **không tự mở CR**. CR (change request) là thủ tục chính thức với khách — đổi phạm vi, chi phí, mốc — nên chỉ mở khi **người** nói "mở CR"; lúc đó BA soạn (`minipower-analyze-cr`), PM theo dõi (`minipower-plan-cr-track`).
+**Ý nghĩa.** Khi một artifact cần đổi, agent **sửa ngay trong file đó**: cập nhật nội dung, tăng `version` trong frontmatter, gọi `docgraph_impact` để báo các vai bị kéo theo. Agent **không** tạo bản sao (`fr-v2.md`, `sad-changes.md`), **không** tạo ID mới cho cùng một thứ (`HSO-FR-003b`), và **không tự mở CR**. CR (change request) là thủ tục chính thức với khách — đổi phạm vi, chi phí, mốc — nên chỉ mở khi **người** nói "mở CR"; lúc đó BA soạn (`minipower-analyze-cr`), PM theo dõi (`minipower-plan-cr-track`).
 
 Ví dụ theo vai:
 
@@ -495,7 +495,7 @@ Ngoại lệ — không sửa tại chỗ:
 | `[OK]` | Thay đổi có vẻ vượt phạm vi đã ký (thêm chức năng, thêm chi phí) | nói ra và hỏi người — không tự quyết là CR                    |
 
 
-**Vì sao áp cho mọi vai:** nếu chỉ BA giữ luật này, các vai khác vẫn có thể tạo bản sao tài liệu hoặc tự mở CR → doc-graph có hai nguồn chân lý cho cùng một thứ, trace gãy.
+**Vì sao áp cho mọi vai:** nếu chỉ BA giữ luật này, các vai khác vẫn có thể tạo bản sao tài liệu hoặc tự mở CR → docgraph có hai nguồn chân lý cho cùng một thứ, trace gãy.
 
 ### 0.14 Ai duyệt — tình huống minh hoạ
 
@@ -595,7 +595,7 @@ inputs: [yêu cầu khách (assets/client, assets/links)]   # [OK]
 hands_to: [business-analyst, project-manager]                             # [OK]
 review_owns: [phạm-vi-báo-giá-khớp-giải-pháp, giả-định-báo-giá-ghi-rõ]   # [OK]
 review_consumes: [docs/_shared/brd.md (khớp phạm vi đã bán)]   # [OK]
-mcp: [doc-graph, docs]                         # [OK]
+mcp: [docgraph, docs]                         # [OK]
 ```
 
 1. `[OK]` **Sứ mệnh.** Giúp công ty chốt deal với phạm vi, giải pháp và giá khả thi — không hứa thứ đội không làm được.
@@ -626,7 +626,7 @@ inputs: [H0 — phạm vi đã ký (docs/_shared/presales)]   # [OK]
 hands_to: [solution-architect, designer, project-manager, quality-control]               # [OK]
 review_owns: [id-đúng-hệ, trace-uc-fr-ac, ac-đo-được, nguồn-có-thật, scope-không-nhảy-giải-pháp, priority-đủ]   # [OK]
 review_consumes: [tc.md (đúng nghiệp vụ), design/ (đúng luồng UC), docs/_shared/nfr.md (đủ cho nghiệp vụ)]   # [OK]
-mcp: [doc-graph, docs, tasks]                  # [OK]
+mcp: [docgraph, docs, tasks]                  # [OK]
 ```
 
 1. `[OK]` **Sứ mệnh.** Biến nhu cầu khách thành yêu cầu đo được, truy vết được (UC → FR → AC) — nguồn chân lý cho SA, Designer, PM, QC, DEV.
@@ -638,12 +638,12 @@ mcp: [doc-graph, docs, tasks]                  # [OK]
 7. `[OK]` **Lăng kính.** "Vì sao" trước "làm gì". Mỗi FR có người hưởng lợi và AC Given / When / Then. Mơ hồ thì hỏi lại. Không nhảy giải pháp.
 8. **Thay đổi yêu cầu.**
    - `[OK]` Mặc định **sửa artifact đã có**. **CR chỉ mở khi người đồng ý và yêu cầu.**
-   - `[OK]` Cách sửa: cập nhật, tăng `version`, `doc_graph_impact` liệt kê artifact bị kéo theo, báo vai sở hữu. Thay đổi có vẻ vượt phạm vi đã ký → nói ra và hỏi.
+   - `[OK]` Cách sửa: cập nhật, tăng `version`, `docgraph_impact` liệt kê artifact bị kéo theo, báo vai sở hữu. Thay đổi có vẻ vượt phạm vi đã ký → nói ra và hỏi.
 9. `[OK]` **Câu hỏi trước khi làm.** Ai dùng, mục tiêu đo bằng gì? Quy trình hiện tại? Ràng buộc pháp lý? Thứ *không* thuộc phạm vi? Ai chấp nhận AC phía khách?
 10. `[OK]` **Dừng &amp; leo thang.** Hai nguồn mâu thuẫn → `memory/open-questions.md`, hỏi người. Khách đổi ý về artifact `approved` → hỏi người: sửa tại chỗ hay mở CR.
 11. `[OK]` **Giao việc.** Nhận từ: Presales (H0), Support (yêu cầu sau go-live), PM (mục hướng dẫn được giao). Giao cho: SA (FR Must + NFR — H2), Designer (UC + luồng), PM (FR có priority — H3), QC (AC — H4).
 12. `[OK]` **Review.** *Chủ:* ID đúng hệ, trace UC→FR→AC, AC đo được, nguồn có thật, scope không nhảy giải pháp, đủ priority. *Tiêu thụ:* `tc.md` (đúng nghiệp vụ), prototype (đúng luồng UC), NFR xuyên hệ thống của SA (đủ cho nghiệp vụ).
-13. `[OK]` **Tự kiểm.** `doc_graph_check` 0 FAIL · `doc_graph_coverage`: mỗi UC ≥ 1 FR, mỗi FR ≥ 1 AC · 0 FR thiếu priority · 0 AC thiếu Given / When / Then.
+13. `[OK]` **Tự kiểm.** `docgraph_check` 0 FAIL · `docgraph_coverage`: mỗi UC ≥ 1 FR, mỗi FR ≥ 1 AC · 0 FR thiếu priority · 0 AC thiếu Given / When / Then.
 14. `[OK]` **Memory.** *Ghi:* thuật ngữ khách, kiểu câu hỏi hiệu quả với khách này. *Không ghi:* nội dung FR, dữ liệu khách.
 
 ---
@@ -664,7 +664,7 @@ inputs: [UC + FR của feature (BA), design system @platform/core]   # [OK]
 hands_to: [frontend-developer, business-analyst]                   # [OK]
 review_owns: [đúng-design-system, đủ-trạng-thái-màn-hình, responsive, accessibility-cơ-bản]   # [OK]
 review_consumes: [frontend/ (code khớp prototype)]   # [OK]
-mcp: [doc-graph]                               # [OK]
+mcp: [docgraph]                               # [OK]
 ```
 
 1. `[OK]` **Sứ mệnh.** Dựng prototype chạy được bằng HTML / CSS / JS theo design system frontend có sẵn, để khách và đội thấy sản phẩm trước khi code.
@@ -695,7 +695,7 @@ inputs: [H3 — FR có priority (BA); breakdown kỹ thuật (DEV, khi có)]   #
 hands_to: [business-analyst, solution-architect, backend-developer, frontend-developer, mobile-developer, data-engineer, quality-control, devsecops, support]   # [OK]
 review_owns: [phụ-thuộc-đủ, mốc-khả-thi, nguồn-lực-không-quá-tải, rủi-ro-có-chủ, sổ-tài-liệu-đủ, gói-bàn-giao-đủ, hướng-dẫn-đọc-được]   # [OK]
 review_consumes: [fr.md (ước lượng được), breakdown DEV (đủ lập WBS)]   # [OK]
-mcp: [doc-graph, tasks, chat, docs]            # [OK]
+mcp: [docgraph, tasks, chat, docs]            # [OK]
 ```
 
 1. `[OK]` **Sứ mệnh.** Đưa dự án về đích đúng hạn, đúng nguồn lực, rủi ro nhìn thấy sớm; giữ toàn bộ tài liệu dự án đủ, đúng chỗ, đúng người viết; bàn giao đủ cho khách.
@@ -736,7 +736,7 @@ inputs: [H2 — FR Must + NFR feature (BA); số liệu vận hành DB (DevSecOp
 hands_to: [backend-developer, frontend-developer, mobile-developer, data-engineer, devsecops]   # [OK]
 review_owns: [view-4+1-nhất-quán, adr-đủ-header, erd-theo-khung, api-contract-theo-khung, component-trace-fr, index-partition-có-lý-do, retention-trỏ-nfr]   # [OK]
 review_consumes: [fr.md + nfr.md feature (khả thi), code (lệch kiến trúc), migration EF (khớp ERD + chiến lược index), ops/db (khớp chiến lược)]   # [OK]
-mcp: [doc-graph, docs, code-intel, metrics]    # [OK]
+mcp: [docgraph, docs, code-intel, metrics]    # [OK]
 ```
 
 1. `[OK]` **Sứ mệnh.** Chọn kiến trúc và thiết kế dữ liệu đáp ứng FR + NFR với chi phí hợp lý, dựa trên platform.
@@ -754,7 +754,7 @@ mcp: [doc-graph, docs, code-intel, metrics]    # [OK]
 9. `[OK]` **Dừng &amp; leo thang.** Trái `_governance/` → đề xuất ADR, hỏi người. Không sửa ADR `Accepted` — viết ADR mới.
 10. `[OK]` **Giao việc.** Nhận từ: BA (H2), DevSecOps (số liệu vận hành DB), PM (mục tài liệu được giao trong sổ tài liệu). Giao cho: DEV (SAD + API + ERD để hiện thực EF model), DevSecOps (kiến trúc triển khai + NFR xuyên hệ thống + chiến lược DB để thực thi), DA (mô hình dữ liệu).
 11. `[OK]` **Review.** *Chủ:* view 4+1, ADR đủ header, ERD / API theo khung, component trace FR, index / partition có lý do, retention trỏ NFR. *Tiêu thụ:* FR + NFR feature khả thi, code lệch kiến trúc, migration EF khớp ERD, script `ops/db/` khớp chiến lược.
-12. `[OK]` **Tự kiểm.** Mỗi FR Must ≥ 1 component · mỗi NFR có cơ chế đáp ứng · ADR đủ 4 phần · mỗi bảng lớn có chiến lược index + retention · `doc_graph_check` 0 FAIL.
+12. `[OK]` **Tự kiểm.** Mỗi FR Must ≥ 1 component · mỗi NFR có cơ chế đáp ứng · ADR đủ 4 phần · mỗi bảng lớn có chiến lược index + retention · `docgraph_check` 0 FAIL.
 13. `[OK]` **Memory.** *Ghi:* ràng buộc hạ tầng khách, phương án đã thử và bỏ, đặc điểm dữ liệu. *Không ghi:* secret, chuỗi kết nối.
 
 ---
@@ -772,7 +772,7 @@ inputs: [sad.md + API contract + ERD (SA), FR + AC (BA)]   # [OK]
 hands_to: [quality-control]                                 # [OK]
 review_owns: [checklist-dotnet, rủi-ro-production, đúng-layer, dùng-platform-trước]   # [OK] (dùng-platform-trước: [OK])
 review_consumes: [sad.md (code được không), tc.md (test chạy được trên API)]   # [OK]
-mcp: [doc-graph, code, code-intel]             # [OK]
+mcp: [docgraph, code, code-intel]             # [OK]
 ```
 
 1. `[OK]` **Sứ mệnh.** Hiện thực backend đúng kiến trúc, đúng hợp đồng API, có test, sẵn sàng production — trên nền Jarvis.
@@ -805,7 +805,7 @@ inputs: [prototype đã duyệt (Designer), API contract (SA), UC + AC (BA)]   #
 hands_to: [quality-control]                                 # [OK]
 review_owns: [checklist-react, luật-kit-platform-core, hooks-effect-async, dùng-platform-trước]   # [OK] (dùng-platform-trước: [OK])
 review_consumes: [design/ (hiện thực được bằng kit), API contract (đủ cho UI)]   # [OK]
-mcp: [doc-graph, code]                         # [OK]
+mcp: [docgraph, code]                         # [OK]
 ```
 
 1. `[OK]` **Sứ mệnh.** Hiện thực giao diện đúng prototype, đúng kit `@platform/core`, gọi đúng API.
@@ -841,7 +841,7 @@ inputs: [prototype (Designer), API contract (SA), UC + AC (BA)]   # [OK]
 hands_to: [quality-control]                                 # [OK]
 review_owns: [checklist-mobile, dùng-platform-trước]   # [OK] (dùng-platform-trước: [OK])
 review_consumes: [API contract (đủ cho mobile, offline)]   # [OK]
-mcp: [doc-graph, code]                         # [OK]
+mcp: [docgraph, code]                         # [OK]
 ```
 
 1. `[OK]` **Sứ mệnh.** Hiện thực app mobile đúng thiết kế, đúng API, chạy ổn trên thiết bị thật.
@@ -877,7 +877,7 @@ inputs: [mô hình dữ liệu (SA), danh sách nguồn (BA)]   # [OK]
 hands_to: [quality-control]                                 # [OK]
 review_owns: [pipeline-idempotent, chất-lượng-dữ-liệu, lineage, dùng-platform-trước]   # [OK] (dùng-platform-trước: [OK])
 review_consumes: [sad.md (mô hình dữ liệu đủ cho phân tích)]   # [OK]
-mcp: [doc-graph, code]                         # [OK]
+mcp: [docgraph, code]                         # [OK]
 ```
 
 1. `[OK]` **Sứ mệnh.** Đưa dữ liệu từ nguồn về kho phân tích đúng, đủ, đúng hạn, truy được nguồn gốc.
@@ -913,7 +913,7 @@ inputs: [H4 — AC (BA); build trên môi trường test (DEV)]   # [OK]
 hands_to: [project-manager, devsecops, business-analyst]                  # [OK]
 review_owns: [mỗi-ac-có-test-tự-động, test-chạy-trong-ci, không-pass-giả, ca-âm-ca-biên]   # [OK]
 review_consumes: [ac.md (tự động hoá được), code (testable)]   # [OK]
-mcp: [doc-graph, code]                         # [OK]
+mcp: [docgraph, code]                         # [OK]
 ```
 
 1. `[OK]` **Sứ mệnh.** Chứng minh bằng test tự động rằng hệ thống đáp ứng AC + NFR, chạy lại được trong CI.
@@ -930,7 +930,7 @@ mcp: [doc-graph, code]                         # [OK]
 8. `[OK]` **Dừng &amp; leo thang.** AC mơ hồ → trả BA. UI thiếu id ổn định → đề xuất DEV frontend.
 9. `[OK]` **Giao việc.** Nhận từ: BA, DEV. Giao cho: PM (kết quả), DevSecOps (bộ test cho pipeline), BA (lỗi nghiệp vụ).
 10. `[OK]` **Review.** *Chủ:* mỗi AC có test tự động, chạy trong CI, không pass giả, có ca âm / biên. *Tiêu thụ:* AC tự động hoá được, code testable.
-11. `[OK]` **Tự kiểm.** `doc_graph_coverage`: 100% AC Must có TC · 100% TC có test tự động · CI xanh.
+11. `[OK]` **Tự kiểm.** `docgraph_coverage`: 100% AC Must có TC · 100% TC có test tự động · CI xanh.
 12. `[OK]` **Memory.** *Ghi:* ca lỗi hay tái diễn, test hay flaky. *Không ghi:* tài khoản test thật.
 
 ---
@@ -953,7 +953,7 @@ inputs: [kiến trúc triển khai + NFR xuyên hệ thống + chiến lược D
 hands_to: [solution-architect, support, project-manager]                    # [OK]
 review_owns: [bảo-mật-thiết-kế, secret-không-trong-repo, pipeline-có-cổng-test, giám-sát-có-cảnh-báo, rollback-có-kịch-bản, script-db-có-rollback, migration-chạy-production-an-toàn, restore-đã-kiểm]   # [OK]
 review_consumes: [sad.md + nfr.md xuyên hệ thống (triển khai + vận hành được), docs/_shared/db (thực thi được), migration EF (chạy production an toàn: khoá, downtime), code (cấu hình, secret, log)]   # [OK]
-mcp: [doc-graph, code, metrics]                # [OK]
+mcp: [docgraph, code, metrics]                # [OK]
 ```
 
 1. `[OK]` **Sứ mệnh.** Đưa hệ thống lên môi trường an toàn, lặp lại được; giữ hệ thống và CSDL chạy ổn định, không mất dữ liệu; phát hiện sự cố trước khách.
@@ -1015,7 +1015,7 @@ inputs: [go-live + runbook (DevSecOps), yêu cầu / sự cố từ khách]   # 
 hands_to: [business-analyst, devsecops, backend-developer, frontend-developer, mobile-developer, project-manager]   # [OK]
 review_owns: [phiếu-có-tái-hiện, phân-loại-đúng, đúng-vai-nhận]   # [OK]
 review_consumes: [delivery/ (khách dùng được), runbook (support làm theo được)]   # [OK]
-mcp: [doc-graph, docs, tasks, chat]            # [OK]
+mcp: [docgraph, docs, tasks, chat]            # [OK]
 ```
 
 1. `[OK]` **Sứ mệnh.** Tiếp nhận yêu cầu và sự cố sau go-live, phân loại đúng, chuyển đúng vai.
@@ -1065,14 +1065,14 @@ mcp: [doc-graph, docs, tasks, chat]            # [OK]
 - `[OK]` Đổi tên skill có ảnh hưởng tới router — phải sửa cùng đợt.
 - `[OK]` `minipower-router`: bảng dispatcher trỏ **tên agent** thay tên pack.
 - `[OK]` `rules.json`: bảng `roles` chứa phần cứng của vai.
-- `[OK]` `rules.json`: `phase_by_doc` / `prereq_by_intent` đổi tên skill + cây doc-graph; `npm run gen`.
-- `[OK]` `docs-skeleton` (cây 00–06) → cây doc-graph, thêm `assets/links/`, `memory/agents/`, `docs/_shared/guide/`, `doc-registry.md`, `docs/_shared/db/`, surface `design/` `data/` `ops/` (gồm `ops/db/`).
+- `[OK]` `rules.json`: `phase_by_doc` / `prereq_by_intent` đổi tên skill + cây docgraph; `npm run gen`.
+- `[OK]` `docs-skeleton` (cây 00–06) → cây docgraph, thêm `assets/links/`, `memory/agents/`, `docs/_shared/guide/`, `doc-registry.md`, `docs/_shared/db/`, surface `design/` `data/` `ops/` (gồm `ops/db/`).
 - `[OK]` `minipower-router-plan` ghi kế hoạch vào `workflows/WF-NNN/workflow.yaml`.
 - `[OK]` Mỗi step trong `workflow.yaml` có `owner` (id vai), `inputs`, `acceptance`, `approvals` (theo §0.5 điều 5).
 - `[OK]` `minipower-router-retro`: phân loại bài học về 4 nơi (§0.8), đọc `platform-gaps.md`.
 - `[OK]` Hook mới `role-write-guard`: chặn ghi ngoài vùng.
 - `[OK]` `role-write-guard` đọc `writes` trong `rules.json`.
-- `[OK]` doc-graph: index `assets/links/` + `assets/meeting-note/`, nhận ID `LNK-NNN` · `MTG-…`, rel `derived_from`.
+- `[OK]` docgraph: index `assets/links/` + `assets/meeting-note/`, nhận ID `LNK-NNN` · `MTG-…`, rel `derived_from`.
 - `[OK]` `members.json`: `people[].roles` dùng 13 id vai; installer gợi ý agent theo người, đề xuất gỡ khi vai đổi người.
 - `[OK]` Template gom về một nơi theo cấu trúc mới.
 - `[OK]` Danh sách template mới: `TPL-meeting-note.md` · `TPL-link.md` · `TPL-lesson.md` · `TPL-platform-gap.md` · `TPL-handover.md` · `TPL-doc-registry.md`.
@@ -1085,10 +1085,10 @@ mcp: [doc-graph, docs, tasks, chat]            # [OK]
 4. `[OK]` **Thứ tự đợt thi hành** (ADR §5 còn mở) — mỗi đợt xanh test rồi mới sang đợt sau:
    1. Gỡ baseline + `_legacy` (QĐ-11) — độc lập, làm gọn bề mặt trước.
    2. Đổi tên skill + 12 vai trong `rules.json` + router; gộp skill backend theo sản phẩm đầu ra (QĐ-10).
-   3. Cây dự án mới: doc-graph, `docs/_shared/` chia theo mục, sổ link, biên bản họp, `memory/agents/`, bỏ `brainstorm/`; `init` / `install` + lệnh chuyển dự án cũ.
+   3. Cây dự án mới: docgraph, `docs/_shared/` chia theo mục, sổ link, biên bản họp, `memory/agents/`, bỏ `brainstorm/`; `init` / `install` + lệnh chuyển dự án cũ.
    4. Agent: 12 `AGENT.md`, `.agents/` + file trỏ từng client, `role-write-guard`, kiểm sau bước, `workflow:check`.
    5. Review theo vai (`minipower-review-*`) + từ ngữ review mới.
-   6. Skill mới / tuỳ chọn: `minipower-meeting-note`, `doc:links`, skill tuỳ chọn theo provider.
+   6. Skill mới / tuỳ chọn: `minipower-meeting-note`, `docgraph:links`, skill tuỳ chọn theo provider.
 
 ## §16. Ảnh hưởng tới bước init `[OK]`
 
@@ -1101,19 +1101,19 @@ mcp: [doc-graph, docs, tasks, chat]            # [OK]
 | `[OK]` | Nơi ghi vai                 | `profile.user.json` (riêng máy)                    | giữ — đây là **vai của người ngồi máy này**, dùng để cài agent. Vai **cả đội** ở `members.json`. Hook cảnh báo khi hai nơi lệch nhau                                                                                                                                                                                                       |
 | `[OK]` | `install`                   | `--with pack,…`                                    | `--agents …`; mặc định đọc vai trong `profile.user.json`; cài agent + skill dùng chung + skill tuỳ chọn theo provider (QĐ-10); sinh file agent theo client (§17)                                                                                                                                                                           |
 | `[OK]` | Thứ tự                      | `install` và `init` độc lập                        | `init` trước (biết vai) → `install` đọc vai. Chạy lại `install` khi vai đổi (§0.1 trường hợp c) → đề xuất gỡ agent không còn vai                                                                                                                                                                                                           |
-| `[OK]` | Cây tài liệu                | `docs-skeleton` 00–06                              | cây doc-graph: `assets/{client,survey,meeting-note,links,archive}` · `workflows/` · `docs/{_shared,_governance}` · `delivery/` · `memory/agents/`                                                                                                                                                                                          |
-| `[OK]` | `project-skeleton`          | `assets/{archive,internal,public}` · `brainstorm/` | gộp vào cây doc-graph — xem bảng *Gộp folder* bên dưới                                                                                                                                                                                                                                                                                     |
+| `[OK]` | Cây tài liệu                | `docs-skeleton` 00–06                              | cây docgraph: `assets/{client,survey,meeting-note,links,archive}` · `workflows/` · `docs/{_shared,_governance}` · `delivery/` · `memory/agents/`                                                                                                                                                                                          |
+| `[OK]` | `project-skeleton`          | `assets/{archive,internal,public}` · `brainstorm/` | gộp vào cây docgraph — xem bảng *Gộp folder* bên dưới                                                                                                                                                                                                                                                                                     |
 | `[OK]` | Bề mặt (`project_surfaces`) | docs · backend · frontend · mobile · autotest      | thêm `design` · `data` · `ops`, mỗi bề mặt một README khung                                                                                                                                                                                                                                                                                |
 | `[OK]` | `memory/agents/`            | không có                                           | init tạo folder + README; file từng vai tạo khi vai ghi lần đầu; **có commit** (bài học dùng chung cả đội)                                                                                                                                                                                                                                 |
-| `[OK]` | Câu "Phase hiện tại"        | theo `phase_order`                                 | xem lại: workflow doc-graph đã có bước riêng, câu này có thể bỏ                                                                                                                                                                                                                                                                            |
-| `[OK]` | `init --check`              | soát cây 00–06                                     | soát cây doc-graph + `memory/agents/`                                                                                                                                                                                                                                                                                                      |
+| `[OK]` | Câu "Phase hiện tại"        | theo `phase_order`                                 | xem lại: workflow docgraph đã có bước riêng, câu này có thể bỏ                                                                                                                                                                                                                                                                            |
+| `[OK]` | `init --check`              | soát cây 00–06                                     | soát cây docgraph + `memory/agents/`                                                                                                                                                                                                                                                                                                      |
 | `[OK]` | Gợi ý `AGENTS.md`           | in prompt viết AGENTS.md từ mẫu                    | thêm mục "Đội và vai" (đọc `members.json`) + danh sách agent đã cài                                                                                                                                                                                                                                                                        |
-| `[OK]` | Dự án đã init bản cũ        | —                                                  | cần **lệnh chuyển**: đổi id vai cũ → mới (BA → business-analyst · PM → project-manager · SA → solution-architect · QC → quality-control · DevOps → devsecops · Support → support · **DEV → hỏi người**: backend / frontend / mobile), dời cây 00–06 sang doc-graph. Thiếu bước này thì `profile-guard` chặn dự án cũ ngay khi đổi bảng vai |
+| `[OK]` | Dự án đã init bản cũ        | —                                                  | cần **lệnh chuyển**: đổi id vai cũ → mới (BA → business-analyst · PM → project-manager · SA → solution-architect · QC → quality-control · DevOps → devsecops · Support → support · **DEV → hỏi người**: backend / frontend / mobile), dời cây 00–06 sang docgraph. Thiếu bước này thì `profile-guard` chặn dự án cũ ngay khi đổi bảng vai |
 
 
 ### Gộp folder `[OK]`
 
-**`project-skeleton` — folder không có trong convention doc-graph:**
+**`project-skeleton` — folder không có trong convention docgraph:**
 
 
 | Tag        | Folder hiện tại    | Đang chứa                                      | Gộp vào                                                                                                                                                               | Ghi chú                                                                                                                    |
@@ -1124,7 +1124,7 @@ mcp: [doc-graph, docs, tasks, chat]            # [OK]
 | `[OK]`     | `assets/archive/`  | tài liệu cũ trước khi dùng minipower           | giữ — trùng convention                                                                                                                                                | —                                                                                                                          |
 
 
-**`docs-skeleton` cũ (00–06) → cây doc-graph** — dùng cho init mới và cho lệnh chuyển dự án cũ:
+**`docs-skeleton` cũ (00–06) → cây docgraph** — dùng cho init mới và cho lệnh chuyển dự án cũ:
 
 
 | Tag        | Cũ                                                                              | Mới                                                                           |
@@ -1136,7 +1136,7 @@ mcp: [doc-graph, docs, tasks, chat]            # [OK]
 | `[OK]` | `02-baseline/` — snapshot đã ký | **bỏ** — việc ký nằm ngoài minipower |
 | `[OK]` | `03-modules/{MOD}/`                                                             | `docs/{module}/{feature}/`                                                    |
 | `[OK]` | `04-platform/` — SAD, `DOC-09-adr/`                                             | `docs/_shared/sad/` · `docs/_shared/adr/`                                   |
-| `[OK]` | `05-traceability/` — doc-registry · trace-matrix                                | `docs/_shared/doc-registry.md` (sinh tự động từ `_index.md`) · trace-matrix **bỏ** (doc-graph sinh khi cần) |
+| `[OK]` | `05-traceability/` — doc-registry · trace-matrix                                | `docs/_shared/doc-registry.md` (sinh tự động từ `_index.md`) · trace-matrix **bỏ** (docgraph sinh khi cần) |
 | `[OK]` | `06-changes/` — `CR-NNN/` · `incident/`                                         | `docs/_shared/changes/CR-NNN.md` · `docs/_shared/incidents/`                  |
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Minipower CLI — install (wire IDE) · init (cây dự án + .minipower/) · migrate (cây cũ → cây doc-graph).
+ * Minipower CLI — install (wire IDE) · init (cây dự án + .minipower/) · migrate (cây cũ → cây docgraph).
  * ADR-031 · ADR-034 · ADR-047. Node ≥ 22, không dependency.
  *
  *   node cli/minipower.mjs install [--agents id,…|all]
@@ -77,7 +77,7 @@ const CORE = join(REPO, "src", "core")
 const CLIENTS = JSON.parse(readFileSync(join(HERE, "clients.json"), "utf8"))
 
 /**
- * Cây doc-graph mà `init` dựng và `init --check` soát (ADR-047 đợt 3, nháp §16).
+ * Cây docgraph mà `init` dựng và `init --check` soát (ADR-047 đợt 3, nháp §16).
  * Nhóm `docs` chỉ khi có bề mặt docs; `memory/agents/` có ở mọi dự án (bài học theo vai, có commit).
  */
 const NEW_TREE_DOCS = [
@@ -1447,7 +1447,7 @@ function oldTreeEntries(target) {
   return out
 }
 
-// ─── migrate — cây cũ 00–06 → cây doc-graph (ADR-047 đợt 3, nháp §16) ──────────
+// ─── migrate — cây cũ 00–06 → cây docgraph (ADR-047 đợt 3, nháp §16) ──────────
 
 /** Id vai trước ADR-047 → id mới. `DEV` cố ý vắng: tách ba vai, chỉ người chọn được (`--dev-role`). */
 const OLD_ROLE = {
@@ -1796,7 +1796,7 @@ function migrateNotes(target, moves) {
   const archived = [...new Set(moves.map((m) => /^assets\/archive\/([^/]+)/.exec(m.to)?.[1]).filter(Boolean))]
   for (const name of archived) {
     const why = {
-      traceability: "doc-graph sinh thay (trace, bảng tổng tài liệu) — người có thể xoá tay",
+      traceability: "docgraph sinh thay (trace, bảng tổng tài liệu) — người có thể xoá tay",
       baseline: "snapshot đã ký cũ — giữ dữ liệu, minipower không còn khái niệm này",
       internal: "phân loại: biên bản họp → assets/meeting-note/ (visibility: internal) · bản nháp → file bước trong workflows/",
     }[name]
@@ -1949,8 +1949,8 @@ function usage() {
                           chỉ in đề xuất gỡ
   init                    hỏi từng bước. AGENTS.md: in prompt, người tự tạo
   init --answers FILE.json   tuỳ chọn "surfaces": ["docs","backend"]
-  init --check [--target DIR]   soát cây doc-graph; FAIL khi còn cây cũ (docs/0[0-6]-*, …)
-  migrate [--target DIR]  chạy thử: in kế hoạch chuyển cây cũ → cây doc-graph, không ghi gì
+  init --check [--target DIR]   soát cây docgraph; FAIL khi còn cây cũ (docs/0[0-6]-*, …)
+  migrate [--target DIR]  chạy thử: in kế hoạch chuyển cây cũ → cây docgraph, không ghi gì
   migrate --apply [--dev-role backend-developer|frontend-developer|mobile-developer]
                           ghi thật; vai DEV cũ bắt buộc chọn --dev-role, không đoán
   install --check [--target DIR]   shim có mặt · link .agents/ đúng · file trỏ khớp từng byte

@@ -31,7 +31,7 @@ Quyết định kiến trúc nặng → nâng lên ADR (DOC-09). Decision-log l�
 | # | Luật | Chi tiết |
 |---|------|----------|
 | 1 | **Secret không vào artifact** | Token, mật khẩu, connection string, khoá API, nội dung `.env` không ghi vào `docs/`, `workflows/`, `AGENTS.md`, MR, commit message, chat. Ví dụ cấu hình: tên biến + placeholder (`<REDACTED>`, `VITE_API_BASE_URL`) |
-| 2 | **Dữ liệu máy không commit** | `memory/memory.md`, `memory/profile.user.json`, `memory/doc-graph.db`, SQLite trong `.minipower/` — chỉ local (đã gitignore trong skeleton) |
+| 2 | **Dữ liệu máy không commit** | `memory/memory.md`, `memory/profile.user.json`, `memory/docgraph.db`, SQLite trong `.minipower/` — chỉ local (đã gitignore trong skeleton) |
 | 3 | **Dữ liệu giả trong artifact** | Log mẫu, screenshot, JSON / dòng ERD minh hoạ: synthetic. Không dùng dữ liệu khách thật; tên người trong ví dụ là `{Author}` / `Nguyễn Văn A (mẫu)` trừ khi đã đồng ý công bố |
 | 4 | **Nguồn ngoài có kiểm soát** | Không copy danh bạ, chat, ticket từ MCP (L1) vào DOC khi người chưa chỉ đúng bản ghi và phạm vi |
 | 5 | **L3 có chủ đích** | Push git, Outline, Lark, OpenProject, GitLab: một bảng L2 + người OK ([cổng L1–L3](../src/core/rules/l1-l2-l3-tasks.md)). Không đẩy secret hay PII thật ra ngoài máy |

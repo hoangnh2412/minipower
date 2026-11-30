@@ -7,7 +7,7 @@
 
 ## 1.0.5 · 2026-11-30
 
-- Nhận diện module qua đường dẫn `docs/{module}/` của cây dự án doc-graph (ADR-047 đợt 3); luật không đổi.
+- Nhận diện module qua đường dẫn `docs/{module}/` của cây dự án docgraph (ADR-047 đợt 3); luật không đổi.
 
 ## 1.0.4 · 2026-11-30
 

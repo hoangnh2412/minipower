@@ -1,20 +1,20 @@
 {
   "name": "minipower",
   "private": true,
-  "description": "Minipower — test/gen/link từ gốc repo (logic ở src/core/hooks, doc-graph ở src/core/doc-graph).",
+  "description": "Minipower — test/gen/link từ gốc repo (logic ở src/core/hooks, docgraph ở src/core/docgraph).",
   "scripts": {
-    "test": "npm test --prefix src/core/hooks && npm test --prefix src/core/doc-graph",
+    "test": "npm test --prefix src/core/hooks && npm test --prefix src/core/docgraph",
     "gen": "npm run gen --prefix src/core/hooks",
     "gen:check": "npm run gen:check --prefix src/core/hooks",
     "link:check": "npm run link:check --prefix src/core/hooks",
-    "doc:check": "node src/core/doc-graph/bin/check.js",
-    "doc:links": "node src/core/doc-graph/bin/links.js",
-    "doc:registry": "node src/core/doc-graph/bin/registry.js",
+    "docgraph:check": "node src/core/docgraph/bin/check.js",
+    "docgraph:links": "node src/core/docgraph/bin/links.js",
+    "docgraph:registry": "node src/core/docgraph/bin/registry.js",
     "version:check": "node src/core/hooks/bin/version-check.js",
     "workflow:check": "node src/core/hooks/bin/workflow-check.js",
     "check:integrity": "node evals/checks/run.mjs",
     "check:integrity:test": "node --test \"evals/**/*.test.mjs\"",
-    "check": "npm test && npm run gen:check && npm run link:check && npm run doc:check && npm run check:integrity:test && npm run check:integrity",
+    "check": "npm test && npm run gen:check && npm run link:check && npm run docgraph:check && npm run check:integrity:test && npm run check:integrity",
     "minipower": "node cli/minipower.mjs"
   }
 }

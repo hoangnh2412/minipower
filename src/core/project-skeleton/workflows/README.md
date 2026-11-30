@@ -1,6 +1,6 @@
 # Workflows — Workspace theo từng công việc
 
-Mỗi công việc một folder `WF-NNN-slug/` (quy ước doc-graph của minipower):
+Mỗi công việc một folder `WF-NNN-slug/` (quy ước docgraph của minipower):
 
 ```text
 workflows/

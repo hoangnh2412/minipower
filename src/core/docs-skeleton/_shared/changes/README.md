@@ -5,6 +5,6 @@ Nơi sống của sổ CR (template `DOC-18-change-request-register.md`). Mặc 
 | File | Nội dung |
 |------|----------|
 | `cr-register.md` | Sổ CR — khung theo template sổ CR ở trên |
-| `CR-NNN.md` | Một CR một file — mô tả, artifact bị ảnh hưởng (theo `doc_graph_impact`), quyết định |
+| `CR-NNN.md` | Một CR một file — mô tả, artifact bị ảnh hưởng (theo `docgraph_impact`), quyết định |
 
 Không cần `_index.md`. Không chép cả tài liệu vào CR — chỉ trỏ ID artifact bị ảnh hưởng.

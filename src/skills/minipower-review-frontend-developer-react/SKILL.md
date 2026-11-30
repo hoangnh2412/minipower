@@ -30,7 +30,7 @@ Chi tiết dài: [reference/react-checklist.md](reference/react-checklist.md) ·
 
 ## Quy trình
 
-1. Đọc artifact: code → `git diff <base>...HEAD` + call chain một cấp; tài liệu / prototype → doc-graph (`doc_graph_search` · `doc_graph_chain` · `doc_graph_impact`), mở file sau.
+1. Đọc artifact: code → `git diff <base>...HEAD` + call chain một cấp; tài liệu / prototype → docgraph (`docgraph_search` · `docgraph_chain` · `docgraph_impact`), mở file sau.
 2. Chạy **đúng** workflow `own-*` / `consume-*` được giao — chỉ tiêu chí trong đó; tiêu chí của vai khác để vai đó soát (lệch kiến trúc → `minipower-review-solution-architect`; cấu hình / secret / log cho vận hành → `minipower-review-devsecops`; testable → `minipower-review-quality-control`).
 3. Mỗi vi phạm một dòng góp ý theo khuôn Output; mức lấy mặc định của tiêu chí, nâng / hạ thì nói lý do trong `Góp ý`.
 4. Đề xuất kết luận.

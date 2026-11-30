@@ -34,7 +34,7 @@ Nguồn: `rules.json → roles[solution-architect].review_owns` / `review_consum
 
 ## Quy trình
 
-1. Đọc artifact qua doc-graph — `doc_graph_search` · `doc_graph_chain` (FR → component → endpoint) · `doc_graph_impact`; code thì diff của bước (`git diff <base>...HEAD`) + `code-intel`.
+1. Đọc artifact qua docgraph — `docgraph_search` · `docgraph_chain` (FR → component → endpoint) · `docgraph_impact`; code thì diff của bước (`git diff <base>...HEAD`) + `code-intel`.
 2. Chạy **đúng** workflow `own-*` / `consume-*` được giao — chỉ tiêu chí trong đó; tiêu chí của vai khác để vai đó soát (bảo mật thiết kế → `minipower-review-devsecops`, layer C# → `minipower-review-backend-developer-dotnet`).
 3. Mỗi vi phạm một dòng góp ý theo khuôn Output; mức lấy mặc định của tiêu chí, nâng / hạ thì nói lý do trong `Góp ý`.
 4. Đề xuất kết luận.

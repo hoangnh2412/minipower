@@ -10,8 +10,8 @@
 
 | Quy tắc | Mô tả |
 |---------|--------|
-| **Version ở frontmatter** | `version` và `status` nằm trong frontmatter của file (doc-graph đọc). Không giữ thêm bảng Version / Status đầu file song song frontmatter — hai nguồn sẽ lệch; template DOC có bảng đó thì không chép sang. |
-| **Sửa tại chỗ, tăng `version`** | Artifact cần đổi → sửa ngay trong file đó, tăng `version`, gọi `doc_graph_impact` để báo các vai bị kéo theo. **Không** tạo bản sao (`fr-v2.md`, `sad-changes.md`), **không** tạo ID mới cho cùng một thứ (`{MOD}-FR-003b`). |
+| **Version ở frontmatter** | `version` và `status` nằm trong frontmatter của file (docgraph đọc). Không giữ thêm bảng Version / Status đầu file song song frontmatter — hai nguồn sẽ lệch; template DOC có bảng đó thì không chép sang. |
+| **Sửa tại chỗ, tăng `version`** | Artifact cần đổi → sửa ngay trong file đó, tăng `version`, gọi `docgraph_impact` để báo các vai bị kéo theo. **Không** tạo bản sao (`fr-v2.md`, `sad-changes.md`), **không** tạo ID mới cho cùng một thứ (`{MOD}-FR-003b`). |
 | **Duyệt = bản ghi** | Người duyệt xong → `status: approved` + `approved_by` (id người) + `approved_at` (thời điểm). Đây là bản ghi, không phải chữ ký máy xác thực được. |
 | **CR chỉ khi người yêu cầu** | Đổi phạm vi, chi phí, mốc với khách → người nói "mở CR" thì mới mở (`docs/_shared/changes/`). Còn lại sửa tại chỗ. |
 
@@ -64,7 +64,7 @@ Mới nhất lên trên. Không nhân bản lịch sử vào frontmatter — fro
 
 ## 4. Tham chiếu version DOC khác
 
-Khi trích dẫn nội dung DOC dependency (vd. *"theo DOC-06 v0.3.0"*) — ghi đúng `version` lúc trích. Cần bản đã duyệt thì trích bản có `status: approved`; `doc_graph_impact` cho biết ai đang dựa vào artifact khi nó đổi.
+Khi trích dẫn nội dung DOC dependency (vd. *"theo DOC-06 v0.3.0"*) — ghi đúng `version` lúc trích. Cần bản đã duyệt thì trích bản có `status: approved`; `docgraph_impact` cho biết ai đang dựa vào artifact khi nó đổi.
 
 ---
 

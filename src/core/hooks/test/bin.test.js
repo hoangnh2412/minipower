@@ -103,7 +103,7 @@ test("shim auto-routing", async (t) => {
     assert.match(r.json.user_message, /tách/i)
   })
 
-  await t.test("attachments cây doc-graph → nhận diện phase qua doc_paths", () => {
+  await t.test("attachments cây docgraph → nhận diện phase qua doc_paths", () => {
     const r = run("auto-routing.js", {
       prompt: "sửa giúp",
       attachments: [{ type: "file", file_path: "docs/billing/dat-hang/fr.md" }],

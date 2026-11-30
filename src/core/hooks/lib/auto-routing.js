@@ -28,7 +28,7 @@ const PACK_ROOT = dirname(dirname(dirname(fileURLToPath(import.meta.url))))
 const DISPATCH = "/minipower-router"
 // [R3] Map DOC→phase và nhãn phase sinh từ rules.json (SSOT) — không hardcode.
 // [N2] state/role gợi ý theo phase (project-state awareness).
-// Cây doc-graph (ADR-047 đợt 3): file không mang chữ DOC-NN → đường dẫn → DOC qua `doc_paths`.
+// Cây docgraph (ADR-047 đợt 3): file không mang chữ DOC-NN → đường dẫn → DOC qua `doc_paths`.
 import { PHASE_BY_DOC, PHASE_LABEL, docForPath, stateForPhase, roleForPhase } from "./rules.js"
 
 // [FIX-8] Không phân biệt hoa thường; separator `-` hoặc khoảng trắng;

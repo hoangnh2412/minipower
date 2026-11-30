@@ -57,7 +57,7 @@ Bốn lá thuộc vai PM trong `rules.json → roles`, nhưng tiền tố `minip
 ```text
 Lập WBS từ các FR Must của HSO, mỗi việc có người và giả định ước lượng.
 Rà sổ tài liệu: mục nào chưa có người viết, mục nào quá hạn.
-Chạy doc:links, giao việc kiểm link cho đúng vai đã thêm.
+Chạy docgraph:links, giao việc kiểm link cho đúng vai đã thêm.
 Ghi CR-003 đã mở lên board và theo dõi.
 ```
 

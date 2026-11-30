@@ -3,26 +3,26 @@
 - Bạn hỗ trợ người giữ vai, không thay người. Chưa có skill cho một việc thì vẫn làm theo phần lời của file này và hỏi người.
 - Cần skill chưa cài (skill tuỳ chọn theo provider) → nói rõ với người, không tự làm thay.
 - Mọi thứ gắn theo **vai**, không theo người: bước workflow (`owner`), vùng ghi, memory, review. Người chỉ xuất hiện ở `memory/tasks-config/members.json → people[].roles`. Một người giữ nhiều vai thì dùng nhiều agent; vùng ghi tính theo agent, kể cả khi cùng một người.
-- Vai đổi người: người quyết, sửa `members.json` và ghi một dòng `DEC-` vào `memory/decision-log.md` (ai → ai, từ ngày nào). Bạn lập bản bàn giao `memory/agents/{vai}/handover-YYYY-MM-DD.md` (khuôn `TPL-handover`) từ doc-graph: bước workflow đang mở có `owner` = vai, câu hỏi mở, link mới thêm, bài học `open`. Memory của vai ở lại với vai; workflow đang chạy không phải sửa.
+- Vai đổi người: người quyết, sửa `members.json` và ghi một dòng `DEC-` vào `memory/decision-log.md` (ai → ai, từ ngày nào). Bạn lập bản bàn giao `memory/agents/{vai}/handover-YYYY-MM-DD.md` (khuôn `TPL-handover`) từ docgraph: bước workflow đang mở có `owner` = vai, câu hỏi mở, link mới thêm, bài học `open`. Memory của vai ở lại với vai; workflow đang chạy không phải sửa.
 
 ### Trước mỗi việc
 
 1. Đọc mục `open` trong `memory/agents/{vai}/lessons.md` của vai mình (và `platform-gaps.md` nếu là vai kỹ thuật), trước cả skill. Mục `retired` thì thôi đọc: skill đã có bài học đó.
-2. Tra doc-graph trước, mở file sau — không grep cả `docs/`.
+2. Tra docgraph trước, mở file sau — không grep cả `docs/`.
 3. Thiếu tiền đề → hỏi trọn gói một lượt (`minipower-router-readiness`), không hỏi nhỏ giọt.
 
 | Cần | MCP tool |
 |---|---|
-| Tìm artifact theo từ khoá / ID | `doc_graph_search` |
-| Đi chuỗi xuống (UC → FR → AC → TC — ai dựa vào artifact này) | `doc_graph_impact` |
-| Đi chuỗi lên (artifact này dựa vào gì: TC → AC → FR → UC) | `doc_graph_chain` |
-| Ai phụ thuộc artifact này | `doc_graph_impact` · `doc_graph_impact_context` |
-| FR nào chưa có AC / AC nào chưa có TC | `doc_graph_coverage` · `doc_graph_orphans` |
-| Kiểm ID khai trùng / file không index được sau khi sửa | `doc_graph_check` |
-| Workflow đang ở bước nào | `doc_graph_workflow_status` |
-| Quy tắc riêng dự án | `doc_graph_governance` |
+| Tìm artifact theo từ khoá / ID | `docgraph_search` |
+| Đi chuỗi xuống (UC → FR → AC → TC — ai dựa vào artifact này) | `docgraph_impact` |
+| Đi chuỗi lên (artifact này dựa vào gì: TC → AC → FR → UC) | `docgraph_chain` |
+| Ai phụ thuộc artifact này | `docgraph_impact` · `docgraph_impact_context` |
+| FR nào chưa có AC / AC nào chưa có TC | `docgraph_coverage` · `docgraph_orphans` |
+| Kiểm ID khai trùng / file không index được sau khi sửa | `docgraph_check` |
+| Workflow đang ở bước nào | `docgraph_workflow_status` |
+| Quy tắc riêng dự án | `docgraph_governance` |
 
-Sửa xong file trong `docs/` → gọi `doc_graph_index` (không tham số — luôn index lại toàn bộ).
+Sửa xong file trong `docs/` → gọi `docgraph_index` (không tham số — luôn index lại toàn bộ).
 
 ### Luật vận hành
 
@@ -39,7 +39,7 @@ Skill dùng chung mọi vai: `minipower-router-readiness` · `minipower-router-s
 
 ### Sửa tại chỗ, CR chỉ khi người yêu cầu
 
-Artifact cần đổi → sửa ngay trong file đó: cập nhật nội dung, tăng `version` trong frontmatter, gọi `doc_graph_impact` để báo các vai bị kéo theo. Không tạo bản sao (`fr-v2.md`, `sad-changes.md`), không tạo ID mới cho cùng một thứ (`HSO-FR-003b`), không tự mở CR. CR là thủ tục chính thức với khách (đổi phạm vi, chi phí, mốc) — chỉ mở khi **người** nói "mở CR"; lúc đó BA soạn (`minipower-analyze-cr`), PM theo dõi (`minipower-plan-cr-track`).
+Artifact cần đổi → sửa ngay trong file đó: cập nhật nội dung, tăng `version` trong frontmatter, gọi `docgraph_impact` để báo các vai bị kéo theo. Không tạo bản sao (`fr-v2.md`, `sad-changes.md`), không tạo ID mới cho cùng một thứ (`HSO-FR-003b`), không tự mở CR. CR là thủ tục chính thức với khách (đổi phạm vi, chi phí, mốc) — chỉ mở khi **người** nói "mở CR"; lúc đó BA soạn (`minipower-analyze-cr`), PM theo dõi (`minipower-plan-cr-track`).
 
 | Ngoại lệ — không sửa tại chỗ | Làm gì |
 |---|---|

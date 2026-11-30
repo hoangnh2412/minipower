@@ -10,7 +10,7 @@ status: draft                   # draft|confirmed — confirmed = người mới
 
 # Bàn giao vai {vai} — {ngày}
 
-> Agent của vai lập từ doc-graph khi vai đổi người, lưu `memory/agents/{vai}/handover-YYYY-MM-DD.md`. Memory của vai ở lại với vai — người mới thừa hưởng; workflow đang chạy không phải sửa vì `owner` là vai, không phải người.
+> Agent của vai lập từ docgraph khi vai đổi người, lưu `memory/agents/{vai}/handover-YYYY-MM-DD.md`. Memory của vai ở lại với vai — người mới thừa hưởng; workflow đang chạy không phải sửa vì `owner` là vai, không phải người.
 
 ## 1. Bước workflow đang mở (`owner` = vai)
 | Workflow | Bước | Trạng thái | Còn lại | File bước |

@@ -57,7 +57,7 @@ Mọi task kế thừa, không chép lại vào khối chi tiết.
 | # | Tiêu chí cơ bản | Cách kiểm |
 |---|---|---|
 | B1 | Output tồn tại đúng đường dẫn / đúng DOC đã khai | `ls`, mở file |
-| B2 | ID theo hệ `{MOD}-{UC\|FR\|BR\|AC\|NFR}-NNN`, `DEC-`, `ADR-`; không trùng | `doc:check` không FAIL |
+| B2 | ID theo hệ `{MOD}-{UC\|FR\|BR\|AC\|NFR}-NNN`, `DEC-`, `ADR-`; không trùng | `docgraph:check` không FAIL |
 | B3 | Không còn `TBD` ở mục bắt buộc của template; `TBD` còn lại có chủ và hạn | grep `TBD` + đối chiếu |
 | B4 | Cross-ref bằng ID, không copy nội dung FR giữa module | đọc chéo |
 | B5 | Link markdown không gãy mới | `link:check` 0 MỚI |

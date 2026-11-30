@@ -1,5 +1,5 @@
 /**
- * `minipower migrate` (ADR-047 đợt 3, task 3.5) — dự án dựng theo cây cũ 00–06 → cây doc-graph.
+ * `minipower migrate` (ADR-047 đợt 3, task 3.5) — dự án dựng theo cây cũ 00–06 → cây docgraph.
  *
  * Fixture "dự án cũ": init bản mới rồi gỡ cây mới, dựng lại đúng cây cũ, vai cũ `BA` + `DEV`,
  * profile.json còn `current_phase`. Mỗi file cây cũ mang nội dung riêng (= đường dẫn cũ của nó)
@@ -164,7 +164,7 @@ test("migrate chạy thử — in kế hoạch từ → tới, 0 file bị ghi",
       assert.match(r.out, /memory\/profile\.json — bỏ current_phase/)
       assert.match(r.out, /memory\/profile\.user\.json — roles BA, DEV → business-analyst, backend-developer/)
       assert.match(r.out, /docs\/ord\/imported\/DOC-06-srs\.md/, "in danh sách BA cần tách")
-      assert.match(r.out, /assets\/archive\/traceability\/ — doc-graph sinh thay .*xoá tay/)
+      assert.match(r.out, /assets\/archive\/traceability\/ — docgraph sinh thay .*xoá tay/)
       assert.match(r.out, /assets\/archive\/internal\/ — phân loại: biên bản họp → assets\/meeting-note\//)
       assert.deepEqual(snapshot(dir), before)
     })

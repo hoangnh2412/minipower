@@ -12,7 +12,7 @@ traces:
 
 # {MOD}-TC-NNN — {Tên bộ test case}
 
-> Khung feature theo DOC-16 (`DOC-16-test-strategy.md` trong thư mục templates của minipower). Vai viết: `quality-control`. Mỗi AC có test tự động; ca không tự động được → ghi lý do. Cột catalog, Layer / Path / Priority: `docs/_governance/business-glossary.md`. Cột `AC` nối TC → AC trong doc-graph (cạnh `tests`).
+> Khung feature theo DOC-16 (`DOC-16-test-strategy.md` trong thư mục templates của minipower). Vai viết: `quality-control`. Mỗi AC có test tự động; ca không tự động được → ghi lý do. Cột catalog, Layer / Path / Priority: `docs/_governance/business-glossary.md`. Cột `AC` nối TC → AC trong docgraph (cạnh `tests`).
 
 ## 1. Mục đích
 
@@ -30,7 +30,7 @@ _(điền)_
 
 ## 4. Ma trận truy vết
 
-_(doc-graph sinh chuỗi AC → TC — không chép tay)_
+_(docgraph sinh chuỗi AC → TC — không chép tay)_
 
 ## 5. Phương pháp kiểm thử ▸ full
 

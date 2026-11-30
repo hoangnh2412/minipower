@@ -7,7 +7,7 @@
 | **Phạm vi** | `minipower/` — cơ chế **cổng ký (chữ ký)** và **publish tài liệu**. Không đổi nội dung/luồng phase. |
 | **Nối tiếp** | [gated-fanout 2026-07-20](ADR-003-2026-07-20-minipower-gated-fanout-execution.md) (§0 approval-gate, D/E chờ SOP Lark) · [checkpoint 2026-07-25](../done/ADR-010-2026-07-25-tam-dung-gated-fanout-checkpoint.md) · [COORDINATION §4](../../contracts/cross-repo-bridge.md) (cross-repo bridge) |
 | **Mục đích** | Bắt đầu định nghĩa "SOP Lark/Jira/Outline" cho **chiều phê duyệt + publish** — biến "chữ ký" từ tick-markdown thành **event duyệt trên công cụ quy trình thật**, rồi doc bump version + publish lên Outline. |
-| **Ảnh hưởng** (khi accepted) | `approval-gate.md` — "chữ ký" = event ngoài, không còn chỉ DEC-markdown · [doc-versioning.md](../../src/core/docs-skeleton/_governance/doc-versioning.md) — version bump kích bởi approval event · [doc-registry.md](../../src/core/doc-graph/convention.md) — đổi vai thành **bảng ánh xạ** DOC↔Jira↔Lark↔Outline · [parallel-work.md](../../src/core/docs/parallel-work.md) — phân vai Author vs Approver. **Không** sửa `rules.json` trong ADR này (chỉ đề xuất; sửa khi có skill/adapter thật). |
+| **Ảnh hưởng** (khi accepted) | `approval-gate.md` — "chữ ký" = event ngoài, không còn chỉ DEC-markdown · [doc-versioning.md](../../src/core/docs-skeleton/_governance/doc-versioning.md) — version bump kích bởi approval event · [doc-registry.md](../../src/core/docgraph/convention.md) — đổi vai thành **bảng ánh xạ** DOC↔Jira↔Lark↔Outline · [parallel-work.md](../../src/core/docs/parallel-work.md) — phân vai Author vs Approver. **Không** sửa `rules.json` trong ADR này (chỉ đề xuất; sửa khi có skill/adapter thật). |
 
 ---
 

@@ -34,7 +34,7 @@ Nguồn: `rules.json → roles[devsecops].review_owns` / `review_consumes`.
 
 ## Quy trình
 
-1. Đọc artifact qua doc-graph — `doc_graph_search` · `doc_graph_impact` · `doc_graph_governance`; code / `ops/` thì diff của bước (`git diff <base>...HEAD`).
+1. Đọc artifact qua docgraph — `docgraph_search` · `docgraph_impact` · `docgraph_governance`; code / `ops/` thì diff của bước (`git diff <base>...HEAD`).
 2. Chạy **đúng** workflow `own-*` / `consume-*` được giao — chỉ tiêu chí trong đó; tiêu chí của vai khác để vai đó soát (view · ADR · ERD · API theo khung → `minipower-review-solution-architect`; lỗ hổng trong code → lá review của vai DEV).
 3. Mỗi vi phạm một dòng góp ý theo khuôn Output; mức lấy mặc định của tiêu chí, nâng / hạ thì nói lý do trong `Góp ý`.
 4. Đề xuất kết luận.

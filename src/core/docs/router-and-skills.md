@@ -217,7 +217,7 @@ src/skills/                                  (phẳng — loại việc nằm tr
   minipower-{docs|tasks|chat|vcs}-…
   minipower-work-*
   minipower-toolbox-{skill-author|backlog}
-src/core/                                    hook, doc-graph, template, skeleton
+src/core/                                    hook, docgraph, template, skeleton
 ```
 
 **Phụ thuộc nội bộ lá:** lá cha (ví dụ `authentication-dotnet`) trỏ variant trong `providers/` hoặc `patterns/` — vẫn **một** lá được dispatcher chọn; variant không đăng ký riêng trong `INTENT_RULES` trừ khi có keyword riêng.

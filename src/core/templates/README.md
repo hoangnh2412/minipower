@@ -51,6 +51,6 @@ Dùng khi vận hành/quản trị, **không** đánh số DOC (N5, ADR 2026-07-
 | [doc-versioning.md](../docs-skeleton/_governance/doc-versioning.md) | Version, header, Change Log |
 | [lessons.md](../docs-skeleton/_governance/lessons.md) | Sổ bài học cả dự án (retro) |
 
-Bảng tổng tài liệu `docs/_shared/doc-registry.md` sinh tự động từ các `_index.md`; chuỗi UC → FR → AC → TC do doc-graph đi — không còn bảng registry / trace viết tay.
+Bảng tổng tài liệu `docs/_shared/doc-registry.md` sinh tự động từ các `_index.md`; chuỗi UC → FR → AC → TC do docgraph đi — không còn bảng registry / trace viết tay.
 
 **Cấu trúc folder dự án:** copy [docs-skeleton](../docs-skeleton/README.md) → `{project-root}/docs/`.

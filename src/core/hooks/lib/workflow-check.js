@@ -1,6 +1,6 @@
 /**
  * Minipower workflow:check — kiểm `workflows/WF-NNN-slug/workflow.yaml` (ADR-047 · nháp 12 vai
- * §0.5 điều 5, §15 điểm 3). Logic thuần, không mạng. Parser dùng chung của doc-graph (strict).
+ * §0.5 điều 5, §15 điểm 3). Logic thuần, không mạng. Parser dùng chung của docgraph (strict).
  *
  * FAIL — mỗi lỗi một mục `{ rule, message }`:
  *   1  `runs[].step` không có trong `steps` (chạy ngoài kế hoạch)
@@ -29,7 +29,7 @@
 
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { join, relative, isAbsolute } from "node:path"
-import { parseWorkflow } from "../../doc-graph/lib/parser.js"
+import { parseWorkflow } from "../../docgraph/lib/parser.js"
 import { RULES } from "./rules.js"
 
 export const WORKFLOW_TYPES = ["feature", "bugfix", "refactor", "research"]

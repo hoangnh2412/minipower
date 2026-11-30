@@ -30,7 +30,7 @@ Nguồn: `rules.json → roles[business-analyst].review_owns` / `review_consumes
 
 ## Quy trình
 
-1. Đọc artifact qua doc-graph — `doc_graph_search` · `doc_graph_chain` (UC → FR → AC → TC) · `doc_graph_impact`; mở file sau, không grep cả `docs/`.
+1. Đọc artifact qua docgraph — `docgraph_search` · `docgraph_chain` (UC → FR → AC → TC) · `docgraph_impact`; mở file sau, không grep cả `docs/`.
 2. Chạy **đúng** workflow `own-*` / `consume-*` được giao — chỉ tiêu chí trong đó; tiêu chí của vai khác để vai đó soát.
 3. Mỗi vi phạm một dòng góp ý theo khuôn Output; mức lấy mặc định của tiêu chí, nâng / hạ thì nói lý do trong `Góp ý`.
 4. Đề xuất kết luận.

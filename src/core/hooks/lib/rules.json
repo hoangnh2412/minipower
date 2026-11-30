@@ -188,7 +188,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "docs"
       ]
     },
@@ -275,7 +275,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "docs",
         "tasks"
       ]
@@ -324,7 +324,7 @@
         }
       ],
       "mcp": [
-        "doc-graph"
+        "docgraph"
       ]
     },
     {
@@ -436,7 +436,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "tasks",
         "chat",
         "docs"
@@ -542,7 +542,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "docs",
         "code-intel",
         "metrics"
@@ -621,7 +621,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "code",
         "code-intel"
       ]
@@ -693,7 +693,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "code"
       ]
     },
@@ -742,7 +742,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "code"
       ]
     },
@@ -792,7 +792,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "code"
       ]
     },
@@ -854,7 +854,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "code"
       ]
     },
@@ -953,7 +953,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "code",
         "metrics"
       ]
@@ -1044,7 +1044,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "docs",
         "tasks",
         "chat"
@@ -1314,7 +1314,7 @@
       "kind": "hook"
     },
     {
-      "id": "doc:check",
+      "id": "docgraph:check",
       "kind": "ci"
     },
     {

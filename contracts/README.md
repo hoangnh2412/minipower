@@ -27,7 +27,7 @@ Tách từ `COORDINATION.md` (draft v0.1) ngày 2026-08-25 — **mỗi chủ đ�
 
 ## Việc còn lại
 
-- [ ] Mở rộng trace spine: nối `CMP/DEPLOY` vào chuỗi trace của doc-graph (`doc_graph_chain`) — `TC` đã nối (cạnh `tests` TC → AC, [convention](../src/core/doc-graph/convention.md#chiều-trace))
+- [ ] Mở rộng trace spine: nối `CMP/DEPLOY` vào chuỗi trace của docgraph (`docgraph_chain`) — `TC` đã nối (cạnh `tests` TC → AC, [convention](../src/core/docgraph/convention.md#chiều-trace))
 - [ ] Ghi boundary H4/H6 vào README agent `solution-architect` + `devsecops` / `quality-control`
 - [ ] `traceability/from-docs.md` mẫu ở phía repo code
 

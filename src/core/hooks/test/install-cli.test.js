@@ -205,7 +205,7 @@ test("init --answers + --check", () => {
   }
 })
 
-/** Cây doc-graph `init --check` soát (ADR-047 đợt 3, nháp §16). */
+/** Cây docgraph `init --check` soát (ADR-047 đợt 3, nháp §16). */
 const NEW_TREE = [
   "assets/client",
   "assets/survey",

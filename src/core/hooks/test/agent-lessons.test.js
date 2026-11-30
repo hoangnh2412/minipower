@@ -87,9 +87,9 @@ test("ADR-047 task 6.3 — luật câu đọc bài học FAIL thật: thiếu c�
   }
   try {
     agent("minipower-agent-dung", { inRegion: [SECTION, "", `1. ${LESSON_RULE} Mục \`retired\` thì thôi đọc.`, "", "### Luật vận hành"] })
-    agent("minipower-agent-thieu-cau", { inRegion: [SECTION, "", "1. Tra doc-graph trước."] })
-    agent("minipower-agent-ngoai-vung", { inRegion: [SECTION, "", "1. Tra doc-graph trước."], afterRegion: [SECTION, `1. ${LESSON_RULE}`] })
-    agent("minipower-agent-sai-muc", { inRegion: [SECTION, "", "1. Tra doc-graph trước.", "", "### Luật vận hành", `1. ${LESSON_RULE}`] })
+    agent("minipower-agent-thieu-cau", { inRegion: [SECTION, "", "1. Tra docgraph trước."] })
+    agent("minipower-agent-ngoai-vung", { inRegion: [SECTION, "", "1. Tra docgraph trước."], afterRegion: [SECTION, `1. ${LESSON_RULE}`] })
+    agent("minipower-agent-sai-muc", { inRegion: [SECTION, "", "1. Tra docgraph trước.", "", "### Luật vận hành", `1. ${LESSON_RULE}`] })
     agent("minipower-agent-thieu-muc", { inRegion: ["### Luật vận hành", `1. ${LESSON_RULE}`] })
     mkdirSync(join(dir, "minipower-agent-khong-file"))
 

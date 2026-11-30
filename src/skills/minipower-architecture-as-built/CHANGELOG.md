@@ -11,7 +11,7 @@
 
 ## 1.0.6 · 2026-11-30
 
-- Chỗ đứng của sự cố vận hành trỏ theo cây dự án doc-graph: `docs/_shared/incidents/` (ADR-047 đợt 3); nội dung không đổi.
+- Chỗ đứng của sự cố vận hành trỏ theo cây dự án docgraph: `docs/_shared/incidents/` (ADR-047 đợt 3); nội dung không đổi.
 
 ## 1.0.5 · 2026-11-30
 
@@ -23,7 +23,7 @@
 
 ## 1.0.3 · 2026-11-29
 
-- `trace:check` → `doc:check` (alias cũ đã gỡ, doc-graph thay thế).
+- `trace:check` → `docgraph:check` (alias cũ đã gỡ, docgraph thay thế).
 
 ## 1.0.2 · 2026-11-24
 

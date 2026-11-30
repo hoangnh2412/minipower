@@ -20,7 +20,7 @@ Ba mục, đúng thứ tự đọc `milestone` → `release` → `story` → `bu
 
 Mỗi ticket có đủ Dự án, PIC, Assign, StartDate, EndDate, Loại.
 
-Cuối mỗi bản thêm mục **Sổ link** — không lấy từ board. Lá chạy `doc:links` (`npm run doc:links`; dự án khách: `node .minipower/core/doc-graph/bin/links.js` ở gốc dự án) rồi chép cảnh báo sổ link khách `assets/links/` theo 8 tiêu chí, nhóm theo vai `added_by` — để PM giao đúng vai đi kiểm link. Lệnh chỉ cảnh báo, không chặn, không mở URL. Chưa có `assets/links/` thì mục ghi `chưa có sổ link`. Chi tiết: [reference/links.md](reference/links.md).
+Cuối mỗi bản thêm mục **Sổ link** — không lấy từ board. Lá chạy `docgraph:links` (`npm run docgraph:links`; dự án khách: `node .minipower/core/docgraph/bin/links.js` ở gốc dự án) rồi chép cảnh báo sổ link khách `assets/links/` theo 8 tiêu chí, nhóm theo vai `added_by` — để PM giao đúng vai đi kiểm link. Lệnh chỉ cảnh báo, không chặn, không mở URL. Chưa có `assets/links/` thì mục ghi `chưa có sổ link`. Chi tiết: [reference/links.md](reference/links.md).
 
 ## Một điều cần nói rõ về "định kỳ"
 
@@ -56,7 +56,7 @@ Lá `minipower-work-*` đang nằm ngoài bộ cài: `rules.json → install_exc
 
 Cần `memory/tasks-config/` — chưa có thì dựng bằng [minipower-work-profile](../minipower-work-profile/README.md).
 
-Mục Sổ link cần doc-graph: `.minipower/core` do `minipower install` dựng, Node ≥ 22.
+Mục Sổ link cần docgraph: `.minipower/core` do `minipower install` dựng, Node ≥ 22.
 
 Đọc comment qua [minipower-tasks-lark](../minipower-tasks-lark/README.md). Catalog thiếu tool list comment thì bản ghi rõ không đọc được comment.
 

@@ -8,6 +8,6 @@ metadata:
 
 # minipower-doc-registry
 
-Advisory (không FAIL máy — khớp QĐ-11). Đọc chỉ mục doc-graph (`memory/doc-graph.db`) khi có. Template họp: [TPL-meeting-note](../../core/templates/TPL-meeting-note.md).
+Advisory (không FAIL máy — khớp QĐ-11). Đọc chỉ mục docgraph (`memory/docgraph.db`) khi có. Template họp: [TPL-meeting-note](../../core/templates/TPL-meeting-note.md).
 
 Hướng dẫn người: [README.md](README.md).

@@ -26,7 +26,7 @@ Ba bản dùng **chung một khuôn** ở dưới. Khác nhau ở kỳ và ở c
 
 - **Không tự chạy theo lịch.** Minipower không phải nơi chạy nền (ADR-022 QĐ-1). Người mở phiên, hoặc lịch bên ngoài gọi vào.
 - **Chỉ đọc board,** trừ comment nhắc nguyên tắc khi người đang hỏi là quản lý (mục 2). Không tạo ticket, không sửa, không đóng việc. Không gửi tin — gửi tin thuộc mặt `chat`.
-- **Sổ link không lấy từ board.** Mỗi bản có mục `Sổ link`: chạy `doc:links` ở gốc dự án, chép cảnh báo nhóm theo vai `added_by` — chỉ cảnh báo, không chặn, không mở URL. Chưa có sổ ⇒ `chưa có sổ link`. Cách gọi và khuôn: [reference/links.md](reference/links.md).
+- **Sổ link không lấy từ board.** Mỗi bản có mục `Sổ link`: chạy `docgraph:links` ở gốc dự án, chép cảnh báo nhóm theo vai `added_by` — chỉ cảnh báo, không chặn, không mở URL. Chưa có sổ ⇒ `chưa có sổ link`. Cách gọi và khuôn: [reference/links.md](reference/links.md).
 - **Đọc cấu hình trước.** Thiếu `memory/tasks-config/` ⇒ dừng, chỉ sang [minipower-work-profile](../minipower-work-profile/SKILL.md).
 - **Đọc đúng thứ tự loại.** `milestone` → `release` → `story`, rồi `bug`, rồi `support`, theo khóa `type_map`. Khóa không có trong `type_map` ⇒ một dòng "đội không khai loại này", rồi sang loại kế. Không đổi trục, không lấy loại khác thay.
 - **Mỗi ticket trong bản có đủ sáu mục:** Dự án (`field_roles.project`) · PIC (`field_roles.owner`) · Assign (`members` role assignee) · StartDate (`start`) · EndDate (`due`) · Loại (khóa `type_map`). Thiếu giá trị ⇒ ghi `thiếu`. Ngày ghi `YYYY-MM-DD`.

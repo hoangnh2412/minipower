@@ -159,7 +159,7 @@ export function docScope(num) {
 
 /**
  * @type {Record<string,string>}
- * DOC-NN sống ở đâu trong cây dự án theo doc-graph (ADR-047 đợt 3). Hai dạng mẫu:
+ * DOC-NN sống ở đâu trong cây dự án theo docgraph (ADR-047 đợt 3). Hai dạng mẫu:
  *  - **folder** (kết thúc bằng `/`): tài liệu dùng chung `docs/_shared/<tài liệu>/` — mỗi
  *    mục một file `NN-slug.md`, đầu mục ở `_index.md`; hoặc `design/{module}/` (DOC-19).
  *  - **file theo feature**: `docs/{module}/*\/<loại>.md` — `*` là folder feature.

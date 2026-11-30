@@ -15,7 +15,7 @@
 
 ## 1.3.0 · 2026-11-30
 
-- Workflow `upgrade-from-lesson` bước 8: cập nhật mục `LSN` ở `docs/_governance/lessons.md` (ADR-047 đợt 3 — cây dự án theo doc-graph) theo khuôn `TPL-lesson` — tiêu đề `open` → `retired`, `Đã đưa vào skill: x.y.z` — thay cho cột trạng thái của bảng cũ.
+- Workflow `upgrade-from-lesson` bước 8: cập nhật mục `LSN` ở `docs/_governance/lessons.md` (ADR-047 đợt 3 — cây dự án theo docgraph) theo khuôn `TPL-lesson` — tiêu đề `open` → `retired`, `Đã đưa vào skill: x.y.z` — thay cho cột trạng thái của bảng cũ.
 
 ## 1.2.0 · 2026-11-30
 

@@ -63,7 +63,7 @@
       "token-guard",
       "auto-routing",
       "decision-staleness",
-      "doc:check",
+      "docgraph:check",
       "link:check",
       "test",
       "version:check",

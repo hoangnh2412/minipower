@@ -37,7 +37,7 @@ Không khớp dòng nào → **hỏi người**, không đoán. Kế hoạch n�
 2. Mỗi task đủ bảy mục: Mô tả · Điều kiện cần · Tiêu chí hoàn thành · Phụ thuộc (cần *cái gì* từ task trước) · Input tối thiểu · Output · Gate.
 3. Đánh `∥` chỉ khi task không chờ task khác, không ghi cùng file, khác module hoặc khác artifact.
 4. Cuối kế hoạch là **review theo vai** (ADR-047 QĐ-6): mỗi vai trong danh sách của § Review cuối một task, lá `minipower-review-{vai}` (hoặc `-{stack}`); dự án khách → bước `NN-review-{vai}`, `owner` = vai, đánh `∥`. Vai chưa có lá review → ghi `Lá: (chưa có — self-check)` — nợ ghi rõ, không phải review thật.
-5. **Đề xuất tiêu chí riêng** cho từng task, mỗi dòng đo được: có số, lệnh, đường dẫn, `≥` / `=` / `0`. Tiêu chí "đầy đủ / rõ ràng" không hợp lệ. Ví dụ: *mỗi FR có ≥ 1 AC Given/When/Then* · *`doc:check` 0 WARN cho module TEN*.
+5. **Đề xuất tiêu chí riêng** cho từng task, mỗi dòng đo được: có số, lệnh, đường dẫn, `≥` / `=` / `0`. Tiêu chí "đầy đủ / rõ ràng" không hợp lệ. Ví dụ: *mỗi FR có ≥ 1 AC Given/When/Then* · *`docgraph:check` 0 WARN cho module TEN*.
 
 **Dự án khách — task → bước của `workflow.yaml`** (`status: draft`, kèm một dòng tầng):
 

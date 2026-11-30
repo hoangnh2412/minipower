@@ -43,4 +43,4 @@ _(điền)_
 
 ## 6. Truy vết
 
-_(doc-graph sinh chuỗi UC → FR → AC → TC — không chép tay bảng trace)_
+_(docgraph sinh chuỗi UC → FR → AC → TC — không chép tay bảng trace)_

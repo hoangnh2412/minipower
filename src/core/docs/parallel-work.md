@@ -34,7 +34,7 @@ flowchart LR
     PLAN["DOC-14/15 · memory/"]
   end
   subgraph SYNC["Đồng bộ"]
-    TM["doc-graph (traces)"]
+    TM["docgraph (traces)"]
     MEM["memory/"]
   end
   BA1 --> TM
@@ -96,11 +96,11 @@ Cập nhật DOC-14/15 và `memory/memory.md` / open-questions **lặp lại** k
 |------------|---------|
 | `memory/memory.md` | Entry cá nhân — hiện trạng + nhắc việc |
 | `memory/decision-log.md` · `open-questions.md` | DEC / hỏi đội |
-| doc-graph (`doc_graph_chain` · `doc_graph_coverage`) | Trace UC → FR → AC — đọc từ `traces` trong frontmatter, không có file trace viết tay |
-| `docs/_shared/doc-registry.md` | Bảng tổng tài liệu, mục, người viết — sinh từ các `_index.md` (`npm run doc:registry`) |
+| docgraph (`docgraph_chain` · `docgraph_coverage`) | Trace UC → FR → AC — đọc từ `traces` trong frontmatter, không có file trace viết tay |
+| `docs/_shared/doc-registry.md` | Bảng tổng tài liệu, mục, người viết — sinh từ các `_index.md` (`npm run docgraph:registry`) |
 | `docs/_shared/brd/` | Module index, in/out scope |
 
-**Sync ngắn định kỳ (~15 phút):** module nào đã có FR Must? Module mới trong DOC-03? SA có assumption cần BA xác nhận? FR nào còn thiếu AC (`doc_graph_coverage`)?
+**Sync ngắn định kỳ (~15 phút):** module nào đã có FR Must? Module mới trong DOC-03? SA có assumption cần BA xác nhận? FR nào còn thiếu AC (`docgraph_coverage`)?
 
 ## Mức tối thiểu để dev bắt đầu (không chờ hết 18 DOC)
 
@@ -114,7 +114,7 @@ Cập nhật DOC-14/15 và `memory/memory.md` / open-questions **lặp lại** k
 
 | Tình huống | Sai | Đúng |
 |------------|-----|------|
-| Hai BA cùng sửa một file trace chung | Conflict | Không có file trace chung — mỗi người ghi `traces` trong artifact của module mình; doc-graph gộp |
+| Hai BA cùng sửa một file trace chung | Conflict | Không có file trace chung — mỗi người ghi `traces` trong artifact của module mình; docgraph gộp |
 | SA chốt API trước FR | Lệch nghiệp vụ | Chờ FR liên quan hoặc draft + TBD + assumption |
 | Dev cần contract giữa 2 module | Chờ SAD đầy đủ | SA xuất sequence / DOC-10 slice |
 | Thay đổi UC đã duyệt của vai khác | Sửa trực tiếp DOC-05 | Ghi góp ý; owner sửa tại chỗ, tăng `version` (CR khi người yêu cầu) |

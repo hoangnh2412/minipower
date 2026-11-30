@@ -24,7 +24,7 @@
 import { existsSync } from "node:fs"
 import { join, relative } from "node:path"
 
-import { parseWorkflow } from "../../doc-graph/lib/parser.js"
+import { parseWorkflow } from "../../docgraph/lib/parser.js"
 import { AGENT_PREFIX, hookAgentType } from "./role-write-guard.js"
 import { ROLES } from "./rules.js"
 import { FUTURE_SKEW_MS, checkWorkflow, failDuplicateIds, listWorkflowFiles, readMemberIds, toTime } from "./workflow-check.js"

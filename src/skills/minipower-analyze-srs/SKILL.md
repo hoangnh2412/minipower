@@ -34,7 +34,7 @@ Trước khi đề xuất slice DOC-06, chạy [minipower-router-readiness](../m
 
 **NFR:** Performance · SLA · Security · Audit · HA/DR
 
-**Exit:** FR đã duyệt · AC trace FR (`traces` trong frontmatter) · `doc_graph_coverage` không còn FR thiếu AC
+**Exit:** FR đã duyệt · AC trace FR (`traces` trong frontmatter) · `docgraph_coverage` không còn FR thiếu AC
 
 CR nội dung đổi FR/AC: [minipower-analyze-cr](../minipower-analyze-cr/SKILL.md). Ticket: [minipower-plan-cr-track](../minipower-plan-cr-track/SKILL.md).
 

@@ -25,7 +25,7 @@ Dự án quản lý theo **Minipower** — mỗi vai một agent trợ lý, con 
 
 ## Người mới join — cách đọc tài liệu
 
-Dự án có nhiều file; **không cần đọc hết**. Artifact chính thức trong `docs/`; sản phẩm từng bước trong `workflows/`; sổ cá nhân / đội trong `memory/`. Tra doc-graph trước, mở file sau.
+Dự án có nhiều file; **không cần đọc hết**. Artifact chính thức trong `docs/`; sản phẩm từng bước trong `workflows/`; sổ cá nhân / đội trong `memory/`. Tra docgraph trước, mở file sau.
 
 ### Bước 1 — Tổng quan (~5 phút)
 
@@ -68,7 +68,7 @@ brd (phạm vi)  →  br.md  →  uc.md  →  fr.md  →  ac.md  →  tc.md
                          docs/_shared/integration · api (phần liên quan)
 ```
 
-Chuỗi UC → FR → AC → TC đi bằng doc-graph (`doc_graph_chain`), không cần bảng trace viết tay.
+Chuỗi UC → FR → AC → TC đi bằng docgraph (`docgraph_chain`), không cần bảng trace viết tay.
 
 ### Checklist ngày đầu
 

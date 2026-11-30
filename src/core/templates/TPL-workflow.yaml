@@ -5,7 +5,7 @@
 #
 # YAML một dòng mỗi giá trị. Chuỗi có ": " hoặc " #" → đặt trong ngoặc kép.
 # Không dùng | > { } — workflow:check báo lỗi.
-# Bước theo loại (gợi ý, kế hoạch quyết bước thật): doc-graph/convention.md § Workflow types.
+# Bước theo loại (gợi ý, kế hoạch quyết bước thật): docgraph/convention.md § Workflow types.
 
 id: WF-NNN                    # ≡ tiền tố tên folder WF-NNN-slug
 type: feature                 # feature | bugfix | refactor | research
@@ -35,7 +35,7 @@ steps:
       - "docs/_shared/brd/ mục MOD"
     acceptance:               # tiêu chí đo được: số, lệnh, đường dẫn
       - "mỗi FR có ≥ 1 AC Given/When/Then"
-      - "`doc:check` 0 WARN cho MOD"
+      - "`docgraph:check` 0 WARN cho MOD"
     gate: none                # none | review | deliver | production
     status: todo              # todo | doing | done | skipped
     # skip_reason: "…"        # có khi status: skipped

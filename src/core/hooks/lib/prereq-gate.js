@@ -15,7 +15,7 @@
  *  3. **Fail-open** (R2). Không đọc được profile → chỉ WARN. Thà bỏ sót còn hơn
  *     chặn oan một dự án mà ta còn không biết nó đang ở mode nào.
  *
- * "Có" tài liệu nghĩa là gì (cây doc-graph, ADR-047 đợt 3):
+ * "Có" tài liệu nghĩa là gì (cây docgraph, ADR-047 đợt 3):
  *  - DOC cấp dự án (`docs/_shared/<tài liệu>/`): folder có ≥1 file `.md` ngoài
  *    `_index.md` / `README.md`, hoặc `_index.md` có mục `status` ≠ `todo`.
  *  - DOC cấp module, mẫu file (`docs/{module}/*\/fr.md`): ≥1 feature của module có file đó.
@@ -199,7 +199,7 @@ export function checkPrereqGate(prompt, filePaths, opts) {
   if (level === "off") return { action: "allow" }
 
   const moduleId = extractModuleId(p, filePaths, { root })
-  // Mã module viết hoa trong ID (ORD-FR-001), folder viết thường (`docs/ord/`, convention doc-graph):
+  // Mã module viết hoa trong ID (ORD-FR-001), folder viết thường (`docs/ord/`, convention docgraph):
   // so không phân biệt hoa thường với folder có thật; chưa có folder thì giữ nguyên id (báo thiếu đúng chỗ).
   const moduleDir = moduleId && (knownModules(root).find((n) => n.toLowerCase() === moduleId.toLowerCase()) || moduleId)
 

@@ -4,7 +4,7 @@ Ghi vào `docs/{module}/{feature}/tc.md` §5 *Phương pháp kiểm thử* và �
 
 ## 1. Đọc
 
-- AC và NFR của feature qua doc-graph: `doc_graph_chain` từ FR / AC · NFR feature `nfr.md` · NFR xuyên hệ thống `docs/_shared/nfr/`.
+- AC và NFR của feature qua docgraph: `docgraph_chain` từ FR / AC · NFR feature `nfr.md` · NFR xuyên hệ thống `docs/_shared/nfr/`.
 - Test đã có: platform autotest · `autotest/` · test unit của DEV trong `backend/**` / `frontend/**` / `mobile/**` (chỉ đọc).
 
 ## 2. Chọn tầng cho từng AC

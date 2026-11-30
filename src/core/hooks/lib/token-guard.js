@@ -20,7 +20,7 @@
  *   [FIX-7] Cursor @ folder → path nằm trong attachments, không còn chữ
  *           "@docs/…" trong prompt. Soi cả filePaths (giống auto-routing).
  *
- * Cây doc-graph (ADR-047 đợt 3): module = `docs/<module>/` (không bắt đầu bằng `_`);
+ * Cây docgraph (ADR-047 đợt 3): module = `docs/<module>/` (không bắt đầu bằng `_`);
  * tài liệu dùng chung = `docs/_shared/`. "Quá rộng" = @ cả `docs/` (mọi module) hoặc cả
  * `docs/_shared/` (mọi tài liệu dùng chung) mà chưa xuống file.
  */

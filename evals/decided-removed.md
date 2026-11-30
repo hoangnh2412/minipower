@@ -32,18 +32,18 @@ A12 **không** soát `ADRs/`, `staging/` và chính sổ này: ADR là bản ghi
 - `module-registry` — đã gỡ — ADR-047 QĐ-1/QĐ-5 (2026-11-30): bỏ registry module của CLI cùng `--with` / `--list-modules`; `install` cài theo agent (đợt 4, QĐ-5).
 - `SKILL_PACKS` — đã gỡ — ADR-047 QĐ-1/QĐ-5 (2026-11-30): bỏ danh sách pack trong `skill-catalog.js` / `facts.js`; lá quét phẳng từ `src/skills/`.
 - `sdlcLinkName` — đã gỡ — ADR-047 QĐ-1/QĐ-5 (2026-11-30): bỏ khoá `cli/clients.json` link cả thư mục router vào `.cursor/skills/minipower-router`; hook Cursor chạy qua link `.minipower/core` → `src/core/`.
-- `src/router/` — đã gỡ — ADR-047 QĐ-1/QĐ-5 (2026-11-30): cây phẳng — lá ở `src/skills/`, hạ tầng (hook, doc-graph, template, skeleton) ở `src/core/`.
+- `src/router/` — đã gỡ — ADR-047 QĐ-1/QĐ-5 (2026-11-30): cây phẳng — lá ở `src/skills/`, hạ tầng (hook, docgraph, template, skeleton) ở `src/core/`.
 - `pack nghề` — đã gỡ — ADR-047 QĐ-1 (2026-11-30): bỏ pack làm đơn vị tổ chức skill; chữ "pack" chung chung trong lá / contracts / docs đã đổi theo hệ mới (loại việc / agent / bộ cài) ở task 4.5.
-- `trace.db` — đã gỡ — ADR-047 đợt 4 (2026-11-30): SQLite theo dõi việc khi `tasks_provider: none` không còn code nào ghi — việc theo dõi bằng `workflows/` (bước + `status`), trace đi bằng doc-graph. Lời dọn ở task 4.5; code (CLI, `profile-guard`, `.gitignore` skeleton) dọn trước 4.R.
+- `trace.db` — đã gỡ — ADR-047 đợt 4 (2026-11-30): SQLite theo dõi việc khi `tasks_provider: none` không còn code nào ghi — việc theo dõi bằng `workflows/` (bước + `status`), trace đi bằng docgraph. Lời dọn ở task 4.5; code (CLI, `profile-guard`, `.gitignore` skeleton) dọn trước 4.R.
 - `trace.sql` — đã gỡ — ADR-047 đợt 4 (2026-11-30): khuôn SQLite của `trace.db`, cùng số phận. Lời dọn ở task 4.5; code dọn trước 4.R.
 - `trace_store` — đã gỡ — ADR-047 đợt 4 (2026-11-30): khoá `memory/profile.json` chọn kho trace, không còn kho nào để chọn. `profile-guard` / `init` không đọc, không ghi, không chặn khoá này (profile cài trước còn trường vẫn hợp lệ); chỉ test tương thích nhắc tên, kèm marker.
-- `03-modules` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu doc-graph thay cây 00–06; lệnh `migrate` nhắc tên có chủ đích.
-- `01-project/` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu doc-graph thay cây 00–06; lệnh `migrate` nhắc tên có chủ đích.
-- `00-governance` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu doc-graph thay cây 00–06; lệnh `migrate` nhắc tên có chủ đích.
-- `04-platform` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu doc-graph thay cây 00–06; lệnh `migrate` nhắc tên có chủ đích.
-- `05-traceability` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu doc-graph thay cây 00–06; lệnh `migrate` nhắc tên có chủ đích.
-- `06-changes` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu doc-graph thay cây 00–06; lệnh `migrate` nhắc tên có chủ đích.
-- `brainstorm/` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu doc-graph thay cây 00–06 và thư mục nháp `brainstorm/` — kết quả deliberation ghi `workflows/WF-NNN-slug/00-deliberation.md`; lệnh `migrate` nhắc tên có chủ đích.
+- `03-modules` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu docgraph thay cây 00–06; lệnh `migrate` nhắc tên có chủ đích.
+- `01-project/` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu docgraph thay cây 00–06; lệnh `migrate` nhắc tên có chủ đích.
+- `00-governance` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu docgraph thay cây 00–06; lệnh `migrate` nhắc tên có chủ đích.
+- `04-platform` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu docgraph thay cây 00–06; lệnh `migrate` nhắc tên có chủ đích.
+- `05-traceability` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu docgraph thay cây 00–06; lệnh `migrate` nhắc tên có chủ đích.
+- `06-changes` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu docgraph thay cây 00–06; lệnh `migrate` nhắc tên có chủ đích.
+- `brainstorm/` — đã gỡ — ADR-047 (2026-11-30): cây tài liệu docgraph thay cây 00–06 và thư mục nháp `brainstorm/` — kết quả deliberation ghi `workflows/WF-NNN-slug/00-deliberation.md`; lệnh `migrate` nhắc tên có chủ đích.
 - `agent bàn giao` — đã gỡ — ADR-047 đợt 4 (2026-11-30, task 4.5 — triết lý mới trong AGENTS.md): agent chỉ tự chạy / giao việc trong workflow người đã duyệt; agent vai không gọi agent khác, chuyển bước qua agent chính. Chữ cũ «không agent bàn giao (cho) agent» bỏ khỏi lá, rules, docs.
 - `src/core/roles/` — đã gỡ — ADR-047 QĐ-3 (2026-11-30): vai = agent ở `src/agents/minipower-agent-{vai}/`; chỉ mục vai sinh vào `src/agents/README.md`, phần còn đúng của bảy file vai cũ đã mang sang `AGENT.md` tương ứng.
-- `-TEST-` — đã gỡ — ADR-047 đợt 6 (2026-11-30): ID test case một tên `{MOD}-TC-NNN` (khuôn DOC-16, `minipower-test-strategy` 3.0.0); doc-graph bỏ loại `TEST` khỏi parser + `convention.md`. Từ khoá mang hai gạch nối để không báo oan chữ `TEST` thường (môi trường TEST, «Verify TEST»); test parser canh ID cũ bị từ chối nhắc tên có chủ đích.
+- `-TEST-` — đã gỡ — ADR-047 đợt 6 (2026-11-30): ID test case một tên `{MOD}-TC-NNN` (khuôn DOC-16, `minipower-test-strategy` 3.0.0); docgraph bỏ loại `TEST` khỏi parser + `convention.md`. Từ khoá mang hai gạch nối để không báo oan chữ `TEST` thường (môi trường TEST, «Verify TEST»); test parser canh ID cũ bị từ chối nhắc tên có chủ đích.

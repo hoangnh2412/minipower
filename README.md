@@ -14,7 +14,7 @@ Cách làm dựa trên ba nguyên tắc:
 
 ## Minipower có gì?
 
-**Skill lá theo loại việc** (gồm lá **kênh** — ADR-033: SOP MCP, không luật UC/FR) + **hạ tầng** + **tầng nền** + **kho tạm**. Mọi skill lá nằm phẳng ở `src/skills/`, loại việc là đoạn thứ hai của tên (ADR-047 QĐ-1); hạ tầng (hook, doc-graph, template, skeleton) ở `src/core/`; code cài đặt nằm `cli/` (không chứa `hooks/` — hook ở `src/core/hooks/`). Bảng dưới nhóm skill theo loại việc; nhóm thuộc vai trỏ README agent ở `src/agents/`; skill dùng chung `minipower-router*` trỏ [chỉ mục agent](src/agents/README.md#skill-dùng-chung-agent-chính), skill kênh trỏ [channels.md](src/core/docs/channels.md), toolbox / work trỏ hub ở `src/core/docs/hubs/`.
+**Skill lá theo loại việc** (gồm lá **kênh** — ADR-033: SOP MCP, không luật UC/FR) + **hạ tầng** + **tầng nền** + **kho tạm**. Mọi skill lá nằm phẳng ở `src/skills/`, loại việc là đoạn thứ hai của tên (ADR-047 QĐ-1); hạ tầng (hook, docgraph, template, skeleton) ở `src/core/`; code cài đặt nằm `cli/` (không chứa `hooks/` — hook ở `src/core/hooks/`). Bảng dưới nhóm skill theo loại việc; nhóm thuộc vai trỏ README agent ở `src/agents/`; skill dùng chung `minipower-router*` trỏ [chỉ mục agent](src/agents/README.md#skill-dùng-chung-agent-chính), skill kênh trỏ [channels.md](src/core/docs/channels.md), toolbox / work trỏ hub ở `src/core/docs/hubs/`.
 
 | Thành phần | Loại | Giải quyết việc gì | Bắt đầu |
 |------------|------|--------------------|---------|
@@ -111,7 +111,7 @@ npm run link:check    # link markdown gãy mới (ngoài baseline)
 
 Cùng lệnh nếu đang ở `src/core/hooks/`. Chạm `rules.json` / `lib/*.js`: `npm run gen` → `npm test` → `npm run gen:check`.
 
-Một file: `node --test test/minipower-catalog.test.js` (cwd `src/core/hooks`). Trace ID trên **dự án đích**: `npm run doc:check`. CI: [minipower-hooks.yml](.github/workflows/minipower-hooks.yml).
+Một file: `node --test test/minipower-catalog.test.js` (cwd `src/core/hooks`). Trace ID trên **dự án đích**: `npm run docgraph:check`. CI: [minipower-hooks.yml](.github/workflows/minipower-hooks.yml).
 
 ---
 
@@ -299,7 +299,7 @@ minipower/
 ├── src/                   # gốc plugin Claude Code
 │   ├── .claude-plugin/    # plugin.json
 │   ├── skills/            # mọi skill lá, phẳng: minipower-{loại-việc}-{capability}[-{stack}]
-│   ├── core/              # hạ tầng: hooks/ · doc-graph/ · lib/ · rules/
+│   ├── core/              # hạ tầng: hooks/ · docgraph/ · lib/ · rules/
 │   │                      #   templates/ (TPL + DOC-*) · docs/ (+ hubs/) · *-skeleton/
 │   └── agents/            # 12 agent theo vai minipower-agent-{vai}/ (AGENT.md · README.md · CHANGELOG.md)
 ├── cli/                   # minipower install / init + fragment IDE

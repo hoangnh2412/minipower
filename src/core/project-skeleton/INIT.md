@@ -21,9 +21,9 @@ cp "$PROJECT/memory/memory.md.example" "$PROJECT/memory/memory.md"
 |---------|---------|
 | `assets/` | INPUT — bản gốc: `client/` · `survey/` · `meeting-note/` · `links/` · `archive/` — không sửa file gốc |
 | `workflows/` | PROCESS — mỗi công việc một `WF-NNN-slug/` (kế hoạch + sản phẩm từng bước, kể cả `00-deliberation.md`) |
-| `docs/` | TRUTH — tài liệu chính thức theo doc-graph (`_shared/`, `_governance/`, `{module}/{feature}/`) |
+| `docs/` | TRUTH — tài liệu chính thức theo docgraph (`_shared/`, `_governance/`, `{module}/{feature}/`) |
 | `delivery/` | OUTPUT — gói bàn giao |
-| `memory/` | Entry cá nhân (`memory.md` gitignore) + sổ đội phẳng (DEC, open-Q, doc-debt) + `agents/` memory từng vai + chỉ mục doc-graph `doc-graph.db` (gitignore) |
+| `memory/` | Entry cá nhân (`memory.md` gitignore) + sổ đội phẳng (DEC, open-Q, doc-debt) + `agents/` memory từng vai + chỉ mục docgraph `docgraph.db` (gitignore) |
 | `FAQ.md` | FAQ hướng dẫn thiết lập sẵn (làm gì / làm thế nào / thiếu gì) |
 
 ## Nội dung skeleton (ngoài `docs/`)

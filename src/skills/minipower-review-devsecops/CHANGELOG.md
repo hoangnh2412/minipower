@@ -17,7 +17,7 @@
 
 ## 1.0.1 · 2026-11-30
 
-- Đường dẫn convention riêng của dự án và prompt mẫu trỏ theo cây dự án doc-graph (`docs/_governance/`, `docs/{module}/{feature}/sad.md`) — ADR-047 đợt 3; tiêu chí không đổi.
+- Đường dẫn convention riêng của dự án và prompt mẫu trỏ theo cây dự án docgraph (`docs/_governance/`, `docs/{module}/{feature}/sad.md`) — ADR-047 đợt 3; tiêu chí không đổi.
 
 ## 1.0.0 · 2026-11-30
 
