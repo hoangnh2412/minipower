@@ -21,3 +21,5 @@ Kỳ chỉ lọc cập nhật và việc phát sinh. Câu "sắp đến hạn" l
 Cùng thứ tự `milestone` → `release` → `story` → `bug` → `support`, trong tập ticket của người đó.
 
 Cập nhật trong kỳ = `updated_at` trong tháng. Việc phát sinh = ticket tạo trong tháng, gắn với mốc hoặc đợt sắp đến hạn, và người này là PIC hoặc Assign của việc phát sinh.
+
+Cuối cùng: mục `Sổ link` theo [reference/links.md](../reference/links.md) — không lọc theo người.

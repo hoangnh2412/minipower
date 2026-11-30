@@ -48,7 +48,7 @@ Sau [ADR-020](../ADRs/cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-ba
 business-analyst:    BILL-FR-021, BILL-AC-005        (repo docs, H2→)
 solution-architect:  DOC-08 §billing, DOC-12 /billing/retry, ADR-005   (H4 freeze + pin)
 backend-developer:   BILL-CMP-003 (RetryHandler) — PR nhắc BILL-FR-021 (repo code, H4→)
-quality-control:     BILL-TEST-004 → BILL-AC-005     (H5)
+quality-control:     BILL-TC-004 → BILL-AC-005       (H5)
 devsecops:           BILL-DEPLOY-001 theo DOC-17     (H6, back-ref về doc-graph)
 ```
 

@@ -1,5 +1,10 @@
 # Changelog — minipower-router
 
+## 1.4.2 · 2026-11-30
+
+- Bảng *Lá → agent* (vùng generated `router-agents`) sinh lại (ADR-047 đợt 6): dòng agent chính thêm `minipower-meeting-note*` — lá dùng chung mới trong `rules.json → agent_shared_prefixes`; lá kênh chuyển sang `roles[].skills_optional` vẫn tính là lá của vai, bảng không đổi. Luật không đổi.
+- Câu chữ (ADR-047 đợt 6, dọn trước 6.R): mục *Lá → agent* — agent sở hữu lá suy từ skill của vai + skill tuỳ chọn khớp provider (`roles[].skills_optional`) + dùng chung `minipower-router*`, `minipower-meeting-note` (thay "`roles[].skills`"); bảng gợi ý lá: "test strategy TEST autotest" → "test strategy, test case TC, autotest" (bỏ id `TEST`).
+
 ## 1.4.1 · 2026-11-30
 
 - Phân tầng (ADR-047 QĐ-6, đợt 5): dòng review ghi rõ mức của `review:plan` — light → vai chủ (`--level light`), full → vai chủ + vai tiêu thụ (`--level full`); dòng verdict gate đổi PASS → kết luận đạt (từ ngữ review mới). Luật không đổi.

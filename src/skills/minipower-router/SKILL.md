@@ -3,7 +3,7 @@ name: minipower-router
 description: Triage intent Minipower đơn / phức, gợi ý lá + agent cho mỗi task. Dùng khi làm gì tiếp, chọn skill, chọn agent, dispatcher — không gọi MCP L3; agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt.
 metadata:
   workflow: github
-  version: 1.4.1
+  version: 1.4.2
 ---
 
 # minipower-router
@@ -53,7 +53,7 @@ Bảng dưới là **gợi ý loại việc** khi LLM định hướng, không p
 | SAD ADR API data integration giải pháp bán SOL | `minipower-architecture-*` |
 | WBS kế hoạch rủi ro ticket CR | `minipower-plan-*` |
 | registry họp nhắc thiếu publish chỉ đạo kênh | `minipower-doc-*` |
-| test strategy TEST autotest | `minipower-test-*` |
+| test strategy, test case TC, autotest | `minipower-test-*` |
 | DOC-17 deploy incident metrics | `minipower-ops-*` |
 | báo giá ULNL estimate quotation trước ký | `minipower-presales-*` |
 | Outline wiki publish docs | `minipower-docs-*` |
@@ -70,7 +70,7 @@ Thiếu input tối thiểu của lá → **hỏi một lượt**, không bịa,
 
 ## Lá → agent
 
-Agent sở hữu lá suy từ `rules.json → roles[].skills` (`agentForSkill`): một vai → agent đó · lá nhiều vai → vai có trong `memory/profile.user.json → roles` của người ngồi máy; vẫn nhiều hoặc không có → hỏi người · lá dùng chung → agent chính tự chạy. Việc của vai chưa có skill (prototype → designer, app mobile → mobile-developer, pipeline dữ liệu → data-engineer) → gợi ý agent khung: agent làm theo phần lời `AGENT.md` và hỏi người.
+Agent sở hữu lá suy từ skill của vai (`rules.json → roles[].skills`) + skill tuỳ chọn khớp provider trong `memory/profile.json` (`roles[].skills_optional`) + dùng chung `minipower-router*`, `minipower-meeting-note` (`agent_shared_prefixes`) — hàm `agentForSkill`: một vai → agent đó · lá nhiều vai → vai có trong `memory/profile.user.json → roles` của người ngồi máy; vẫn nhiều hoặc không có → hỏi người · lá dùng chung → agent chính tự chạy. Việc của vai chưa có skill (prototype → designer, app mobile → mobile-developer, pipeline dữ liệu → data-engineer) → gợi ý agent khung: agent làm theo phần lời `AGENT.md` và hỏi người.
 
 Gọi agent vai làm subagent **chỉ trong workflow đã duyệt**, kể cả việc một bước: hook `workflow-gate` chặn lần gọi khi chưa có `workflow.yaml` approved / running có `approvals`, hoặc dòng `runs` mới nhất không phải vai đó. Việc ĐƠN không mở workflow → agent chính đọc SOP lá và làm như cũ.
 
@@ -90,7 +90,7 @@ Gọi agent vai làm subagent **chỉ trong workflow đã duyệt**, kể cả v
 | `minipower-agent-quality-control` | `minipower-test-strategy` · `minipower-review-quality-control` | — |
 | `minipower-agent-devsecops` | `minipower-ops-deploy` · `minipower-ops-metrics` · `minipower-review-devsecops` | `minipower-ops-incident` · `minipower-backend-entityframework-dotnet` · `minipower-vcs-gitlab` |
 | `minipower-agent-support` | — | `minipower-ops-incident` · `minipower-analyze-impact` · `minipower-docs-outline` · `minipower-tasks-openproject` · `minipower-tasks-lark` · `minipower-tasks-github` · `minipower-chat-lark` |
-| agent chính | `minipower-router*` — dùng chung, không gọi agent vai | — |
+| agent chính | `minipower-router*` · `minipower-meeting-note*` — dùng chung, không gọi agent vai | — |
 
 <!-- END generated: router-agents -->
 

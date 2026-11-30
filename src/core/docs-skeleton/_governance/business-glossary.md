@@ -123,18 +123,20 @@ Trace matrix (DOC-16 mục trace): **Pass** / **Fail** trên từng dòng FR↔T
 Áp dụng: bảng catalog trong mọi `tc.md` (`docs/{module}/{feature}/tc.md`, DOC-16).
 
 ```text
-| TC ID | Mô tả | Kết quả mong muốn | Layer | Path | Priority | Trạng thái |
+| TC ID | AC | Mô tả | Kết quả mong muốn | Layer | Path | Priority | Test tự động | Trạng thái |
 ```
 
 | Cột | Ý nghĩa |
 |-----|---------|
 | **TC ID** | `{MOD}-TC-{NNN}` |
+| **AC** | `{MOD}-AC-{NNN}` dòng này kiểm — doc-graph nối TC → AC (cạnh `tests`); TC hiệu năng trỏ thêm `{MOD}-NFR-{NNN}` có ngưỡng |
 | **Mô tả** | Tóm tắt kịch bản |
-| **Kết quả mong muốn** | Expected outcome ngắn |
+| **Kết quả mong muốn** | Expected outcome ngắn — kiểm được bằng máy |
 | **Layer** | [Layer, Path, Priority](#6-doc-16--layer-path-priority) |
 | **Path** | [Layer, Path, Priority](#6-doc-16--layer-path-priority) |
 | **Priority** | [Layer, Path, Priority](#6-doc-16--layer-path-priority) *(kế thừa FR/AC hoặc quy tắc gán)* |
-| **Trạng thái** | Kết quả thực thi — [Trạng thái thực thi TC](#2-doc-16--trạng-thái-thực-thi-tc) |
+| **Test tự động** | `{file}#{TC ID}` dưới `autotest/` — hoặc `không tự động được: {lý do} — đề xuất: {cách tự động hoá}` |
+| **Trạng thái** | Kết quả thực thi lấy từ CI — [Trạng thái thực thi TC](#2-doc-16--trạng-thái-thực-thi-tc) |
 
 ---
 
@@ -148,6 +150,7 @@ Trace matrix (DOC-16 mục trace): **Pass** / **Fail** trên từng dòng FR↔T
 | `FE` | Client validation; không gọi API |
 | `BE/API` | API / integration; không qua UI |
 | `FE/BE` | Validation FE **và** BE — ghi rõ trong DOC-16 chi tiết nếu chỉ một tầng |
+| `PERF` | Hiệu năng — thời gian phản hồi, tải, người dùng đồng thời; ngưỡng lấy từ NFR (cột **AC** trỏ `{MOD}-NFR-…`), không tự đặt |
 
 > Cột **Layer** = tầng **chính** khi thực thi catalog (một TC có thể chạy nhiều tầng).
 

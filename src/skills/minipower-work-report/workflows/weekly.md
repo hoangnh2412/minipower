@@ -19,3 +19,5 @@ Cùng thứ tự `milestone` → `release` → `story` → `bug` → `support`.
 Cập nhật trong kỳ = `updated_at` trong 7 ngày vừa qua. Việc phát sinh = ticket tạo trong 7 ngày vừa qua và gắn với mốc hoặc đợt sắp đến hạn.
 
 Đội không khai `milestone` hoặc `release` ⇒ một dòng ở đúng mục, rồi viết tiếp các mục còn lại.
+
+Cuối cùng: mục `Sổ link` theo [reference/links.md](../reference/links.md) — một gốc dự án, kể cả khi bản tuần gồm nhiều dự án.

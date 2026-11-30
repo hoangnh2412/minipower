@@ -1,6 +1,6 @@
 # minipower-tasks-openproject
 
-SOP **OpenProject work package** (đọc / tìm / nháp / ghi nếu MCP có tool). `minipower install` cài lá này kèm agent có nó trong `rules.json → roles[].skills` (`project-manager` · `support`).
+SOP **OpenProject work package** (đọc / tìm / nháp / ghi nếu MCP có tool). `minipower install` cài lá này kèm agent có nó trong skill tuỳ chọn (`rules.json → roles[].skills_optional`: `project-manager` · `support`) — chỉ khi `memory/profile.json` khai `tasks_provider: openproject`.
 
 Persona (tuỳ phiên): [agents/minipower-tasks-openproject.md](persona.md).
 
@@ -35,7 +35,7 @@ Sau cài: `memory/profile.json`:
 
 Tên `"openproject"` phải **khớp** key trong `~/.cursor/mcp.json`. Đổi tên server → cập nhật `mcp.tasks`.
 
-`minipower install` cài theo agent (ADR-047 QĐ-5): lá này đi cùng vai có nó trong `rules.json → roles[].skills`. Persona không qua CLI registry.
+`minipower install` cài theo agent (ADR-047 QĐ-5, QĐ-10): skill của vai + skill tuỳ chọn khớp provider trong `memory/profile.json` (`roles[].skills_optional` — lá này khi `tasks_provider: openproject`) + dùng chung `minipower-router*`, `minipower-meeting-note`. Persona không qua CLI registry.
 
 ## Không làm
 

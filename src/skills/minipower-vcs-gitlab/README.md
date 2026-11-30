@@ -8,7 +8,7 @@ SOP **GitLab** + git. Không thay `backend/` viết code nghiệp vụ.
 
 ## Cài
 
-Lá kênh `vcs`, đơn lẻ — cài kèm agent có lá này (`rules.json → roles[].skills`). `mcp.code` trỏ server GitLab của workspace.
+Lá kênh `vcs`, đơn lẻ — skill tuỳ chọn: cài kèm agent có lá này trong `rules.json → roles[].skills_optional` khi `memory/profile.json` khai `code_provider: gitlab` (cùng skill của vai + dùng chung `minipower-router*`, `minipower-meeting-note`). `mcp.code` trỏ server GitLab của workspace.
 
 ## Không làm
 

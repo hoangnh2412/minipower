@@ -223,7 +223,7 @@ PM **không** sửa FR — chỉ lập kế hoạch từ SRS đã có.
 
 | DOC | File | Nội dung |
 |-----|------|----------|
-| **DOC-16** | `docs/ord/tao-duyet-don/tc.md` | Test strategy, scenario `ORD-TEST-001` → `ORD-AC-001` |
+| **DOC-16** | `docs/ord/tao-duyet-don/tc.md` | Chiến lược test, test case `ORD-TC-001` → `ORD-AC-001` |
 
 **Boundary H5:** DOC-07 AC + DOC-16 → QA bắt đầu viết/ chạy test.
 

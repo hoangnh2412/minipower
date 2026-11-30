@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { dirname, join, posix, relative, resolve, sep } from "node:path"
 import { parseSimpleYaml } from "../../doc-graph/lib/parser.js"
 import { rolePatterns } from "./role-write-guard.js"
-import { AGENT_SHARED_PREFIXES, INSTALL_EXCLUDE_PREFIXES, INSTALL_HOOKS } from "./rules.js"
+import { AGENT_SHARED_PREFIXES, INSTALL_EXCLUDE_PREFIXES, INSTALL_HOOKS, PROVIDER_KEYS, RULES, optionalMatches } from "./rules.js"
 import { CORE, ROOT, frontmatter } from "./skill-catalog.js"
 
 /**
@@ -151,13 +151,39 @@ const isExcluded = (name) => INSTALL_EXCLUDE_PREFIXES.some((p) => name.startsWit
 const isShared = (name) => AGENT_SHARED_PREFIXES.some((p) => name.startsWith(p))
 
 /**
- * Skill cài cho một agent: `roles[].skills` + lá khớp `agent_shared_prefixes`, trừ `install_exclude_prefixes`.
- * @param {{skills:string[]}} role
+ * Skill cài cho một agent: `roles[].skills` + phần tử `roles[].skills_optional` khớp provider của dự án
+ * (ADR-047 QĐ-10 cách 2) + lá khớp `agent_shared_prefixes`, trừ `install_exclude_prefixes`. Thiếu
+ * `providers` → ném lỗi: không cài hết, không bỏ hết lá tuỳ chọn.
+ * @param {{id:string, skills:string[], skills_optional:{skill:string, when:Record<string,string>}[]}} role
  * @param {string[]} catalog tên mọi lá trong `src/skills/`
+ * @param {Record<string,string>} providers từ `projectProviders` (`memory/profile.json` của dự án đích)
  */
-export function agentSkills(role, catalog) {
+export function agentSkills(role, catalog, providers) {
+  if (!providers || typeof providers !== "object") {
+    throw new Error(`agentSkills(${role.id}): thiếu provider của dự án (memory/profile.json) — skill tuỳ chọn cài theo provider`)
+  }
   const shared = catalog.filter(isShared)
-  return [...new Set([...role.skills, ...shared])].filter((n) => !isExcluded(n))
+  const optional = role.skills_optional.filter((o) => optionalMatches(o, providers)).map((o) => o.skill)
+  return [...new Set([...role.skills, ...optional, ...shared])].filter((n) => !isExcluded(n))
+}
+
+/**
+ * Provider của dự án từ nội dung `memory/profile.json`: mỗi khoá `PROVIDER_KEYS` phải có và nằm trong enum
+ * `profile_providers` của mặt đó — thiếu / lạ → lỗi (installer dừng, không đoán).
+ * @param {unknown} profile
+ * @returns {{providers: Record<string,string>, errors: string[]}}
+ */
+export function projectProviders(profile) {
+  if (!profile || typeof profile !== "object" || Array.isArray(profile)) return { providers: {}, errors: ["không phải object"] }
+  const providers = {}
+  const errors = []
+  for (const key of PROVIDER_KEYS) {
+    const allowed = RULES.profile_providers[key.slice(0, -"_provider".length)]
+    const v = /** @type {Record<string, unknown>} */ (profile)[key]
+    if (typeof v !== "string" || !allowed.includes(v)) errors.push(`${key} = ${JSON.stringify(v)} — phải là một trong: ${allowed.join(", ")}`)
+    else providers[key] = v
+  }
+  return { providers, errors }
 }
 
 /** `description` trong frontmatter `AGENT.md` — thiếu thì ném lỗi (file trỏ Claude bắt buộc có). */

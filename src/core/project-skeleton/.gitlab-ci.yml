@@ -1,10 +1,9 @@
 # Minipower — CI cho dự án đích.
 #
-# Hai job:
-# 1. doc:index — rebuild graph index từ docs/ + workflows/
-# 2. doc:check — kiểm xương sống trace UC → FR → AC → Test
+# Một job: doc:check — index lại toàn bộ docs/ + workflows/ + assets/links/ + assets/meeting-note/
+# rồi kiểm xương sống trace UC → FR → AC → TC (không cần bước doc:index riêng).
 #
-# FAIL (chặn pipeline): ID trỏ sai · ID khai trùng.
+# FAIL (chặn pipeline): ID khai trùng · file không index được.
 # WARN (không chặn):    FR chưa có AC · AC chưa có Test.
 #
 # KHÔNG phạt vì tài liệu chưa viết.
@@ -20,10 +19,11 @@ doc:check:
   variables:
     MINIPOWER_PATH: "./vendor/ai-skills/minipower"
   script:
-    - node "$MINIPOWER_PATH/src/core/doc-graph/bin/index.js" "$CI_PROJECT_DIR" --rebuild
     - node "$MINIPOWER_PATH/src/core/doc-graph/bin/check.js" "$CI_PROJECT_DIR"
   rules:
     - changes:
         - "docs/**/*"
         - "workflows/**/*"
+        - "assets/links/**/*"
+        - "assets/meeting-note/**/*"
   allow_failure: false

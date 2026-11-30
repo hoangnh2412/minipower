@@ -12,7 +12,7 @@ Tài liệu mô tả **cách Minipower điều phối** giữa người dùng, h
 | **Route = LLM** | Agent chọn **đúng một** `name:` trong SKILL.md đã cài cho mỗi task (ADR-034 QĐ-4). |
 | **`intent-dispatch.js`** | Bảng keyword → skill: **gợi ý / test vàng**, không thay bước chọn của LLM. |
 | **`rules.json`** | SSOT cho phase↔DOC, `gate_levels`, `prereq_by_intent`, danh sách hook cài. Bảng generated trong SKILL.md: `npm run gen`. |
-| **Loại việc** | Đoạn thứ hai của tên lá (`discovery`, `analyze`, `backend`, `docs`, `review`, …) — nhóm theo tên, không theo thư mục (ADR-047 QĐ-1). Đơn vị cài là agent theo vai (QĐ-5): `install` cài agent + skill vai đó tham chiếu + `minipower-router*` dùng chung (`agent_shared_prefixes`), trừ tiền tố `install_exclude_prefixes`; agent gọi skill khi cần, không nạp sẵn. |
+| **Loại việc** | Đoạn thứ hai của tên lá (`discovery`, `analyze`, `backend`, `docs`, `review`, …) — nhóm theo tên, không theo thư mục (ADR-047 QĐ-1). Đơn vị cài là agent theo vai (QĐ-5): `install` cài agent + skill của vai + skill tuỳ chọn khớp provider trong `memory/profile.json` (`roles[].skills_optional`, QĐ-10) + dùng chung `minipower-router*`, `minipower-meeting-note` (`agent_shared_prefixes`), trừ tiền tố `install_exclude_prefixes`; agent gọi skill khi cần, không nạp sẵn. |
 | **Skill lá** | Một thư mục `src/skills/minipower-{loại-việc}-{capability}/SKILL.md` — SOP thi hành một việc. |
 
 Triết lý bất biến: **con người là gatekeeper**; AI chuẩn bị và fan-out theo module; agent chỉ tự chạy / giao việc cho nhau trong workflow người đã duyệt (ADR-047 QĐ-4), agent vai không gọi agent khác. Chi tiết gate: [minipower-router/SKILL.md](../../skills/minipower-router/SKILL.md#phân-tầng-công-việc-micro--light--full).
@@ -189,7 +189,7 @@ flowchart TB
 | architecture | DOC-03, 06, 13 | SOL-*, DOC-08–12, ADR | in H2; out H4 |
 | plan | DOC-06 Must-have | DOC-14, 15, 18 | in H3 |
 | backend / frontend | DOC-08, 11, 12, FR/AC | CMP-*, code traced | in H4; out H6 |
-| test | DOC-07, 16, AC | TEST-* | in H5 |
+| test | DOC-07, 16, AC | TC-* (`tc.md`), `autotest/` | in H5 |
 | ops | DOC-17 | runbook, incident | in H6 |
 | router | intent, profile | gợi ý lá | — |
 | toolbox | AGENTS, contracts | skill / loại việc mới | meta-repo |

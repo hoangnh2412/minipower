@@ -20,6 +20,8 @@ Ba mục, đúng thứ tự đọc `milestone` → `release` → `story` → `bu
 
 Mỗi ticket có đủ Dự án, PIC, Assign, StartDate, EndDate, Loại.
 
+Cuối mỗi bản thêm mục **Sổ link** — không lấy từ board. Lá chạy `doc:links` (`npm run doc:links`; dự án khách: `node .minipower/core/doc-graph/bin/links.js` ở gốc dự án) rồi chép cảnh báo sổ link khách `assets/links/` theo 8 tiêu chí, nhóm theo vai `added_by` — để PM giao đúng vai đi kiểm link. Lệnh chỉ cảnh báo, không chặn, không mở URL. Chưa có `assets/links/` thì mục ghi `chưa có sổ link`. Chi tiết: [reference/links.md](reference/links.md).
+
 ## Một điều cần nói rõ về "định kỳ"
 
 Lá này **không tự chạy theo lịch**. Minipower giữ *cách làm*, không phải nơi chạy nền — không có agent nào thức dậy lúc 7h sáng để soạn báo cáo.
@@ -32,7 +34,7 @@ Muốn chạy đúng nhịp thì nhịp đến từ bên ngoài: người mở p
 |---|---|---|
 | Trả lời cho | người đang hỏi | người sẽ đọc sau |
 | Hình thức | tóm tắt + bảng, ngay trong phiên | văn bản có khuôn, mang đi được |
-| Nhấn vào | hiện trạng | ba câu: sắp hạn, cập nhật trong kỳ, chậm deadline |
+| Nhấn vào | hiện trạng | ba câu: sắp hạn, cập nhật trong kỳ, chậm deadline — cộng cảnh báo sổ link |
 
 Hỏi nhanh thì dùng `work-status`. Cần thứ gửi đi được thì dùng lá này.
 
@@ -50,7 +52,11 @@ Hỏi nhanh thì dùng `work-status`. Cần thứ gửi đi được thì dùng 
 
 ## Phụ thuộc
 
+Lá `minipower-work-*` đang nằm ngoài bộ cài: `rules.json → install_exclude_prefixes` loại tiền tố này tới khi [ADR-046](../../../ADRs/todo/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) (đang Todo) được thi hành — `minipower install` chưa cài lá này vào dự án.
+
 Cần `memory/tasks-config/` — chưa có thì dựng bằng [minipower-work-profile](../minipower-work-profile/README.md).
+
+Mục Sổ link cần doc-graph: `.minipower/core` do `minipower install` dựng, Node ≥ 22.
 
 Đọc comment qua [minipower-tasks-lark](../minipower-tasks-lark/README.md). Catalog thiếu tool list comment thì bản ghi rõ không đọc được comment.
 
@@ -69,3 +75,4 @@ báo cáo ngày cho dự án A
 - Lưu thành tài liệu → mặt `docs`
 - Thao tác ticket → [minipower-work-desk](../minipower-work-desk/README.md)
 - Trả lời nhanh tại chỗ → [minipower-work-status](../minipower-work-status/README.md)
+- Mở link khách, so snapshot, sửa `assets/links/` → vai `added_by` của link

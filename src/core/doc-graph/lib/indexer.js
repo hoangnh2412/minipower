@@ -2,7 +2,9 @@
  * Doc-Graph — Indexer.
  *
  * Walk assets/links/ + assets/meeting-note/ + docs/ + workflows/, gọi parser, upsert vào SQLite.
- * 3 chế độ: full rebuild, incremental, single-file.
+ * Một chế độ: index lại toàn bộ (rebuild). Không incremental / single-file: ghi từng file làm mất
+ * cạnh liên file (cạnh tới file index sau bị bỏ; index lại file đích thì cạnh trỏ vào nó bị xoá
+ * theo) — DB phải không phụ thuộc lịch sử index.
  * Không periodic scan — chỉ chạy khi trigger.
  */
 
@@ -13,11 +15,12 @@ import {
   open, close, transaction, clearAll,
   upsertArtifact, deleteArtifactsByFile,
   upsertLink, deleteLinksByFile,
-  upsertFile, getFileHash, deleteFile, listFiles,
+  upsertFile,
   upsertWorkflow, deleteWorkflow,
   upsertStep, deleteStepsByWorkflow,
   upsertImpact, deleteImpactsByWorkflow,
   upsertDocIndex, insertDocSection, deleteDocIndexByFile,
+  insertDeclaration, deleteDeclarationsByFile,
 } from "./store.js"
 
 import { parseMarkdown, parseWorkflow, parseDocIndex, DOC_INDEX_FILE } from "./parser.js"
@@ -25,9 +28,8 @@ import { parseMarkdown, parseWorkflow, parseDocIndex, DOC_INDEX_FILE } from "./p
 const SKIP_DIR = new Set(["_template", "node_modules", ".git", ".codegraph"])
 
 /**
- * Thư mục được index, theo thứ tự. `assets/` chỉ index sổ link + biên bản họp
- * (phần còn lại là tài nguyên thô); đứng trước `docs/` để ở chế độ incremental
- * artifact `LNK-…` đã có khi cạnh `derived_from` từ `docs/` được ghi.
+ * Thư mục được index. `assets/` chỉ index sổ link + biên bản họp (phần còn lại là tài nguyên thô).
+ * Thứ tự không quyết cạnh: rebuild ghi mọi artifact (pass 1) trước mọi cạnh (pass 2).
  */
 const INDEXED_DIRS = ["assets/links", "assets/meeting-note", "docs", "workflows"]
 
@@ -78,6 +80,8 @@ export function listIndexedFiles(root) {
  *   workflow.yaml                   → workflow
  *   _index.md có `kind: doc-index`  → doc-index (đầu mục tài liệu, không phải artifact)
  *   file dưới assets/               → markdown, chỉ đọc frontmatter
+ *   file bước dưới workflows/       → markdown, chỉ đọc frontmatter (sổ làm việc nhắc ID của docs/,
+ *                                     vd bảng «TC đỏ» trong `NN-test.md` — không khai lại chúng)
  *   còn lại                         → markdown (frontmatter + regex)
  * @param {string} absPath
  * @param {string} relPath - tương đối gốc dự án, dấu `/`
@@ -90,61 +94,18 @@ export function parseIndexedFile(absPath, relPath) {
     const docIndex = parseDocIndex(absPath, relPath)
     if (docIndex) return { kind: "doc-index", result: docIndex }
   }
-  const frontmatterOnly = relPath.startsWith("assets/")
+  const frontmatterOnly = relPath.startsWith("assets/") || relPath.startsWith("workflows/")
   return { kind: "markdown", result: parseMarkdown(absPath, relPath, { frontmatterOnly }) }
 }
 
-// ── Index one file ───────────────────────────────────────────────────────────
-
-/**
- * Index 1 file: parse → upsert artifacts/links/workflow/doc-index vào DB.
- * @param {object} db
- * @param {string} absPath
- * @param {string} relPath
- * @returns {{ artifacts: number, links: number, type: "markdown"|"workflow"|"doc-index" }}
- */
-function indexOneFile(db, absPath, relPath) {
-  const parsed = parseIndexedFile(absPath, relPath)
-  if (parsed.kind === "workflow") return indexWorkflowFile(db, parsed.result, relPath)
-  if (parsed.kind === "doc-index") return indexDocIndexFile(db, parsed.result, relPath)
-  return indexMarkdownFile(db, parsed.result, relPath)
-}
-
-function indexMarkdownFile(db, result, relPath) {
-  // Delete old data for this file
-  deleteLinksByFile(db, relPath)
-  deleteArtifactsByFile(db, relPath)
-  deleteDocIndexByFile(db, relPath)
-
-  // Insert artifacts
-  for (const a of result.artifacts) {
-    upsertArtifact(db, a)
-  }
-
-  // Insert links (only where both endpoints exist — deferred links handled later)
-  for (const l of result.links) {
-    try {
-      upsertLink(db, l)
-    } catch { // cố ý im lặng: FK violation — target artifact chưa index; deferred link sẽ bắt ở full rebuild
-    }
-  }
-
-  // Update file record
-  upsertFile(db, {
-    path: relPath,
-    module: result.artifacts[0]?.module ?? null,
-    hash: result.hash,
-    artifact_count: result.artifacts.length,
-  })
-
-  return { artifacts: result.artifacts.length, links: result.links.length, type: "markdown" }
-}
+// ── Index one file ─────────────────────────────────────────────────────────────
 
 function indexDocIndexFile(db, result, relPath) {
   // File có thể từng là markdown thường → xoá artifact cũ của nó
   deleteLinksByFile(db, relPath)
   deleteArtifactsByFile(db, relPath)
   deleteDocIndexByFile(db, relPath)
+  deleteDeclarationsByFile(db, relPath)
 
   upsertDocIndex(db, result.index)
   for (const s of result.sections) insertDocSection(db, s)
@@ -152,37 +113,6 @@ function indexDocIndexFile(db, result, relPath) {
   upsertFile(db, { path: relPath, module: null, hash: result.hash, artifact_count: 0 })
 
   return { artifacts: 0, links: 0, type: "doc-index" }
-}
-
-function indexWorkflowFile(db, result, relPath) {
-  if (!result.workflow.id) return { artifacts: 0, links: 0, type: "workflow" }
-
-  // Delete old workflow data
-  deleteImpactsByWorkflow(db, result.workflow.id)
-  deleteStepsByWorkflow(db, result.workflow.id)
-  deleteWorkflow(db, result.workflow.id)
-
-  // Insert workflow + steps + impacts
-  upsertWorkflow(db, result.workflow)
-  for (const s of result.steps) {
-    upsertStep(db, s)
-  }
-  for (const i of result.impacts) {
-    try {
-      upsertImpact(db, i)
-    } catch { // cố ý im lặng: FK violation — artifact chưa index; deferred ở full rebuild
-    }
-  }
-
-  // Update file record
-  upsertFile(db, {
-    path: relPath,
-    module: result.workflow.module,
-    hash: result.hash,
-    artifact_count: 0,
-  })
-
-  return { artifacts: 0, links: 0, type: "workflow" }
 }
 
 // ── Public API ───────────────────────────────────────────────────────────────
@@ -197,106 +127,6 @@ export function indexRebuild(root) {
   try {
     clearAll(db)
     return indexAll(db, root)
-  } finally {
-    close(db)
-  }
-}
-
-/**
- * Incremental: so hash → chỉ index file thay đổi.
- * @param {string} root
- * @returns {{ indexed: number, skipped: number, deleted: number, total: number, errors: string[] }}
- */
-export function indexIncremental(root) {
-  const db = open(root)
-  try {
-    const errors = []
-    let indexed = 0
-    let skipped = 0
-    let deleted = 0
-
-    // Collect current files on disk
-    const diskFiles = new Set()
-    const dirs = collectDirs(root)
-    for (const dir of dirs) {
-      for (const absPath of walk(dir, isMdOrWorkflow)) {
-        const relPath = relative(root, absPath).split(sep).join("/")
-        diskFiles.add(relPath)
-
-        const oldHash = getFileHash(db, relPath)
-        if (oldHash) {
-          // File exists in DB — check hash
-          let newHash
-          try {
-            newHash = hashFile(absPath)
-          } catch (e) {
-            errors.push(`${relPath}: ${e.message}`)
-            continue
-          }
-          if (oldHash === newHash) {
-            skipped++
-            continue
-          }
-        }
-
-        // New or changed file — index it
-        try {
-          transaction(db, () => { indexOneFile(db, absPath, relPath) })
-          indexed++
-        } catch (e) {
-          errors.push(`${relPath}: ${e.message}`)
-        }
-      }
-    }
-
-    // Delete files in DB but not on disk
-    for (const f of listFiles(db)) {
-      if (!diskFiles.has(f.path)) {
-        transaction(db, () => {
-          deleteLinksByFile(db, f.path)
-          deleteArtifactsByFile(db, f.path)
-          deleteDocIndexByFile(db, f.path)
-          deleteFile(db, f.path)
-        })
-        deleted++
-      }
-    }
-
-    return { indexed, skipped, deleted, total: diskFiles.size, errors }
-  } finally {
-    close(db)
-  }
-}
-
-/**
- * Single-file: index (hoặc xoá) 1 file cụ thể.
- * @param {string} root
- * @param {string} filePath - relative to root
- * @returns {{ indexed: boolean, deleted: boolean, error?: string }}
- */
-export function indexSingleFile(root, filePath) {
-  const db = open(root)
-  try {
-    const relPath = filePath.split(sep).join("/")
-    const absPath = join(root, relPath)
-
-    if (!existsSync(absPath)) {
-      // File deleted — remove from DB
-      transaction(db, () => {
-        deleteLinksByFile(db, relPath)
-        deleteArtifactsByFile(db, relPath)
-        deleteDocIndexByFile(db, relPath)
-        deleteFile(db, relPath)
-      })
-      return { indexed: false, deleted: true }
-    }
-
-    try {
-      transaction(db, () => { indexOneFile(db, absPath, relPath) })
-      return { indexed: true, deleted: false }
-    } catch (e) {
-      return { indexed: false, deleted: false, error: e.message }
-    }
   } finally {
     close(db)
   }
@@ -368,7 +198,9 @@ function indexOneFileArtifactsOnly(db, absPath, relPath) {
   deleteLinksByFile(db, relPath)
   deleteArtifactsByFile(db, relPath)
   deleteDocIndexByFile(db, relPath)
+  deleteDeclarationsByFile(db, relPath)
   for (const a of result.artifacts) upsertArtifact(db, a)
+  for (const d of result.declarations) insertDeclaration(db, d)
   upsertFile(db, { path: relPath, module: result.artifacts[0]?.module ?? null, hash: result.hash, artifact_count: result.artifacts.length })
   return { relPath, links: result.links, wfImpacts: [] }
 }
@@ -386,20 +218,14 @@ function collectDirs(root) {
   return dirs
 }
 
-import { createHash } from "node:crypto"
-
-function hashFile(absPath) {
-  const content = readFileSync(absPath, "utf8")
-  return createHash("sha256").update(content, "utf8").digest("hex")
-}
-
 // ── Impact apply ────────────────────────────────────────────────────────────
 
 /**
- * Apply impact analysis results: update frontmatter traces in affected files.
+ * Apply impact analysis results: update frontmatter traces in affected files, rồi index lại toàn bộ
+ * (cùng luật `doc:index` — không index lại từng file).
  * @param {string} root
  * @param {Array<{artifactId: string, addTraces: Record<string, string[]>}>} updates
- * @returns {{ updated: string[], errors: string[] }}
+ * @returns {{ updated: string[], errors: string[] }} lỗi index lại ghi vào `errors` dạng `{file}: {lỗi}`
  */
 export function impactApply(root, updates) {
   const updated = []
@@ -419,10 +245,6 @@ export function impactApply(root, updates) {
         let text = readFileSync(absPath, "utf8")
         text = mergeFrontmatterTraces(text, u.addTraces)
         writeFileSync(absPath, text, "utf8")
-
-        // Re-index the file
-        const relPath = artifact.file_path
-        transaction(db, () => { indexOneFile(db, absPath, relPath) })
         updated.push(u.artifactId)
       } catch (e) {
         errors.push(`${u.artifactId}: ${e.message}`)
@@ -432,6 +254,7 @@ export function impactApply(root, updates) {
     close(db)
   }
 
+  if (updated.length) errors.push(...indexRebuild(root).errors)
   return { updated, errors }
 }
 

@@ -145,12 +145,17 @@
         "minipower-discovery-survey",
         "minipower-architecture-solution-lite",
         "minipower-presales-estimation-ulnl",
-        "minipower-presales-quotation",
-        "minipower-docs-outline"
+        "minipower-presales-quotation"
       ],
-      "skills_planned": [
-        "minipower-meeting-note"
+      "skills_optional": [
+        {
+          "skill": "minipower-docs-outline",
+          "when": {
+            "docs_provider": "outline"
+          }
+        }
       ],
+      "skills_planned": [],
       "writes": [
         "assets/client/**",
         "assets/survey/**",
@@ -196,12 +201,17 @@
         "minipower-analyze-srs",
         "minipower-analyze-impact",
         "minipower-analyze-cr",
-        "minipower-review-business-analyst",
-        "minipower-docs-outline"
+        "minipower-review-business-analyst"
       ],
-      "skills_planned": [
-        "minipower-meeting-note"
+      "skills_optional": [
+        {
+          "skill": "minipower-docs-outline",
+          "when": {
+            "docs_provider": "outline"
+          }
+        }
       ],
+      "skills_planned": [],
       "writes": [
         "assets/survey/**",
         "assets/meeting-note/**",
@@ -275,9 +285,9 @@
       "name": "minipower-agent-designer",
       "title": "UI/UX Designer (prototype HTML/CSS/JS)",
       "skills": [],
+      "skills_optional": [],
       "skills_planned": [
-        "minipower-design-prototype",
-        "minipower-meeting-note"
+        "minipower-design-prototype"
       ],
       "writes": [
         "design/**",
@@ -329,16 +339,41 @@
         "minipower-work-desk",
         "minipower-work-status",
         "minipower-work-report",
-        "minipower-work-profile",
-        "minipower-tasks-openproject",
-        "minipower-tasks-lark",
-        "minipower-tasks-github",
-        "minipower-chat-lark",
-        "minipower-docs-outline"
+        "minipower-work-profile"
       ],
-      "skills_planned": [
-        "minipower-meeting-note"
+      "skills_optional": [
+        {
+          "skill": "minipower-tasks-openproject",
+          "when": {
+            "tasks_provider": "openproject"
+          }
+        },
+        {
+          "skill": "minipower-tasks-lark",
+          "when": {
+            "tasks_provider": "lark"
+          }
+        },
+        {
+          "skill": "minipower-tasks-github",
+          "when": {
+            "tasks_provider": "github"
+          }
+        },
+        {
+          "skill": "minipower-chat-lark",
+          "when": {
+            "chat_provider": "lark"
+          }
+        },
+        {
+          "skill": "minipower-docs-outline",
+          "when": {
+            "docs_provider": "outline"
+          }
+        }
       ],
+      "skills_planned": [],
       "writes": [
         "docs/_shared/project-plan/**",
         "docs/_shared/wbs/**",
@@ -418,13 +453,19 @@
         "minipower-architecture-impact",
         "minipower-backend-architecture-dotnet",
         "minipower-frontend-architecture-react",
-        "minipower-review-solution-architect",
-        "minipower-docs-outline"
+        "minipower-review-solution-architect"
+      ],
+      "skills_optional": [
+        {
+          "skill": "minipower-docs-outline",
+          "when": {
+            "docs_provider": "outline"
+          }
+        }
       ],
       "skills_planned": [
         "minipower-architecture-db",
-        "minipower-architecture-db-scale",
-        "minipower-meeting-note"
+        "minipower-architecture-db-scale"
       ],
       "writes": [
         "docs/_shared/adr/**",
@@ -527,12 +568,17 @@
         "minipower-backend-realtime-dotnet",
         "minipower-backend-observability-dotnet",
         "minipower-backend-swashbuckle-dotnet",
-        "minipower-review-backend-developer-dotnet",
-        "minipower-vcs-gitlab"
+        "minipower-review-backend-developer-dotnet"
       ],
-      "skills_planned": [
-        "minipower-meeting-note"
+      "skills_optional": [
+        {
+          "skill": "minipower-vcs-gitlab",
+          "when": {
+            "code_provider": "gitlab"
+          }
+        }
       ],
+      "skills_planned": [],
       "writes": [
         "backend/**",
         "workflows/*/??-develop-backend.md",
@@ -594,12 +640,17 @@
         "minipower-frontend-form-react",
         "minipower-frontend-navigation-react",
         "minipower-frontend-customization-react",
-        "minipower-review-frontend-developer-react",
-        "minipower-vcs-gitlab"
+        "minipower-review-frontend-developer-react"
       ],
-      "skills_planned": [
-        "minipower-meeting-note"
+      "skills_optional": [
+        {
+          "skill": "minipower-vcs-gitlab",
+          "when": {
+            "code_provider": "gitlab"
+          }
+        }
       ],
+      "skills_planned": [],
       "writes": [
         "frontend/**",
         "workflows/*/??-develop-frontend.md",
@@ -651,12 +702,12 @@
       "name": "minipower-agent-mobile-developer",
       "title": "Mobile Developer",
       "skills": [],
+      "skills_optional": [],
       "skills_planned": [
         "minipower-mobile-scaffold-{stack}",
         "minipower-mobile-architecture-{stack}",
         "minipower-mobile-plan-{stack}",
-        "minipower-review-mobile-developer-{stack}",
-        "minipower-meeting-note"
+        "minipower-review-mobile-developer-{stack}"
       ],
       "writes": [
         "mobile/**",
@@ -700,11 +751,11 @@
       "name": "minipower-agent-data-engineer",
       "title": "Data Engineer",
       "skills": [],
+      "skills_optional": [],
       "skills_planned": [
         "minipower-data-pipeline-{stack}",
         "minipower-data-model",
-        "minipower-review-data-engineer",
-        "minipower-meeting-note"
+        "minipower-review-data-engineer"
       ],
       "writes": [
         "data/**",
@@ -753,9 +804,9 @@
         "minipower-test-strategy",
         "minipower-review-quality-control"
       ],
+      "skills_optional": [],
       "skills_planned": [
-        "minipower-test-automation-{stack}",
-        "minipower-meeting-note"
+        "minipower-test-automation-{stack}"
       ],
       "writes": [
         "autotest/**",
@@ -816,12 +867,18 @@
         "minipower-ops-incident",
         "minipower-ops-metrics",
         "minipower-review-devsecops",
-        "minipower-backend-entityframework-dotnet",
-        "minipower-vcs-gitlab"
+        "minipower-backend-entityframework-dotnet"
+      ],
+      "skills_optional": [
+        {
+          "skill": "minipower-vcs-gitlab",
+          "when": {
+            "code_provider": "gitlab"
+          }
+        }
       ],
       "skills_planned": [
-        "minipower-ops-db",
-        "minipower-meeting-note"
+        "minipower-ops-db"
       ],
       "writes": [
         "ops/**",
@@ -907,16 +964,41 @@
       "title": "Support / Maintenance",
       "skills": [
         "minipower-ops-incident",
-        "minipower-analyze-impact",
-        "minipower-docs-outline",
-        "minipower-tasks-openproject",
-        "minipower-tasks-lark",
-        "minipower-tasks-github",
-        "minipower-chat-lark"
+        "minipower-analyze-impact"
       ],
-      "skills_planned": [
-        "minipower-meeting-note"
+      "skills_optional": [
+        {
+          "skill": "minipower-docs-outline",
+          "when": {
+            "docs_provider": "outline"
+          }
+        },
+        {
+          "skill": "minipower-tasks-openproject",
+          "when": {
+            "tasks_provider": "openproject"
+          }
+        },
+        {
+          "skill": "minipower-tasks-lark",
+          "when": {
+            "tasks_provider": "lark"
+          }
+        },
+        {
+          "skill": "minipower-tasks-github",
+          "when": {
+            "tasks_provider": "github"
+          }
+        },
+        {
+          "skill": "minipower-chat-lark",
+          "when": {
+            "chat_provider": "lark"
+          }
+        }
       ],
+      "skills_planned": [],
       "writes": [
         "assets/client/**",
         "assets/meeting-note/**",
@@ -1201,7 +1283,8 @@
     "minipower-work-"
   ],
   "agent_shared_prefixes": [
-    "minipower-router"
+    "minipower-router",
+    "minipower-meeting-note"
   ],
   "role_common_writes": [
     "memory/agents/{role}/**",

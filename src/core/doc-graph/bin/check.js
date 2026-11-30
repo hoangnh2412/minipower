@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * doc:check — CI gate. Runs checker on indexed graph.
+ * doc:check — CI gate. Index lại toàn bộ dự án (rebuild) rồi kiểm — không cần `doc:index` trước.
  *   node bin/check.js [root]
  * exit 0 = no FAILs, exit 1 = has FAILs.
  */

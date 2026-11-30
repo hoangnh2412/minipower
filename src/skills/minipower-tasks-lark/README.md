@@ -1,6 +1,6 @@
 # minipower-tasks-lark
 
-SOP **Lark Tasks** (đọc / tìm / nháp / ghi nếu MCP có tool). `minipower install` cài lá này kèm agent có nó trong `rules.json → roles[].skills` (`project-manager` · `support`) — CLI symlink thư mục skill, không cần sửa CLI.
+SOP **Lark Tasks** (đọc / tìm / nháp / ghi nếu MCP có tool). `minipower install` cài lá này kèm agent có nó trong skill tuỳ chọn (`rules.json → roles[].skills_optional`: `project-manager` · `support`) — chỉ khi `memory/profile.json` khai `tasks_provider: lark` — CLI symlink thư mục skill, không cần sửa CLI.
 
 Persona (tuỳ phiên): [agents/minipower-tasks-lark.md](persona.md).
 
@@ -24,7 +24,7 @@ Tóm tắt: app Feishu/Lark tự dựng → scope task → release version → d
 
 Hai chỗ dễ sai, chi tiết ở `connect.md` §4: preset task **thay thế** chứ không cộng dồn `preset.default`; tên tool khai bằng **dấu chấm** nhưng gọi bằng **gạch dưới**.
 
-`minipower install` cài theo agent (ADR-047 QĐ-5): lá này đi cùng vai có nó trong `rules.json → roles[].skills` — không khai tay trong CLI.
+`minipower install` cài theo agent (ADR-047 QĐ-5, QĐ-10): skill của vai + skill tuỳ chọn khớp provider trong `memory/profile.json` (`roles[].skills_optional` — lá này khi `tasks_provider: lark`) + dùng chung `minipower-router*`, `minipower-meeting-note` — không khai tay trong CLI.
 
 Persona [persona.md](persona.md) nằm trong thư mục lá, không cài riêng; phiên Agent Chat khớp `description` là đủ. Muốn persona cứng: `@` file persona hoặc Custom Agent Cursor trỏ cùng file — thủ công, không đợt CLI.
 

@@ -1,6 +1,6 @@
 # minipower-tasks-github
 
-SOP **GitHub Issue** (đọc / tìm / nháp / ghi), kèm nhãn, sub-issue và thẻ Project khi quyền cho phép. `minipower install` cài lá này kèm agent có nó trong `rules.json → roles[].skills` (`project-manager` · `support`).
+SOP **GitHub Issue** (đọc / tìm / nháp / ghi), kèm nhãn, sub-issue và thẻ Project khi quyền cho phép. `minipower install` cài lá này kèm agent có nó trong skill tuỳ chọn (`rules.json → roles[].skills_optional`: `project-manager` · `support`) — chỉ khi `memory/profile.json` khai `tasks_provider: github`.
 
 Persona (tuỳ phiên): [agents/minipower-tasks-github.md](persona.md).
 

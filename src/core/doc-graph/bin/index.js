@@ -1,41 +1,21 @@
 #!/usr/bin/env node
 /**
- * doc:index — Build/rebuild doc-graph index.
- *   node bin/index.js [root] [--rebuild] [--file <path>]
+ * doc:index — index lại toàn bộ doc-graph (rebuild). Không incremental / single-file: ghi từng
+ * file làm mất cạnh liên file (xem lib/indexer.js).
+ *   node bin/index.js [root]
  */
-import { indexRebuild, indexIncremental, indexSingleFile } from "../lib/indexer.js"
+import { indexRebuild } from "../lib/indexer.js"
 
 const args = process.argv.slice(2)
 const flags = args.filter(a => a.startsWith("--"))
-const positional = args.filter(a => !a.startsWith("--"))
+if (flags.length) {
+  process.stderr.write(`[doc:index] Không nhận cờ ${flags.join(" ")} — lệnh luôn index lại toàn bộ: node bin/index.js [root]\n`)
+  process.exit(2)
+}
 
-const root = positional[0] || process.env.MP_PROJECT_ROOT || process.cwd()
-const rebuild = flags.includes("--rebuild")
-const fileIdx = flags.indexOf("--file")
-const singleFile = fileIdx >= 0 ? args[args.indexOf("--file") + 1] : null
-
-if (singleFile) {
-  const r = indexSingleFile(root, singleFile)
-  if (r.error) {
-    process.stderr.write(`Error: ${r.error}\n`)
-    process.exit(1)
-  }
-  process.stdout.write(
-    r.deleted ? `Deleted ${singleFile} from index.\n`
-              : `Indexed ${singleFile}.\n`,
-  )
-} else if (rebuild) {
-  const r = indexRebuild(root)
-  process.stdout.write(`[doc:index] Rebuild: ${r.indexed}/${r.total} files indexed.\n`)
-  if (r.errors.length) {
-    process.stderr.write(`Errors:\n${r.errors.map(e => `  ${e}`).join("\n")}\n`)
-  }
-} else {
-  const r = indexIncremental(root)
-  process.stdout.write(
-    `[doc:index] Incremental: ${r.indexed} indexed, ${r.skipped} skipped, ${r.deleted} deleted (${r.total} total).\n`,
-  )
-  if (r.errors.length) {
-    process.stderr.write(`Errors:\n${r.errors.map(e => `  ${e}`).join("\n")}\n`)
-  }
+const root = args[0] || process.env.MP_PROJECT_ROOT || process.cwd()
+const r = indexRebuild(root)
+process.stdout.write(`[doc:index] Rebuild: ${r.indexed}/${r.total} files indexed.\n`)
+if (r.errors.length) {
+  process.stderr.write(`Errors:\n${r.errors.map(e => `  ${e}`).join("\n")}\n`)
 }

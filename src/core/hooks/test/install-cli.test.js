@@ -8,13 +8,24 @@ import { fileURLToPath } from "node:url"
 
 import { INSTALL_EXCLUDE_PREFIXES, INSTALL_HOOKS, ROLES } from "../lib/rules.js"
 import { CORE, listLeafSkills } from "../lib/skill-catalog.js"
-import { claudeSettingsFragment } from "../lib/install-fragments.js"
+import { agentSkills, claudeSettingsFragment } from "../lib/install-fragments.js"
 
 const HOOKS = dirname(dirname(fileURLToPath(import.meta.url)))
 const CLI = join(HOOKS, "..", "..", "..", "cli", "minipower.mjs")
 const node = process.execPath
 /** stdin cho `init` tương tác: 8 câu trước câu vai (tên, tóm tắt, 4 provider, tên người, danh xưng) để Enter; câu vai không có mặc định. */
 const initStdin = (rolesAnswer) => [...Array(8).fill(""), rolesAnswer, ...Array(12).fill("")].join("\n") + "\n"
+
+/** Provider của dự án tạm cho `install` (không mặt nào gọi MCP → không lá tuỳ chọn nào khớp). */
+const NO_MCP = { docs_provider: "local", tasks_provider: "none", chat_provider: "none", code_provider: "local" }
+
+/** Thư mục dự án tạm có `memory/profile.json` — `install` cài skill tuỳ chọn theo provider, thiếu file thì dừng (ADR-047 QĐ-10). */
+function installDir(prefix) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  mkdirSync(join(dir, "memory"))
+  writeFileSync(join(dir, "memory", "profile.json"), JSON.stringify({ version: 3, ...NO_MCP }))
+  return dir
+}
 
 function run(args, cwd, envExtra = {}) {
   const home = envExtra.MINIPOWER_CURSOR_HOME || mkdtempSync(join(tmpdir(), "mp-curhome-"))
@@ -52,7 +63,7 @@ test("install --with / --list-modules đã bỏ (ADR-047) → FAIL rõ, không l
 })
 
 test("install không --client thì hỏi (stdin)", () => {
-  const dir = mkdtempSync(join(tmpdir(), "mp-ask-i-"))
+  const dir = installDir("mp-ask-i-")
   try {
     const out = execFileSync(node, [CLI, "install", "--dry-run", "--agents", "business-analyst"], {
       encoding: "utf8",
@@ -70,7 +81,7 @@ test("install không --client thì hỏi (stdin)", () => {
 })
 
 test("install --client cursor --agents all — link .minipower/core, hook gọi .minipower/core, cài mọi lá trừ tiền tố loại trừ", () => {
-  const dir = mkdtempSync(join(tmpdir(), "mp-install-"))
+  const dir = installDir("mp-install-")
   const home = mkdtempSync(join(tmpdir(), "mp-curu-"))
   try {
     run(["install", "--client", "cursor", "--target", dir, "--agents", "all"], undefined, {
@@ -85,9 +96,12 @@ test("install --client cursor --agents all — link .minipower/core, hook gọi 
     assert.ok(existsSync(join(routerLeaf, "SKILL.md")), "lá minipower-router được cài như mọi lá")
     assert.ok(!existsSync(join(routerLeaf, "hooks")), "không còn link nguyên thư mục router vào .cursor/skills")
     const excluded = (n) => INSTALL_EXCLUDE_PREFIXES.some((p) => n.startsWith(p))
-    const want = listLeafSkills().map((s) => s.name).filter((n) => !excluded(n)).sort()
+    const catalog = listLeafSkills().map((s) => s.name)
+    const optional = new Set(ROLES.flatMap((r) => r.skills_optional.map((o) => o.skill)))
+    const want = catalog.filter((n) => !excluded(n) && !optional.has(n)).sort()
     const got = readdirSync(join(dir, ".cursor", "skills")).sort()
-    assert.deepEqual(got, want, "đủ 12 vai: skill của mọi vai + dùng chung = mọi lá src/skills/ trừ install_exclude_prefixes")
+    assert.deepEqual(got, want, "đủ 12 vai, không mặt nào gọi MCP: mọi lá src/skills/ trừ install_exclude_prefixes và lá tuỳ chọn không khớp provider")
+    assert.deepEqual(got, [...new Set(ROLES.flatMap((r) => agentSkills(r, catalog, NO_MCP)))].sort())
     assert.ok(listLeafSkills().some((s) => excluded(s.name)), "tiền đề: repo có lá thuộc tiền tố loại trừ")
     assert.ok(existsSync(join(dir, ".minipower", "clients.json")))
     assert.ok(existsSync(join(dir, ".minipower", "bin", "minipower")))
@@ -121,7 +135,7 @@ test("install --client cursor --agents all — link .minipower/core, hook gọi 
 })
 
 test("install --no-user-rules không ghi ~/.cursor/rules", () => {
-  const dir = mkdtempSync(join(tmpdir(), "mp-nour-"))
+  const dir = installDir("mp-nour-")
   const home = mkdtempSync(join(tmpdir(), "mp-nourh-"))
   try {
     run(
@@ -639,7 +653,7 @@ test("claude/install.mjs --print uỷ quyền CLI", () => {
 })
 
 test("install chạy lại dọn hook của minipower ở sự kiện fragment không còn khai", () => {
-  const dir = mkdtempSync(join(tmpdir(), "mp-reinstall-"))
+  const dir = installDir("mp-reinstall-")
   const home = mkdtempSync(join(tmpdir(), "mp-curu-"))
   const ours = "node \"/abs/minipower/src/router/hooks/bin/old-guard.js\"" // nhắc tên cũ có chủ đích: dọn hook của bản cài cũ khi cài lại
   const mine = "node my-own-guard.js"
@@ -706,7 +720,7 @@ test("install chạy lại dọn hook của minipower ở sự kiện fragment k
 })
 
 test("Claude settings: lệnh hook tương đối .minipower/core — không đường dẫn tuyệt đối; cài lại trên settings cũ (tuyệt đối) còn đúng một bản mỗi hook", () => {
-  const dir = mkdtempSync(join(tmpdir(), "mp-claude-rel-"))
+  const dir = installDir("mp-claude-rel-")
   const mine = "node my-own-guard.js"
   try {
     const settings = join(dir, ".claude", "settings.json")
@@ -746,7 +760,7 @@ test("Claude settings: lệnh hook tương đối .minipower/core — không đ�
 })
 
 test("install chạy lại gỡ link skill cũ của minipower, giữ thư mục người dùng", () => {
-  const dir = mkdtempSync(join(tmpdir(), "mp-prune-"))
+  const dir = installDir("mp-prune-")
   const home = mkdtempSync(join(tmpdir(), "mp-curu-"))
   try {
     const skills = join(dir, ".claude", "skills")

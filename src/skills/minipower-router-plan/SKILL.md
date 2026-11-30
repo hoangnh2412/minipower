@@ -3,7 +3,7 @@ name: minipower-router-plan
 description: Kế hoạch việc PHỨC — workflow.yaml mỗi bước một vai, tiêu chí đo được; người duyệt một lần, điều phối, review cuối. Dùng khi lập kế hoạch nhiều skill, nhiều bước, plan trước khi làm, chia task, phân chia công việc — không phải WBS (minipower-plan-project), không làm hộ; agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt.
 metadata:
   workflow: github
-  version: 2.1.0
+  version: 2.1.1
 ---
 
 # minipower-router-plan
@@ -78,7 +78,7 @@ Agent chính **tổng hợp** sau mỗi đợt: gộp góp ý trùng theo `{DOC}
 
 - Chỉ **agent chính** ghi `workflow.yaml` (cả `approvals`, `runs`, `status`). Agent vai `owner` của bước ghi file bước `NN-name.md` của bước mình.
 - **Mỗi** lần gọi agent vai, đúng thứ tự:
-  1. Ghi `runs`: thêm một dòng (`step` = id bước, `role` = `owner`, `at` = giờ hiện tại) — chỉ thêm, không sửa dòng cũ. Giao nhiều bước `∥` một lượt → mỗi bước một dòng, cùng `at`.
+  1. Ghi `runs`: thêm một dòng (`step` = id bước, `role` = `owner`, `at` = giờ hiện tại lấy bằng `node -e "console.log(new Date().toISOString())"` — UTC đuôi `Z`; không dùng `date` của shell: Git Bash trên Windows có thể sai múi giờ) — chỉ thêm, không sửa dòng cũ. Giao nhiều bước `∥` một lượt → mỗi bước một dòng, cùng `at`.
   2. `node .minipower/core/hooks/bin/workflow-check.js workflows/WF-NNN-slug/workflow.yaml` — FAIL → **dừng**, báo người nguyên dòng lỗi; không sửa `runs` cho qua.
   3. Snapshot: `node .minipower/core/hooks/bin/role-write-check.js --snapshot > .minipower/snap-<WF>-<bước>.json` — trong dự án (ghi ra ngoài thì client đòi duyệt; ghi vào `.git/` thì Claude Code chặn); lệnh kiểm tự bỏ file này.
   4. Gọi agent vai. Hook `workflow-gate` (Claude Code, OpenCode) chặn lần gọi khi workflow không ở `approved` / `running` hoặc thiếu `approvals`, `workflow:check` có lỗi, hoặc dòng `runs` mới nhất không phải vai này → dừng, đọc thông điệp, sửa đúng chỗ thiếu.

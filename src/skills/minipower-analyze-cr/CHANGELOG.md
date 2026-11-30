@@ -1,5 +1,9 @@
 # Changelog — minipower-analyze-cr
 
+## 3.1.2 · 2026-11-30
+
+- SKILL bước 4: `doc:check` xanh = không ID nào khai trùng, file nào cũng index được — bỏ chữ "ID không trỏ sai" (không máy nào kiểm; ADR-047 đợt 6, dọn trước 6.R).
+
 ## 3.1.1 · 2026-11-30
 
 - README: dòng "Atomic pack" → lá đơn lẻ, loại việc `analyze` (ADR-047 QĐ-1 — không còn pack); câu "không agent bàn giao agent" → agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt (ADR-047 QĐ-4).

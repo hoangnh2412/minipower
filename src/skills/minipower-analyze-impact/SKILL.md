@@ -1,9 +1,9 @@
 ---
 name: minipower-analyze-impact
-description: Đánh giá impact thay đổi theo góc nhìn nghiệp vụ — tóm tắt hiểu yêu cầu, chức năng liên quan, rủi ro, giải pháp đề xuất, viết cho BA không đọc code. Dùng khi đánh giá impact, ảnh hưởng thay đổi, impact assessment trước CR — không soạn nội dung CR (analyze-cr), không ghi ticket (plan-cr-track), không phân tích kỹ thuật (architecture-impact).
+description: Đánh giá impact thay đổi theo góc nhìn nghiệp vụ, viết cho BA không đọc code. Dùng khi đánh giá impact, ảnh hưởng thay đổi, impact assessment trước CR — không soạn nội dung CR (analyze-cr), không ghi ticket (plan-cr-track), không phân tích kỹ thuật (architecture-impact).
 metadata:
   workflow: github
-  version: 1.0.1
+  version: 1.1.0
 ---
 
 # minipower-analyze-impact

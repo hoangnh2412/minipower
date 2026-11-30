@@ -44,10 +44,14 @@ import { matchGlob, ownersOf } from "./role-write-guard.js"
 
 /** @typedef {{
  *   id:string, name:string, title:string,
- *   skills:string[], skills_planned:string[],
+ *   skills:string[], skills_optional:OptionalSkill[], skills_planned:string[],
  *   writes:string[], reads:string[], inputs:string[], hands_to:string[],
  *   review_owns:string[], review_consumes:ReviewConsume[], mcp:string[]
  * }} Role */
+
+/** @typedef {{skill:string, when:Record<string,string>}} OptionalSkill
+ * Skill tuỳ chọn của vai (ADR-047 QĐ-10 cách 2): chỉ cài khi mọi khoá `when` (`{mặt}_provider`) bằng giá
+ * trị trong `memory/profile.json` của dự án đích. */
 
 /** @typedef {{id:string, artifact:string[], check:string}} ReviewConsume
  * Vai tiêu thụ soát "đủ để làm tiếp chưa": `artifact` = glob tương đối gốc dự án, `id` duy nhất trong vai
@@ -204,7 +208,7 @@ export function roleForPhase(phase) {
 /**
  * @type {Role[]} 12 vai (ADR-047 QĐ-3) — phần cứng của agent `minipower-agent-{id}`:
  * skill tham chiếu, vùng ghi / đọc, đầu vào, giao cho ai, tiêu chí review. Skill chưa có
- * lá thật nằm ở `skills_planned`, không ở `skills`.
+ * lá thật nằm ở `skills_planned`, không ở `skills`; lá kênh theo provider ở `skills_optional`.
  */
 export const ROLES = RULES.roles
 
@@ -243,6 +247,82 @@ export function reviewConsumesProblems(roles) {
 const REVIEW_CONSUMES_PROBLEMS = reviewConsumesProblems(ROLES)
 if (REVIEW_CONSUMES_PROBLEMS.length) {
   throw new Error(`rules.json → roles[].review_consumes sai dạng:\n  ${REVIEW_CONSUMES_PROBLEMS.join("\n  ")}`)
+}
+
+// ─── Skill tuỳ chọn theo provider (ADR-047 QĐ-10 cách 2) ─────────────────────
+
+/** @type {string[]} Khoá provider trong `memory/profile.json`: `{mặt}_provider` cho mỗi mặt của `profile_providers`. */
+export const PROVIDER_KEYS = Object.keys(RULES.profile_providers).map((face) => `${face}_provider`)
+
+/**
+ * Vi phạm dạng `roles[].skills_optional`: mỗi phần tử `{skill, when}` — `skill` tên lá, không trùng
+ * `skills` hay phần tử khác của vai; `when` object khác rỗng, mỗi khoá thuộc `PROVIDER_KEYS`, giá trị nằm
+ * trong enum `profile_providers` của mặt đó. Có `catalog` thì soát thêm `skill` là lá có thật — rules.js
+ * nạp trong hook không truyền catalog (lõi cài có thể là bản chép, không có `src/skills/` bên cạnh), phần
+ * đó do `npm run gen`, `install` và test soát.
+ * @param {Role[]} roles
+ * @param {Iterable<string>} [catalog] tên mọi lá trong `src/skills/`
+ * @returns {string[]} mỗi vi phạm một chuỗi `<vai>: <lỗi>`; rỗng = đúng dạng
+ */
+export function skillsOptionalProblems(roles, catalog) {
+  const leaves = catalog ? new Set(catalog) : null
+  const out = []
+  for (const r of roles) {
+    if (!Array.isArray(r.skills_optional)) {
+      out.push(`${r.id}: skills_optional phải là danh sách`)
+      continue
+    }
+    const seen = new Set(r.skills)
+    r.skills_optional.forEach((o, i) => {
+      const at = `${r.id}: skills_optional[${i}]`
+      if (!o || typeof o !== "object" || Array.isArray(o)) return out.push(`${at} phải là object {skill, when}`)
+      if (typeof o.skill !== "string" || !o.skill.trim()) out.push(`${at} thiếu \`skill\``)
+      else if (seen.has(o.skill)) out.push(`${at}: \`${o.skill}\` trùng với skills / phần tử khác của vai`)
+      else {
+        seen.add(o.skill)
+        if (leaves && !leaves.has(o.skill)) out.push(`${at}: \`${o.skill}\` không có trong catalog`)
+      }
+      const when = o.when
+      if (!when || typeof when !== "object" || Array.isArray(when) || !Object.keys(when).length) {
+        return out.push(`${at}: \`when\` phải là object khác rỗng {${PROVIDER_KEYS.join(" | ")}: giá trị}`)
+      }
+      for (const [k, v] of Object.entries(when)) {
+        if (!PROVIDER_KEYS.includes(k)) {
+          out.push(`${at}: khoá when "${k}" không phải khoá provider — chỉ nhận ${PROVIDER_KEYS.join(", ")}`)
+          continue
+        }
+        const allowed = RULES.profile_providers[k.slice(0, -"_provider".length)]
+        if (!allowed.includes(v)) out.push(`${at}: ${k} = ${JSON.stringify(v)} không có trong profile_providers (${allowed.join(", ")})`)
+      }
+    })
+  }
+  return out
+}
+
+const SKILLS_OPTIONAL_PROBLEMS = skillsOptionalProblems(ROLES)
+if (SKILLS_OPTIONAL_PROBLEMS.length) {
+  throw new Error(`rules.json → roles[].skills_optional sai dạng:\n  ${SKILLS_OPTIONAL_PROBLEMS.join("\n  ")}`)
+}
+
+/**
+ * Phần tử `skills_optional` khớp dự án: mọi khoá `when` bằng giá trị cùng khoá trong `providers`.
+ * @param {OptionalSkill} entry
+ * @param {Record<string,string>} providers khoá `PROVIDER_KEYS` → giá trị đọc từ `memory/profile.json`
+ */
+export function optionalMatches(entry, providers) {
+  return Object.entries(entry.when).every(([k, v]) => providers[k] === v)
+}
+
+/** `{tasks_provider: "openproject"}` → `tasks_provider = openproject` (nhiều khoá nối ` + `). */
+export function whenLabel(when) {
+  return Object.entries(when)
+    .map(([k, v]) => `${k} = ${v}`)
+    .join(" + ")
+}
+
+/** Mọi lá vai tham chiếu — `skills` rồi `skills_optional` (không xét provider). */
+export function roleSkillNames(role) {
+  return [...role.skills, ...role.skills_optional.map((o) => o.skill)]
 }
 
 // ─── Mức gate — một số khai cho mọi dự án ───────────────────────────────────
@@ -310,12 +390,13 @@ export const INSTALL_EXCLUDE_PREFIXES = RULES.install_exclude_prefixes
 
 /**
  * @type {string[]} Tiền tố lá dùng chung, cài kèm **mọi** agent (ADR-047 QĐ-5): lá `minipower-router*`
- * không thuộc vai nào — bộ của agent chính.
+ * không thuộc vai nào — bộ của agent chính; `minipower-meeting-note` — mọi vai ghi biên bản (đợt 6).
  */
 export const AGENT_SHARED_PREFIXES = RULES.agent_shared_prefixes
 
 /**
- * Agent của một lá, suy từ `roles[].skills` (router gợi ý agent sau khi chọn lá — ADR-047 đợt 4):
+ * Agent của một lá, suy từ `roles[].skills` + `roles[].skills_optional` (`roleSkillNames` — lá tuỳ chọn
+ * vẫn là lá của vai, chỉ cài khi provider khớp) (router gợi ý agent sau khi chọn lá — ADR-047 đợt 4):
  *  - đúng một vai sở hữu → `agents: [id]`, `label` = `minipower-agent-{id}`;
  *  - nhiều vai → `agents` = mọi id vai, `label` nêu cả danh sách (router chọn theo vai người / hỏi người);
  *  - lá khớp `agent_shared_prefixes` → `agents: []`, `label` "agent chính";
@@ -327,7 +408,7 @@ export const AGENT_SHARED_PREFIXES = RULES.agent_shared_prefixes
 export function agentForSkill(name) {
   const n = String(name)
   if (AGENT_SHARED_PREFIXES.some((p) => n.startsWith(p))) return { agents: [], label: "agent chính" }
-  const agents = ROLES.filter((r) => r.skills.includes(n)).map((r) => r.id)
+  const agents = ROLES.filter((r) => roleSkillNames(r).includes(n)).map((r) => r.id)
   if (agents.length === 1) return { agents, label: `minipower-agent-${agents[0]}` }
   if (agents.length > 1) return { agents, label: `nhiều vai: ${agents.map((a) => `minipower-agent-${a}`).join(" · ")}` }
   return { agents, label: "không thuộc vai nào — agent chính chạy" }

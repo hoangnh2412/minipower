@@ -8,7 +8,7 @@ Tách từ `COORDINATION.md` (draft v0.1) ngày 2026-08-25 — **mỗi chủ đ�
 
 | File | Loại | Trạng thái | Nội dung |
 |---|---|---|---|
-| [trace-spine.md](trace-spine.md) | **Luật** | 🟡 Một phần sống | Xương sống ID; kéo dài xuống `CMP`/`TEST`/`DEPLOY`; luật "mọi artifact trace về FR/AC" |
+| [trace-spine.md](trace-spine.md) | **Luật** | 🟡 Một phần sống | Xương sống ID; kéo dài xuống `CMP`/`TC`/`DEPLOY`; luật "mọi artifact trace về FR/AC" |
 | [handoff.md](handoff.md) | **Giao thức** | 🟢 Per-module **đã sống** | H0 + 6 boundary H1–H6, producer / consumer theo id vai, input tối thiểu, bàn giao theo module |
 | [shared-conventions.md](shared-conventions.md) | **Quy ước** | 🟡 Sống trong `src/core/` | memory · decision-log · versioning · ownership dùng chung · luật ứng xử của agent (bảo mật artifact, viết code) |
 | [cross-repo-bridge.md](cross-repo-bridge.md) | **Cơ chế** | ⚪ Thiết kế | Pin `docs@tag` + back-reference; kích hoạt khi docs tách repo |
@@ -27,7 +27,7 @@ Tách từ `COORDINATION.md` (draft v0.1) ngày 2026-08-25 — **mỗi chủ đ�
 
 ## Việc còn lại
 
-- [ ] Mở rộng trace spine: nối `CMP/TEST/DEPLOY` vào chuỗi trace của doc-graph (`doc_graph_chain`)
+- [ ] Mở rộng trace spine: nối `CMP/DEPLOY` vào chuỗi trace của doc-graph (`doc_graph_chain`) — `TC` đã nối (cạnh `tests` TC → AC, [convention](../src/core/doc-graph/convention.md#chiều-trace))
 - [ ] Ghi boundary H4/H6 vào README agent `solution-architect` + `devsecops` / `quality-control`
 - [ ] `traceability/from-docs.md` mẫu ở phía repo code
 

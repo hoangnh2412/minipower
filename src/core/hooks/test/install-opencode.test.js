@@ -29,7 +29,14 @@ function run(args, opts = {}) {
   }
 }
 
-const project = () => mkdtempSync(join(tmpdir(), "mp-oc-"))
+const PROFILE = "memory/profile.json"
+/** Dự án tạm có `memory/profile.json` (provider) — `install` thiếu file này thì dừng (ADR-047 QĐ-10). */
+function project() {
+  const dir = mkdtempSync(join(tmpdir(), "mp-oc-"))
+  mkdirSync(join(dir, "memory"))
+  writeFileSync(join(dir, ...PROFILE.split("/")), JSON.stringify({ version: 3, docs_provider: "local", tasks_provider: "none", chat_provider: "none", code_provider: "local" }))
+  return dir
+}
 const install = (dir) => run(["install", "--client", "opencode", "--target", dir, "--agents", "business-analyst"])
 
 /** Mọi file dưới `dir`, đường dẫn tương đối dấu `/`. */
@@ -83,6 +90,8 @@ test("plugin cài ra nạp được và hook chạy: workflow-gate chặn agent 
   try {
     install(dir)
     // dự án minipower (memory/memory.md + docs/) chưa có memory/profile.json → profile-guard chặn việc minipower
+    // (install cần profile.json để chọn skill tuỳ chọn — gỡ sau khi cài)
+    rmSync(join(dir, ...PROFILE.split("/")))
     mkdirSync(join(dir, "memory"), { recursive: true })
     mkdirSync(join(dir, "docs"), { recursive: true })
     writeFileSync(join(dir, "memory", "memory.md"), "# memory\n")
@@ -137,7 +146,7 @@ test("file plugin người dùng tự viết cùng tên → dừng, báo, 0 ghi"
       writeFileSync(mine, "// plugin của tôi\n")
       assert.throws(() => install(dir), new RegExp(`${rel.replace(/[./]/g, "\\$&")} đã có và không phải bản do minipower sinh`))
       assert.equal(readFileSync(mine, "utf8"), "// plugin của tôi\n", "file người dùng giữ nguyên")
-      assert.deepEqual(files(dir), [rel], "không file nào khác được ghi")
+      assert.deepEqual(files(dir).sort(), [rel, PROFILE].sort(), "không file nào khác được ghi")
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

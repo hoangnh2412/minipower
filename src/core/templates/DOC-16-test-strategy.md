@@ -27,16 +27,16 @@
 
 ### 2.1 [Nhóm chức năng — ví dụ: Happy path chính]
 
-| TC ID | Mô tả | Kết quả mong muốn | Layer | Path | Priority | Trạng thái |
-|-------|-------|-------------------|-------|------|----------|------------|
-| {MOD}-TC-001 | [Tóm tắt kịch bản] | [Expected outcome ngắn] | E2E | Happy | Must | |
-| {MOD}-TC-002 | [Validation / unhappy] | [Thông báo lỗi / từ chối] | FE/BE | Validation | Must | |
+| TC ID | AC | Mô tả | Kết quả mong muốn | Layer | Path | Priority | Test tự động | Trạng thái |
+|-------|----|-------|-------------------|-------|------|----------|--------------|------------|
+| {MOD}-TC-001 | {MOD}-AC-001 | [Tóm tắt kịch bản] | [Expected outcome ngắn] | E2E | Happy | Must | `autotest/…#{MOD}-TC-001` | |
+| {MOD}-TC-002 | {MOD}-AC-001 | [Validation / unhappy] | [Thông báo lỗi / từ chối] | FE/BE | Validation | Must | `autotest/…#{MOD}-TC-002` | |
 
 ### 2.2 [Nhóm chức năng khác]
 
-| TC ID | Mô tả | Kết quả mong muốn | Layer | Path | Priority | Trạng thái |
-|-------|-------|-------------------|-------|------|----------|------------|
-| {MOD}-TC-010 | | | BE/API | Unhappy | Must | |
+| TC ID | AC | Mô tả | Kết quả mong muốn | Layer | Path | Priority | Test tự động | Trạng thái |
+|-------|----|-------|-------------------|-------|------|----------|--------------|------------|
+| {MOD}-TC-010 | | | | BE/API | Unhappy | Must | | |
 
 ---
 

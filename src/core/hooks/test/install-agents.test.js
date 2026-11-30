@@ -3,6 +3,9 @@
  * tạm: cài 1 vai → 1 thư mục `.agents/…` + 2 file trỏ + đúng số skill (vai + dùng chung) · file trỏ
  * chỉ trỏ `AGENT.md`, không chép thân · sửa tay / link sai → `install --check` FAIL · đổi vai →
  * chỉ đề xuất gỡ, 0 file bị xoá · không biết vai / vai lạ / đối số lạ → dừng, 0 ghi · `all` = mọi vai.
+ * Đợt 6 (QĐ-10 cách 2): skill tuỳ chọn cài theo provider trong `memory/profile.json` — không có file → dừng;
+ * đổi provider → chỉ đề xuất gỡ; `install --check` FAIL khi lá tuỳ chọn lệch provider. Lá `minipower-meeting-note`
+ * cài kèm mọi agent.
  */
 import test from "node:test"
 import assert from "node:assert/strict"
@@ -12,8 +15,8 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 
 import { agentSkills } from "../lib/install-fragments.js"
-import { AGENT_SHARED_PREFIXES, INSTALL_EXCLUDE_PREFIXES, ROLES } from "../lib/rules.js"
-import { AGENTS_DIR, ROOT, SRC, listLeafSkills } from "../lib/skill-catalog.js"
+import { AGENT_SHARED_PREFIXES, INSTALL_EXCLUDE_PREFIXES, ROLES, roleSkillNames } from "../lib/rules.js"
+import { AGENTS_DIR, ROOT, SKILLS_DIR, SRC, frontmatter, listLeafSkills } from "../lib/skill-catalog.js"
 
 const CLI = join(ROOT, "cli", "minipower.mjs")
 const CATALOG = listLeafSkills().map((s) => s.name)
@@ -32,13 +35,22 @@ function run(args) {
   }
 }
 
-/** Dự án tạm có `memory/profile.user.json` khai `roles` (như sau `init`). */
-function project(roles) {
+/** Provider mặc định của dự án tạm: không mặt nào gọi MCP → không lá tuỳ chọn nào khớp. */
+const NO_MCP = { docs_provider: "local", tasks_provider: "none", chat_provider: "none", code_provider: "local" }
+/** File `project()` dựng sẵn khi có vai. */
+const SEEDED = ["memory/profile.json", "memory/profile.user.json"]
+
+/** Ghi `memory/profile.json` (phần provider — installer chỉ đọc phần này). */
+function writeProviders(dir, providers) {
+  mkdirSync(join(dir, "memory"), { recursive: true })
+  writeFileSync(join(dir, "memory", "profile.json"), JSON.stringify({ version: 3, ...providers }))
+}
+
+/** Dự án tạm có `memory/profile.json` (provider) + `memory/profile.user.json` khai `roles` (như sau `init`). */
+function project(roles, providers = NO_MCP) {
   const dir = mkdtempSync(join(tmpdir(), "mp-ia-"))
-  if (roles) {
-    mkdirSync(join(dir, "memory"), { recursive: true })
-    writeFileSync(join(dir, "memory", "profile.user.json"), JSON.stringify({ roles }))
-  }
+  writeProviders(dir, providers)
+  if (roles) writeFileSync(join(dir, "memory", "profile.user.json"), JSON.stringify({ roles }))
   return dir
 }
 
@@ -55,13 +67,13 @@ function tree(dir, rel = "") {
 }
 
 test("không lá mồ côi: mọi lá cài được thuộc ≥ 1 vai hoặc khớp agent_shared_prefixes", () => {
-  const owned = new Set(ROLES.flatMap((r) => r.skills))
+  const owned = new Set(ROLES.flatMap(roleSkillNames))
   const shared = (n) => AGENT_SHARED_PREFIXES.some((p) => n.startsWith(p))
   const excluded = (n) => INSTALL_EXCLUDE_PREFIXES.some((p) => n.startsWith(p))
   const orphans = CATALOG.filter((n) => !excluded(n) && !owned.has(n) && !shared(n))
   assert.deepEqual(orphans, [], "lá không vai nào kéo theo sẽ không bao giờ được cài")
   assert.ok(CATALOG.some(shared), "tiền đề: có lá dùng chung")
-  assert.ok(CATALOG.filter(shared).every((n) => !ROLES.some((r) => r.skills.includes(n))), "lá dùng chung không thuộc riêng vai nào")
+  assert.ok(CATALOG.filter(shared).every((n) => !ROLES.some((r) => roleSkillNames(r).includes(n))), "lá dùng chung không thuộc riêng vai nào")
 })
 
 test("install 1 vai (--client claude): đúng 1 thư mục .agents/ + 2 file trỏ + đúng số skill (vai + dùng chung)", () => {
@@ -75,7 +87,7 @@ test("install 1 vai (--client claude): đúng 1 thư mục .agents/ + 2 file tr�
     assert.ok(existsSync(join(link, "AGENT.md")))
     assert.deepEqual(readdirSync(join(dir, ".claude", "agents")), [`${ba.name}.md`])
     assert.deepEqual(readdirSync(join(dir, ".opencode", "agents")), [`${ba.name}.md`], "file trỏ OpenCode sinh cả khi cài client claude")
-    const want = agentSkills(ba, CATALOG).sort()
+    const want = agentSkills(ba, CATALOG, NO_MCP).sort()
     assert.deepEqual(readdirSync(join(dir, ".claude", "skills")).sort(), want)
     const own = ba.skills.filter((n) => !INSTALL_EXCLUDE_PREFIXES.some((p) => n.startsWith(p)))
     const shared = CATALOG.filter((n) => AGENT_SHARED_PREFIXES.some((p) => n.startsWith(p)))
@@ -111,7 +123,7 @@ test("file trỏ: dòng trỏ AGENT.md + ghi chú máy sinh, trường riêng t�
     assert.match(claude, /^description: "Trợ lý cho người giữ vai Business Analyst/m)
     // chủ repo chốt (nhật ký 4.2): không nạp sẵn skill — trường `skills` nạp toàn văn mọi skill mỗi lần gọi
     assert.doesNotMatch(claude, /^skills:/m, "file trỏ Claude không có trường skills")
-    for (const s of agentSkills(ba, CATALOG)) assert.ok(!claude.includes(s), `file trỏ không kê skill ${s}`)
+    for (const s of agentSkills(ba, CATALOG, NO_MCP)) assert.ok(!claude.includes(s), `file trỏ không kê skill ${s}`)
     assert.deepEqual(
       claude.split("\n---")[0].split("\n").filter((l) => /^[a-zA-Z]/.test(l)).map((l) => l.split(":")[0]),
       ["name", "description", "disallowedTools"],
@@ -205,7 +217,7 @@ test("vai lạ (--agents hoặc profile.user.json) → dừng, 0 ghi", () => {
   try {
     assert.throws(() => run(["install", "--client", "claude", "--target", dir]), /vai lạ trong .*profile\.user\.json: vai-gia/)
     assert.throws(() => run(["install", "--client", "claude", "--target", dir, "--agents", "business-analyst,khong-co"]), /vai lạ trong --agents: khong-co/)
-    assert.deepEqual(tree(dir), ["memory/profile.user.json"])
+    assert.deepEqual(tree(dir).sort(), SEEDED)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
@@ -220,7 +232,7 @@ test("--agents: id vai hoặc minipower-agent-{id}; all = mọi vai trong rules.
     assert.deepEqual(readdirSync(join(dir, ".agents")).sort(), ROLES.map((r) => r.name).sort())
     assert.equal(readdirSync(join(dir, ".claude", "agents")).length, ROLES.length)
     assert.equal(readdirSync(join(dir, ".opencode", "agents")).length, ROLES.length)
-    const all = [...new Set(ROLES.flatMap((r) => agentSkills(r, CATALOG)))].sort()
+    const all = [...new Set(ROLES.flatMap((r) => agentSkills(r, CATALOG, NO_MCP)))].sort()
     assert.deepEqual(readdirSync(join(dir, ".claude", "skills")).sort(), all, "skill chung nhiều agent chỉ một link")
     assert.match(run(["install", "--check", "--target", dir]), new RegExp(`${ROLES.length} agent`))
   } finally {
@@ -241,7 +253,7 @@ test("install: đối số vị trí / flag lạ / thiếu giá trị → dừng
     ]) {
       assert.throws(() => run(args), err, args.join(" "))
     }
-    assert.deepEqual(tree(dir), ["memory/profile.user.json"], "không file nào được ghi")
+    assert.deepEqual(tree(dir).sort(), SEEDED, "không file nào được ghi")
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
@@ -272,7 +284,7 @@ test("install --dry-run: in agent + file trỏ sẽ sinh, không ghi gì", () =>
     assert.match(out, /\[dry-run\] \.agents\/minipower-agent-quality-control → src\/agents\/minipower-agent-quality-control/)
     assert.match(out, /\[dry-run\] \.claude\/agents\/minipower-agent-quality-control\.md/)
     assert.match(out, /\[dry-run\] \.opencode\/agents\/minipower-agent-quality-control\.md/)
-    assert.deepEqual(tree(dir), ["memory/profile.user.json"])
+    assert.deepEqual(tree(dir).sort(), SEEDED)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
@@ -355,4 +367,115 @@ test("link gãy: của bản cài minipower cũ (đích …/src/core) → instal
     rmSync(dir, { recursive: true, force: true })
     rmSync(old, { recursive: true, force: true })
   }
+})
+
+
+// ── Đợt 6 (ADR-047 QĐ-10 cách 2): skill tuỳ chọn theo provider · lá dùng chung meeting-note ──
+
+const OPENPROJECT = { ...NO_MCP, tasks_provider: "openproject" }
+const optionalOf = (r) => r.skills_optional.map((o) => o.skill)
+const skillDir = (dir) => join(dir, ".claude", "skills")
+
+/** `description` (frontmatter) của một lá — đếm như A17 (`.length`). */
+const descLen = (name) => ((frontmatter(join(SKILLS_DIR, name, "SKILL.md")).match(/^description:\s*(.*)$/m) || [])[1] || "").trim().length
+
+test("lá dùng chung minipower-meeting-note cài kèm agent bất kỳ (cài 1 vai → có link lá này)", () => {
+  assert.ok(CATALOG.includes("minipower-meeting-note"), "tiền đề: lá có thật")
+  for (const r of ROLES) assert.ok(agentSkills(r, CATALOG, NO_MCP).includes("minipower-meeting-note"), `${r.id}: thiếu minipower-meeting-note`)
+  const dir = project(["data-engineer"])
+  try {
+    run(["install", "--client", "claude", "--target", dir])
+    assert.ok(existsSync(join(skillDir(dir), "minipower-meeting-note", "SKILL.md")), "vai khung vẫn có lá dùng chung")
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("tasks_provider openproject → cài đúng minipower-tasks-openproject, 0 lá tasks-* khác; install --check OK", () => {
+  const dir = project(["project-manager"], OPENPROJECT)
+  try {
+    const out = run(["install", "--client", "claude", "--target", dir])
+    const got = readdirSync(skillDir(dir)).sort()
+    assert.deepEqual(got.filter((n) => n.startsWith("minipower-tasks-")), ["minipower-tasks-openproject"])
+    assert.ok(!got.includes("minipower-chat-lark") && !got.includes("minipower-docs-outline"), "chat none, docs local → không lá kênh chat / docs")
+    assert.ok(got.includes("minipower-meeting-note"))
+    assert.deepEqual(got, agentSkills(role("project-manager"), CATALOG, OPENPROJECT).sort())
+    assert.match(out, /Provider \(memory\/profile\.json\): .*tasks_provider = openproject/)
+    assert.match(run(["install", "--check", "--target", dir]), /skill tuỳ chọn khớp provider/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("PM (openproject · chat none · docs local · code local): tổng description các lá cài giảm ≥ 400 so với cài mọi lá kênh của vai", () => {
+  const pm = role("project-manager")
+  const after = agentSkills(pm, CATALOG, OPENPROJECT)
+  // cách cài trước đợt 6: lá kênh nằm trong skills → cài hết, lá dùng chung chỉ có minipower-router*
+  const excluded = (n) => INSTALL_EXCLUDE_PREFIXES.some((p) => n.startsWith(p))
+  const before = [...new Set([...pm.skills, ...optionalOf(pm), ...CATALOG.filter((n) => n.startsWith("minipower-router"))])].filter((n) => !excluded(n))
+  const sum = (list) => list.reduce((a, n) => a + descLen(n), 0)
+  assert.ok(sum(before) - sum(after) >= 400, `trước ${sum(before)} · sau ${sum(after)} · giảm ${sum(before) - sum(after)}`)
+})
+
+test("đổi provider (openproject → lark) rồi cài lại: cài tasks-lark, đề xuất gỡ tasks-openproject, 0 file bị xoá; --check FAIL tới khi gỡ", () => {
+  const dir = project(["project-manager"], OPENPROJECT)
+  try {
+    run(["install", "--client", "claude", "--target", dir])
+    const before = tree(dir)
+    writeProviders(dir, { ...NO_MCP, tasks_provider: "lark" })
+    const out = run(["install", "--client", "claude", "--target", dir])
+    const after = new Set(tree(dir))
+    assert.deepEqual(before.filter((p) => !after.has(p)), [], "không file / link nào bị xoá")
+    assert.ok(existsSync(join(skillDir(dir), "minipower-tasks-lark", "SKILL.md")), "lá khớp provider mới được cài")
+    assert.ok(existsSync(join(skillDir(dir), "minipower-tasks-openproject", "SKILL.md")), "lá không còn khớp vẫn còn (chỉ đề xuất)")
+    assert.match(out, /Đề xuất gỡ — install không tự xoá/)
+    assert.match(out, /claude: 1 skill tuỳ chọn không còn khớp provider trong memory\/profile\.json — minipower-tasks-openproject \(cần tasks_provider = openproject\)/)
+    assert.match(out, /node -e "for \(const p of \['\.claude\/skills\/minipower-tasks-openproject'\]\) require\('fs'\)\.unlinkSync\(p\)"/)
+    const bad = runRaw(["install", "--check", "--target", dir])
+    assert.equal(bad.code, 1)
+    assert.match(bad.err, /FAIL \.claude\/skills\/minipower-tasks-openproject: đã cài mà không khớp provider — lá cần tasks_provider = openproject, memory\/profile\.json khai tasks_provider = lark/)
+    unlinkSync(join(skillDir(dir), "minipower-tasks-openproject"))
+    assert.match(run(["install", "--check", "--target", dir]), /skill tuỳ chọn khớp provider/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("install --check FAIL khi thiếu lá tuỳ chọn khớp provider (gỡ tay tasks-openproject)", () => {
+  const dir = project(["project-manager"], OPENPROJECT)
+  try {
+    run(["install", "--client", "claude", "--target", dir])
+    unlinkSync(join(skillDir(dir), "minipower-tasks-openproject"))
+    assert.throws(
+      () => run(["install", "--check", "--target", dir]),
+      /FAIL \.claude\/skills\/minipower-tasks-openproject: thiếu — minipower-agent-project-manager cần khi tasks_provider = openproject/,
+    )
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("không có memory/profile.json → dừng, báo rõ, 0 ghi (kể cả --dry-run); provider lạ → dừng", () => {
+  const dir = mkdtempSync(join(tmpdir(), "mp-ia-noprof-"))
+  try {
+    mkdirSync(join(dir, "memory"))
+    writeFileSync(join(dir, "memory", "profile.user.json"), JSON.stringify({ roles: ["project-manager"] }))
+    for (const extra of [[], ["--dry-run"]]) {
+      const r = runRaw(["install", "--client", "claude", "--target", dir, ...extra])
+      assert.equal(r.code, 1)
+      assert.match(r.err, /install: chưa biết provider của dự án — .*profile\.json chưa có: chạy `minipower init` trước/)
+      assert.deepEqual(tree(dir), ["memory/profile.user.json"], "không ghi gì")
+    }
+    writeProviders(dir, { ...NO_MCP, tasks_provider: "jira" })
+    const odd = runRaw(["install", "--client", "claude", "--target", dir])
+    assert.equal(odd.code, 1)
+    assert.match(odd.err, /tasks_provider = "jira" — phải là một trong: openproject, lark, github, none/)
+    assert.deepEqual(tree(dir).sort(), SEEDED, "không ghi gì")
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("agentSkills không có provider → ném lỗi (không cài hết, không bỏ hết lá tuỳ chọn)", () => {
+  assert.throws(() => agentSkills(role("project-manager"), CATALOG), /thiếu provider của dự án/)
 })

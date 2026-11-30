@@ -16,9 +16,9 @@ import { readFileSync } from "node:fs"
 
 /**
  * Match artifact IDs: ORD-FR-001, TEN-AC-029, SYS-NFR-001, ADR-001, DOC-03...
- * Bỏ qua placeholder {MOD}-FR-001.
+ * Bỏ qua placeholder {MOD}-FR-001. Test case một tên: `{MOD}-TC-NNN` (khuôn DOC-16).
  */
-const ID_RE = /(?<!\{)\b([A-Z][A-Z0-9]{1,5})-(UC|FR|BR|AC|NFR|TC|CMP|DEPLOY|TEST)-(\d{2,4})\b/g
+const ID_RE = /(?<!\{)\b([A-Z][A-Z0-9]{1,5})-(UC|FR|BR|AC|NFR|TC|CMP|DEPLOY)-(\d{2,4})\b/g
 
 /** Standalone IDs: ADR-NNN, DOC-NN, WF-NNN */
 const STANDALONE_RE = /\b(ADR)-(\d{3})\b|\b(DOC)-(\d{2})\b/g
@@ -33,7 +33,7 @@ const MTG_ID_RE = /^MTG-\d{4}-\d{2}-\d{2}-\d{2}$/
 
 const KIND_MAP = {
   UC: "uc", FR: "fr", BR: "br", AC: "ac", NFR: "nfr",
-  TC: "tc", CMP: "cmp", DEPLOY: "deploy", TEST: "test",
+  TC: "tc", CMP: "cmp", DEPLOY: "deploy",
   ADR: "adr", DOC: "doc",
 }
 
@@ -181,7 +181,7 @@ export function parseSimpleYaml(yaml, opts = {}) {
       } else if (subKey && topKey) {
         // `- value` under subkey
         if (strict && nested && nested.key === subKey) fail(n, `danh sách \`${subKey}\` trộn object với giá trị đơn`)
-        const item = strict ? value(afterDash, n) : afterDash
+        const item = strict ? value(afterDash, n) : unquote(afterDash)
         if (inArrayOfObjects && currentArrayObj) {
           if (!Array.isArray(currentArrayObj[subKey])) {
             if (strict && currentArrayObj[subKey] != null) fail(n, `khoá \`${subKey}\` vừa có giá trị vừa có danh sách`)
@@ -199,7 +199,7 @@ export function parseSimpleYaml(yaml, opts = {}) {
           fail(n, `danh sách \`${topKey}\` trộn object với giá trị đơn`)
         }
         if (!Array.isArray(result[topKey])) result[topKey] = []
-        result[topKey].push(strict ? value(afterDash, n) : afterDash)
+        result[topKey].push(strict ? value(afterDash, n) : unquote(afterDash))
       }
       continue
     }
@@ -339,13 +339,23 @@ function stripYamlComment(val) {
   return val.replace(/\s+#.*$/, "")
 }
 
+/**
+ * Mục danh sách chế độ thường: `- "X"` / `['X']` là chuỗi X — khuôn `docs/_template/feature/` ghi
+ * ID trong nháy (`- "{MOD}-AC-NNN"`); giữ nháy thì cạnh trỏ `"X"`, không nối được artifact X.
+ * Không đổi kiểu (số / boolean) — chế độ thường giữ mục danh sách là chuỗi như cũ.
+ */
+function unquote(val) {
+  const q = val[0]
+  return val.length >= 2 && (q === '"' || q === "'") && val.endsWith(q) ? val.slice(1, -1) : val
+}
+
 function parseInlineValue(val, strict = false) {
   // `key:` rỗng trong mảng object (vd `writer:` chưa gán)
   if (val == null) return null
   // Inline array: [a, b, c] — strict tách ngoài nháy và đọc từng phần tử như giá trị đơn
   if (val.startsWith("[") && val.endsWith("]")) {
     if (strict) return splitInlineArray(val.slice(1, -1)).map((s) => parseInlineValue(s, true))
-    return val.slice(1, -1).split(",").map(s => s.trim()).filter(Boolean)
+    return val.slice(1, -1).split(",").map(s => unquote(s.trim())).filter(Boolean)
   }
   // Number
   if (/^-?\d+(\.\d+)?$/.test(val)) return Number(val)
@@ -366,8 +376,11 @@ function parseInlineValue(val, strict = false) {
  * @param {string} filePath - absolute path
  * @param {string} relPath  - relative to project root (for storage)
  * @param {{ frontmatterOnly?: boolean }} [opts] - frontmatterOnly: bỏ quét regex thân bài
- *   (file `assets/`: biên bản họp / sổ link nhắc ID artifact khác, không được khai lại chúng)
- * @returns {{ artifacts: object[], links: object[], references: string[], hash: string, filePath: string, frontmatter: Record<string,any>|null }}
+ *   (file `assets/`: biên bản họp / sổ link · file bước `workflows/`: nhắc ID artifact khác,
+ *   không được khai lại chúng)
+ * @returns {{ artifacts: object[], links: object[], references: string[], declarations: object[], hash: string, filePath: string, frontmatter: Record<string,any>|null }}
+ *   declarations — MỌI chỗ khai ID `{id, file_path, line, via}` (via: frontmatter | h1..h6 | table),
+ *   kể cả chỗ khai lại ID đã khai: `doc:check` đếm từ đây để bắt khai trùng.
  */
 export function parseMarkdown(filePath, relPath, opts = {}) {
   const text = readFileSync(filePath, "utf8")
@@ -381,6 +394,8 @@ export function parseMarkdown(filePath, relPath, opts = {}) {
   const links = []
   /** @type {string[]} */
   const references = []
+  /** @type {{id:string, file_path:string, line:number, via:string}[]} */
+  const declarations = []
 
   if (frontmatter && frontmatter.id) {
     // ── Structured frontmatter mode ──
@@ -397,6 +412,7 @@ export function parseMarkdown(filePath, relPath, opts = {}) {
       hash,
     }
     artifacts.push(a)
+    declarations.push({ id: a.id, file_path: relPath, line: 1, via: "frontmatter" })
 
     // Parse traces → links
     if (frontmatter.traces && typeof frontmatter.traces === "object") {
@@ -417,21 +433,38 @@ export function parseMarkdown(filePath, relPath, opts = {}) {
     }
   }
 
-  if (opts.frontmatterOnly) return { artifacts, links, references, hash, filePath: relPath, frontmatter }
+  if (opts.frontmatterOnly) return { artifacts, links, references, declarations, hash, filePath: relPath, frontmatter }
 
   // ── Regex scan on body (fallback or supplement) ──
   const declaredIds = new Set(artifacts.map(a => a.id))
   const idsInFile = new Set()
+  // File khai `id` ở frontmatter là file của artifact đó: heading / ô đầu bảng trong thân chỉ khai
+  // thêm ID CÙNG LOẠI (vd `tc.md` nhiều TC). ID loại khác ở đó là nhắc — bảng ADR trong `sad.md`,
+  // heading nhóm theo FR trong `ac.md` không khai lại ADR / FR.
+  const fileType = frontmatter?.id ? artifacts[0].type : null
+  const linkKeys = new Set(links.map(linkKey))
 
   for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    const via = i >= bodyStart ? declarationVia(line) : null // dòng YAML frontmatter không khai
+    const idsOnLine = []
     for (const re of [ID_RE, STANDALONE_RE]) {
       re.lastIndex = 0
       let m
-      while ((m = re.exec(lines[i]))) {
-        const id = m[0]
-        idsInFile.add(id)
+      while ((m = re.exec(line))) idsOnLine.push(m[0])
+    }
 
-        if (!declaredIds.has(id) && isDeclaration(lines[i], id)) {
+    let rowHead = null
+    for (const id of idsOnLine) {
+      idsInFile.add(id)
+      const declares = via !== null && isDeclaration(line, id) && (!fileType || guessTypeFromId(id) === fileType)
+
+      if (declares) {
+        if (!declarations.some(d => d.id === id && d.line === i + 1)) {
+          declarations.push({ id, file_path: relPath, line: i + 1, via })
+        }
+        if (via === "table") rowHead = id
+        if (!declaredIds.has(id)) {
           artifacts.push({
             id,
             type: guessTypeFromId(id),
@@ -445,9 +478,24 @@ export function parseMarkdown(filePath, relPath, opts = {}) {
             hash: null,
           })
           declaredIds.add(id)
-        } else if (!declaredIds.has(id)) {
-          references.push(id)
         }
+      } else if (!declaredIds.has(id)) {
+        references.push(id)
+      }
+    }
+
+    // Dòng bảng khai TC (ô đầu) nhắc AC cùng dòng → cạnh `tests` TC → AC (cột `AC` catalog DOC-16).
+    // 0.9: suy từ bố cục dòng, không phải `traces` khai tay.
+    if (rowHead && guessTypeFromId(rowHead) === "tc") {
+      for (const target of idsOnLine) {
+        if (guessTypeFromId(target) !== "ac") continue
+        const l = {
+          from_id: rowHead, to_id: target, rel: "tests",
+          provenance: "row", confidence: 0.9, file_path: relPath, line: i + 1,
+        }
+        if (linkKeys.has(linkKey(l))) continue
+        linkKeys.add(linkKey(l))
+        links.push(l)
       }
     }
   }
@@ -468,14 +516,27 @@ export function parseMarkdown(filePath, relPath, opts = {}) {
     for (const ac of acs) {
       for (const tc of tcs) {
         links.push({
-          from_id: ac, to_id: tc, rel: "tests",
+          from_id: tc, to_id: ac, rel: "tests", // TC → AC, cùng chiều `tc.md` (bảng «Chiều trace» convention.md)
           provenance: "cofile", confidence: 0.8, file_path: relPath, line: null,
         })
       }
     }
   }
 
-  return { artifacts, links, references, hash, filePath: relPath, frontmatter }
+  return { artifacts, links, references, declarations, hash, filePath: relPath, frontmatter }
+}
+
+function linkKey(l) {
+  return `${l.from_id}\u0000${l.to_id}\u0000${l.rel}`
+}
+
+/** Kiểu chỗ khai của một dòng thân bài: `h1`..`h6` · `table` · null (không khai được). */
+function declarationVia(line) {
+  const t = line.trim()
+  const h = /^(#{1,6})\s/.exec(t)
+  if (h) return `h${h[1].length}`
+  if (t.startsWith("|")) return "table"
+  return null
 }
 
 // ── Doc-index parser (_index.md) ─────────────────────────────────────────────
@@ -626,12 +687,12 @@ function isLinkId(id) {
 function guessTypeFromId(id) {
   if (isLinkId(id)) return "link"
   if (MTG_ID_RE.test(id)) return "meeting"
-  const m = id.match(/^(?:[A-Z][A-Z0-9]{1,5}-)?(UC|FR|BR|AC|NFR|TC|CMP|DEPLOY|TEST|ADR|DOC)-/)
+  const m = id.match(/^(?:[A-Z][A-Z0-9]{1,5}-)?(UC|FR|BR|AC|NFR|TC|CMP|DEPLOY|ADR|DOC)-/)
   return m ? KIND_MAP[m[1]] || "doc" : "doc"
 }
 
 function guessModuleFromId(id) {
-  const m = id.match(/^([A-Z][A-Z0-9]{1,5})-(UC|FR|BR|AC|NFR|TC|CMP|DEPLOY|TEST)-/)
+  const m = id.match(/^([A-Z][A-Z0-9]{1,5})-(UC|FR|BR|AC|NFR|TC|CMP|DEPLOY)-/)
   return m ? m[1] : null
 }
 

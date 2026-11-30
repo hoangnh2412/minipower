@@ -18,7 +18,7 @@
  */
 
 import { createInterface } from "node:readline"
-import { indexRebuild, indexIncremental, indexSingleFile, impactApply } from "../lib/indexer.js"
+import { indexRebuild, impactApply } from "../lib/indexer.js"
 import { check } from "../lib/checker.js"
 import { checkLinks } from "../lib/links.js"
 import {
@@ -34,14 +34,8 @@ const ROOT = process.env.DOC_GRAPH_ROOT || process.env.MP_PROJECT_ROOT || proces
 const TOOLS = [
   {
     name: "doc_graph_index",
-    description: "Build or rebuild the doc-graph index from docs/, workflows/, assets/links/ and assets/meeting-note/ files.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        mode: { type: "string", enum: ["incremental", "rebuild"], description: "Index mode. Default: incremental." },
-        file: { type: "string", description: "Single file path (relative to project root) to index. Fastest mode." },
-      },
-    },
+    description: "Re-index the whole project (full rebuild) from docs/, workflows/, assets/links/ and assets/meeting-note/ — same as `doc:index`. No parameters: there is no incremental or single-file mode (indexing one file at a time loses cross-file edges). Call after editing any indexed file.",
+    inputSchema: { type: "object", properties: {} },
   },
   {
     name: "doc_graph_chain",
@@ -127,7 +121,7 @@ const TOOLS = [
   },
   {
     name: "doc_graph_check",
-    description: "Run CI-level checks on the indexed graph. Returns findings (FAIL/WARN).",
+    description: "Re-index the whole project (full rebuild), then run the CI-level checks — same as `doc:check`. Returns findings (FAIL: duplicate ID, file that could not be indexed; WARN: FR without AC, AC without test) and index stats.",
     inputSchema: { type: "object", properties: {} },
   },
   {
@@ -222,8 +216,9 @@ const TOOLS = [
 function handleToolCall(name, args) {
   switch (name) {
     case "doc_graph_index": {
-      if (args.file) return indexSingleFile(ROOT, args.file)
-      return args.mode === "rebuild" ? indexRebuild(ROOT) : indexIncremental(ROOT)
+      const extra = Object.keys(args)
+      if (extra.length) throw new Error(`doc_graph_index không nhận tham số (${extra.join(", ")}) — luôn index lại toàn bộ`)
+      return indexRebuild(ROOT)
     }
     case "doc_graph_chain":
       return chain(ROOT, args.id, args.depth ?? 5)

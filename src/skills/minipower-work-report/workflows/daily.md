@@ -21,3 +21,5 @@ Từ lúc đọc đến hết ngày hôm sau, trừ khi người nêu cửa sổ
 Theo thứ tự `milestone` → `release` → `story` → `bug` → `support`.
 
 Với từng Story, Bug, Support cập nhật trong ngày: lá kênh lấy 10 comment mới nhất, rồi tóm tắt theo luật ở SKILL.
+
+Cuối cùng: mục `Sổ link` theo [reference/links.md](../reference/links.md).

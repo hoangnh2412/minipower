@@ -54,12 +54,18 @@ project-root/
 
 | ID | Khai ở | Ghi chú |
 |---|---|---|
-| `{MOD}-{UC\|FR\|BR\|AC\|NFR\|TC\|CMP\|DEPLOY\|TEST}-NNN` | frontmatter `id` hoặc heading / ô đầu bảng | có mã module |
-| `ADR-NNN` · `DOC-NN` | như trên | không mã module |
+| `{MOD}-{UC\|FR\|BR\|AC\|NFR\|TC\|CMP\|DEPLOY}-NNN` | frontmatter `id` hoặc heading / ô đầu bảng | có mã module · test case một tên `{MOD}-TC-NNN` (khuôn DOC-16) |
+| `ADR-NNN` · `DOC-NN` | như trên | không mã module · `DOC-NN` là mã loại tài liệu, không xét trùng |
 | `LNK-NNN` | frontmatter file `assets/links/` | không mã module · type `link` |
 | `MTG-YYYY-MM-DD-NN` | frontmatter file `assets/meeting-note/` | không mã module · type `meeting` · NN = số thứ tự trong ngày |
 
-File dưới `assets/` chỉ được đọc **frontmatter** — thân biên bản / sổ link nhắc ID artifact khác (heading, bảng) không khai lại chúng.
+File dưới `assets/` và file bước `workflows/WF-NNN-slug/NN-name.md` chỉ được đọc **frontmatter** — thân biên bản / sổ link / sổ làm việc nhắc ID artifact khác (heading, bảng — vd bảng «TC đỏ» của `NN-test.md`) không khai lại chúng.
+
+File khai `id` ở frontmatter là file của artifact đó: heading / ô đầu bảng trong thân chỉ khai thêm ID **cùng loại** (vd `tc.md` khai nhiều TC, `fr.md` thêm `### {MOD}-FR-NNN`). ID loại khác ở heading / ô đầu bảng của file đó là **nhắc** — bảng ADR trong `sad.md`, heading nhóm theo FR trong `ac.md`.
+
+**Khai trùng** (`doc:check` FAIL): một ID khai ở ≥ 2 file, hoặc trong một file khai ở hai ô đầu bảng / hai heading cùng cấp (bản chép). Frontmatter `id` + heading tiêu đề + dòng catalog + mục `### ID` của cùng một ID trong một file là **một** lần khai.
+
+**Dòng bảng khai TC** (ô đầu `{MOD}-TC-NNN`) nhắc `{MOD}-AC-NNN` cùng dòng → cạnh `tests` TC → AC (provenance `row`) — cột `AC` của catalog DOC-16 đủ để nối, không cần chép vào `traces`.
 
 ## Frontmatter schema
 
@@ -84,6 +90,23 @@ traces:                  # quan hệ (optional)
 ```
 
 File không có frontmatter vẫn được index qua regex fallback (tìm ID pattern trong heading/table). Comment cuối dòng (`giá trị   # ghi chú`) được bỏ khi parse.
+
+### Chiều trace
+
+Bảng duy nhất cho tên quan hệ trong `traces` — khuôn `docs/_template/feature/` và `templates/frontmatter-*.md` khai đúng bảng này. Cạnh đi từ artifact khai `traces` tới ID trong danh sách.
+
+| Cạnh | Khai ở | Máy đọc |
+|---|---|---|
+| FR → UC `refines` | `fr.md` | `doc_graph_chain` · `doc_graph_impact` |
+| UC → BR `refines` | `uc.md` | như trên |
+| FR ↔ AC `satisfies` | `fr.md` (FR → AC) · `ac.md` (AC → FR) — khai một phía là đủ | `fr-no-ac`: FR có AC khi có **bất kỳ** cạnh nào giữa FR và một artifact loại `ac` — chiều nào, tên rel nào cũng được |
+| TC → AC `tests` | `tc.md`: `traces`, hoặc ô `AC` của dòng bảng khai TC (provenance `row`) | `ac-no-test` |
+| NFR → FR `refines` | `nfr.md` | `doc_graph_chain` · `doc_graph_impact` |
+| CMP → FR `refines` | `sad.md` | như trên |
+| artifact → LNK `derived_from` | file lấy nội dung từ link khách (`br.md`, …) | `doc:links` tiêu chí 4 · 5 · `doc_graph_impact(LNK-…)` |
+| artifact → artifact `cascades` · `impacted_by` | `doc_graph_impact_apply`, sau khi người duyệt phân tích ảnh hưởng | `doc_graph_impact_context` |
+
+File không có frontmatter `id` (vd `srs.md` gộp nhiều mục): ID cùng file sinh cạnh *cofile* (độ tin 0.8) theo đúng bảng — FR → AC `satisfies`, TC → AC `tests`.
 
 ### Link khách — `assets/links/LNK-NNN-slug.md`
 
@@ -145,7 +168,7 @@ Parse ở chế độ strict: YAML hỏng (thụt lề tab, khoá trùng, nháy 
 | `assets/links/` | ✅ | Chỉ frontmatter · type = link |
 | `assets/meeting-note/` | ✅ | Chỉ frontmatter · type = meeting |
 | `assets/` còn lại (`client/` `survey/` `archive/`) | ❌ | Tài nguyên thô |
-| `workflows/` | ✅ | Parse workflow.yaml (strict) |
+| `workflows/` | ✅ | Parse workflow.yaml (strict) · file bước `NN-name.md` chỉ frontmatter |
 | `docs/` | ✅ | Parse frontmatter + regex |
 | `docs/_shared/**/_index.md` | ✅ | `kind: doc-index` → bảng `doc_index` / `doc_section`, không phải artifact |
 | `docs/_governance/` | ✅ | Type = governance |
@@ -155,8 +178,8 @@ Parse ở chế độ strict: YAML hỏng (thụt lề tab, khoá trùng, nháy 
 
 | Lệnh | Làm gì | Chặn? |
 |---|---|---|
-| `npm run doc:index` | build / rebuild index | — |
-| `npm run doc:check` | kiểm trace trên index | FAIL khi ID sai / trùng |
+| `npm run doc:index` (MCP `doc_graph_index`) | index lại toàn bộ — không có chế độ incremental / một file, không nhận cờ / tham số | — |
+| `npm run doc:check` (dự án khách: `node .minipower/core/doc-graph/bin/check.js`) | index lại toàn bộ rồi kiểm trace — không cần `doc:index` trước; in số file đã index | FAIL (exit 1) khi ID khai trùng · file không index được; WARN khi FR chưa có AC · AC chưa có TC |
 | `npm run doc:links` | rà sổ link theo 8 tiêu chí (bên dưới), nhóm theo `added_by`; đọc thẳng file, **không mở URL**, không gọi mạng | không — luôn exit 0 |
 | `npm run doc:registry` | sinh `docs/_shared/doc-registry.md` từ mọi `_index.md`; `-- --check` exit 1 khi lệch | `--check` |
 | `npm run workflow:check` (dự án khách: `node .minipower/core/hooks/bin/workflow-check.js [file \| thư mục]`) | soát `workflow.yaml`: chạy ngoài `steps` · `role` khác `owner` · chạy / `approved` khi chưa có `approved_by` + `approved_at` · chạy trước lúc duyệt · bước review / deliver / production thiếu người duyệt · sai khuôn · YAML hỏng; thiếu `content` chỉ cảnh báo. Không gọi mạng | FAIL (exit 1) |
@@ -167,9 +190,9 @@ MCP: `doc_graph_links` (chạy tiêu chí trên) · `doc_graph_doc_index` (đầ
 
 ## Indexing strategy
 
-Không periodic scan. Index chạy khi:
-1. Lần đầu: `doc:index --rebuild`
-2. Agent sửa file: MCP `doc_graph_index({file: "..."})`
-3. Người gọi CLI: `doc:index`
-4. Git hook post-commit (optional)
-5. CI pipeline
+Không periodic scan. Mọi lần index là **index lại toàn bộ** (xoá DB rồi ghi mọi artifact trước, mọi cạnh sau): index từng file làm mất cạnh liên file (cạnh tới file index sau bị bỏ; index lại file đích thì cạnh trỏ vào nó bị xoá theo) — DB không được phụ thuộc lịch sử index. Index chạy khi:
+1. Agent sửa file: MCP `doc_graph_index` (không tham số)
+2. Người gọi CLI: `doc:index`
+3. `doc:check` / MCP `doc_graph_check` — tự index trước khi kiểm, không cần `doc:index` trước
+4. `doc_graph_impact_apply` — sau khi ghi `traces`
+5. Git hook post-commit (optional) · CI pipeline

@@ -63,6 +63,15 @@ test("parseSimpleYaml — nested object with array", () => {
   assert.deepEqual(r.traces.refines, ["TEN-UC-001"])
 })
 
+test("parseSimpleYaml — mục danh sách trong nháy bỏ nháy (khuôn skeleton ghi `- \"{MOD}-AC-NNN\"`)", () => {
+  const r = parseSimpleYaml(
+    "traces:\n  satisfies:\n    - \"TEN-AC-001\"\n    - 'TEN-AC-002'\n  derived_from: [\"LNK-012\", 'LNK-013']\nteams:\n  - \"ops\"\n  - 7",
+  )
+  assert.deepEqual(r.traces.satisfies, ["TEN-AC-001", "TEN-AC-002"])
+  assert.deepEqual(r.traces.derived_from, ["LNK-012", "LNK-013"])
+  assert.deepEqual(r.teams, ["ops", "7"], "chế độ thường: mục danh sách vẫn là chuỗi")
+})
+
 test("parseSimpleYaml — boolean, number, null", () => {
   const r = parseSimpleYaml("active: true\ncount: 42\nempty: null")
   assert.equal(r.active, true)
@@ -104,6 +113,7 @@ test("guessTypeFromId", () => {
   assert.equal(guessTypeFromId("TEN-AC-029"), "ac")
   assert.equal(guessTypeFromId("SYS-NFR-001"), "nfr")
   assert.equal(guessTypeFromId("TEN-CMP-001"), "cmp")
+  assert.equal(guessTypeFromId("TEN-TC-001"), "tc")
   assert.equal(guessTypeFromId("ADR-001"), "adr")
   assert.equal(guessTypeFromId("DOC-03"), "doc")
 })
@@ -499,7 +509,9 @@ test("parseMarkdown — frontmatterOnly bỏ quét thân bài; trả frontmatter
     assert.equal(r.frontmatter.kind, "meeting")
 
     const full = parseMarkdown(abs, "assets/meeting-note/m.md")
-    assert.ok(full.artifacts.some(a => a.id === "HSO-FR-003"))   // chế độ thường vẫn quét như cũ
+    // chế độ thường vẫn quét thân bài; file đã khai `id` chỉ khai thêm ID cùng loại → FR / AC ở đây là nhắc
+    assert.ok(full.references.includes("HSO-FR-003"))
+    assert.ok(!full.artifacts.some(a => a.id === "HSO-FR-003"))
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -547,6 +559,68 @@ test("parseDocIndex — kind doc-index → tài liệu + mục; không phải do
 
     const bad = writeFile(root, "docs/_shared/y/_index.md", "---\nkind: doc-index\nsections:\n  - title: X\n---\n")
     assert.throws(() => parseDocIndex(bad, "docs/_shared/y/_index.md"), /sections\[0\] thiếu 'file'/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── Dòng bảng khai TC → cạnh tests tới AC cùng dòng ──────────────────────────
+
+test("parseMarkdown — dòng bảng khai TC nhắc AC → cạnh tests TC → AC; dòng không khai TC → không cạnh", () => {
+  const root = tmp()
+  try {
+    const rel = "docs/hso/duyet/tc.md"
+    const abs = writeFile(root, rel, [
+      "---", "id: HSO-TC-001", "kind: TC", "module: HSO", "traces:", "  tests:", "    - HSO-AC-005", "---",
+      "# HSO-TC-001 — Bộ test duyệt hồ sơ",
+      "| TC ID | AC | Mô tả |",
+      "|-------|----|-------|",
+      "| HSO-TC-001 | HSO-AC-005 | Duyệt hồ sơ hợp lệ |",
+      "| HSO-TC-002 | HSO-AC-005 | Người không có quyền duyệt |",
+      "| HSO-TC-003 | HSO-AC-006, HSO-NFR-002 | Ký số |",
+      "Ghi chú: HSO-TC-004 sẽ phủ HSO-AC-007.",
+    ].join("\n"))
+    const r = parseMarkdown(abs, rel)
+    assert.deepEqual(r.artifacts.map(a => a.id), ["HSO-TC-001", "HSO-TC-002", "HSO-TC-003"])
+    const tests = r.links.filter(l => l.rel === "tests").map(l => [l.from_id, l.to_id, l.provenance])
+    assert.deepEqual(tests, [
+      ["HSO-TC-001", "HSO-AC-005", "explicit"],   // frontmatter giữ nguyên, dòng bảng không ghi đè
+      ["HSO-TC-002", "HSO-AC-005", "row"],
+      ["HSO-TC-003", "HSO-AC-006", "row"],
+    ])
+    assert.equal(r.links.find(l => l.from_id === "HSO-TC-002").line, 13)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("parseMarkdown — declarations ghi MỌI chỗ khai (kể cả khai lại), mỗi dòng một lần", () => {
+  const root = tmp()
+  try {
+    const rel = "docs/hso/duyet/fr.md"
+    const abs = writeFile(root, rel, [
+      "---", "id: HSO-FR-001", "kind: FR", "module: HSO", "---",
+      "# HSO-FR-001 — Duyệt hồ sơ (HSO-FR-001)",
+      "| HSO-FR-001 | Hệ thống shall duyệt |",
+      "Xem HSO-FR-001.",
+    ].join("\n"))
+    const r = parseMarkdown(abs, rel)
+    assert.deepEqual(r.declarations.map(d => [d.line, d.via]), [[1, "frontmatter"], [6, "h1"], [7, "table"]])
+    assert.equal(r.artifacts.length, 1)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("parseMarkdown — ID test case một tên {MOD}-TC-NNN: loại TEST cũ không còn nhận", () => {
+  const root = tmp()
+  try {
+    // nhắc tên cũ có chủ đích: canh parser từ chối ID test case cũ (một tên duy nhất `{MOD}-TC-NNN`)
+    const old = "| ORD-TEST-001 | ORD-AC-001 | ca cũ |"
+    const abs = writeFile(root, "docs/ord/tc.md", ["# TC", old, "| ORD-TC-001 | ORD-AC-001 | ca mới |"].join("\n"))
+    const r = parseMarkdown(abs, "docs/ord/tc.md")
+    assert.deepEqual(r.artifacts.map(a => [a.id, a.type]), [["ORD-TC-001", "tc"]])
+    assert.ok(!r.references.some(id => id.includes("TEST")))
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
