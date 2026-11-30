@@ -188,6 +188,25 @@ Tiêu chí `doc:links`: (1) link `active` có `last_checked` cũ hơn N ngày �
 
 MCP: `doc_graph_links` (chạy tiêu chí trên) · `doc_graph_doc_index` (đầu mục một tài liệu; bỏ `doc` → liệt kê mọi tài liệu).
 
+## Cấu hình MCP global (nhiều dự án)
+
+Một process doc-graph MCP phục vụ mọi dự án — giống CodeGraph. Cấu hình một lần trong settings global (Claude Code / O‍penCode / C‍ursor):
+
+```json
+{
+  "mcpServers": {
+    "doc-graph": {
+      "command": "node",
+      "args": ["<đường-dẫn>/minipower/src/core/doc-graph/mcp/server.js"]
+    }
+  }
+}
+```
+
+Mỗi tool call truyền `projectPath` — path tuyệt đối tới file hoặc thư mục bất kỳ trong dự án đích. Server walk up tìm `memory/doc-graph.db` (dự án đã index — ưu tiên) hoặc `docs/` (dự án theo convention nhưng chưa index lần đầu); không tìm thấy trong 20 cấp → lỗi rõ, không âm thầm fallback dự án khác.
+
+Không truyền `projectPath` → fallback `DOC_GRAPH_ROOT` rồi `MP_PROJECT_ROOT` (env) — chế độ per-project cũ, vẫn hoạt động để tương thích ngược. CLI (`bin/*.js`) không đổi, vẫn dùng `argv[0] ∥ MP_PROJECT_ROOT ∥ cwd()`.
+
 ## Indexing strategy
 
 Không periodic scan. Mọi lần index là **index lại toàn bộ** (xoá DB rồi ghi mọi artifact trước, mọi cạnh sau): index từng file làm mất cạnh liên file (cạnh tới file index sau bị bỏ; index lại file đích thì cạnh trỏ vào nó bị xoá theo) — DB không được phụ thuộc lịch sử index. Index chạy khi:

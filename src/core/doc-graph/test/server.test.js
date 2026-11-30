@@ -133,7 +133,7 @@ test("MCP doc_graph_index — tham số cũ (file, mode) bị từ chối rõ; s
       { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "doc_graph_index", arguments: { mode: "incremental" } } },
     ])
     const tool = responses.find(r => r.id === 2).result.tools.find(t => t.name === "doc_graph_index")
-    assert.deepEqual(tool.inputSchema.properties, {})
+    assert.deepEqual(Object.keys(tool.inputSchema.properties), ["projectPath"])
     for (const id of [3, 4]) {
       const r = responses.find(x => x.id === id).result
       assert.equal(r.isError, true)
@@ -196,6 +196,90 @@ test("MCP tools/call — chain", () => {
 })
 
 // ── tools/call — unknown tool ────────────────────────────────────────────────
+
+// ── tools/call — multi-project (projectPath) ────────────────────────────────
+
+test("MCP tools/call — projectPath resolve đúng root, không cần DOC_GRAPH_ROOT env", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/t/fr.md", ["---", "id: T-FR-001", "kind: FR", "module: T", "---", "# FR"].join("\n"))
+
+    const input = [
+      { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
+      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "doc_graph_index", arguments: { projectPath: root } } },
+      { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "doc_graph_stats", arguments: { projectPath: join(root, "docs", "t") } } },
+    ]
+    const out = execFileSync("node", [SERVER], {
+      input: input.map(m => JSON.stringify(m)).join("\n") + "\n",
+      env: { ...process.env, DOC_GRAPH_ROOT: undefined },
+      timeout: 10000,
+    })
+    const responses = out.toString().trim().split("\n").filter(Boolean).map(l => JSON.parse(l))
+
+    const indexData = JSON.parse(responses.find(r => r.id === 2).result.content[0].text)
+    assert.equal(indexData.indexed, 1)
+    const statsData = JSON.parse(responses.find(r => r.id === 3).result.content[0].text)
+    assert.equal(statsData.nodes, 1)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("MCP tools/call — hai dự án khác nhau trong cùng phiên, DB tách biệt", () => {
+  const rootA = tmp()
+  const rootB = tmp()
+  try {
+    write(rootA, "docs/a/fr.md", ["---", "id: A-FR-001", "kind: FR", "module: A", "---", "# FR"].join("\n"))
+    write(rootB, "docs/b/fr.md", ["---", "id: B-FR-001", "kind: FR", "module: B", "---", "# FR"].join("\n"))
+
+    const responses = mcpCall(rootA, [
+      { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
+      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "doc_graph_index", arguments: { projectPath: rootA } } },
+      { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "doc_graph_index", arguments: { projectPath: rootB } } },
+      { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "doc_graph_search", arguments: { projectPath: rootA, query: "FR" } } },
+      { jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "doc_graph_search", arguments: { projectPath: rootB, query: "FR" } } },
+    ])
+
+    const searchA = JSON.parse(responses.find(r => r.id === 4).result.content[0].text)
+    const searchB = JSON.parse(responses.find(r => r.id === 5).result.content[0].text)
+    assert.deepEqual(searchA.map(a => a.id), ["A-FR-001"])
+    assert.deepEqual(searchB.map(a => a.id), ["B-FR-001"])
+  } finally {
+    rmSync(rootA, { recursive: true, force: true })
+    rmSync(rootB, { recursive: true, force: true })
+  }
+})
+
+test("MCP tools/call — doc_graph_index với projectPath + tham số lạ vẫn bị từ chối", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/.keep.md", "# keep")
+    const responses = mcpCall(root, [
+      { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
+      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "doc_graph_index", arguments: { projectPath: root, mode: "incremental" } } },
+    ])
+    const r = responses.find(x => x.id === 2).result
+    assert.equal(r.isError, true)
+    assert.match(r.content[0].text, /doc_graph_index không nhận tham số/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("MCP tools/call — projectPath không resolve được → lỗi rõ", () => {
+  const root = tmp()
+  try {
+    const responses = mcpCall(root, [
+      { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
+      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "doc_graph_stats", arguments: { projectPath: join(tmpdir(), "khong-ton-tai-doc-graph-xyz") } } },
+    ])
+    const r = responses.find(x => x.id === 2).result
+    assert.equal(r.isError, true)
+    assert.match(r.content[0].text, /Không tìm thấy dự án doc-graph/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
 
 test("MCP tools/call — unknown tool returns error", () => {
   const root = tmp()

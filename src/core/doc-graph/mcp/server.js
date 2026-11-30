@@ -5,37 +5,48 @@
  * Expose doc-graph tools cho AI agent qua MCP protocol.
  * Node ESM, không dependency ngoài node:*.
  *
- * Cấu hình MCP:
+ * Cấu hình MCP (global — một server phục vụ mọi dự án, mỗi tool call truyền
+ * `projectPath` trỏ vào dự án đích; server walk up tìm memory/doc-graph.db hoặc docs/):
  * {
  *   "mcpServers": {
  *     "doc-graph": {
  *       "command": "node",
- *       "args": ["path/to/minipower/src/core/doc-graph/mcp/server.js"],
- *       "env": { "DOC_GRAPH_ROOT": "/path/to/project" }
+ *       "args": ["path/to/minipower/src/core/doc-graph/mcp/server.js"]
  *     }
  *   }
  * }
+ *
+ * Không truyền `projectPath` → fallback env DOC_GRAPH_ROOT / MP_PROJECT_ROOT (chế độ
+ * per-project cũ, vẫn hoạt động để tương thích ngược).
  */
 
 import { createInterface } from "node:readline"
 import { indexRebuild, impactApply } from "../lib/indexer.js"
 import { check } from "../lib/checker.js"
 import { checkLinks } from "../lib/links.js"
+import { resolveRoot } from "../lib/resolve.js"
 import {
   chain, impact, neighbors, path, coverage, orphans, stats, search,
   workflowStatus, workflowsByModule, artifactWorkflows, governanceList,
   impactContext, docIndex,
 } from "../lib/traverser.js"
 
-const ROOT = process.env.DOC_GRAPH_ROOT || process.env.MP_PROJECT_ROOT || process.cwd()
+const PROJECT_PATH_PROP = {
+  projectPath: {
+    type: "string",
+    description: "Absolute path to the project (or any directory inside it). "
+      + "The server walks up to find the project root (memory/doc-graph.db or docs/). "
+      + "Omit to use DOC_GRAPH_ROOT env.",
+  },
+}
 
 // ── Tool definitions ─────────────────────────────────────────────────────────
 
 const TOOLS = [
   {
     name: "doc_graph_index",
-    description: "Re-index the whole project (full rebuild) from docs/, workflows/, assets/links/ and assets/meeting-note/ — same as `doc:index`. No parameters: there is no incremental or single-file mode (indexing one file at a time loses cross-file edges). Call after editing any indexed file.",
-    inputSchema: { type: "object", properties: {} },
+    description: "Re-index the whole project (full rebuild) from docs/, workflows/, assets/links/ and assets/meeting-note/ — same as `doc:index`. No parameters besides projectPath: there is no incremental or single-file mode (indexing one file at a time loses cross-file edges). Call after editing any indexed file.",
+    inputSchema: { type: "object", properties: { ...PROJECT_PATH_PROP } },
   },
   {
     name: "doc_graph_chain",
@@ -43,6 +54,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
+        ...PROJECT_PATH_PROP,
         id: { type: "string", description: "Artifact ID (e.g. TEN-FR-001)" },
         depth: { type: "number", description: "Max BFS depth. Default: 5." },
       },
@@ -55,6 +67,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
+        ...PROJECT_PATH_PROP,
         id: { type: "string", description: "Artifact ID" },
         depth: { type: "number", description: "Max depth. Default: 5." },
       },
@@ -67,6 +80,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
+        ...PROJECT_PATH_PROP,
         id: { type: "string", description: "Artifact ID" },
         rel: { type: "string", description: "Filter by relation type (satisfies, tests, refines, etc.)" },
       },
@@ -79,6 +93,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
+        ...PROJECT_PATH_PROP,
         from: { type: "string", description: "Source artifact ID" },
         to: { type: "string", description: "Target artifact ID" },
         max_hops: { type: "number", description: "Max hops. Default: 10." },
@@ -92,6 +107,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
+        ...PROJECT_PATH_PROP,
         module: { type: "string", description: "Module code (e.g. TEN). Omit for all modules." },
       },
     },
@@ -99,12 +115,12 @@ const TOOLS = [
   {
     name: "doc_graph_orphans",
     description: "List artifacts with no edges (neither incoming nor outgoing).",
-    inputSchema: { type: "object", properties: {} },
+    inputSchema: { type: "object", properties: { ...PROJECT_PATH_PROP } },
   },
   {
     name: "doc_graph_stats",
     description: "Graph summary: node/edge counts, modules, provenance breakdown, workflow count.",
-    inputSchema: { type: "object", properties: {} },
+    inputSchema: { type: "object", properties: { ...PROJECT_PATH_PROP } },
   },
   {
     name: "doc_graph_search",
@@ -112,6 +128,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
+        ...PROJECT_PATH_PROP,
         query: { type: "string", description: "Search term" },
         type: { type: "string", description: "Filter by artifact type (fr, ac, uc, etc.)" },
         module: { type: "string", description: "Filter by module" },
@@ -122,7 +139,7 @@ const TOOLS = [
   {
     name: "doc_graph_check",
     description: "Re-index the whole project (full rebuild), then run the CI-level checks — same as `doc:check`. Returns findings (FAIL: duplicate ID, file that could not be indexed; WARN: FR without AC, AC without test) and index stats.",
-    inputSchema: { type: "object", properties: {} },
+    inputSchema: { type: "object", properties: { ...PROJECT_PATH_PROP } },
   },
   {
     name: "doc_graph_workflow_status",
@@ -130,6 +147,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
+        ...PROJECT_PATH_PROP,
         id: { type: "string", description: "Workflow ID (e.g. WF-001). Omit to list all." },
       },
     },
@@ -140,6 +158,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
+        ...PROJECT_PATH_PROP,
         module: { type: "string", description: "Filter by module" },
         status: { type: "string", description: "Filter by status (draft, in-progress, done, cancelled)" },
       },
@@ -150,19 +169,19 @@ const TOOLS = [
     description: "Which workflows touched a given artifact?",
     inputSchema: {
       type: "object",
-      properties: { id: { type: "string", description: "Artifact ID" } },
+      properties: { ...PROJECT_PATH_PROP, id: { type: "string", description: "Artifact ID" } },
       required: ["id"],
     },
   },
   {
     name: "doc_graph_governance",
     description: "List governance documents indexed from docs/_governance/.",
-    inputSchema: { type: "object", properties: {} },
+    inputSchema: { type: "object", properties: { ...PROJECT_PATH_PROP } },
   },
   {
     name: "doc_graph_links",
     description: "Review the client link register (assets/links/) against 8 machine criteria: stale last_checked, orphan, used_by/derived_from pointing to missing IDs, approved artifact without snapshot, duplicate url, revoked/no-access link still in use, missing required fields. Warnings only, grouped by added_by. Reads project files directly; never opens any URL.",
-    inputSchema: { type: "object", properties: {} },
+    inputSchema: { type: "object", properties: { ...PROJECT_PATH_PROP } },
   },
   {
     name: "doc_graph_doc_index",
@@ -170,6 +189,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
+        ...PROJECT_PATH_PROP,
         doc: { type: "string", description: "Document folder, e.g. guide/user-guide or docs/_shared/guide/user-guide. Omit to list all." },
       },
     },
@@ -180,6 +200,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
+        ...PROJECT_PATH_PROP,
         type: { type: "string", enum: ["new", "change"], description: "new = new feature/module, change = modifying existing" },
         description: { type: "string", description: "What is being changed or added" },
         artifacts: { type: "array", items: { type: "string" }, description: "IDs being changed (for 'change' type)" },
@@ -194,6 +215,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
+        ...PROJECT_PATH_PROP,
         updates: {
           type: "array",
           items: {
@@ -214,46 +236,47 @@ const TOOLS = [
 // ── Tool dispatch ────────────────────────────────────────────────────────────
 
 function handleToolCall(name, args) {
+  const root = resolveRoot(args.projectPath)
   switch (name) {
     case "doc_graph_index": {
-      const extra = Object.keys(args)
+      const extra = Object.keys(args).filter(k => k !== "projectPath")
       if (extra.length) throw new Error(`doc_graph_index không nhận tham số (${extra.join(", ")}) — luôn index lại toàn bộ`)
-      return indexRebuild(ROOT)
+      return indexRebuild(root)
     }
     case "doc_graph_chain":
-      return chain(ROOT, args.id, args.depth ?? 5)
+      return chain(root, args.id, args.depth ?? 5)
     case "doc_graph_impact":
-      return impact(ROOT, args.id, args.depth ?? 5)
+      return impact(root, args.id, args.depth ?? 5)
     case "doc_graph_neighbors":
-      return neighbors(ROOT, args.id, args.rel)
+      return neighbors(root, args.id, args.rel)
     case "doc_graph_path":
-      return path(ROOT, args.from, args.to, args.max_hops ?? 10)
+      return path(root, args.from, args.to, args.max_hops ?? 10)
     case "doc_graph_coverage":
-      return coverage(ROOT, args.module)
+      return coverage(root, args.module)
     case "doc_graph_orphans":
-      return orphans(ROOT)
+      return orphans(root)
     case "doc_graph_stats":
-      return stats(ROOT)
+      return stats(root)
     case "doc_graph_search":
-      return search(ROOT, args.query, args.type, args.module)
+      return search(root, args.query, args.type, args.module)
     case "doc_graph_check":
-      return check(ROOT)
+      return check(root)
     case "doc_graph_workflow_status":
-      return workflowStatus(ROOT, args.id)
+      return workflowStatus(root, args.id)
     case "doc_graph_workflow_list":
-      return workflowsByModule(ROOT, args.module || "", args.status)
+      return workflowsByModule(root, args.module || "", args.status)
     case "doc_graph_artifact_workflows":
-      return artifactWorkflows(ROOT, args.id)
+      return artifactWorkflows(root, args.id)
     case "doc_graph_governance":
-      return governanceList(ROOT)
+      return governanceList(root)
     case "doc_graph_links":
-      return checkLinks(ROOT)
+      return checkLinks(root)
     case "doc_graph_doc_index":
-      return docIndex(ROOT, args.doc)
+      return docIndex(root, args.doc)
     case "doc_graph_impact_context":
-      return impactContext(ROOT, { type: args.type, description: args.description, artifacts: args.artifacts, newArtifacts: args.new_artifacts })
+      return impactContext(root, { type: args.type, description: args.description, artifacts: args.artifacts, newArtifacts: args.new_artifacts })
     case "doc_graph_impact_apply":
-      return impactApply(ROOT, args.updates)
+      return impactApply(root, args.updates)
     default:
       throw new Error(`Unknown tool: ${name}`)
   }
@@ -283,7 +306,7 @@ rl.on("line", (line) => {
       result: {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "doc-graph", version: "0.1.0" },
+        serverInfo: { name: "doc-graph", version: "0.2.0" },
       },
     })
     return
