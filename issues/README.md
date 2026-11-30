@@ -9,8 +9,9 @@ GitHub Issue = ticket ngắn, trạng thái, nhãn, bình luận. Thư mục WRK
 | WRK | GitHub | Tiêu đề |
 |---|---|---|
 | [WRK-001](WRK-001-proposal-suite/issue.md) | [#24](https://github.com/hoangnh2412/minipower/issues/24) | Proposal Suite: GPKT · Báo giá · Timeline |
+| [WRK-002](WRK-002-enforce-workflow/issue.md) | [#23](https://github.com/hoangnh2412/minipower/issues/23) (closed) | Bắt buộc impact/planning/workflow cho việc nhiều bước |
 
-*Mã kế tiếp: **WRK-002***
+*Mã kế tiếp: **WRK-003***
 
 ## Quy ước
 

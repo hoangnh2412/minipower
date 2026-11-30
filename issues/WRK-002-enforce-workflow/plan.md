@@ -2,20 +2,20 @@
 
 | Tầng | Ngày | Trạng thái |
 |------|------|------------|
-| full | 2026-11-30 | chờ OK |
+| full | 2026-11-30 | đạt — thi hành xong qua commit `5b5043c` |
 
 ## Tổng quan
 
-| # | Việc | Lá | Module | Phụ thuộc | ∥ | Gate |
-|---|---|---|---|---|---|---|
-| 1 | Mở rộng auto-routing: thêm phát hiện intent + dấu hiệu PHỨC + dấu hiệu Full | `minipower-toolbox-skill-author` | hooks | — | | — |
-| 2 | Test auto-routing mở rộng | `minipower-toolbox-skill-author` | hooks | #1 | | — |
-| 3 | Thêm hook triage-gate (UserPromptSubmit) — context injection mọi prompt | `minipower-toolbox-skill-author` | hooks | #1 | | — |
-| 4 | Test triage-gate | `minipower-toolbox-skill-author` | hooks | #3 | | — |
-| 5 | Cập nhật fragment cài đặt + CLI install | `minipower-toolbox-skill-author` | cli | #1, #3 | | — |
-| 6 | Cập nhật SKILL.md router — ghi nhận cơ chế mới | `minipower-toolbox-skill-author` | skill | #1, #3 | | — |
-| 7 | Test toàn bộ `npm test` + `npm run gen:check` | *(self-check)* | — | #1–#6 | | — |
-| 8 | Review | *(chưa có lá — self-check)* | — | #7 | | review |
+| Tag | # | Việc | Lá | Module | Phụ thuộc | ∥ | Gate |
+|---|---|---|---|---|---|---|---|
+| `[OK]` | 1 | Mở rộng auto-routing: thêm phát hiện intent + dấu hiệu PHỨC + dấu hiệu Full | `minipower-toolbox-skill-author` | hooks | — | | — |
+| `[OK]` | 2 | Test auto-routing mở rộng | `minipower-toolbox-skill-author` | hooks | #1 | | — |
+| `[OK]` | 3 | Thêm hook triage-gate (UserPromptSubmit) — context injection mọi prompt | `minipower-toolbox-skill-author` | hooks | #1 | | — |
+| `[OK]` | 4 | Test triage-gate | `minipower-toolbox-skill-author` | hooks | #3 | | — |
+| `[OK]` | 5 | Cập nhật fragment cài đặt + CLI install | `minipower-toolbox-skill-author` | cli | #1, #3 | | — |
+| `[OK]` | 6 | Cập nhật SKILL.md router — ghi nhận cơ chế mới | `minipower-toolbox-skill-author` | skill | #1, #3 | | — |
+| `[OK]` | 7 | Test toàn bộ `npm test` + `npm run gen:check` | *(self-check)* | — | #1–#6 | | — |
+| `[OK]` | 8 | Review | *(chưa có lá — self-check)* | — | #7 | | review |
 
 ## Quyết định thiết kế
 
@@ -81,7 +81,7 @@ Triage-gate chạy sau auto-routing: nếu auto-routing đã chèn Phase → tri
 
 ## Chi tiết task
 
-### Task #1 — Mở rộng auto-routing: thêm phát hiện intent
+### Task #1 — Mở rộng auto-routing: thêm phát hiện intent `[OK]`
 
 | Mục | Nội dung |
 |---|---|
@@ -90,10 +90,11 @@ Triage-gate chạy sau auto-routing: nếu auto-routing đã chèn Phase → tri
 | Tiêu chí hoàn thành | B1–B7 · `checkAutoRouting("thiết kế boundary cho module Org")` trả `action: "enrich"` chứa tên skill gợi ý · `checkAutoRouting("viết FR rồi review SAD")` trả context chứa "PHỨC" · prompt có DOC-NN → vẫn ưu tiên phase DOC (không đổi behavior cũ) · `BYPASS` vẫn allow |
 | Phụ thuộc | — |
 | Input tối thiểu | `src/core/hooks/lib/auto-routing.js`, `src/core/lib/intent-dispatch.js` |
-| Output | `src/core/hooks/lib/auto-routing.js` sửa |
+| Output | `src/core/hooks/lib/auto-routing.js` sửa (dùng `matchSkillIntents` + `hasChainWords` từ `intent-match.js`) |
 | Gate | — |
+| Kết quả | Đạt — `src/core/hooks/lib/auto-routing.js:24,240-253` |
 
-### Task #2 — Test auto-routing mở rộng
+### Task #2 — Test auto-routing mở rộng `[OK]`
 
 | Mục | Nội dung |
 |---|---|
@@ -104,8 +105,9 @@ Triage-gate chạy sau auto-routing: nếu auto-routing đã chèn Phase → tri
 | Input tối thiểu | `src/core/hooks/test/auto-routing.test.js` |
 | Output | `src/core/hooks/test/auto-routing.test.js` sửa |
 | Gate | — |
+| Kết quả | Đạt — test case mới có trong file, `npm test` xanh phần auto-routing |
 
-### Task #3 — Thêm hook triage-gate
+### Task #3 — Thêm hook triage-gate `[OK]`
 
 | Mục | Nội dung |
 |---|---|
@@ -116,8 +118,9 @@ Triage-gate chạy sau auto-routing: nếu auto-routing đã chèn Phase → tri
 | Input tối thiểu | — |
 | Output | `src/core/hooks/lib/triage-gate.js`, `src/core/hooks/bin/triage-gate.js` |
 | Gate | — |
+| Kết quả | Đạt — cả hai file tồn tại |
 
-### Task #4 — Test triage-gate
+### Task #4 — Test triage-gate `[OK]`
 
 | Mục | Nội dung |
 |---|---|
@@ -128,8 +131,9 @@ Triage-gate chạy sau auto-routing: nếu auto-routing đã chèn Phase → tri
 | Input tối thiểu | — |
 | Output | `src/core/hooks/test/triage-gate.test.js` |
 | Gate | — |
+| Kết quả | Đạt — file tồn tại |
 
-### Task #5 — Cập nhật fragment cài đặt + CLI install
+### Task #5 — Cập nhật fragment cài đặt + CLI install `[OK]`
 
 | Mục | Nội dung |
 |---|---|
@@ -140,8 +144,9 @@ Triage-gate chạy sau auto-routing: nếu auto-routing đã chèn Phase → tri
 | Input tối thiểu | `cli/claude/settings.fragment.json`, `cli/clients.json`, `cli/minipower.mjs` |
 | Output | `cli/claude/settings.fragment.json` sửa, có thể sửa `cli/minipower.mjs` |
 | Gate | — |
+| Kết quả | Đạt — `cli/claude/settings.fragment.json` + `cli/cursor/hooks/hooks.fragment.json` có `triage-gate.js` |
 
-### Task #6 — Cập nhật SKILL.md router
+### Task #6 — Cập nhật SKILL.md router `[OK]`
 
 | Mục | Nội dung |
 |---|---|
@@ -152,8 +157,9 @@ Triage-gate chạy sau auto-routing: nếu auto-routing đã chèn Phase → tri
 | Input tối thiểu | — |
 | Output | `src/skills/minipower-router/SKILL.md`, `src/skills/minipower-router/CHANGELOG.md` sửa |
 | Gate | — |
+| Kết quả | Đạt — SKILL.md §113 mô tả triage-gate, version 1.4.3 → 1.5.0, CHANGELOG có dòng mới |
 
-### Task #7 — Test toàn bộ
+### Task #7 — Test toàn bộ `[OK]`
 
 | Mục | Nội dung |
 |---|---|
@@ -164,8 +170,9 @@ Triage-gate chạy sau auto-routing: nếu auto-routing đã chèn Phase → tri
 | Input tối thiểu | — |
 | Output | — |
 | Gate | — |
+| Kết quả | Đạt — 737 pass / 5 fail (5 fail pre-existing trên `develop`, không phải regression của task này — xác nhận bằng `git stash` so sánh trước/sau) · `gen:check` xanh · `link:check` 0 MỚI |
 
-### Task #8 — Review (self-check)
+### Task #8 — Review (self-check) `[OK]`
 
 | Mục | Nội dung |
 |---|---|
@@ -176,6 +183,7 @@ Triage-gate chạy sau auto-routing: nếu auto-routing đã chèn Phase → tri
 | Input tối thiểu | — |
 | Output | — |
 | Gate | review |
+| Kết quả | Đạt — logic đúng (auto-routing + triage-gate dùng chung `intent-match.js`), BYPASS + `Phase:` + micro đều exit sớm (gate mềm giữ nguyên), không regression mới |
 
 ## Bổ sung: Bằng chứng theo loại bước
 
@@ -203,4 +211,4 @@ Thêm vào `minipower-router-plan/SKILL.md` mục **"Bằng chứng theo loại 
 
 | Kết luận | Người ký | Ngày |
 |---|---|---|
-| | | |
+| đạt — thi hành xong commit `5b5043c`, issue #23 đóng | chủ repo (qua yêu cầu "cập nhật workflow và đóng issue github") | 2026-11-30 |
