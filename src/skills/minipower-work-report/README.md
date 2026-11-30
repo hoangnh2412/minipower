@@ -52,7 +52,7 @@ Hỏi nhanh thì dùng `work-status`. Cần thứ gửi đi được thì dùng 
 
 ## Phụ thuộc
 
-Lá `minipower-work-*` đang nằm ngoài bộ cài: `rules.json → install_exclude_prefixes` loại tiền tố này tới khi [ADR-046](../../../ADRs/todo/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) (đang Todo) được thi hành — `minipower install` chưa cài lá này vào dự án.
+Lá `minipower-work-*` đang nằm ngoài bộ cài: `rules.json → install_exclude_prefixes` loại tiền tố này tới khi [ADR-046](../../../issues/archive/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) (đang Todo) được thi hành — `minipower install` chưa cài lá này vào dự án.
 
 Cần `memory/tasks-config/` — chưa có thì dựng bằng [minipower-work-profile](../minipower-work-profile/README.md).
 

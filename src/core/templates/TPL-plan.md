@@ -4,7 +4,7 @@
 |------|------|------------|
 | micro \| light \| full | YYYY-MM-DD | chờ OK \| đã OK \| đạt |
 
-**Khi nào dùng:** [minipower-router](../../skills/minipower-router/SKILL.md) triage ra **PHỨC** (một lá không phủ trọn yêu cầu) → [minipower-router-plan](../../skills/minipower-router-plan/SKILL.md) điền khuôn này cho **repo minipower** (không có `memory/profile.json`): ghi `staging/plan-{slug}.md`, không ghi file DOC. Dự án khách dùng [TPL-workflow.yaml](TPL-workflow.yaml) — `workflows/WF-NNN-slug/workflow.yaml`.
+**Khi nào dùng:** [minipower-router](../../skills/minipower-router/SKILL.md) triage ra **PHỨC** (một lá không phủ trọn yêu cầu) → [minipower-router-plan](../../skills/minipower-router-plan/SKILL.md) điền khuôn này cho **repo minipower** (không có `memory/profile.json`): ghi `issues/WRK-NNN-slug/plan.md`, không ghi file DOC. Dự án khách dùng [TPL-workflow.yaml](TPL-workflow.yaml) — `workflows/WF-NNN-slug/workflow.yaml`.
 
 Nguyên tắc: kế hoạch và tiêu chí là **tờ giấy người duyệt** trước khi chạy. Mỗi task một lá. Agent vai không gọi agent khác; chuyển bước qua agent chính theo kế hoạch đã duyệt. Người ký kết luận đạt / chưa đạt cuối.
 

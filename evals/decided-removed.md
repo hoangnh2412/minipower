@@ -16,7 +16,7 @@ Mỗi dòng một cơ chế, đúng khuôn sau — A12 chỉ đọc dòng khớp
 - **trạng thái**: `đang gỡ` → A12 **im** (còn sót là bình thường, việc chưa xong) · `đã gỡ` → A12 **báo** mọi chỗ còn sót.
 - **ghi chú**: quyết định ở đâu, ngày nào — để người sau biết tra đâu.
 
-A12 **không** soát `ADRs/`, `staging/` và chính sổ này: ADR là bản ghi lịch sử, `staging/` là kho tạm (kế hoạch, nháp mô tả chính việc gỡ, không cài vào dự án khách) — nhắc tên cơ chế đã chết ở đó là đúng.
+A12 **không** soát `issues/archive/`, `staging/` và chính sổ này: archive là bản ghi lịch sử, `staging/` là kho tạm (kế hoạch, nháp mô tả chính việc gỡ, không cài vào dự án khách) — nhắc tên cơ chế đã chết ở đó là đúng.
 
 ## Sổ
 
