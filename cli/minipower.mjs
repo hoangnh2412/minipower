@@ -1472,14 +1472,20 @@ const BRAINSTORM_WF = "workflows/WF-000-brainstorm"
 const MIGRATE_FLAGS = { target: "string", apply: "bool", "dev-role": "string" }
 const INIT_FLAGS = { target: "string", answers: "string", check: "bool" }
 
-/** Mọi file dưới `rel` (tương đối `root`, dấu `/`); bỏ `.git/` ở gốc. Link không đi vào trong. */
+/** Mọi file dưới `rel` (tương đối `root`, dấu `/`); bỏ `.git/`, `.minipower/` ở gốc. Link không đi vào trong. */
 function listFiles(root, rel = "") {
+  const stack = [rel]
   const out = []
-  for (const e of readdirSync(rel ? abs(root, rel) : root, { withFileTypes: true })) {
-    if (!rel && e.name === ".git") continue
-    const r = rel ? `${rel}/${e.name}` : e.name
-    if (e.isDirectory()) out.push(...listFiles(root, r))
-    else out.push(r)
+  while (stack.length) {
+    const cur = stack.pop()
+    const dir = cur ? abs(root, cur) : root
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (!cur && (e.name === ".git" || e.name === ".minipower")) continue
+      if (e.isSymbolicLink()) continue
+      const r = cur ? `${cur}/${e.name}` : e.name
+      if (e.isDirectory()) stack.push(r)
+      else out.push(r)
+    }
   }
   return out
 }
