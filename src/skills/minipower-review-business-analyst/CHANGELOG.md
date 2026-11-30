@@ -1,5 +1,13 @@
 # Changelog — minipower-review-business-analyst
 
+## 3.0.0 · 2026-11-30
+
+- `Vị trí` viết chuẩn (`{đường dẫn}#{ID}` hoặc `#§{số mục}`) để agent chính gộp góp ý trùng được — lượt review thật: ba vai nêu cùng chỗ bằng ba cách viết, không gộp được (ADR-047 5.R).
+- Review theo vai chủ / vai tiêu thụ (ADR-047 QĐ-6, đợt 5). Workflow đổi tên theo khuôn `own-*`: `workflows/discovery.md` → `workflows/own-discovery.md` (`nguồn-có-thật` · `scope-không-nhảy-giải-pháp`) · `workflows/requirements.md` → `workflows/own-requirements.md` (`id-đúng-hệ` · `trace-uc-fr-ac` · `ac-đo-được` · `priority-đủ`). Ai trỏ tên workflow cũ phải đổi.
+- Tiêu chí cũ "testable" gộp vào `ac-đo-được`; thêm `priority-đủ` theo `review_owns`. Mỗi tiêu chí một dòng: soát gì · cách kiểm / lệnh · mức mặc định.
+- Thêm ba workflow vai tiêu thụ theo `review_consumes`: `consume-tc` (tc.md đúng nghiệp vụ) · `consume-design` (prototype đúng luồng UC) · `consume-nfr-shared` (NFR xuyên hệ thống đủ cho nghiệp vụ).
+- Output đổi (major): bảng góp ý `| # | Mức | Vị trí | Tiêu chí | Góp ý | Đề xuất |`, mức phải sửa / nên sửa / ghi chú, dòng cuối đề xuất kết luận đạt / chưa đạt — người duyệt ký. `description` viết lại theo vai.
+
 ## 2.0.1 · 2026-11-30
 
 - README: câu "không agent bàn giao agent" → agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt (ADR-047 QĐ-4).

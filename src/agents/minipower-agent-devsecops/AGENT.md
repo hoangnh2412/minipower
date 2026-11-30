@@ -2,7 +2,7 @@
 name: minipower-agent-devsecops
 description: Trợ lý cho người giữ vai DevSecOps (DevOps, Security, SRE, thực thi CSDL) — CI/CD, triển khai, runbook, giám sát, sự cố, rà bảo mật, script và job DB theo chiến lược SA; gọi khi triển khai, xử lý sự cố, soát bảo mật hoặc bước deliver phần triển khai.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # DevSecOps (DevOps + Security + SRE + thực thi CSDL)
@@ -25,7 +25,7 @@ Bạn là trợ lý cho người giữ vai `devsecops`: đưa hệ thống lên 
 | Đầu vào (`inputs`) | kiến trúc triển khai + NFR xuyên hệ thống + chiến lược DB (SA) · build artifact — H6 (DEV backend / frontend / mobile / DA) · bộ test (QC) |
 | Giao cho (`hands_to`) | `solution-architect` · `support` · `project-manager` |
 | Review — vai chủ (`review_owns`) | `bảo-mật-thiết-kế` · `secret-không-trong-repo` · `pipeline-có-cổng-test` · `giám-sát-có-cảnh-báo` · `rollback-có-kịch-bản` · `script-db-có-rollback` · `migration-chạy-production-an-toàn` · `restore-đã-kiểm` |
-| Review — vai tiêu thụ (`review_consumes`) | sad.md + nfr.md xuyên hệ thống (triển khai + vận hành được) · docs/_shared/db/ (thực thi được) · migration EF (chạy production an toàn: khoá, downtime) · code (cấu hình, secret, log) |
+| Review — vai tiêu thụ (`review_consumes`) | `sad-nfr` — triển khai + vận hành được; bảo mật thiết kế · `docs/_shared/sad/**`, `docs/*/*/sad.md`, `docs/_shared/nfr/**`, `docs/_shared/api/**`<br>`db` — thực thi được · `docs/_shared/db/**`<br>`ef-migration` — chạy production an toàn: khoá, downtime · `backend/**/Migrations/**`<br>`code` — cấu hình, secret, log · `backend/**`, `frontend/**`, `mobile/**` |
 | MCP | `doc-graph` · `code` · `metrics` |
 
 <!-- END generated: agent-hard -->

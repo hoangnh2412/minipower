@@ -3,16 +3,14 @@ name: minipower-router-plan
 description: Kế hoạch việc PHỨC — workflow.yaml mỗi bước một vai, tiêu chí đo được; người duyệt một lần, điều phối, review cuối. Dùng khi lập kế hoạch nhiều skill, nhiều bước, plan trước khi làm, chia task, phân chia công việc — không phải WBS (minipower-plan-project), không làm hộ; agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt.
 metadata:
   workflow: github
-  version: 2.0.0
+  version: 2.1.0
 ---
 
 # minipower-router-plan
 
 Gate mềm — kế hoạch là **tờ giấy người duyệt**. Verdict cuối của **người**.
 
-**Loại việc:** router (cross-phase) · **Không** sinh DOC — sinh *kế hoạch + nhật ký* ghi ra file, nơi ghi theo § Kế hoạch ghi ở đâu.
-
-Hướng dẫn người: [README.md](README.md).
+**Loại việc:** router (cross-phase) · **Không** sinh DOC — sinh *kế hoạch + nhật ký* ghi ra file, nơi ghi theo § Kế hoạch ghi ở đâu. Hướng dẫn người: [README.md](README.md).
 
 ## Khi nào được gọi
 
@@ -38,7 +36,7 @@ Không khớp dòng nào → **hỏi người**, không đoán. Kế hoạch n�
 1. Một task một dòng / một bước; **Lá** (`skill:`) là đúng `name:` catalog, không bịa.
 2. Mỗi task đủ bảy mục: Mô tả · Điều kiện cần · Tiêu chí hoàn thành · Phụ thuộc (cần *cái gì* từ task trước) · Input tối thiểu · Output · Gate.
 3. Đánh `∥` chỉ khi task không chờ task khác, không ghi cùng file, khác module hoặc khác artifact.
-4. Dòng cuối là **review** bằng lá `minipower-review-{vai}` của vai chủ artifact (ADR-047 QĐ-6); artifact của nhiều vai → mỗi vai một task review. Vai chưa có lá review → ghi `Lá: (chưa có — self-check)`, tự kiểm theo tiêu chí của task — đây là nợ ghi rõ, không phải review thật.
+4. Cuối kế hoạch là **review theo vai** (ADR-047 QĐ-6): mỗi vai trong danh sách của § Review cuối một task, lá `minipower-review-{vai}` (hoặc `-{stack}`); dự án khách → bước `NN-review-{vai}`, `owner` = vai, đánh `∥`. Vai chưa có lá review → ghi `Lá: (chưa có — self-check)` — nợ ghi rõ, không phải review thật.
 5. **Đề xuất tiêu chí riêng** cho từng task, mỗi dòng đo được: có số, lệnh, đường dẫn, `≥` / `=` / `0`. Tiêu chí "đầy đủ / rõ ràng" không hợp lệ. Ví dụ: *mỗi FR có ≥ 1 AC Given/When/Then* · *`doc:check` 0 WARN cho module TEN*.
 
 **Dự án khách — task → bước của `workflow.yaml`** (`status: draft`, kèm một dòng tầng):
@@ -74,7 +72,7 @@ Mỗi task là một lượt dispatch như router: `Sẽ chạy minipower-… đ
 
 Agent con **không** gọi agent khác, **không** mở task kế, **không** ghi ra ngoài, **không** hỏi người trực tiếp. Fan-out task `∥` theo kế hoạch người đã OK, đích về agent chính; Minipower không viết runtime.
 
-Agent chính **tổng hợp** sau mỗi đợt: dedup finding theo `{DOC}#{section/ID}`, ghép trace, rồi mới sang task phụ thuộc kế hoặc review.
+Agent chính **tổng hợp** sau mỗi đợt: gộp góp ý trùng theo `{DOC}#{section/ID}`, ghép trace, rồi mới sang task phụ thuộc kế hoặc review.
 
 **Dự án khách — `workflow.yaml`:**
 
@@ -113,23 +111,28 @@ Agent con gửi báo cáo về agent chính; agent chính trình người.
 
 ## Review cuối — trần 3 vòng
 
-Lá `minipower-review-{vai}` soi **tổng thể** sau khi các task sinh artifact của vai đó xong. Finding có địa chỉ `{DOC}#{section/ID}` hoặc `path:line`, và nêu **tiêu chí nào của task nào** bị vi phạm.
+Review theo vai, soi **tổng thể** sau khi các task sinh artifact xong. Mức theo tầng của router: **light** → vai chủ · **full** → vai chủ + vai tiêu thụ · micro không review.
 
-- Còn finding → chuyển về **đúng task, đúng lá**, sửa, gọi lại lá review.
+1. **Danh sách vai** — dự án khách, mỗi artifact trong Output của workflow: `node .minipower/core/hooks/bin/review-plan.js <artifact> --level light|full` → JSON mỗi mục `role` · `kind` (owner / consumer) · `consumeId` · `leaves`; hợp các artifact theo `role`. Lập kế hoạch → mỗi `role` một bước review. Tới bước review → chạy lại trên artifact thật; có vai chưa có bước → không tự thêm bước, trình người. Lệnh exit 2 → dừng, báo người nguyên dòng lỗi. Repo minipower (không cây dự án) → chọn vai theo bước 4 § Lập kế hoạch.
+2. **Mỗi vai một subagent** `minipower-agent-{vai}`, giao `∥` theo § Thực thi: vai chủ soát theo `workflows/own-*.md`, vai tiêu thụ theo `workflows/consume-<consumeId>.md` của lá trong `leaves`; `leaves` rỗng → agent vai tự kiểm theo `review_owns` / `check` của vai trong `rules.json`, ghi rõ "chưa có lá review", dùng đúng bảng ở bước 3 (`Tiêu chí` = slug hoặc `consume-<consumeId>`). Gọi **chờ kết quả** (không chạy nền): đủ mọi agent vai trả về mới sang bước 3–4.
+3. Agent vai trả bảng `| # | Mức | Vị trí | Tiêu chí | Góp ý | Đề xuất |` — `Mức`: phải sửa · nên sửa · ghi chú; `Vị trí` viết chuẩn: `{đường dẫn}#{ID}`, không có ID → `{đường dẫn}#§{số mục}` (code: `{đường dẫn}#{hàm}`); góp ý nêu **tiêu chí nào của task nào** bị vi phạm — kèm đề xuất kết luận đạt / chưa đạt.
+4. Agent chính **gộp góp ý trùng** theo `Vị trí`: giữ mức cao hơn, ghi đủ các vai nêu.
+
+- Còn góp ý *phải sửa* → chuyển về **đúng task, đúng lá**, sửa, gọi lại review của các vai nêu.
 - Review đầu = vòng 0; mỗi lượt sửa + review lại = một vòng. **Trần 3 vòng**, một bộ đếm **chung cả kế hoạch**.
-- Dừng theo bốn điều kiện ở mục Tự kiểm, thêm: finding **ngoài kế hoạch** (scope mới) → dừng ngay, không tự thêm task.
+- Dừng theo bốn điều kiện ở mục Tự kiểm, thêm: góp ý **ngoài kế hoạch** (scope mới) → dừng ngay, không tự thêm task.
 - Nhật ký vòng, kèm kế hoạch (dự án khách: file bước của bước review):
 
-| Vòng | Finding | Task # | Lá | Cách xử lý | Kết quả |
+| Vòng | Góp ý | Task # | Lá | Cách xử lý | Kết quả |
 |---|---|---|---|---|---|
 
-## Người ký PASS
+## Người ký kết luận
 
-0 finding, hoặc vòng lặp dừng → trình người: nhật ký + finding còn lại + đề xuất. Người chọn một: **PASS** · cho thêm vòng · tự sửa · nhận nợ ghi `memory/doc-debt.md` hoặc `memory/open-questions.md`. Dự án khách: PASS ghi thành `approvals` của bước review — `content` nói góp ý phải sửa đã xử lý thế nào.
+0 góp ý *phải sửa*, hoặc vòng lặp dừng → trình người: nhật ký + góp ý còn lại + đề xuất. Người chọn một: **đạt** · cho thêm vòng · tự sửa · nhận nợ ghi `memory/doc-debt.md` hoặc `memory/open-questions.md`. Kết luận đạt / chưa đạt do **người duyệt** — dự án khách: ghi thành `approvals` của bước review, `content` nói góp ý phải sửa đã xử lý thế nào.
 
 ## Ranh giới
 
-- Gate **mềm**: không hook nào chặn verdict đơn/phức, tiêu chí đạt/chưa, PASS/BLOCK. Máy chỉ canh định dạng khuôn (test) và, ở dự án khách, `workflow:check` (lệnh): chạy ngoài kế hoạch, sai `owner`, thiếu `approved_by` / `approved_at`; hook `workflow-gate`: gọi agent vai ngoài workflow đã duyệt; `role-write-check` (lệnh): file agent vai đổi ngoài vùng ghi của vai.
+- Gate **mềm**: không hook nào chặn verdict đơn/phức, tiêu chí đạt/chưa, kết luận review đạt / chưa đạt. `review:plan` (lệnh) chỉ lập danh sách vai, không chấm. Máy chỉ canh định dạng khuôn (test) và, ở dự án khách, `workflow:check` (lệnh): chạy ngoài kế hoạch, sai `owner`, thiếu `approved_by` / `approved_at`; hook `workflow-gate`: gọi agent vai ngoài workflow đã duyệt; `role-write-check` (lệnh): file agent vai đổi ngoài vùng ghi của vai.
 - Không thực thi hộ lá nghề. Không L3 hộ nghề.
 - **Agent vai không gọi agent khác; chuyển bước qua agent chính theo workflow đã duyệt**: agent con chỉ báo về.
 - Trần 3 và điều kiện dừng là lời; nhật ký là thứ người soi.
@@ -140,6 +143,6 @@ Lá `minipower-review-{vai}` soi **tổng thể** sau khi các task sinh artifac
 - Tiêu chí "đầy đủ", "rõ ràng", "đúng chuẩn" — không đo được.
 - Đánh `∥` cho hai task ghi cùng file.
 - Agent con hỏi người trực tiếp, hoặc tự mở task kế.
-- Đếm quá 3, hoặc tự thêm task khi finding ngoài kế hoạch.
+- Đếm quá 3, hoặc tự thêm task khi góp ý ngoài kế hoạch.
 - Tự sửa tiêu chí giữa chừng.
 - Gọi agent vai khi chưa thêm dòng `runs` / chưa chạy `workflow:check` / chưa chụp `role-write-check --snapshot`, hoặc sửa dòng `runs` cũ.

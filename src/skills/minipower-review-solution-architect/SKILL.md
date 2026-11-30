@@ -1,32 +1,67 @@
 ---
 name: minipower-review-solution-architect
-description: Review kiến trúc chức năng cho người đọc: view, ADR header, không convention C#. Dùng khi QC SAD, soi ADR, review ERD DOC-11, soát hợp đồng API DOC-12 — không bảo mật thiết kế.
+description: Review theo vai SA: vai chủ soát SAD, ADR, ERD DOC-11, API DOC-12, chiến lược DB; vai tiêu thụ soát FR/NFR, code, migration EF, ops/db. Dùng khi review SAD, soi ADR.
 metadata:
   workflow: github
-  version: 2.0.2
+  version: 3.0.0
 ---
 
 # minipower-review-solution-architect
 
-QĐ-13. Không ArchUnit (đó là backend). Verdict PASS / BLOCK do **người** ký — máy không chặn.
+Review theo vai `solution-architect` (ADR-047 QĐ-6). Soát và góp ý — **không sửa** artifact; kết luận do **người duyệt** ký. Mềm: không hook nào chặn trên kết luận.
 
-Fan-out **một subagent / chiều**; agent chính dedup finding theo `{DOC}#{section/ID}`. Không tự sửa DOC của owner khác.
+## Vai và workflow
 
-## Bốn chiều
+Nguồn: `rules.json → roles[solution-architect].review_owns` / `review_consumes`.
 
-| Chiều | DOC | Soát gì | Finding điển hình |
-|-------|-----|---------|-------------------|
-| **View** | DOC-08 | 4+1 view đủ và nhất quán; NFR DOC-13 có chỗ đứng trong kiến trúc; component trace FR | Component không trace FR · NFR không ai chịu |
-| **ADR** | DOC-09 | Header đủ (Context · Options · Decision · Consequences); không sửa ADR `Accepted`; lệch convention có ADR; **người không chuyên đọc hiểu** Bối cảnh · Quyết định · Lý do · Hệ quả — đoạn chuyên sâu kỹ thuật có nhãn `[Kỹ thuật]` | Sửa ADR cũ thay vì ADR mới · quyết định không có phương án bị loại · Lý do / Hệ quả chỉ người kỹ thuật hiểu, không có nhãn `[Kỹ thuật]` |
-| **ERD** | DOC-11 | Theo khung [DOC-11](../../core/templates/DOC-11-data-model.md): tên ba tầng (`snake_case` / PascalCase / camelCase) · `id` UUIDv7 · bộ audit tối thiểu, xoá mềm đủ 3 cột hoặc không · datetime UTC+0 không timezone · FK `{bảng_đích}_id` · n-n qua bảng thật có `id` + audit · **mỗi bảng có lý do thiết kế** · **dữ liệu mẫu** đủ bảng, FK trỏ id có thật, synthetic · **query mẫu** trỏ UC/BR/FR (hoặc `TBD`) · thân ERD không chứa ghi chú thảo luận — chưa chốt nằm ở mục *Việc còn mở* | Bảng thiếu `created_by` · `permission_ids` dạng mảng · FR Must không có query chứng minh · "H3 — chốt / bảng cũ" lẫn trong bảng cột |
-| **API** | DOC-12 | DTO ở ranh giới, không entity · một action một use case · JSON camelCase · `id` / FK là UUIDv7 · datetime UTC+0 · lỗi chỉ `code` + `message`, `code` 5 chữ số đúng dải (Platform `9xxxx` · sản phẩm khối 10.000 / module · `99xxx` bọc HTTP status), không trùng · tenant từ phiên, không từ body · endpoint trace FR | Trả entity · `snake_case` trên dây · body lỗi không `code` · `tenantId` trong request đã authenticated |
+| Vai | Artifact | Workflow |
+|---|---|---|
+| chủ — chất lượng nội tại | SAD `docs/_shared/sad/**` · component trong `docs/*/*/sad.md` | [own-sad](workflows/own-sad.md) |
+| chủ | ADR `docs/_shared/adr/**` | [own-adr](workflows/own-adr.md) |
+| chủ | ERD trong `docs/*/*/sad.md` | [own-erd](workflows/own-erd.md) |
+| chủ | API `docs/_shared/api/**` · API trong `docs/*/*/sad.md` | [own-api](workflows/own-api.md) |
+| chủ | chiến lược dữ liệu `docs/_shared/db/**` | [own-db-strategy](workflows/own-db-strategy.md) |
+| tiêu thụ — đủ để làm tiếp chưa | `docs/*/*/fr.md` · `nfr.md` — khả thi | [consume-fr-nfr](workflows/consume-fr-nfr.md) |
+| tiêu thụ | `backend/**` · `frontend/**` · `mobile/**` · `data/**` — lệch kiến trúc | [consume-code](workflows/consume-code.md) |
+| tiêu thụ | `backend/**/Migrations/**` — khớp ERD + chiến lược index | [consume-ef-migration](workflows/consume-ef-migration.md) |
+| tiêu thụ | `ops/db/**` — khớp chiến lược | [consume-ops-db](workflows/consume-ops-db.md) |
 
-Chiều ERD / API thêm 2026-10-22 (ADR-041) — tiêu chí chung mọi dự án Jarvis; dự án có convention riêng (`docs/_governance/`) thì soát thêm theo file đó, không thay bảng này.
+## Khi nào gọi
 
-Chiều **bảo mật thiết kế** (DOC-08 · DOC-11 · DOC-12) ở [minipower-review-devsecops](../minipower-review-devsecops/SKILL.md).
+- Bước `review` của workflow (`workflows/WF-NNN-slug/NN-review-solution-architect.md`) — agent chính giao cho agent vai, kèm artifact và workflow cần chạy.
+- **Light** — chỉ vai chủ (`own-*`). **Full** — vai chủ + mọi vai tiêu thụ (`consume-*`). Mức do kế hoạch đã duyệt quyết.
+- Mỗi vai một subagent, context sạch; agent chính gộp góp ý trùng theo `Vị trí`.
+
+## Quy trình
+
+1. Đọc artifact qua doc-graph — `doc_graph_search` · `doc_graph_chain` (FR → component → endpoint) · `doc_graph_impact`; code thì diff của bước (`git diff <base>...HEAD`) + `code-intel`.
+2. Chạy **đúng** workflow `own-*` / `consume-*` được giao — chỉ tiêu chí trong đó; tiêu chí của vai khác để vai đó soát (bảo mật thiết kế → `minipower-review-devsecops`, layer C# → `minipower-review-backend-developer-dotnet`).
+3. Mỗi vi phạm một dòng góp ý theo khuôn Output; mức lấy mặc định của tiêu chí, nâng / hạ thì nói lý do trong `Góp ý`.
+4. Đề xuất kết luận.
+
+Thiếu artifact hay ngữ cảnh để soát → hỏi trọn gói một lượt (`minipower-router-readiness`), không đoán.
+
+## Ranh giới
+
+- Không sửa artifact, kể cả artifact của vai mình — chỉ góp ý.
+- Kết luận `đạt` / `chưa đạt` là **đề xuất**; người duyệt ký vào `approvals` của bước review. Góp ý *phải sửa* chỉ coi là xong khi `content` ghi đã xử lý thế nào (đã sửa, hoặc lý do chấp nhận không sửa).
+- Agent vai không gọi agent khác; chuyển bước qua agent chính (ADR-047 QĐ-4).
 
 ## Output
 
-Mỗi finding: `{DOC}#{section/ID}` · chiều · mức (BLOCK / WARN / NOTE) · vì sao · gợi ý sửa. Kết: PASS / BLOCK đề xuất — người ký.
+Ghi vào file bước `NN-review-solution-architect.md`:
+
+```markdown
+| # | Mức | Vị trí | Tiêu chí | Góp ý | Đề xuất |
+|---|---|---|---|---|---|
+| 1 | phải sửa | docs/hso/duyet-ho-so/sad.md#ERD-ho_so | erd-theo-khung | bảng thiếu created_by | thêm bộ audit tối thiểu theo DOC-11 |
+
+**Đề xuất kết luận: chưa đạt** — còn 1 góp ý phải sửa. Người duyệt ký.
+```
+
+- `Mức` ∈ **phải sửa** (chưa xử lý thì không duyệt được) · **nên sửa** (duyệt được, sửa sau) · **ghi chú** (để biết).
+- `Vị trí` = khoá gộp góp ý trùng, viết **chuẩn** để vai khác nêu cùng chỗ ra cùng khoá: `{đường dẫn}#{ID}` khi chỗ đó có ID (`docs/ord/dat-hang/fr.md#ORD-FR-012`); không có ID → `{đường dẫn}#§{số mục}` (chỉ số mục, không tiêu đề, không backtick: `docs/ord/dat-hang/fr.md#§2`); code → `{đường dẫn file}#{hàm hoặc dòng}`.
+- `Tiêu chí` = slug `review_owns` (`own-*`) hoặc `consume-<id>`.
+- Dòng cuối: đề xuất `đạt` / `chưa đạt` — còn góp ý *phải sửa* ⇒ `chưa đạt`; không góp ý nào ⇒ bảng trống + `đạt`.
 
 Hướng dẫn người: [README.md](README.md).

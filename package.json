@@ -10,7 +10,7 @@
     "doc:check": "npm run doc:check --prefix src/core/hooks",
     "doc:links": "npm run doc:links --prefix src/core/hooks",
     "doc:registry": "npm run doc:registry --prefix src/core/hooks",
-    "version:check": "npm run version:check --prefix src/core/hooks",
+    "version:check": "node src/core/hooks/bin/version-check.js",
     "workflow:check": "node src/core/hooks/bin/workflow-check.js",
     "check:integrity": "node evals/checks/run.mjs",
     "check:integrity:test": "node --test \"evals/**/*.test.mjs\"",

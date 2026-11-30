@@ -174,7 +174,13 @@
         "giả-định-báo-giá-ghi-rõ"
       ],
       "review_consumes": [
-        "docs/_shared/brd/ (khớp phạm vi đã bán)"
+        {
+          "id": "brd",
+          "artifact": [
+            "docs/_shared/brd/**"
+          ],
+          "check": "khớp phạm vi đã bán"
+        }
       ],
       "mcp": [
         "doc-graph",
@@ -236,9 +242,27 @@
         "priority-đủ"
       ],
       "review_consumes": [
-        "tc.md (đúng nghiệp vụ)",
-        "design/ (đúng luồng UC)",
-        "docs/_shared/nfr/ (đủ cho nghiệp vụ)"
+        {
+          "id": "tc",
+          "artifact": [
+            "docs/*/*/tc.md"
+          ],
+          "check": "đúng nghiệp vụ"
+        },
+        {
+          "id": "design",
+          "artifact": [
+            "design/**"
+          ],
+          "check": "đúng luồng UC"
+        },
+        {
+          "id": "nfr-shared",
+          "artifact": [
+            "docs/_shared/nfr/**"
+          ],
+          "check": "đủ cho nghiệp vụ"
+        }
       ],
       "mcp": [
         "doc-graph",
@@ -281,7 +305,13 @@
         "accessibility-cơ-bản"
       ],
       "review_consumes": [
-        "frontend/ (code khớp prototype)"
+        {
+          "id": "frontend-code",
+          "artifact": [
+            "frontend/**"
+          ],
+          "check": "code khớp prototype"
+        }
       ],
       "mcp": [
         "doc-graph"
@@ -355,8 +385,20 @@
         "hướng-dẫn-đọc-được"
       ],
       "review_consumes": [
-        "fr.md (ước lượng được)",
-        "breakdown DEV (đủ lập WBS)"
+        {
+          "id": "fr",
+          "artifact": [
+            "docs/*/*/fr.md"
+          ],
+          "check": "ước lượng được"
+        },
+        {
+          "id": "dev-breakdown",
+          "artifact": [
+            "workflows/*/??-plan-*.md"
+          ],
+          "check": "đủ lập WBS"
+        }
       ],
       "mcp": [
         "doc-graph",
@@ -425,10 +467,38 @@
         "retention-trỏ-nfr"
       ],
       "review_consumes": [
-        "fr.md + nfr.md feature (khả thi)",
-        "code (lệch kiến trúc)",
-        "migration EF (khớp ERD + chiến lược index)",
-        "ops/db (khớp chiến lược)"
+        {
+          "id": "fr-nfr",
+          "artifact": [
+            "docs/*/*/fr.md",
+            "docs/*/*/nfr.md"
+          ],
+          "check": "khả thi"
+        },
+        {
+          "id": "code",
+          "artifact": [
+            "backend/**",
+            "frontend/**",
+            "mobile/**",
+            "data/**"
+          ],
+          "check": "lệch kiến trúc"
+        },
+        {
+          "id": "ef-migration",
+          "artifact": [
+            "backend/**/Migrations/**"
+          ],
+          "check": "khớp ERD + chiến lược index"
+        },
+        {
+          "id": "ops-db",
+          "artifact": [
+            "ops/db/**"
+          ],
+          "check": "khớp chiến lược"
+        }
       ],
       "mcp": [
         "doc-graph",
@@ -488,8 +558,21 @@
         "dùng-platform-trước"
       ],
       "review_consumes": [
-        "sad.md (code được không)",
-        "tc.md (test chạy được trên API)"
+        {
+          "id": "sad",
+          "artifact": [
+            "docs/_shared/sad/**",
+            "docs/*/*/sad.md"
+          ],
+          "check": "code được không"
+        },
+        {
+          "id": "tc",
+          "artifact": [
+            "docs/*/*/tc.md"
+          ],
+          "check": "test chạy được trên API"
+        }
       ],
       "mcp": [
         "doc-graph",
@@ -543,8 +626,20 @@
         "dùng-platform-trước"
       ],
       "review_consumes": [
-        "design/ (hiện thực được bằng kit)",
-        "API contract (đủ cho UI)"
+        {
+          "id": "design",
+          "artifact": [
+            "design/**"
+          ],
+          "check": "hiện thực được bằng kit"
+        },
+        {
+          "id": "api",
+          "artifact": [
+            "docs/_shared/api/**"
+          ],
+          "check": "đủ cho UI"
+        }
       ],
       "mcp": [
         "doc-graph",
@@ -587,7 +682,13 @@
         "dùng-platform-trước"
       ],
       "review_consumes": [
-        "API contract (đủ cho mobile, offline)"
+        {
+          "id": "api",
+          "artifact": [
+            "docs/_shared/api/**"
+          ],
+          "check": "đủ cho mobile, offline"
+        }
       ],
       "mcp": [
         "doc-graph",
@@ -630,7 +731,14 @@
         "dùng-platform-trước"
       ],
       "review_consumes": [
-        "sad.md (mô hình dữ liệu đủ cho phân tích)"
+        {
+          "id": "sad",
+          "artifact": [
+            "docs/_shared/sad/**",
+            "docs/*/*/sad.md"
+          ],
+          "check": "mô hình dữ liệu đủ cho phân tích"
+        }
       ],
       "mcp": [
         "doc-graph",
@@ -677,8 +785,22 @@
         "ca-âm-ca-biên"
       ],
       "review_consumes": [
-        "ac.md (tự động hoá được)",
-        "code (testable)"
+        {
+          "id": "ac",
+          "artifact": [
+            "docs/*/*/ac.md"
+          ],
+          "check": "tự động hoá được"
+        },
+        {
+          "id": "code",
+          "artifact": [
+            "backend/**",
+            "frontend/**",
+            "mobile/**"
+          ],
+          "check": "testable"
+        }
       ],
       "mcp": [
         "doc-graph",
@@ -739,10 +861,39 @@
         "restore-đã-kiểm"
       ],
       "review_consumes": [
-        "sad.md + nfr.md xuyên hệ thống (triển khai + vận hành được)",
-        "docs/_shared/db/ (thực thi được)",
-        "migration EF (chạy production an toàn: khoá, downtime)",
-        "code (cấu hình, secret, log)"
+        {
+          "id": "sad-nfr",
+          "artifact": [
+            "docs/_shared/sad/**",
+            "docs/*/*/sad.md",
+            "docs/_shared/nfr/**",
+            "docs/_shared/api/**"
+          ],
+          "check": "triển khai + vận hành được; bảo mật thiết kế"
+        },
+        {
+          "id": "db",
+          "artifact": [
+            "docs/_shared/db/**"
+          ],
+          "check": "thực thi được"
+        },
+        {
+          "id": "ef-migration",
+          "artifact": [
+            "backend/**/Migrations/**"
+          ],
+          "check": "chạy production an toàn: khoá, downtime"
+        },
+        {
+          "id": "code",
+          "artifact": [
+            "backend/**",
+            "frontend/**",
+            "mobile/**"
+          ],
+          "check": "cấu hình, secret, log"
+        }
       ],
       "mcp": [
         "doc-graph",
@@ -795,8 +946,20 @@
         "đúng-vai-nhận"
       ],
       "review_consumes": [
-        "delivery/ (khách dùng được)",
-        "runbook (support làm theo được)"
+        {
+          "id": "delivery",
+          "artifact": [
+            "delivery/**"
+          ],
+          "check": "khách dùng được"
+        },
+        {
+          "id": "runbook",
+          "artifact": [
+            "docs/_shared/runbook/**"
+          ],
+          "check": "support làm theo được"
+        }
       ],
       "mcp": [
         "doc-graph",

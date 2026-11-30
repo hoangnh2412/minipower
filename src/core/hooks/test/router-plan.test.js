@@ -29,7 +29,9 @@ const section = (t, h) => {
 }
 
 const LOG_SELF = /\| Lần \| Tiêu chí chưa đạt \| Cách xử lý \| Kết quả \|/
-const LOG_REVIEW = /\| Vòng \| Finding \| Task # \| Lá \| Cách xử lý \| Kết quả \|/
+const LOG_REVIEW = /\| Vòng \| Góp ý \| Task # \| Lá \| Cách xử lý \| Kết quả \|/
+/** Từ ngữ review cũ (ADR-047 đợt 5) — `WARN` của `doc:check` không phải output review, không cấm. */
+const OLD_REVIEW_WORDS = /\bPASS\b|\bBLOCK\b|finding|dedup/i
 const BANNED = [
   /mới được fan-out/i,
   /fan-out chỉ nằm giữa hai cổng/i,
@@ -87,9 +89,9 @@ test("QĐ-5 — TPL-plan: gói giao việc / gói báo về", () => {
 })
 
 test("QĐ-6/7 — hai bảng nhật ký có ở cả TPL và SKILL", () => {
-  for (const [name, t] of [["TPL", TPL], ["SKILL", SKILL]]) {
+  for (const [name, t, review] of [["TPL", TPL, LOG_REVIEW], ["SKILL", SKILL, LOG_REVIEW]]) {
     assert.match(t, LOG_SELF, `${name} thiếu nhật ký tự kiểm`)
-    assert.match(t, LOG_REVIEW, `${name} thiếu nhật ký review`)
+    assert.match(t, review, `${name} thiếu nhật ký review`)
   }
 })
 
@@ -99,9 +101,40 @@ test("QĐ-6 — SKILL: tối đa 3 lần thử, bốn điều kiện dừng, kh�
   }
 })
 
-test("QĐ-7 — SKILL: review trần 3 vòng chung cả kế hoạch, người ký PASS, vai thiếu lá review ghi nợ", () => {
-  for (const r of [/trần 3 vòng/, /chung cả kế hoạch/, /ngoài kế hoạch/, /[Nn]gười ký PASS/, /minipower-review-\{vai\}/, /\(chưa có — self-check\)/, /doc-debt\.md/, /open-questions\.md/]) {
+test("QĐ-7 — SKILL: review trần 3 vòng chung cả kế hoạch, người ký kết luận, vai thiếu lá review ghi nợ", () => {
+  for (const r of [/trần 3 vòng/, /chung cả kế hoạch/, /ngoài kế hoạch/, /[Nn]gười ký kết luận/, /minipower-review-\{vai\}/, /\(chưa có — self-check\)/, /doc-debt\.md/, /open-questions\.md/]) {
     assert.match(SKILL, r)
+  }
+})
+
+test("ADR-047 đợt 5 task 5.2 — Review cuối: danh sách vai bằng review:plan, mỗi vai một subagent, gộp góp ý trùng, người duyệt ghi approvals", () => {
+  const rev = section(SKILL, "## Review cuối — trần 3 vòng")
+  assert.ok(rev, "thiếu ## Review cuối — trần 3 vòng")
+  for (const r of [
+    /\*\*light\*\* → vai chủ · \*\*full\*\* → vai chủ \+ vai tiêu thụ/,
+    /bin\/review-plan\.js <artifact> --level light\|full/,
+    /exit 2 → dừng/,
+    /không tự thêm bước/,
+    /[Mm]ỗi vai một subagent\*\* `minipower-agent-\{vai\}`/,
+    /workflows\/own-\*\.md/,
+    /workflows\/consume-<consumeId>\.md/,
+    /`leaves` rỗng → agent vai tự kiểm theo `review_owns` \/ `check`.*"chưa có lá review"/,
+    /\| # \| Mức \| Vị trí \| Tiêu chí \| Góp ý \| Đề xuất \|/,
+    /phải sửa · nên sửa · ghi chú/,
+    /gộp góp ý trùng\*\* theo `Vị trí`: giữ mức cao hơn, ghi đủ các vai nêu/,
+  ]) {
+    assert.match(rev, r)
+  }
+  assert.match(section(SKILL, "## Người ký kết luận"), /đạt \/ chưa đạt do \*\*người duyệt\*\*.*`approvals` của bước review/)
+  const pkg = JSON.parse(readFileSync(join(CORE, "hooks", "package.json"), "utf8"))
+  assert.equal(pkg.scripts["review:plan"], "node bin/review-plan.js", "SKILL nhắc review:plan — package.json phải có")
+  assert.ok(existsSync(join(CORE, "hooks", "bin", "review-plan.js")))
+})
+
+test("ADR-047 đợt 5 — lá plan không còn từ ngữ review cũ (PASS / BLOCK / finding / dedup)", () => {
+  for (const [name, t] of [["SKILL", SKILL], ["README", README]]) {
+    const hits = t.split("\n").filter((l) => OLD_REVIEW_WORDS.test(l))
+    assert.deepEqual(hits, [], `${name} còn từ cũ`)
   }
 })
 

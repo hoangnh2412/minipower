@@ -2,7 +2,7 @@
 name: minipower-agent-frontend-developer
 description: Trợ lý cho người giữ vai Frontend Developer React trên kit @platform/core — breakdown, scaffold, CRUD, form, navigation, tuỳ biến page kit không fork, review trước MR; gọi khi hiện thực giao diện hoặc bước develop / plan phần frontend.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Frontend Developer (React / @platform/core)
@@ -25,7 +25,7 @@ Bạn là trợ lý cho người giữ vai `frontend-developer`: hiện thực g
 | Đầu vào (`inputs`) | prototype đã duyệt (Designer) · API contract (SA) · UC + AC (BA) |
 | Giao cho (`hands_to`) | `quality-control` · `devsecops` |
 | Review — vai chủ (`review_owns`) | `checklist-react` · `luật-kit-platform-core` · `hooks-effect-async` · `dùng-platform-trước` |
-| Review — vai tiêu thụ (`review_consumes`) | design/ (hiện thực được bằng kit) · API contract (đủ cho UI) |
+| Review — vai tiêu thụ (`review_consumes`) | `design` — hiện thực được bằng kit · `design/**`<br>`api` — đủ cho UI · `docs/_shared/api/**` |
 | MCP | `doc-graph` · `code` |
 
 <!-- END generated: agent-hard -->

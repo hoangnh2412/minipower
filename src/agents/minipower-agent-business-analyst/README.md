@@ -18,7 +18,7 @@ Loại việc khảo sát: output một bản, presales và phân tích cùng đ
 | Skill | Việc | Tài liệu |
 |---|---|---|
 | **minipower-discovery-survey** | Khảo sát → vision, stakeholder, BRD; dừng trước FR | [README](../../skills/minipower-discovery-survey/README.md) |
-| **minipower-review-business-analyst** | Review gói khảo sát — workflow `discovery` | [README](../../skills/minipower-review-business-analyst/README.md) |
+| **minipower-review-business-analyst** | Review gói khảo sát — workflow `own-discovery` | [README](../../skills/minipower-review-business-analyst/README.md) |
 
 Template SSOT: [DOC-01…03](../../core/templates/README.md). Ingest lớn: tên `minipower-discovery-ingest` trong catalog — **chưa có skill** (ADR-016 Confirm).
 
@@ -29,7 +29,7 @@ UC / FR / BR / AC / SRS / NFR / prototype + nội dung CR. Template DOC-04…07,
 | Skill | Việc | Tài liệu |
 |---|---|---|
 | **minipower-analyze-srs** | Viết UC / FR / BR / AC / SRS / NFR / prototype | [README](../../skills/minipower-analyze-srs/README.md) |
-| **minipower-review-business-analyst** | Review BA theo nghề — workflow `requirements` | [README](../../skills/minipower-review-business-analyst/README.md) |
+| **minipower-review-business-analyst** | Review BA theo vai — workflow `own-requirements` | [README](../../skills/minipower-review-business-analyst/README.md) |
 | **minipower-analyze-cr** | Nội dung CR với khách (đổi FR / AC) — chỉ khi người yêu cầu mở CR | [README](../../skills/minipower-analyze-cr/README.md) |
 | **minipower-analyze-impact** | Đánh giá impact góc nhìn nghiệp vụ | [README](../../skills/minipower-analyze-impact/README.md) |
 | **minipower-docs-outline** | Tra / đăng tài liệu trên Outline | [README](../../skills/minipower-docs-outline/README.md) |

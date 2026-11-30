@@ -2,7 +2,7 @@
 name: minipower-agent-mobile-developer
 description: Trợ lý cho người giữ vai Mobile Developer — breakdown, code app đúng thiết kế và API, build và phát hành nội bộ, chạy ổn trên thiết bị thật; gọi khi hiện thực app mobile hoặc bước develop / plan phần mobile.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Mobile Developer
@@ -25,7 +25,7 @@ Bạn là trợ lý cho người giữ vai `mobile-developer`: hiện thực app
 | Đầu vào (`inputs`) | prototype (Designer) · API contract (SA) · UC + AC (BA) |
 | Giao cho (`hands_to`) | `quality-control` · `devsecops` |
 | Review — vai chủ (`review_owns`) | `checklist-mobile` · `dùng-platform-trước` |
-| Review — vai tiêu thụ (`review_consumes`) | API contract (đủ cho mobile, offline) |
+| Review — vai tiêu thụ (`review_consumes`) | `api` — đủ cho mobile, offline · `docs/_shared/api/**` |
 | MCP | `doc-graph` · `code` |
 
 <!-- END generated: agent-hard -->

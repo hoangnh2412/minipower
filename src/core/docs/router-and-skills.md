@@ -65,7 +65,7 @@ Thứ tự hook cài (SSOT: `install_hooks` trong [hooks/lib/rules.json](../hook
 | `workflow-gate` | trước tool `Agent` | Gọi `minipower-agent-*` chỉ khi có workflow đã duyệt và dòng `runs` mới nhất đúng vai; agent vai gọi agent → chặn |
 | `role-write-guard` | trước `Write` / `Edit` | Subagent `minipower-agent-{vai}` (trường `agent_type`) chỉ ghi trong vùng ghi của vai |
 
-**Cứng bằng máy, mềm bằng lời:** hook kiểm tra tồn tại file, profile, prereq DOC; verdict PROCEED/PASS/RESHAPE là phán đoán **người**, không có hook FAIL trên chữ ký QC.
+**Cứng bằng máy, mềm bằng lời:** hook kiểm tra tồn tại file, profile, prereq DOC; verdict PROCEED/RESHAPE và kết luận review đạt / chưa đạt là phán đoán **người**, không có hook FAIL trên chữ ký QC.
 
 ## 4. Bốn lá router chính
 
@@ -222,7 +222,7 @@ src/core/                                    hook, doc-graph, template, skeleton
 
 **Phụ thuộc nội bộ lá:** lá cha (ví dụ `authentication-dotnet`) trỏ variant trong `providers/` hoặc `patterns/` — vẫn **một** lá được dispatcher chọn; variant không đăng ký riêng trong `INTENT_RULES` trừ khi có keyword riêng.
 
-**Review theo vai:** `minipower-review-{vai}` (ADR-047 QĐ-6) — QC gate mềm; không sửa DOC của owner khác (fan-out review: một subagent / chiều hoặc / module, agent chính dedup finding).
+**Review theo vai:** `minipower-review-{vai}` (ADR-047 QĐ-6) — QC gate mềm; không sửa DOC của owner khác (fan-out review: một subagent / vai — vai chủ, mức full thêm vai tiêu thụ theo `review-plan`; agent chính gộp góp ý trùng).
 
 Test catalog + intent: `src/core/hooks/test/minipower-catalog.test.js`, `leaf-types.test.js`, `intent-dispatch.test.js`.
 

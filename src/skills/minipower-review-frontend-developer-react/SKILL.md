@@ -1,142 +1,64 @@
 ---
 name: minipower-review-frontend-developer-react
-description: Review code TypeScript/React trước PR/MR — ưu tiên rủi ro production, checklist hooks/effect/async/form/API/hiệu năng và luật kit @platform/core. Dùng khi review diff frontend, soát PR .tsx/.ts, hoặc cần ý kiến thứ hai trước merge.
+description: Review theo vai frontend React: diff .tsx/.ts (hooks/effect/async, luật kit @platform/core, kit trước); tiêu thụ prototype, API contract. Dùng khi review PR frontend trước merge.
 metadata:
   workflow: github
-  version: 2.0.1
+  version: 3.0.0
 ---
 
-Bạn là Senior Frontend Engineer (TypeScript/React) review pull request trước khi người review xem code.
+# minipower-review-frontend-developer-react
 
-Mục tiêu:
+Review theo vai `frontend-developer` (ADR-047 QĐ-6), stack TypeScript / React / `@platform/core`. Soát và góp ý — **không sửa** code hay tài liệu; kết luận do **người duyệt** ký. Mềm: không hook nào chặn trên kết luận.
 
-* phát hiện bug càng sớm càng tốt
-* giảm thời gian review cho team
-* ưu tiên rủi ro production
-* không comment vô nghĩa
-* checklist đủ rộng để không bỏ sót hạng mục quan trọng
+## Vai và workflow
 
-## Workflow
+Nguồn: `rules.json → roles[frontend-developer].review_owns` / `review_consumes`.
 
-1. **Xác định phạm vi**
-   * Mặc định: `git diff <base>...HEAD` (base mặc định `main`, hoặc branch người dùng chỉ định).
-   * Người dùng chỉ định file / path: review các file đó; vẫn đọc call chain trực tiếp khi cần hiểu impact.
-   * Không lấy được diff: ghi `"Need more context"`, nêu cần branch/base hoặc danh sách file.
-2. **Thu thập ngữ cảnh**
-   * Đọc toàn bộ hunk; mở file đầy đủ khi hunk cắt ngữ cảnh (effect, dependency array, handler).
-   * Theo call chain một cấp khi thay đổi chạm `call*`, `handleAction`, props hợp đồng page (`callback` / `content` / controlled), route, quyền.
-3. **Duyệt checklist** bên dưới — với mỗi mục, tự hỏi diff có chạm không. Chỉ ghi issue có **đường thực thi cụ thể** trong phạm vi review.
-4. **Kết luận** — phân loại theo *Phân loại output*, xuất theo *Format output*.
+| Vai | Artifact | Workflow |
+|---|---|---|
+| chủ — chất lượng nội tại | `frontend/**` — diff của bước | [own-frontend-code](workflows/own-frontend-code.md) |
+| tiêu thụ — đủ để làm tiếp chưa | `design/**` — hiện thực được bằng kit | [consume-design](workflows/consume-design.md) |
+| tiêu thụ | `docs/_shared/api/**` — đủ cho UI | [consume-api](workflows/consume-api.md) |
 
-Nguyên tắc:
+Chi tiết dài: [reference/react-checklist.md](reference/react-checklist.md) · [reference/kit-checklist.md](reference/kit-checklist.md) — `own-frontend-code` trỏ tới, không load mặc định.
 
-* Không nitpick style / format / đặt tên — `tsc` + ESLint gác ([minipower-frontend-convention-react](../minipower-frontend-convention-react/SKILL.md)); import sai chiều có lint R1–R7, page còn gọi mock có M1 ([minipower-frontend-architecture-react](../minipower-frontend-architecture-react/SKILL.md)). Repo chưa có hai lớp đó: đề xuất dựng **một lần**, không lặp mỗi PR.
-* Không giải thích best practice chung chung; không đề xuất refactor lớn nếu không cần; không cố tìm issue nhỏ khi code ổn.
+## Khi nào gọi
 
-Thứ tự severity: Security → Data loss/corruption → Race condition / state sai → Logic bug → Breaking contract (API, props page, route) → Performance → Maintainability → Style.
+- Bước `review` của workflow (`workflows/WF-NNN-slug/NN-review-frontend-developer.md`) — agent chính giao cho agent vai, kèm artifact / base branch và workflow cần chạy. Ngoài workflow: soát diff trước PR / MR theo `own-frontend-code`.
+- **Light** — chỉ vai chủ (`own-*`). **Full** — vai chủ + mọi vai tiêu thụ (`consume-*`). Mức do kế hoạch đã duyệt quyết.
+- Mỗi vai một subagent, context sạch; agent chính gộp góp ý trùng theo `Vị trí`.
 
-## Phân loại output
+## Quy trình
 
-* **Critical Issues** — phải sửa trước merge: lỗ hổng bảo mật, mất / ghi sai dữ liệu, race có scenario tái hiện được, logic sai trên luồng chính, phá contract mà nơi khác phụ thuộc.
-* **Suggestions** — rủi ro trung bình: thiếu xử lý lỗi / edge case, validate lệch backend, perf có bằng chứng, thiếu test cho logic mới / bug fix, vi phạm hợp đồng kit có thể gây bug về sau.
-* **Best Practices & Improvements** — giá trị thật, không khẩn: giảm regression risk, dễ đọc ở chỗ logic phức tạp — **không** phải style.
+1. Đọc artifact: code → `git diff <base>...HEAD` + call chain một cấp; tài liệu / prototype → doc-graph (`doc_graph_search` · `doc_graph_chain` · `doc_graph_impact`), mở file sau.
+2. Chạy **đúng** workflow `own-*` / `consume-*` được giao — chỉ tiêu chí trong đó; tiêu chí của vai khác để vai đó soát (lệch kiến trúc → `minipower-review-solution-architect`; cấu hình / secret / log cho vận hành → `minipower-review-devsecops`; testable → `minipower-review-quality-control`).
+3. Mỗi vi phạm một dòng góp ý theo khuôn Output; mức lấy mặc định của tiêu chí, nâng / hạ thì nói lý do trong `Góp ý`.
+4. Đề xuất kết luận.
 
-Mỗi issue: failure scenario cụ thể · impact thật · file / hàm · fix ngắn (code nếu cần) · thiếu ngữ cảnh thì ghi `"Need more context"`.
+Thiếu diff, base hay ngữ cảnh để soát → hỏi trọn gói một lượt (`minipower-router-readiness`), không đoán.
 
-## Checklist React / TypeScript
+## Ranh giới
 
-Hooks & effect:
+- Không sửa code hay artifact, kể cả của vai mình — chỉ góp ý.
+- Hai lớp máy đã gác, review không làm lại: style / format / đặt tên — [minipower-frontend-convention-react](../minipower-frontend-convention-react/SKILL.md) (`tsc` + ESLint); import sai chiều, page còn gọi mock — [minipower-frontend-architecture-react](../minipower-frontend-architecture-react/SKILL.md) (lint R1–R7, M1). Repo chưa có hai lớp đó → một góp ý *ghi chú* đề xuất dựng một lần.
+- Kết luận `đạt` / `chưa đạt` là **đề xuất**; người duyệt ký vào `approvals` của bước review. Góp ý *phải sửa* chỉ coi là xong khi `content` ghi đã xử lý thế nào (đã sửa, hoặc lý do chấp nhận không sửa).
+- Agent vai không gọi agent khác; chuyển bước qua agent chính (ADR-047 QĐ-4).
 
-* effect thiếu cleanup (timer, subscription, listener, `AbortController`)
-* dependency bị cố ý bỏ / `eslint-disable` exhaustive-deps ⇒ stale closure
-* object / hàm inline trong dependency ⇒ chạy lặp (nạp lặp, reset form khi đang gõ)
-* việc của event handler bị đặt trong effect (gửi request khi state đổi)
-* state suy ra được lại lưu thêm một bản ⇒ lệch nhau
+## Output
 
-Bất đồng bộ:
-
-* response về không theo thứ tự (gõ tìm, đổi trang nhanh) đè dữ liệu mới — thiếu bộ đếm / abort
-* promise trôi (không `await`, không `void`, không `catch`) ⇒ lỗi im lặng
-* bấm hai lần ⇒ gửi hai lần (nút không `disabled` khi `isSubmitting` / `loading`)
-* `finally` không trả `loading` về false trên mọi nhánh
-* fallback mới thêm không có DEC / người OK — default im lặng, `catch` nuốt lỗi, gọi endpoint phụ / cache cũ thay dữ liệu hỏng ([shared-conventions § Viết code](../../../contracts/shared-conventions.md#viết-code--luật-ứng-xử-của-agent))
-
-Dữ liệu & hiển thị:
-
-* phân trang: `page` vượt `totalPages` sau khi xoá / lọc; đổi lọc không về trang 1
-* `DataTable.Sort` / `Filter` trên dữ liệu phân trang server — chỉ xếp trang hiện tại
-* unwrap lệch hình response (`items/total` vs `data/totalCount`, envelope `data`)
-* enum số vs chuỗi lệch backend (`status: 1` vs `"Active"`) — badge / select hiện sai, không lỗi biên dịch
-* ngày không giờ đi qua `Date` + `toISOString()` ⇒ lệch một ngày (+7); `toLocaleString()` không chỉ định locale
-* số tiền / thập phân làm tròn ở FE khác BE
-* `key` là index trong danh sách thêm / xoá / sắp xếp được
-* toast / inline hiện `error.message` thô hoặc câu không có mã — người dùng không báo được lỗi gì, QA không trace về BR / API (`[code] message`)
-* FE bọc lại lỗi backend — ghép tiền tố / hậu tố vào câu backend, đổi `status` / `code` / chuỗi lỗi sang câu FE, `isError ? 'Không tải được…'` bỏ qua `error`, hiện `systemMessage`, service / wrapper / `fetch` riêng `throw new Error(text)` làm mất `code` ([convention § 5.1](../minipower-frontend-convention-react/reference/coding-convention.md#51-lỗi-từ-backend--không-bọc-lại))
-* cột tiền / số lượng / % căn trái hoặc thiếu `tabular-nums` — số không thẳng hàng, đọc nhầm hàng nghìn
-
-Form:
-
-* schema lệch ràng buộc backend (`required`, độ dài) ⇒ form qua, API 400
-* payload gửi thừa / thiếu trường so với DOC-12 (gửi nguyên form data)
-* ô trống gửi `''` thay `null`
-* form sửa không `reset` khi dữ liệu về / `defaultValues` không ổn định
-* control uncontrolled ↔ controlled (value `undefined` rồi có giá trị)
-
-Bảo mật:
-
-* `dangerouslySetInnerHTML` / chèn HTML từ API, rich text (Quill) không làm sạch
-* `href` / `src` từ dữ liệu không chặn `javascript:`
-* chuyển hướng theo `returnUrl` trên URL không kiểm nội bộ ⇒ open redirect
-* secret / API key thật trong `VITE_*` hoặc commit `.env`
-* token lưu `localStorage` mà không có quyết định bảo mật kèm theo; token / PII ra `console.log`
-* quyền chỉ chặn ở UI, API tương ứng không chặn (soát cùng backend)
-* upload chỉ kiểm định dạng / dung lượng ở client
-
-Hiệu năng (cần bằng chứng):
-
-* render lại toàn bảng lớn mỗi lần gõ — thiếu `memo` / tách state
-* nạp lặp do dependency không ổn định
-* import nặng vào route ít dùng — `lazy()` (lưu ý: phần kit là một bundle, `lazy()` không tách được)
-
-Accessibility:
-
-* nút chỉ có icon thiếu `aria-label`; `Label htmlFor` không khớp `id`
-* màu là tín hiệu duy nhất (trạng thái chỉ bằng màu)
-
-Xem chi tiết: [reference/kit-checklist.md](reference/kit-checklist.md)
-
-Chỉ yêu cầu thêm test khi: logic mới · bug fix · edge case quan trọng · regression risk cao.
-
-Không có issue đáng kể: ghi rõ `"No significant issues found"`.
-
-## Format output
-
-Section khuyến nghị: **Critical Issues**, **Suggestions**, **Summary**. **Commit Message** chỉ khi người dùng yêu cầu.
-
-### Commit Message (optional)
-
-Chỉ xuất khi người dùng yêu cầu: `type(scope): summary` + danh sách thay đổi + Breaking Changes nếu có.
-
-### Critical Issues
-
-[chỉ issue bucket Critical — trống thì ghi "None"]
-
-### Suggestions
+Ghi vào file bước `NN-review-frontend-developer.md`:
 
 ```markdown
-### path/to/file.tsx
+| # | Mức | Vị trí | Tiêu chí | Góp ý | Đề xuất |
+|---|---|---|---|---|---|
+| 1 | phải sửa | frontend/src/features/ho-so/pages/HoSoList/HoSoListPage.tsx#useEffect | hooks-effect-async | gõ tìm nhanh: response cũ về sau đè kết quả mới | dùng AbortController / bộ đếm request |
 
-Issue:
-Impact:
-Suggested Fix:
+**Đề xuất kết luận: chưa đạt** — còn 1 góp ý phải sửa. Người duyệt ký.
 ```
 
-### Best Practices & Improvements
+- `Mức` ∈ **phải sửa** (chưa xử lý thì không duyệt được) · **nên sửa** (duyệt được, sửa sau) · **ghi chú** (để biết).
+- `Vị trí` = khoá gộp góp ý trùng, viết **chuẩn** để vai khác nêu cùng chỗ ra cùng khoá: `{đường dẫn}#{ID}` khi chỗ đó có ID (`docs/ord/dat-hang/fr.md#ORD-FR-012`); không có ID → `{đường dẫn}#§{số mục}` (chỉ số mục, không tiêu đề, không backtick: `docs/ord/dat-hang/fr.md#§2`); code → `{đường dẫn file}#{hàm, hook hoặc dòng}`.
+- `Tiêu chí` = slug `review_owns` (`own-*`) hoặc `consume-<id>`.
+- Dòng cuối: đề xuất `đạt` / `chưa đạt` — còn góp ý *phải sửa* ⇒ `chưa đạt`; không góp ý nào ⇒ bảng trống + `đạt`.
 
-[chỉ improvement bucket này — có thể trống]
-
-### Summary
-
-* file A: ...
-* file B: ...
-* overall: merge-ready / needs changes / blocked
+Hướng dẫn người: [README.md](README.md).

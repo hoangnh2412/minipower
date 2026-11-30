@@ -1,6 +1,6 @@
 # minipower-router-plan
 
-Lập kế hoạch nhiều task có tiêu chí đo được cho yêu cầu PHỨC; người OK một lần, AI điều phối, người ký PASS. Agent đọc [SKILL.md](SKILL.md).
+Lập kế hoạch nhiều task có tiêu chí đo được cho yêu cầu PHỨC; người OK một lần, AI điều phối, review theo vai, người ký kết luận đạt / chưa đạt. Agent đọc [SKILL.md](SKILL.md).
 
 Lá dùng chung của agent chính (`minipower-router*`). Agent vai không gọi agent khác; chuyển bước qua agent chính theo workflow đã duyệt — hook `workflow-gate` chặn lần gọi agent vai ngoài workflow (ADR-047 · ADR-043).
 
@@ -51,6 +51,8 @@ Yêu cầu ở trên. Tầng full.
 | 7 | Review code | `minipower-review-backend-developer-dotnet` | TEN, ORG | #6 | | review |
 
 #2 và #3 độc lập (khác module, khác folder `docs/{module}/`) → hai agent con chạy song song, báo về agent chính. #4 chờ cả hai.
+
+Bảng rút gọn: dòng review ghi lá của vai chủ. Tầng full → mỗi dòng review nở thành một bước / vai (vai chủ + vai tiêu thụ) theo `review:plan` — xem § Ví dụ — review theo vai.
 
 **Chi tiết task #2**
 
@@ -155,14 +157,33 @@ Tiêu chí: đạt 5/6 — còn "mỗi FR có ≥ 1 AC" (FR-007)
 Đề xuất cho người: chọn sửa FR-007 theo BR-002, hoặc bỏ FR-007
 ```
 
+## Ví dụ — review theo vai
+
+Tầng light → `--level light` (chỉ vai chủ); tầng full → `--level full` (thêm vai tiêu thụ — vai cần artifact này để làm tiếp, theo `rules.json → roles[].review_consumes`). Agent chính hỏi lệnh cho từng artifact của workflow (trích, JSON thật in nhiều dòng):
+
+```text
+$ node .minipower/core/hooks/bin/review-plan.js docs/ten/dang-ky/fr.md --level full
+[ { "role": "business-analyst",   "kind": "owner",                         "leaves": ["minipower-review-business-analyst"] },
+  { "role": "project-manager",    "kind": "consumer", "consumeId": "fr",     "leaves": [] },
+  { "role": "solution-architect", "kind": "consumer", "consumeId": "fr-nfr", "leaves": ["minipower-review-solution-architect"] } ]
+```
+
+Mỗi vai một bước review `NN-review-{vai}` chạy song song, mỗi bước một agent vai. `leaves` rỗng (project-manager) → agent PM tự kiểm theo `check` của `fr` ("ước lượng được"), ghi rõ "chưa có lá review". Mỗi agent vai trả bảng góp ý; agent chính gộp góp ý trùng `Vị trí` — giữ mức cao hơn, ghi đủ vai nêu:
+
+| # | Mức | Vị trí | Tiêu chí | Góp ý | Đề xuất | Vai nêu |
+|---|---|---|---|---|---|---|
+| 1 | phải sửa | `DOC-06#TEN-FR-004` | `consume-fr-nfr` · `consume-fr` | FR không nêu số tenant đồng thời — không ước lượng, không chọn được kiến trúc | Thêm ngưỡng vào FR hoặc NFR feature | solution-architect (phải sửa) · project-manager (nên sửa) |
+
+Còn góp ý *phải sửa* → đề xuất *chưa đạt*. Bạn ký kết luận ở từng bước review; agent chính ghi thành `approvals` của bước đó.
+
 ## Ví dụ — nhật ký review
 
-Review #4 (vòng 0) ra một finding, vòng 1 đóng:
+Review #4 (vòng 0) ra một góp ý, vòng 1 đóng:
 
-| Vòng | Finding | Task # | Lá | Cách xử lý | Kết quả |
+| Vòng | Góp ý | Task # | Lá | Cách xử lý | Kết quả |
 |---|---|---|---|---|---|
-| 0 | `DOC-06#TEN-FR-004` thiếu AC — vi phạm tiêu chí *mỗi FR có ≥ 1 AC* của #2 | #2 | `minipower-analyze-srs` | — | 1 finding |
-| 1 | như trên | #2 | `minipower-analyze-srs` | Thêm `TEN-AC-011` | 0 finding → trình người ký |
+| 0 | `DOC-06#TEN-FR-004` thiếu AC — vi phạm tiêu chí *mỗi FR có ≥ 1 AC* của #2 | #2 | `minipower-analyze-srs` | — | 1 góp ý phải sửa |
+| 1 | như trên | #2 | `minipower-analyze-srs` | Thêm `TEN-AC-011` | 0 góp ý phải sửa → trình người ký |
 
 ## Liên quan
 

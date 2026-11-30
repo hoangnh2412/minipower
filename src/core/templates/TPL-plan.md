@@ -2,11 +2,11 @@
 
 | Tầng | Ngày | Trạng thái |
 |------|------|------------|
-| micro \| light \| full | YYYY-MM-DD | chờ OK \| đã OK \| PASS |
+| micro \| light \| full | YYYY-MM-DD | chờ OK \| đã OK \| đạt |
 
 **Khi nào dùng:** [minipower-router](../../skills/minipower-router/SKILL.md) triage ra **PHỨC** (một lá không phủ trọn yêu cầu) → [minipower-router-plan](../../skills/minipower-router-plan/SKILL.md) điền khuôn này cho **repo minipower** (không có `memory/profile.json`): ghi `staging/plan-{slug}.md`, không ghi file DOC. Dự án khách dùng [TPL-workflow.yaml](TPL-workflow.yaml) — `workflows/WF-NNN-slug/workflow.yaml`.
 
-Nguyên tắc: kế hoạch và tiêu chí là **tờ giấy người duyệt** trước khi chạy. Mỗi task một lá. Agent vai không gọi agent khác; chuyển bước qua agent chính theo kế hoạch đã duyệt. Người ký PASS cuối.
+Nguyên tắc: kế hoạch và tiêu chí là **tờ giấy người duyệt** trước khi chạy. Mỗi task một lá. Agent vai không gọi agent khác; chuyển bước qua agent chính theo kế hoạch đã duyệt. Người ký kết luận đạt / chưa đạt cuối.
 
 ## Tổng quan
 
@@ -42,7 +42,7 @@ Mỗi task một khối, đủ bảy mục. Lặp khối cho từng task.
 | `—` | Soạn nháp, phân tích. Chạy sau khi người OK kế hoạch, không hỏi lại |
 | `readiness` | Task thực thi đầu tiên của một intent có tiền đề. Gọi [minipower-router-readiness](../../skills/minipower-router-readiness/SKILL.md), hỏi thiếu sót **một lượt** |
 | `⏸ người` | Dừng chờ người: MCP ghi ra ngoài, Git, ghi DOC cuối ở tầng Full |
-| `review` | Task review, finding đi vào vòng review–rework |
+| `review` | Task review, góp ý đi vào vòng review–rework |
 
 ## Thế nào là đo được
 
@@ -81,7 +81,7 @@ Trả về theo "Gói báo về"
 
 ## Gói báo về
 
-Agent con → agent chính. Agent chính tổng hợp (dedup finding theo `{DOC}#{section/ID}`, ghép trace) rồi mới sang task kế hoặc review.
+Agent con → agent chính. Agent chính tổng hợp (gộp góp ý trùng theo `{DOC}#{section/ID}`, ghép trace) rồi mới sang task kế hoặc review.
 
 ```text
 Task #{n}/{N} · Kết quả: ĐẠT | DỪNG (lý do a/b/c/d — xem Nhật ký tự kiểm)
@@ -104,15 +104,15 @@ Mỗi task, **tối đa 3 lần thử** (lần làm đầu + 2 lần sửa). D�
 
 ## Nhật ký review
 
-Một bộ đếm **chung cả kế hoạch**, **trần 3 vòng**. Review đầu = vòng 0; mỗi lượt sửa + review lại = một vòng. Finding ngoài kế hoạch → dừng, không tự thêm task.
+Một bộ đếm **chung cả kế hoạch**, **trần 3 vòng**. Review đầu = vòng 0; mỗi lượt sửa + review lại = một vòng. Góp ý ngoài kế hoạch → dừng, không tự thêm task.
 
-| Vòng | Finding | Task # | Lá | Cách xử lý | Kết quả |
+| Vòng | Góp ý | Task # | Lá | Cách xử lý | Kết quả |
 |---|---|---|---|---|---|
-| 0 | `{DOC}#{section/ID}` hoặc `path:line` — vi phạm tiêu chí nào | #… | `minipower-…` | — | N finding |
-| 1 | … | #… | `minipower-…` | … | còn / 0 finding |
+| 0 | `{DOC}#{section/ID}` hoặc `path:line` — vi phạm tiêu chí nào | #… | `minipower-…` | — | N góp ý |
+| 1 | … | #… | `minipower-…` | … | còn / 0 góp ý *phải sửa* |
 
 ## Ký
 
 | Kết luận | Người ký | Ngày |
 |---|---|---|
-| PASS · thêm vòng · tự sửa · nhận nợ → `memory/doc-debt.md` / `memory/open-questions.md` | | |
+| đạt · thêm vòng · tự sửa · nhận nợ → `memory/doc-debt.md` / `memory/open-questions.md` | | |

@@ -154,7 +154,7 @@ ID `{MOD}-FR-` / `{MOD}-AC-` dùng từ đầu; trace khép UC–FR–AC–Test 
 
 Phần thiếu ghi `TBD`. Không trả cả lô vì một module chưa xong.
 
-**Song song.** Sau DOC-03, nhiều phase có thể tiến. SA không chờ SRS đủ mới được ghi `TBD` trên platform. Review theo chiều hoặc theo module; agent chính gộp finding theo `{DOC}#{section/ID}`, không tự sửa DOC của owner khác.
+**Song song.** Sau DOC-03, nhiều phase có thể tiến. SA không chờ SRS đủ mới được ghi `TBD` trên platform. Review theo vai (mỗi vai một subagent — vai chủ, và vai tiêu thụ ở mức full); agent chính gộp góp ý trùng theo `{DOC}#{section/ID}`, không tự sửa DOC của owner khác.
 
 **Quy ước kỹ thuật.** Trước khi soạn hoặc sửa artifact kỹ thuật, đối chiếu bảng dưới — đọc dòng *Bảo mật* trước. Phần cứng do analyzer / lint / `ArchitectureTests` gác; phần còn lại là lời, lệch có chủ đích ghi ADR hoặc DEC. Cột *Riêng dự án* chỉ điền khi dự án có file đó.
 
@@ -184,7 +184,7 @@ Ba cổng đều **mềm**: verdict là phán đoán của người, không có 
 |------|-------------|-------------------|
 | Premise | Skill deliberation: việc này có đáng làm không, trade-off, phương án | PROCEED / RESHAPE / STOP |
 | Execution | Readiness: liệt kê mọi thiếu sót của slice một lượt | Làm / hoãn có ghi nợ / dừng |
-| QC | Review theo vai (`minipower-review-{vai}`), finding theo ID | PASS / BLOCK — người ký, không phải máy |
+| QC | Review theo vai (`minipower-review-{vai}`), góp ý theo ID (phải sửa / nên sửa / ghi chú) | Kết luận đạt / chưa đạt — người ký, không phải máy |
 
 Điểm nên chốt (advisory, không phải khoá máy): DOC-03 mở BR theo module; DOC-04 mở prototype; DOC-19 mở SRS; DOC-06 mở kiến trúc; DOC-08 mở việc triển khai; DOC-15 mở test và code; DOC-16 mở code. Chốt một module không chốt hộ module khác.
 
@@ -198,7 +198,7 @@ Mở cổng theo việc, không mở cả ba cho mọi prompt:
 |------|------|
 | Scope mới, đổi hướng, "có nên làm" | Premise trước. Chưa PROCEED thì chưa viết FR. |
 | Sắp viết code, test, deploy, hoặc artifact cuối | Execution. Liệt kê thiếu một lượt. |
-| Sắp duyệt bước bàn giao | QC. PASS là người ký. |
+| Sắp duyệt bước bàn giao | QC. Kết luận đạt do người ký. |
 | Typo, format, sửa đúng section đã chốt | Không mở cổng. |
 
 ## 7. Bảo mật

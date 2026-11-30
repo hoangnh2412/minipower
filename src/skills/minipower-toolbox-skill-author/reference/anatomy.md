@@ -49,7 +49,7 @@ Thêm skill router là **đụng SSOT**: sửa [`rules.json`](../../../core/hook
 
 | Mức | Skill | Đặc điểm |
 |---|---|---|
-| Tối giản | [minipower-review-backend-developer-dotnet](../../minipower-review-backend-developer-dotnet/) | Không `workflows/`, không `providers/` — checklist nằm luôn trong SKILL.md |
+| Tối giản | [minipower-ops-incident](../../minipower-ops-incident/) | Không `workflows/`, không `providers/` — luật nằm luôn trong SKILL.md |
 | Trung bình | [minipower-backend-caching-dotnet](../../minipower-backend-caching-dotnet/) | Vài provider + `reference/` |
 | Đầy đủ | [minipower-backend-observability-dotnet](../../minipower-backend-observability-dotnet/) | Nhiều workflow, nhiều provider, nhiều template |
 | Patterns | [minipower-backend-entityframework-dotnet](../../minipower-backend-entityframework-dotnet/) | `patterns/` + `reference/setup.md` thay bảng providers |

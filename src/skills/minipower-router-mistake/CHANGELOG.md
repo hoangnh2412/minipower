@@ -1,5 +1,9 @@
 # Changelog — minipower-router-mistake
 
+## 0.1.3 · 2026-11-30
+
+- Từ ngữ review mới (ADR-047 đợt 5): "finding" → "góp ý".
+
 ## 0.1.2 · 2026-11-30
 
 - Bỏ so sánh "giống `minipower-router-plan` — không tự ghi file": router-plan nay ghi kế hoạch ra `workflow.yaml` (ADR-047 đợt 4).

@@ -14,6 +14,11 @@
 
 import { readFileSync } from "node:fs"
 
+import { projectRelative } from "./project-paths.js"
+// vòng import rules.js ↔ role-write-guard.js có chủ đích (một luật vùng ghi): hai bên chỉ gọi hàm của nhau
+// lúc chạy, không dùng ở top-level — dùng ở top-level thì nạp module ném lỗi ngay, không lặng lẽ sai
+import { matchGlob, ownersOf } from "./role-write-guard.js"
+
 /** @typedef {{
  *   phase_by_doc: Record<string,string>,
  *   phase_order: string[],
@@ -41,8 +46,12 @@ import { readFileSync } from "node:fs"
  *   id:string, name:string, title:string,
  *   skills:string[], skills_planned:string[],
  *   writes:string[], reads:string[], inputs:string[], hands_to:string[],
- *   review_owns:string[], review_consumes:string[], mcp:string[]
+ *   review_owns:string[], review_consumes:ReviewConsume[], mcp:string[]
  * }} Role */
+
+/** @typedef {{id:string, artifact:string[], check:string}} ReviewConsume
+ * Vai tiêu thụ soát "đủ để làm tiếp chưa": `artifact` = glob tương đối gốc dự án, `id` duy nhất trong vai
+ * (lá review của vai có đúng một `workflows/consume-<id>.md`). */
 
 /** @type {Rules} */
 export const RULES = JSON.parse(readFileSync(new URL("./rules.json", import.meta.url), "utf8"))
@@ -199,6 +208,43 @@ export function roleForPhase(phase) {
  */
 export const ROLES = RULES.roles
 
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+/**
+ * Vi phạm dạng `roles[].review_consumes`: mỗi phần tử `{id, artifact, check}` — `id` slug (thành tên file
+ * `consume-<id>.md`), duy nhất trong vai; `artifact` danh sách glob khác rỗng; `check` khác rỗng.
+ * @param {Role[]} roles
+ * @returns {string[]} mỗi vi phạm một chuỗi `<vai>: <lỗi>`; rỗng = đúng dạng
+ */
+export function reviewConsumesProblems(roles) {
+  const out = []
+  for (const r of roles) {
+    if (!Array.isArray(r.review_consumes)) {
+      out.push(`${r.id}: review_consumes phải là danh sách`)
+      continue
+    }
+    const seen = new Set()
+    r.review_consumes.forEach((c, i) => {
+      const at = `${r.id}: review_consumes[${i}]`
+      if (!c || typeof c !== "object" || Array.isArray(c)) return out.push(`${at} phải là object {id, artifact, check}`)
+      if (typeof c.id !== "string" || !SLUG.test(c.id)) out.push(`${at} thiếu \`id\` dạng slug (a-z, 0-9, -)`)
+      else if (seen.has(c.id)) out.push(`${at}: \`id\` "${c.id}" trùng trong vai`)
+      else seen.add(c.id)
+      const globs = c.artifact
+      if (!Array.isArray(globs) || !globs.length || globs.some((g) => typeof g !== "string" || !g.trim())) {
+        out.push(`${at}: \`artifact\` phải là danh sách glob khác rỗng`)
+      }
+      if (typeof c.check !== "string" || !c.check.trim()) out.push(`${at} thiếu \`check\``)
+    })
+  }
+  return out
+}
+
+const REVIEW_CONSUMES_PROBLEMS = reviewConsumesProblems(ROLES)
+if (REVIEW_CONSUMES_PROBLEMS.length) {
+  throw new Error(`rules.json → roles[].review_consumes sai dạng:\n  ${REVIEW_CONSUMES_PROBLEMS.join("\n  ")}`)
+}
+
 // ─── Mức gate — một số khai cho mọi dự án ───────────────────────────────────
 
 /**
@@ -292,3 +338,48 @@ export function agentForSkill(name) {
  * `{role}` = id vai (memory riêng vai, câu hỏi mở / nợ tài liệu, file bước review của chính vai).
  */
 export const ROLE_COMMON_WRITES = RULES.role_common_writes
+
+// ─── Review theo vai (ADR-047 QĐ-6) ─────────────────────────────────────────
+
+/** Mức review — tầng của router quyết: `light` → chỉ vai chủ · `full` → vai chủ + mọi vai tiêu thụ. */
+export const REVIEW_LEVELS = ["light", "full"]
+
+/** Gọi `reviewPlan` sai (mức lạ, file ngoài dự án, không vai chủ) — bin in thông điệp, exit 2. */
+export class ReviewPlanError extends Error {}
+
+/** Lá review của vai: `minipower-review-{id}` hoặc `minipower-review-{id}-{stack}` trong `roles[].skills`. */
+export function reviewLeaves(role) {
+  const base = `minipower-review-${role.id}`
+  return role.skills.filter((s) => s === base || s.startsWith(`${base}-`))
+}
+
+/**
+ * Ai review một artifact. Vai chủ = vai được ghi `path` — cùng luật vùng ghi với hook `role-write-guard`
+ * (`ownersOf`: `writes` + `role_common_writes`, đầu mục `_index.md` của tài liệu dùng chung). Vai tiêu
+ * thụ = vai có phần tử `review_consumes` mà một glob `artifact` khớp `path`; một vai khớp nhiều phần tử →
+ * mỗi phần tử một mục. Thứ tự: vai chủ trước, rồi vai tiêu thụ — theo thứ tự `roles`.
+ * @param {string} path đường dẫn artifact, tuyệt đối hoặc tương đối gốc dự án
+ * @param {string} level một trong `REVIEW_LEVELS`
+ * @param {string} root gốc dự án (tuyệt đối) — đọc `_index.md` của tài liệu dùng chung
+ * @returns {{role:string, kind:"owner"|"consumer", consumeId?:string, leaves:string[]}[]} `leaves` rỗng
+ *   ⇒ vai chưa có lá review — agent vai tự kiểm theo `review_owns` / `check`
+ */
+export function reviewPlan(path, level, root) {
+  if (!REVIEW_LEVELS.includes(level)) throw new ReviewPlanError(`level "${level}" lạ — chỉ nhận ${REVIEW_LEVELS.join(" | ")}`)
+  if (typeof root !== "string" || !root) throw new ReviewPlanError("thiếu gốc dự án (root)")
+  const rel = projectRelative(path, root)
+  if (!rel) throw new ReviewPlanError(`"${path}" không phải file trong dự án ${root}`)
+  const owners = ownersOf(rel, root)
+  if (!owners.length) {
+    throw new ReviewPlanError(`không vai nào được ghi \`${rel}\` — không có vai chủ để review (đường dẫn sai, hoặc mục chưa có trong \`_index.md\` của tài liệu dùng chung)`)
+  }
+  const byId = new Map(ROLES.map((r) => [r.id, r]))
+  const plan = owners.map((id) => ({ role: id, kind: "owner", leaves: reviewLeaves(byId.get(id)) }))
+  if (level === "light") return plan
+  for (const r of ROLES) {
+    for (const c of r.review_consumes) {
+      if (c.artifact.some((g) => matchGlob(g, rel))) plan.push({ role: r.id, kind: "consumer", consumeId: c.id, leaves: reviewLeaves(r) })
+    }
+  }
+  return plan
+}

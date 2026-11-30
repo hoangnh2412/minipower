@@ -1,5 +1,7 @@
 # Luật kit `@platform/core` (khi PR chạm feature / host)
 
+Chi tiết của tiêu chí `luật-kit-platform-core` ([workflows/own-frontend-code.md](../workflows/own-frontend-code.md)) — dùng kit **đúng cách**. Tự viết thứ kit đã có, hoặc sửa source kit thay vì mở rộng, thuộc tiêu chí `dùng-platform-trước` ở cùng workflow.
+
 HTTP & lỗi:
 
 * `axios.create` / `fetch` trong feature thay vì `platformHttp` (lint R2 bắt `import axios` — soát `fetch`)
@@ -25,7 +27,6 @@ Page & hợp đồng:
 * đổi tên / bỏ prop, đổi hình `ctx` của `content`, đổi payload `callback` của page đã export ⇒ breaking cho host
 * `withShell={false}` trên form mà host không tự bọc `<form onSubmit={ctx.submit}>`
 * `onQueryChange` / `defaultValues` truyền hàm / object inline
-* sửa source page của kit thay vì dùng slot / callback / controlled
 
 Điều hướng & quyền:
 
@@ -38,7 +39,6 @@ UI:
 
 * API PrimeReact v10 (`<Column>`, `visible`/`onHide`, `value=` cho DataTable) — v11 là compound, không chạy
 * thêm `@import "tailwindcss"` đầy đủ / sai thứ tự layer ⇒ Aura bị đè hoặc đè ngược
-* tự viết dialog / toast / phân trang khi kit đã có (`ConfirmDialog`, `FeatureDialog`, `notify`, `ListPagination`)
 * text hard-code trong JSX thay vì `get{Feature}Messages`
 
 Dependency:

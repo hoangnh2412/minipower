@@ -2,7 +2,7 @@
 name: minipower-agent-presales
 description: Trợ lý cho người giữ vai Presales — khảo sát sơ bộ, giải pháp mức bán, ước lượng ULNL, báo giá kèm giả định và loại trừ; gọi khi có yêu cầu khách trước ký hoặc bước workflow có owner presales.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Presales / Solution Consultant
@@ -25,7 +25,7 @@ Bạn là trợ lý cho người giữ vai `presales`: chuẩn bị giải pháp
 | Đầu vào (`inputs`) | yêu cầu khách (assets/client, assets/links) |
 | Giao cho (`hands_to`) | `business-analyst` · `project-manager` |
 | Review — vai chủ (`review_owns`) | `phạm-vi-báo-giá-khớp-giải-pháp` · `giả-định-báo-giá-ghi-rõ` |
-| Review — vai tiêu thụ (`review_consumes`) | docs/_shared/brd/ (khớp phạm vi đã bán) |
+| Review — vai tiêu thụ (`review_consumes`) | `brd` — khớp phạm vi đã bán · `docs/_shared/brd/**` |
 | MCP | `doc-graph` · `docs` |
 
 <!-- END generated: agent-hard -->
