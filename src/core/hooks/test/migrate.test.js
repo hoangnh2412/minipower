@@ -417,8 +417,14 @@ test("nhánh cũ là file (brainstorm là file) → lưu trữ, không chết gi
   }
 })
 
-/** Khoá một file sao cho dời (rename) thất bại: Windows mở FileShare.None; nơi khác bỏ quyền ghi folder chứa. */
+/**
+ * Khoá một file sao cho dời (rename) thất bại: Windows mở FileShare.None; nơi khác bỏ quyền ghi folder chứa.
+ * Trả hàm mở khoá gọi được nhiều lần (thân test mở khoá trước lần chạy lại, `finally` gọi lại để dọn khi
+ * test hỏng giữa chừng) — lần chạy lại đã dời folder đi, mở khoá lần hai không được chạm folder đó
+ * (CI Linux / macOS 2026-11-30: `chmod` lần hai ném ENOENT).
+ */
 async function lockForRename(file) {
+  let unlocked = false
   if (process.platform === "win32") {
     const ps = spawn("powershell.exe", ["-NoProfile", "-Command", `$f=[IO.File]::Open('${file}','Open','ReadWrite','None'); Write-Output LOCKED; Start-Sleep 60; $f.Close()`])
     const exited = new Promise((res) => ps.on("exit", res))
@@ -426,10 +432,19 @@ async function lockForRename(file) {
       ps.stdout.on("data", (d) => String(d).includes("LOCKED") && res())
       exited.then(() => rej(new Error("không khoá được file bằng PowerShell")))
     })
-    return () => (ps.kill(), exited)
+    return async () => {
+      if (unlocked) return
+      unlocked = true
+      ps.kill()
+      await exited
+    }
   }
   chmodSync(dirname(file), 0o555)
-  return async () => chmodSync(dirname(file), 0o755)
+  return async () => {
+    if (unlocked) return
+    unlocked = true
+    chmodSync(dirname(file), 0o755)
+  }
 }
 
 test("lỗi đĩa giữa chừng (file đang mở) → dừng, in đã / còn / lệnh chạy lại; chạy lại làm nốt cả workflow.yaml (e5)", async (t) => {

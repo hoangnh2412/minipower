@@ -22,7 +22,7 @@
  */
 
 import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs"
-import { basename, dirname, join, posix } from "node:path"
+import { basename, dirname, isAbsolute, join, posix, resolve } from "node:path"
 
 import { parseSimpleYaml } from "../../doc-graph/lib/parser.js"
 import { projectRelative } from "./project-paths.js"
@@ -222,11 +222,40 @@ export function realProjectPath(rel, root) {
 }
 
 /**
+ * `path` → tương đối gốc dự án. Gốc và `path` có thể là hai cách viết của cùng một chỗ — macOS `/var`
+ * là symlink tới `/private/var`: hook nhận gốc = `cwd` (đường dẫn thật) còn `file_path` theo đường dẫn
+ * chữ, hoặc ngược lại (CI macOS 2026-11-30: lần ghi trong vùng bị chặn oan). So chữ không ra thì so
+ * trên đường dẫn thật cả hai phía; vẫn không ra → ngoài dự án.
+ * @returns {{rel: string|null}|{error: string}}
+ */
+function lexicalRelative(path, root) {
+  const rel = projectRelative(path, root)
+  if (rel) return { rel }
+  const raw = String(path || "").trim().replace(/\\/g, "/")
+  if (!(isAbsolute(raw) || /^[A-Za-z]:\//.test(raw))) return { rel: null }
+  let probe = resolve(raw)
+  const rest = []
+  try {
+    while (!lstatSync(probe, { throwIfNoEntry: false })) {
+      const up = dirname(probe)
+      if (up === probe) break
+      rest.unshift(basename(probe))
+      probe = up
+    }
+    return { rel: projectRelative(join(realpathSync.native(probe), ...rest), realpathSync.native(root)) }
+  } catch (e) {
+    return { error: `không lấy được đường dẫn thật của ${probe} (${e.code || e.message})` }
+  }
+}
+
+/**
  * Kiểm một lần ghi: `path` tuyệt đối hoặc tương đối gốc dự án. Quyết theo đường dẫn thật.
  * @returns {{allow: boolean, rel: string|null, real: string|null, why: string, owners: string[]}}
  */
 export function checkRoleWrite(path, role, root) {
-  const rel = projectRelative(path, root)
+  const lexical = lexicalRelative(path, root)
+  if ("error" in lexical) return { allow: false, rel: null, real: null, why: lexical.error, owners: [] }
+  const rel = lexical.rel
   if (!rel) return { allow: false, rel, real: null, why: "file nằm ngoài dự án", owners: [] }
   const r = realProjectPath(rel, root)
   if ("error" in r) return { allow: false, rel, real: null, why: r.error, owners: [] }
