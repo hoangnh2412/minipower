@@ -68,6 +68,14 @@ Toàn bộ Minipower (mọi skill lá + hook + catalog): từ **gốc repo** `np
 
 
 
+### Chạy test bằng LLM (bắt buộc)
+
+Áp cho **mọi** lần chạy có gọi model: `claude -p`, `opencode run`, `cursor-agent`, eval có LLM, chạy thử agent / workflow trên dự án mẫu. Không áp cho test không gọi model (`npm test`, `npm run check`, các lệnh `node` kiểm tĩnh).
+
+1. **Không** dùng LLM để test khi con người chưa cho phép rõ ràng cho lần chạy đó.
+2. Trước khi chạy: xác nhận với con người **model** sẽ dùng (truyền đúng `--model`, không để client tự lấy model mặc định của tài khoản), kèm chi phí ước tính.
+3. Chỉ chạy **tối đa 1 vòng**. Cần chạy thêm (chạy lại, tiếp phiên `--resume`, lượt thăm dò) → báo kết quả vòng trước + lý do, chờ con người xác nhận rồi mới chạy.
+
 ### Quy tắc Git (bắt buộc)
 
 - **Mọi thao tác làm THAY ĐỔI trạng thái Git đều phải được tôi đồng ý rõ ràng trước khi thực hiện.** Bao gồm nhưng không giới hạn: `git commit`, `git push`, `git checkout`/`git switch` sang branch khác, tạo/xoá/đổi tên branch, tạo tag, `merge`, `rebase`, `reset`, `stash`, `cherry-pick`, sửa lịch sử. Không tự publish / cài đặt lên dự án ngoài repo.
