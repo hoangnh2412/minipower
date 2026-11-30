@@ -3,7 +3,7 @@ name: minipower-toolbox-skill-author
 description: Viết và soát skill lá-rời Minipower — chọn loại việc, dựng cây SKILL.md/README.md/workflows/providers, đặt description, cập nhật hub và README gốc. Hỏi người trước mọi quyết định. Dùng khi tạo skill mới, thêm provider/pattern/workflow, mở loại việc mới, hoặc soát skill lệch chuẩn.
 metadata:
   workflow: github
-  version: 1.3.0
+  version: 1.3.1
 ---
 
 # Viết skill Minipower — Orchestrator
@@ -106,13 +106,13 @@ npm run link:check    # 0 link gãy MỚI
 ```
 
 - `SKILL.md` có frontmatter `name` ≡ tên thư mục lá, `description` không rỗng, `metadata.version` semver; `README.md` + `CHANGELOG.md` tồn tại
-- Bảng skill của một hub `src/core/docs/hubs/*.md` có dòng `| **{tên-skill}** |` + link `skills/{tên-skill}/README.md` (`leaf-types.test.js`; đợt 4 ADR-047 hub gộp về README agent)
+- Bảng skill của README agent `src/agents/minipower-agent-{vai}/README.md` (lá thuộc vai) hoặc chỗ của lá không thuộc vai — `src/agents/README.md` (dùng chung `minipower-router*`) · `src/core/docs/channels.md` (kênh) · hub `src/core/docs/hubs/` (toolbox · work) — có dòng `| **{tên-skill}** |` + link `skills/{tên-skill}/README.md` (`leaf-types.test.js`)
 - `README.md` gốc có link `skills/{tên-skill}/` (`minipower-catalog.test.js`)
-- **Loại việc mới** còn phải có: ADR + dòng index · hub (mới hoặc hub gần nhất) · nhóm trong `README.md` gốc §Minipower có gì + §Danh mục skill · tên loại việc ở đoạn mở đầu `AGENTS.md`
+- **Loại việc mới** còn phải có: ADR + dòng index · bảng skill (README agent của vai; không thuộc vai mà cần hub mới → chủ repo duyệt + sửa `leaf-types.test.js`) · nhóm trong `README.md` gốc §Minipower có gì + §Danh mục skill · tên loại việc ở đoạn mở đầu `AGENTS.md`
 
 Phần **người soát** (không máy nào kiểm): `description` có kích hoạt đúng lúc không · SKILL.md có ngắn không · có trùng việc với skill sẵn có không · mọi quyết định đã được người xác nhận trước khi ghi.
 
 ## Liên quan
 
-- Hub: [backend](../../core/docs/hubs/backend.md) · [ops](../../core/docs/hubs/ops.md) · [toolbox](../../core/docs/hubs/toolbox.md)
+- Hub: [backend](../../agents/minipower-agent-backend-developer/README.md) · [ops](../../agents/minipower-agent-devsecops/README.md) · [toolbox](../../core/docs/hubs/toolbox.md)
 - Quy ước đặt tên & thư mục toàn repo: [AGENTS.md](../../../AGENTS.md)

@@ -2,13 +2,13 @@
 
 Lập kế hoạch nhiều task có tiêu chí đo được cho yêu cầu PHỨC; người OK một lần, AI điều phối, người ký PASS. Agent đọc [SKILL.md](SKILL.md).
 
-Atomic pack `router/`. Không agent bàn giao agent (ADR-022 QĐ-1 · ADR-043).
+Lá dùng chung của agent chính (`minipower-router*`). Agent vai không gọi agent khác; chuyển bước qua agent chính theo workflow đã duyệt — hook `workflow-gate` chặn lần gọi agent vai ngoài workflow (ADR-047 · ADR-043).
 
 ## Khi nào dùng
 
 | Dấu hiệu | Ví dụ |
 |---|---|
-| Yêu cầu chạm ≥ 2 skill hoặc ≥ 2 pack | FR (analyst) + code (backend) |
+| Yêu cầu chạm ≥ 2 skill hoặc ≥ 2 loại việc | FR (analyst) + code (backend) |
 | Có từ nối chuỗi | *rồi · sau đó · và review · cuối cùng · xong thì* |
 | Đầu ra ≥ 2 artifact khác loại | DOC + code |
 | Đã là tầng Full | module mới, DOC mới |
@@ -25,7 +25,14 @@ Mô tả việc bằng lời trong Agent:
 Thêm module Tenants (TEN) và Orgs (ORG): viết FR cho cả hai, cập nhật SAD, scaffold .NET, rồi review.
 ```
 
-Router báo PHỨC → `Sẽ chạy minipower-router-plan để lập kế hoạch …` → kế hoạch hiện trên chat → bạn sửa tiêu chí, OK một lần (hoặc nói *"từng bước"*). Gạt bằng *"không cần plan"*.
+Router báo PHỨC → `Sẽ chạy minipower-router-plan để lập kế hoạch …` → kế hoạch ghi ra file, tóm tắt trên chat → bạn sửa tiêu chí, OK một lần (hoặc nói *"từng bước"*). Gạt bằng *"không cần plan"*.
+
+| Ở đâu | Kế hoạch ghi vào | Khuôn |
+|---|---|---|
+| Dự án khách (có `memory/profile.json`) | `workflows/WF-NNN-slug/workflow.yaml` | [TPL-workflow.yaml](../../core/templates/TPL-workflow.yaml) |
+| Repo minipower | `staging/plan-{slug}.md` | [TPL-plan.md](../../core/templates/TPL-plan.md) |
+
+Không rõ đang ở đâu → agent hỏi bạn.
 
 ## Ví dụ — kế hoạch
 
@@ -56,6 +63,78 @@ Yêu cầu ở trên. Tầng full.
 | Input tối thiểu | DOC-03 mục TEN |
 | Output | DOC-05/06/07 của TEN; `TEN-UC-*`, `TEN-FR-*`, `TEN-AC-*` |
 | Gate | readiness |
+
+## Ví dụ — workflow.yaml (dự án khách)
+
+Cùng kế hoạch trên, ghi vào `workflows/WF-012-tenants-orgs/workflow.yaml`. Task #1 (deliberation) không thành bước — agent chính cùng bạn ghi `00-deliberation.md`; task #2–#7 thành bước `01`–`06`. Trích bước của task #2 và #4, sau khi bạn duyệt và agent chính đã gọi agent BA cho #2:
+
+```yaml
+id: WF-012
+type: feature
+title: "Module Tenants (TEN) và Orgs (ORG)"
+status: running
+approvals:
+  - approved_by: ou_AAA                       # id của bạn trong memory/tasks-config/members.json
+    approved_at: 2026-12-01T09:15:00+07:00
+    content: "Duyệt kế hoạch WF-012 v1: 6 bước, module TEN + ORG"
+    source: chat
+steps:
+  - id: 01-requirements-ten
+    name: requirements-ten
+    owner: business-analyst
+    skill: minipower-analyze-srs
+    inputs:
+      - "00-deliberation: PROCEED, scope TEN chốt trong brd"
+    acceptance:
+      - "mỗi FR có ≥ 1 AC Given/When/Then"
+      - "`doc:check` 0 WARN cho TEN"
+    gate: none
+    status: doing
+  - id: 03-review-business-analyst
+    name: review-business-analyst
+    owner: business-analyst
+    skill: minipower-review-business-analyst
+    inputs:
+      - "01-requirements-ten, 02-requirements-org: fr.md, ac.md"
+    acceptance:
+      - "0 góp ý phải sửa"
+    gate: review
+    status: todo
+    approvals: []
+runs:
+  - step: 01-requirements-ten
+    role: business-analyst
+    at: 2026-12-01T09:20:00+07:00
+```
+
+Trước mỗi lần gọi agent vai, agent chính thêm một dòng `runs` rồi chạy `workflow:check`. Ví dụ ghi nhầm `role: backend-developer` cho bước trên:
+
+```text
+$ node .minipower/core/hooks/bin/workflow-check.js workflows/WF-012-tenants-orgs/workflow.yaml
+workflows/WF-012-tenants-orgs/workflow.yaml: runs[0]: role "backend-developer" khác owner "business-analyst" của bước "01-requirements-ten"
+— workflow:check: 1 workflow.yaml · 1 lỗi · 0 cảnh báo
+```
+
+Lỗi → agent dừng, báo bạn. Máy chặn: chạy bước ngoài kế hoạch, sai `owner`, chạy khi kế hoạch chưa có `approved_by` + `approved_at`, chạy trước lúc duyệt, bước `review` / `deliver` xong hoặc bước `production` chạy mà chưa có người duyệt. Thiếu `content` chỉ cảnh báo.
+
+Quanh mỗi lần gọi agent vai, agent chính còn kiểm **vùng ghi** (mọi client — trên Cursor đây là lớp chặn cứng duy nhất): chụp snapshot ngay trước khi gọi, đối chiếu ngay khi agent vai trả về. Ví dụ agent BA sửa nhầm code backend:
+
+```text
+$ node .minipower/core/hooks/bin/role-write-check.js --snapshot > .minipower/snap-WF-012-01-requirements-ten.json
+  … agent BA chạy bước 01-requirements-ten …
+$ node .minipower/core/hooks/bin/role-write-check.js --role business-analyst --since .minipower/snap-WF-012-01-requirements-ten.json
+role-write-check: vai business-analyst — 1/3 file đổi sau snapshot nằm ngoài vùng ghi:
+  FAIL backend/src/Tenant.cs — ngoài vùng ghi của vai — vai sở hữu: backend-developer
+Bước chưa đạt: không sang bước kế, báo người danh sách trên.
+```
+
+Snapshot để trong `.git/`: nằm trong dự án (Claude Code đòi duyệt khi agent ghi ra ngoài thư mục dự án) mà git không bao giờ liệt kê, nên không bị tính là một lần ghi của vai. Giao song song `∥` nhiều bước cùng `at` → một snapshot chung, kiểm một lần với mỗi `owner` một `--role` (`--role business-analyst --role solution-architect`) — file phải nằm trong vùng ghi của ít nhất một vai.
+
+Vùng ghi = `writes` của vai + `role_common_writes` + mục `docs/_shared/**/_index.md` giao cho vai (luật chung với hook chặn trước `role-write-guard`). File đã đổi trước snapshot không bị tính. Ngoài file git thấy, snapshot hash thêm **file điều khiển client** dù bị `.gitignore` (`.claude/settings.json`, `.claude/agents/minipower-agent-*.md`, `.opencode/agents/minipower-agent-*.md`, `.opencode/plugins/**`, `opencode.json`, `.cursor/hooks.json`, link `.minipower/core`) — agent vai đổi chúng là FAIL — và đi vào repo con (submodule, repo lồng): HEAD repo con đổi hoặc repo con không đọc được → exit 2, không báo OK.
+
+**Hai lớp, không lớp nào đủ một mình:** hook chặn trước `role-write-guard` (Claude Code) chỉ thấy tool `Write` / `Edit` / `MultiEdit` / `NotebookEdit` — agent vai ghi file bằng `Bash` (`echo > …`, `sed -i`, `git apply`) không qua lớp này; lớp kiểm sau bước bắt. Lớp sau không thấy: file khác bị `.gitignore` / `.git/info/exclude` bỏ qua, file đặt `git update-index --skip-worktree` / `--assume-unchanged`. `SendMessage` tiếp tục một agent vai đã chạy không đi qua matcher `Agent|Task` của `workflow-gate` — luật lời: mỗi lần giao lại là một lần gọi mới có dòng `runs`.
+
+**Giới hạn:** bước thêm vào sau khi duyệt mà không duyệt lại — máy không tự biết. Luật lời: thêm / đổi bước ⇒ agent chính thêm một phần tử `approvals` mới, bạn duyệt lại.
 
 ## Ví dụ — nhật ký tự kiểm dừng vì "cùng cách"
 
@@ -90,4 +169,4 @@ Review #4 (vòng 0) ra một finding, vòng 1 đóng:
 - [minipower-router § Triage](../minipower-router/README.md) — ai quyết ĐƠN / PHỨC
 - [TPL-plan.md](../../core/templates/TPL-plan.md) — khuôn kế hoạch, bộ tiêu chí cơ bản B1–B7, gói giao việc / báo về
 - [parallel-work](../../core/docs/parallel-work.md) — luật song song: một module một owner
-- Pack hub: [router/README.md](../../core/docs/hubs/router.md)
+- Skill dùng chung của agent chính: [src/agents/README.md](../../agents/README.md#skill-dùng-chung-agent-chính)

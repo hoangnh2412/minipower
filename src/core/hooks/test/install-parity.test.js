@@ -23,8 +23,6 @@ const cursor = JSON.parse(
 )
 const opencodeSrc = readFileSync(join(INSTALL, "opencode", "plugins", "minipower.ts"), "utf8")
 
-const PLACEHOLDER_STR = "/ABSOLUTE/PATH/TO/ai-skills/minipower"
-
 /** "…/bin/token-guard.js" → "token-guard" */
 const shimName = (cmd) => {
   const m = /bin[/\\]([a-z0-9-]+)\.js/.exec(String(cmd))
@@ -45,20 +43,37 @@ function cursorShims() {
 }
 
 const EXPECTED = INSTALL_HOOKS.map((h) => h.shim).sort()
+/** Cursor không có hook trước khi gọi tool (`pre_tool`) — chỉ slot `prompt`; lớp kiểm sau bước thay. */
+const EXPECTED_CURSOR = INSTALL_HOOKS.filter((h) => h.slot === "prompt").map((h) => h.shim).sort()
 
-test("parity — Claude và Cursor cưỡng chế cùng bộ guard", () => {
+test("parity — Claude cưỡng chế đủ bộ guard; Cursor đủ bộ slot prompt (không có hook pre_tool)", () => {
   assert.deepEqual(claudeShims().sort(), EXPECTED, "kênh Claude lệch bộ guard chuẩn")
-  assert.deepEqual(cursorShims().sort(), EXPECTED, "kênh Cursor lệch bộ guard chuẩn")
+  assert.deepEqual(cursorShims().sort(), EXPECTED_CURSOR, "kênh Cursor lệch bộ guard slot prompt")
+  assert.ok(INSTALL_HOOKS.some((h) => h.slot === "pre_tool"), "tiền đề: có hook slot pre_tool (workflow-gate)")
 })
 
-test("parity — OpenCode plugin dùng cùng bộ lib", () => {
-  for (const name of EXPECTED) {
+/**
+ * OpenCode cưỡng chế `role-write-guard` bằng `permission.edit` trong file trỏ agent
+ * (`.opencode/agents/*.md`, install-agents.test.js canh), không bằng hook: `tool.execute.before` không
+ * cho biết agent nào gọi tool (không có tương đương `agent_type` của Claude Code).
+ */
+const OPENCODE_BY_PERMISSION = new Set(["role-write-guard"])
+
+test("parity — OpenCode plugin dùng cùng bộ lib (trừ hook OpenCode cưỡng chế bằng permission)", () => {
+  for (const name of EXPECTED.filter((n) => !OPENCODE_BY_PERMISSION.has(n))) {
     assert.match(
       opencodeSrc,
       new RegExp(`hooks/lib/${name}\\.js`),
       `OpenCode thiếu lib ${name}`,
     )
   }
+})
+
+test("parity — hook pre_tool: OpenCode gọi lib ở tool.execute.before cho tool task (tương đương Claude PreToolUse Agent|Task)", () => {
+  assert.match(opencodeSrc, /"tool\.execute\.before": async/)
+  assert.match(opencodeSrc, /if \(input\.tool !== "task"\) return/)
+  assert.match(opencodeSrc, /checkWorkflowGate\(subagent, directory\)/, "gốc dự án từ context plugin, không process.cwd()")
+  assert.match(opencodeSrc, /throw new Error\(gate\.message\)/, "chặn = ném lỗi trước khi tool chạy")
 })
 
 test("QĐ-4 — không kênh nào còn permissions.deny tĩnh", () => {
@@ -83,24 +98,22 @@ test("thứ tự chuỗi prompt — prereq-gate sau profile-guard, trước deci
   }
 })
 
-test("install.mjs — resolve fragment được trên path Windows (dấu backslash)", () => {
-  // Bug có sẵn: chèn PACK_ROOT thô vào văn bản JSON → "D:\Working" thành escape
-  // không hợp lệ → JSON.parse ném → installer CHƯA BAO GIỜ chạy được trên Windows.
-  // --print resolve fragment rồi in ra; nó chạy được nghĩa là path đã escape đúng.
+test("install.mjs --print — in đúng fragment đã commit: lệnh hook tương đối .minipower/core, không đường dẫn tuyệt đối", () => {
+  // Trước đây installer chèn đường dẫn tuyệt đối tới src/core vào lệnh hook → .claude/settings.json
+  // commit lên là gãy máy khác. Nay lệnh gọi `node .minipower/core/hooks/bin/<shim>.js` (link dựng ở
+  // mọi client), installer merge nguyên văn fragment.
   const out = execFileSync(
     process.execPath,
     [join(INSTALL, "claude", "install.mjs"), "--print"],
     { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
   )
   const frag = JSON.parse(out)
-  assert.ok(frag.hooks, "fragment resolve ra phải có hooks")
-  assert.equal(frag.permissions, undefined, "fragment resolve vẫn không được có permissions")
+  assert.deepEqual(frag, claude, "--print = settings.fragment.json")
+  assert.equal(frag.permissions, undefined, "fragment không được có permissions")
   const cmds = Object.values(frag.hooks)
     .flat()
     .flatMap((g) => g.hooks || [])
     .map((h) => h.command)
   assert.equal(cmds.length, INSTALL_HOOKS.length)
-  for (const c of cmds) {
-    assert.ok(!c.includes(PLACEHOLDER_STR), `còn placeholder chưa thay: ${c}`)
-  }
+  for (const c of cmds) assert.match(c, /^cd "\$CLAUDE_PROJECT_DIR" && node \.minipower\/core\/hooks\/bin\/[\w-]+\.js(;|$)/, c)
 })

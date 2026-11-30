@@ -2,4 +2,4 @@
 
 Nhắc CLI `minipower init`. Đã có profile thì chỉ đối chiếu, không ghi file.
 
-Atomic pack `router/` (ADR-033 QĐ-1).
+Lá đơn lẻ, loại việc `router` (ADR-047 QĐ-1).

@@ -3,7 +3,7 @@ name: minipower-docs-outline
 description: Tra cứu, tóm tắt, xuất bản và migrate tài liệu trên Outline (MCP mặt docs). Dùng khi wiki Outline, publish DOC, docs_provider outline, đồng bộ local markdown ↔ Outline — không dùng cho Lark wiki hay Git.
 metadata:
   workflow: github
-  version: 1.0.1
+  version: 1.0.2
 ---
 
 # minipower-docs-outline
@@ -23,7 +23,7 @@ SOP MCP mặt **`docs`**. Wrap tool, không nhúng field API. Hướng dẫn ng�
 
 - `docs_provider` phải là `outline`. Khác → dừng.
 - Server từ `mcp.docs`. Catalog lỗi / `needsAuth` → `mcp_auth` một lần; vẫn chết → dừng, **không bịa tool**.
-- Mỗi phiên: đọc schema thật. Không copy danh sách argument vào pack này.
+- Mỗi phiên: đọc schema thật. Không copy danh sách argument vào lá này.
 - Publish / import / tạo document = **L3**. Nháp trong chat = L2.
 - DOC chưa qua QC người ký → **không** publish làm bản chính thức.
 - Migrate: một bảng file/URI, uncheck từng dòng, một OK (QĐ-7). Không tự xoá nguồn cũ trừ khi người bảo.

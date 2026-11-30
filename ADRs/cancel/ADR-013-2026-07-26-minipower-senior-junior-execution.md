@@ -109,7 +109,7 @@ flowchart TB
 
 | Thành phần | Neo về | Trạng thái |
 |---|---|---|
-| Senior/Junior persona | [`roles/`](../../src/core/roles/) (DEV/BA/SA/QC/PM/DevOps/Support) — thêm tầng senior/junior | Mở rộng |
+| Senior/Junior persona | [`roles/`](../../src/agents/) (DEV/BA/SA/QC/PM/DevOps/Support) — thêm tầng senior/junior | Mở rộng |
 | Fan-out điều phối | QĐ-2 gated-fanout + [skill fan-out](../../src/core/docs/parallel-work.md) | Mở rộng |
 | Senior QC loop | [doc-review](../../src/core/docs/parallel-work.md) (PASS/BLOCK, context sạch) | Tái dùng |
 | Hợp đồng 7 trường | [readiness-gate](../../src/skills/minipower-router-readiness/SKILL.md) (hỏi trọn gói) + template mới | Mới (template) |
@@ -213,4 +213,4 @@ flowchart TB
 - [checkpoint tạm dừng E](../done/ADR-010-2026-07-25-tam-dung-gated-fanout-checkpoint.md) — lý do treo Giai đoạn D/E
 - [orchestrator-analysis](ADR-009-2026-07-25-minipower-orchestrator-analysis.md) — Trục A "role skill-pack", phân loại L1/L2/L3
 - [doc-review](../../src/core/docs/parallel-work.md) · [readiness-gate](../../src/skills/minipower-router-readiness/SKILL.md) · [fan-out](../../src/core/docs/parallel-work.md) · [token-guard](../../src/core/docs/token-guard.md) · [parallel-work](../../src/core/docs/parallel-work.md)
-- [roles/DEV.md](../../src/core/roles/DEV.md) — lăng kính DEV, "chỉ bắt đầu khi tài liệu đủ rõ"
+- [roles/DEV.md](../../src/agents/minipower-agent-backend-developer/AGENT.md) — lăng kính DEV, "chỉ bắt đầu khi tài liệu đủ rõ"

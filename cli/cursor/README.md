@@ -51,6 +51,8 @@ Smoke: `test -f .minipower/core/hooks/bin/profile-guard.js`. Thư mục lá tron
 
 > Cài tay không qua CLI: tạo link `.minipower/core` → `…/minipower/src/core/`, hoặc sửa path trong fragment thành đường dẫn tới `…/src/core/hooks/bin/`.
 
+**Agent theo vai:** Cursor đọc chung file trỏ `.claude/agents/minipower-agent-{id}.md` mà `minipower install` sinh ([Claude README](../claude/README.md#agent-theo-vai-claudeagents)) — không cần file riêng. Cursor không có công tắc tắt agent gọi agent, không chặn ghi theo vai, và không có hook trước khi gọi tool (nên không có `workflow-gate` như Claude Code / OpenCode); lớp cứng duy nhất là kiểm sau bước `role-write-check` của agent chính.
+
 ### Kiểm tra
 
 1. **Settings → Hooks** — hook hiển thị, không lỗi path.

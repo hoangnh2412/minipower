@@ -60,7 +60,7 @@ Dùng khi nghi một skill cũ lệch chuẩn. Soát theo thứ tự **đắt d�
 |---|---|---|---|
 | 1 | `name` ≡ tên thư mục · kebab · ≤64 · tiền tố `minipower-` · `metadata.version` + `CHANGELOG.md` | Loader không khớp skill | `npm test` |
 | 2 | `description` tồn tại | Lá-rời không bao giờ được gọi | `npm test` |
-| 3 | Có dòng trong bảng một hub `src/core/docs/hubs/*.md` + link trong README gốc | Người không tìm thấy | `npm test` |
+| 3 | Có dòng trong bảng README agent `src/agents/minipower-agent-*/README.md`, `src/agents/README.md`, `src/core/docs/channels.md` hoặc hub `src/core/docs/hubs/*.md` + link trong README gốc | Người không tìm thấy | `npm test` |
 | 4 | Link trong skill không gãy | Agent đọc vào chỗ trống | `npm run link:check` |
 | 5 | `description` có WHAT + WHEN, chứa từ khoá người dùng thật sự gõ | Kích hoạt sai lúc hoặc không kích hoạt | ❌ người |
 | 6 | `README.md` có mục *"Không dùng cho"* | Hai skill ăn tranh việc nhau | ❌ người |

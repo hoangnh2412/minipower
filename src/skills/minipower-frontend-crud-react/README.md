@@ -30,4 +30,4 @@ Dựng màn Employee theo route: danh sách cột mã · họ tên · phòng ban
 
 - [minipower-frontend-form-react](../minipower-frontend-form-react/README.md) · [minipower-frontend-api-react](../minipower-frontend-api-react/README.md) · [minipower-frontend-navigation-react](../minipower-frontend-navigation-react/README.md)
 - Hợp đồng props / ctx / callback: [customization/reference/page-contract.md](../minipower-frontend-customization-react/reference/page-contract.md)
-- Bản đồ module: [frontend/README.md](../../core/docs/hubs/frontend.md)
+- Bản đồ vai: [frontend-developer](../../agents/minipower-agent-frontend-developer/README.md)

@@ -1,0 +1,34 @@
+# Minipower — dữ liệu theo máy, không commit (ADR-047 đợt 4).
+# Vai khai theo TỪNG NGƯỜI (memory/profile.user.json → roles): mỗi máy cài agent của vai mình, link
+# trỏ đường dẫn repo minipower trên máy đó. Commit lên thì máy khác nhận agent không phải của mình
+# và link gãy — mỗi người chạy `minipower install` trên máy mình.
+
+# Agent theo vai: link .agents/{agent}/ → src/agents/ của repo minipower trên máy này
+.agents/
+
+# File trỏ agent sinh bởi `minipower install` theo vai của người ngồi máy
+.claude/agents/minipower-agent-*.md
+.opencode/agents/minipower-agent-*.md
+
+# Skill theo vai: link minipower-* → src/skills/ của repo minipower trên máy này, mỗi client một thư
+# mục skill. Không có `/` cuối: trên macOS / Linux link là symlink — git không coi là thư mục.
+.claude/skills/minipower-*
+.cursor/skills/minipower-*
+.opencode/skills/minipower-*
+
+# Rule Cursor cài bằng link → cli/cursor/rules/ của repo minipower trên máy này
+.cursor/rules/minipower-always-on.mdc
+.cursor/rules/codegraph-when-indexed.mdc
+
+# Bản lưu `install` tạo trước khi ghi đè file cấu hình — có thể còn đường dẫn tuyệt đối của bản cài cũ
+.claude/settings.json.bak
+.cursor/hooks.json.bak
+opencode.json.bak
+
+# Không ignore .claude/settings.json / .cursor/hooks.json: lệnh hook gọi `node .minipower/core/…`
+# tương đối gốc dự án — commit được, máy khác chạy `minipower install` là có link .minipower/core.
+
+# .minipower/ — mọi file trong này đều theo máy: core (link tới src/core của repo minipower),
+# clients.json (đường dẫn repo minipower + client đã cài), bin/minipower (launcher đọc clients.json),
+# identity.json (người ngồi máy), minipower.sqlite / schema.sql (nhật ký intent local)
+.minipower/

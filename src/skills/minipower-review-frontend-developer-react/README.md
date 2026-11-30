@@ -46,4 +46,4 @@ Không có vấn đề: **No significant issues found**. Thiếu ngữ cảnh: *
 
 - [minipower-frontend-convention-react](../minipower-frontend-convention-react/README.md) — lớp máy gác style
 - [minipower-frontend-customization-react](../minipower-frontend-customization-react/README.md) — hợp đồng page của kit
-- Bản đồ module: [frontend/README.md](../../core/docs/hubs/frontend.md)
+- Bản đồ vai: [frontend-developer](../../agents/minipower-agent-frontend-developer/README.md)

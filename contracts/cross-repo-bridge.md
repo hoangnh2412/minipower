@@ -2,7 +2,7 @@
 
 **Trạng thái:** ⚪ Thiết kế — **kích hoạt khi tài liệu dự án đích tách thành repo riêng** (triển khai dạng submodule trong repo chính — kế hoạch đã xác nhận 2026-08-24; khi có MCP thì đẩy nền tảng lưu trữ chung như Outline).
 
-Bài toán: DOC-08/11/12 sống ở **repo docs**; pack code đọc ở **repo code** (Jarvis). Cầu hai chiều:
+Bài toán: DOC-08/11/12 sống ở **repo docs**; skill code (`minipower-backend-*` · `minipower-frontend-*`) đọc ở **repo code** (Jarvis). Cầu hai chiều:
 
 ```mermaid
 flowchart LR
@@ -25,7 +25,7 @@ flowchart LR
 
 ## 1. Chiều xuống (docs → code) — tại H4
 
-- SA **đóng băng** DOC-08/11/12 → repo code nhận qua **con trỏ có version**: `docs@<tag>` (submodule / rsync / release script). **Tái dùng đúng cơ chế publish đã có** ([backend/README.md — publish](../src/core/docs/hubs/backend.md)) — không phát minh cơ chế mới.
+- SA **đóng băng** DOC-08/11/12 → repo code nhận qua **con trỏ có version**: `docs@<tag>` (submodule / rsync / release script). **Tái dùng đúng cơ chế publish đã có** ([README agent backend — publish](../src/agents/minipower-agent-backend-developer/README.md#publish-skill-sang-repo-consumer)) — không phát minh cơ chế mới.
 - Không copy tay từng đoạn spec vào code. Chỉ pin version + đọc.
 
 ## 2. Chiều lên (code → docs) — tại H6
@@ -54,4 +54,4 @@ Nhờ vậy, từ một dòng CHANGELOG lần ra đúng issue gây ra nó; từ 
 
 ---
 
-*Liên quan:* [handoff.md](handoff.md) (H4/H6) · [trace-spine.md](trace-spine.md) (`CMP` trace về FR) · [backend/README.md](../src/core/docs/hubs/backend.md) (cơ chế publish submodule/rsync) · [minipower-router-retro](../src/skills/minipower-router-retro/SKILL.md) + [upgrade-from-lesson](../src/skills/minipower-toolbox-skill-author/workflows/upgrade-from-lesson.md) (§4, ADR-044)
+*Liên quan:* [handoff.md](handoff.md) (H4/H6) · [trace-spine.md](trace-spine.md) (`CMP` trace về FR) · [README agent backend](../src/agents/minipower-agent-backend-developer/README.md#publish-skill-sang-repo-consumer) (cơ chế publish submodule/rsync) · [minipower-router-retro](../src/skills/minipower-router-retro/SKILL.md) + [upgrade-from-lesson](../src/skills/minipower-toolbox-skill-author/workflows/upgrade-from-lesson.md) (§4, ADR-044)

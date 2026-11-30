@@ -39,4 +39,4 @@ Giới hạn đã biết của từng page kit (vd. `TenantListPage` cần `with
 
 - [minipower-frontend-crud-react](../minipower-frontend-crud-react/README.md) — page mới theo cùng hợp đồng
 - [minipower-frontend-navigation-react](../minipower-frontend-navigation-react/README.md) — route, bridge, menu theo quyền
-- Bản đồ module: [frontend/README.md](../../core/docs/hubs/frontend.md)
+- Bản đồ vai: [frontend-developer](../../agents/minipower-agent-frontend-developer/README.md)

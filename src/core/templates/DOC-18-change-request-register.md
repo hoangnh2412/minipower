@@ -90,7 +90,7 @@
 |-----|----------|
 | **Implemented in release** | vX.Y / Sprint N |
 | **Implemented date** | |
-| **Verified by** | QA / Business |
+| **Verified by** | QC / Business |
 
 ---
 

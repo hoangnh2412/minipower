@@ -1,5 +1,9 @@
 # Changelog — minipower-tasks-openproject
 
+## 1.0.4 · 2026-11-30
+
+- README: cài theo agent (ADR-047 QĐ-5) thay "pack `tasks`". SKILL: `none` → việc theo dõi bằng `workflows/` (bỏ SQLite `artifact`). persona: "không agent bàn giao agent" → "không gọi agent khác".
+
 ## 1.0.3 · 2026-11-30
 
 - Chỗ để convention OpenProject riêng của dự án trỏ theo cây dự án doc-graph: `docs/_governance/` (ADR-047 đợt 3); nội dung không đổi.

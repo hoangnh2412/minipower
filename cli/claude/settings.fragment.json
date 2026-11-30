@@ -5,23 +5,43 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"/ABSOLUTE/PATH/TO/minipower/src/core/hooks/bin/token-guard.js\""
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && node .minipower/core/hooks/bin/token-guard.js"
           },
           {
             "type": "command",
-            "command": "node \"/ABSOLUTE/PATH/TO/minipower/src/core/hooks/bin/auto-routing.js\""
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && node .minipower/core/hooks/bin/auto-routing.js"
           },
           {
             "type": "command",
-            "command": "node \"/ABSOLUTE/PATH/TO/minipower/src/core/hooks/bin/profile-guard.js\""
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && node .minipower/core/hooks/bin/profile-guard.js"
           },
           {
             "type": "command",
-            "command": "node \"/ABSOLUTE/PATH/TO/minipower/src/core/hooks/bin/prereq-gate.js\""
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && node .minipower/core/hooks/bin/prereq-gate.js"
           },
           {
             "type": "command",
-            "command": "node \"/ABSOLUTE/PATH/TO/minipower/src/core/hooks/bin/decision-staleness.js\""
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && node .minipower/core/hooks/bin/decision-staleness.js"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && node .minipower/core/hooks/bin/workflow-gate.js; s=$?; [ $s -eq 0 ] || [ $s -eq 2 ] || { echo \"minipower: không chạy được hook workflow-gate (mã $s) — chạy \\`minipower install\\` trong dự án\" >&2; s=2; }; exit $s"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && node .minipower/core/hooks/bin/role-write-guard.js; s=$?; [ $s -eq 0 ] || [ $s -eq 2 ] || { echo \"minipower: không chạy được hook role-write-guard (mã $s) — chạy \\`minipower install\\` trong dự án\" >&2; s=2; }; exit $s"
           }
         ]
       }

@@ -65,6 +65,6 @@ Memory hiện tại lưu **trạng thái**; decision log lưu **lý do**: quyế
 | Feed vào | Dùng để |
 |----------|---------|
 | [deliberation](../../skills/minipower-router-deliberation/SKILL.md) | Reassessment khi tiền đề đổi |
-| [doc-review](#qc-review-trong-pack-nghề) | Kiểm DOC có khớp quyết định đã chốt |
+| `minipower-review-{vai}` (review theo vai, ADR-047 QĐ-6) | Kiểm DOC có khớp quyết định đã chốt |
 | ADR (DOC-09) | Formal hóa decision kiến trúc |
 | Báo cáo / rollup | Lịch sử quyết định cho PM / người mới |

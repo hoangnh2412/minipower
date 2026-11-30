@@ -23,4 +23,4 @@ Trước khi soạn CR, hoặc khi cần biết một thay đổi/yêu cầu đ�
 ## Liên quan
 
 - Góc kỹ thuật — [minipower-architecture-impact](../minipower-architecture-impact/README.md)
-- Bản đồ module: [analyst/README.md](../../core/docs/hubs/analyst.md)
+- Bản đồ vai: [business-analyst](../../agents/minipower-agent-business-analyst/README.md)

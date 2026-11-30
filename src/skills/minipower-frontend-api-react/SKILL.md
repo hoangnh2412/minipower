@@ -3,7 +3,7 @@ name: minipower-frontend-api-react
 description: Tích hợp API backend cho frontend kit @platform/core — configurePlatformHttp, service, PagedListRequest, unwrap, getErrorMessage, Bearer interceptor, mock tạm. Dùng khi thêm service REST, nối màn hình endpoint DOC-12, đổi mock sang API thật, hoặc lỗi baseURL/proxy/401.
 metadata:
   workflow: github
-  version: 1.1.2
+  version: 1.1.3
 ---
 
 # Tích hợp API (@platform/core) — Orchestrator
@@ -21,7 +21,7 @@ Hướng dẫn người: [README.md](README.md).
 | DOC-12 **chưa có** contract | **Dừng** — chưa viết UI trên dữ liệu giả; hỏi một lượt ở cổng readiness |
 | Bộ lọc / sắp xếp / phân trang gửi lên API | [reference/list-query.md](reference/list-query.md) |
 
-Mock ở đây là **chỗ đứng tạm cho code thật**, không phải prototype. Prototype / wireframe là DOC-19 của [analyst](../../core/docs/hubs/analyst.md), làm trước SRS — frontend nhận việc sau H4.
+Mock ở đây là **chỗ đứng tạm cho code thật**, không phải prototype. Prototype / wireframe là DOC-19 của [business-analyst](../../agents/minipower-agent-business-analyst/README.md), làm trước SRS — frontend nhận việc sau H4.
 
 ## Luồng dữ liệu
 
@@ -104,4 +104,4 @@ Nhánh mock tạm — **chỉ** theo [workflows/add-mock.md](workflows/add-mock.
 
 - Page gọi API qua `handleAction`: [minipower-frontend-crud-react](../minipower-frontend-crud-react/README.md)
 - Thay API của page có sẵn trong kit bằng `callback.onSubmit`: [minipower-frontend-customization-react](../minipower-frontend-customization-react/README.md)
-- API phía backend .NET: [backend](../../core/docs/hubs/backend.md)
+- API phía backend .NET: [backend](../../agents/minipower-agent-backend-developer/README.md)

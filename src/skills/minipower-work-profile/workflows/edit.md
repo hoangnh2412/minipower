@@ -6,7 +6,7 @@ Người nói *"thêm X vào đội DEV"*, *"bỏ dự án Y"*, *"từ nay revie
 
 | Người nói về | File |
 |---|---|
-| Ai làm gì, ai là lead | `members.json` |
+| Ai làm gì, ai là lead | `members.json` — vai là id trong 12 vai minipower; lead khai ở `leads` theo nhánh, không phải vai |
 | Dự án nào đang chạy | `projects.json` |
 | Luồng đi, đường lỗi, bước nào thì đóng việc | `status.json` |
 | Trường nào đóng vai gì, loại việc nào ứng với lựa chọn nào, cây phân cấp | `profile.json` |

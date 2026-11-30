@@ -1,5 +1,10 @@
 # Changelog — minipower-architecture-as-built
 
+## 1.0.7 · 2026-11-30
+
+- README: dòng "Atomic pack" → lá đơn lẻ, loại việc `architecture` (ADR-047 QĐ-1 — không còn pack); câu "không agent bàn giao agent" → agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt (ADR-047 QĐ-4).
+- SKILL: dòng `**Pack:**` → `**Loại việc:**`.
+
 ## 1.0.6 · 2026-11-30
 
 - Chỗ đứng của sự cố vận hành trỏ theo cây dự án doc-graph: `docs/_shared/incidents/` (ADR-047 đợt 3); nội dung không đổi.

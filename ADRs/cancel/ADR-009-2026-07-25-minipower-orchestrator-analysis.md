@@ -194,5 +194,5 @@ Cụm **connector L3** (Calendar, Zoom/Teams/Meet, Jira/Lark/OpenProject, mail, 
 - [ADR 2026-07-20 định hướng §0/§3.3/§5](../done/ADR-002-2026-07-20-dinh-huong-minipower-ai-ho-tro-ra-quyet-dinh.md) — triết lý bất biến, roles = lăng kính
 - [ADR gated-fanout](ADR-003-2026-07-20-minipower-gated-fanout-execution.md) · [proposal-suite](../todo/ADR-008-2026-07-25-minipower-proposal-suite.md) — precedent ADR gộp cha/con
 - [`minipower/docs/parallel-work.md`](../../src/core/docs/parallel-work.md) — fan-out qua ID, con người điều phối
-- [`minipower/roles/`](../../src/core/roles/) — 7 lăng kính vai trò (nền cho "role skill-pack")
+- [`minipower/roles/`](../../src/agents/) — 7 lăng kính vai trò (nền cho "role skill-pack")
 - Anthropic *Building Effective Agents* (orchestrator-workers, routing) · OpenAI *A Practical Guide to Building Agents* (manager vs decentralized) — thuật ngữ §2

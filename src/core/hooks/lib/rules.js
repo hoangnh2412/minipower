@@ -30,8 +30,10 @@ import { readFileSync } from "node:fs"
  *   profile_providers: Record<string,string[]>,
  *   project_surfaces: {id:string,label:string,path:string,default:boolean,role:string}[],
  *   prereq_by_intent: {id:string,label:string,keywords:string[],requires:string[]}[],
- *   install_hooks: {shim:string,slot:"prompt",cursor_timeout?:number}[],
+ *   install_hooks: {shim:string,slot:"prompt"|"pre_tool",cursor_timeout?:number,matcher?:string}[],
  *   install_exclude_prefixes: string[],
+ *   agent_shared_prefixes: string[],
+ *   role_common_writes: string[],
  *   feedback: {repo:string,labels:{name:string,description:string}[]}
  * }} Rules */
 
@@ -246,7 +248,12 @@ export function matchIntents(norm) {
   )
 }
 
-/** Thứ tự hook IDE — SSOT sinh fragment Claude/Cursor (ADR-031 Q5 cách B). */
+/**
+ * Thứ tự hook IDE — SSOT sinh fragment Claude/Cursor (ADR-031 Q5 cách B). Slot `prompt` = trước khi
+ * gửi prompt (mọi client); `pre_tool` = trước khi gọi tool (Claude `PreToolUse` theo `matcher`;
+ * OpenCode `tool.execute.before` cho `workflow-gate`, còn `role-write-guard` OpenCode thay bằng
+ * `permission` trong file trỏ agent) — Cursor không có hook tương đương, fragment Cursor không khai.
+ */
 export const INSTALL_HOOKS = RULES.install_hooks
 
 /**
@@ -254,3 +261,34 @@ export const INSTALL_HOOKS = RULES.install_hooks
  * đồ nghề nội bộ repo này, work mặc định chưa bật (ADR-046 QĐ-2).
  */
 export const INSTALL_EXCLUDE_PREFIXES = RULES.install_exclude_prefixes
+
+/**
+ * @type {string[]} Tiền tố lá dùng chung, cài kèm **mọi** agent (ADR-047 QĐ-5): lá `minipower-router*`
+ * không thuộc vai nào — bộ của agent chính.
+ */
+export const AGENT_SHARED_PREFIXES = RULES.agent_shared_prefixes
+
+/**
+ * Agent của một lá, suy từ `roles[].skills` (router gợi ý agent sau khi chọn lá — ADR-047 đợt 4):
+ *  - đúng một vai sở hữu → `agents: [id]`, `label` = `minipower-agent-{id}`;
+ *  - nhiều vai → `agents` = mọi id vai, `label` nêu cả danh sách (router chọn theo vai người / hỏi người);
+ *  - lá khớp `agent_shared_prefixes` → `agents: []`, `label` "agent chính";
+ *  - không vai nào và không dùng chung (vd lá `install_exclude_prefixes` không vai kéo theo) →
+ *    `agents: []`, `label` nói rõ "không thuộc vai nào".
+ * @param {string} name tên lá
+ * @returns {{agents: string[], label: string}}
+ */
+export function agentForSkill(name) {
+  const n = String(name)
+  if (AGENT_SHARED_PREFIXES.some((p) => n.startsWith(p))) return { agents: [], label: "agent chính" }
+  const agents = ROLES.filter((r) => r.skills.includes(n)).map((r) => r.id)
+  if (agents.length === 1) return { agents, label: `minipower-agent-${agents[0]}` }
+  if (agents.length > 1) return { agents, label: `nhiều vai: ${agents.map((a) => `minipower-agent-${a}`).join(" · ")}` }
+  return { agents, label: "không thuộc vai nào — agent chính chạy" }
+}
+
+/**
+ * @type {string[]} Vùng ghi mọi vai đều có, cộng thêm vào `roles[].writes` khi kiểm vùng ghi;
+ * `{role}` = id vai (memory riêng vai, câu hỏi mở / nợ tài liệu, file bước review của chính vai).
+ */
+export const ROLE_COMMON_WRITES = RULES.role_common_writes

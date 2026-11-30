@@ -7,7 +7,7 @@ Nguồn việc: issue nhãn `lesson` trên repo minipower (tạo bởi [minipowe
 | **Đánh giá** | Cron định kỳ của chủ repo, hoặc người gọi tay | Đọc, phân tích, comment, gắn nhãn | Sửa file, bump version, merge |
 | **Thi hành** | Chỉ khi issue `status:decided`, hoặc người gọi trực tiếp kèm `#NNN` | Sửa file, bump version, ghi CHANGELOG, đóng issue | Tự quyết **update / wontfix / gộp** mà không chờ người |
 
-Không bao giờ tự merge hay tự tạo PR có quyền ghi mà không qua người duyệt — kế thừa ADR-022 QĐ-1 (không agent tự chạy / tự bàn giao) và tránh bẫy "AI tự cải thiện" (ADR-001 §3.5).
+Không bao giờ tự merge hay tự tạo PR có quyền ghi mà không qua người duyệt — kế thừa ADR-047 QĐ-4 (agent chỉ tự chạy trong workflow người đã duyệt; ghi ra ngoài luôn dừng hỏi người) và tránh bẫy "AI tự cải thiện" (ADR-001 §3.5).
 
 ## Chế độ Đánh giá
 

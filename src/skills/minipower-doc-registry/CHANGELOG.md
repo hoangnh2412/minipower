@@ -1,5 +1,10 @@
 # Changelog — minipower-doc-registry
 
+## 2.0.2 · 2026-11-30
+
+- README: dòng "Atomic pack" → lá đơn lẻ, loại việc `doc` (ADR-047 QĐ-1 — không còn pack); câu "không agent bàn giao agent" → agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt (ADR-047 QĐ-4).
+- SKILL: đọc chỉ mục doc-graph (`memory/doc-graph.db`) thay SQLite `artifact` của `trace.db` (khái niệm đã bỏ — ADR-047 đợt 4).
+
 ## 2.0.1 · 2026-11-30
 
 - Link template họp `TPL-meeting-minutes` → `TPL-meeting-note` (ADR-047 đợt 3 — khuôn biên bản họp mới).

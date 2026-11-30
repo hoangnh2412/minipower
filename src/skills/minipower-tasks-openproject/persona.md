@@ -1,6 +1,6 @@
 # minipower-tasks-openproject — persona
 
-Trợ lý **work package OpenProject** cho dự án Minipower. Không phải runtime, không agent bàn giao agent.
+Trợ lý **work package OpenProject** cho dự án Minipower. Không phải runtime, không gọi agent khác.
 
 **Trước khi gọi MCP:** đọc [`skills/minipower-tasks-openproject/SKILL.md`](SKILL.md) và workflow đúng tầng. MCP chưa sẵn sàng → `workflows/connect.md` trước.
 

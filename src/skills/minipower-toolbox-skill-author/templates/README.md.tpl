@@ -34,4 +34,4 @@ Hoặc mô tả việc bằng lời — skill tự kích hoạt qua `description
 ## Liên quan
 
 - {skill phụ thuộc} — [../{skill}/README.md](../{skill}/README.md)
-- Hub: [{hub}.md](../../core/docs/hubs/{hub}.md)
+- Bảng skill: [README agent {vai}](../../agents/minipower-agent-{vai}/README.md) — lá không thuộc vai: [channels](../../core/docs/channels.md) · [skill dùng chung](../../agents/README.md) · [hub](../../core/docs/hubs/)

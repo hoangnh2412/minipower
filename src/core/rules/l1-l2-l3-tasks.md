@@ -1,4 +1,4 @@
-# L1 / L2 / L3 — pack `tasks/`
+# L1 / L2 / L3 — lá kênh việc `minipower-tasks-*`
 
 Dùng chung mọi lá kênh việc (`minipower-tasks-openproject` · `minipower-tasks-lark` · `minipower-tasks-github`).
 

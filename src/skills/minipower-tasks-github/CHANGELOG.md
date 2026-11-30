@@ -1,5 +1,9 @@
 # Changelog — minipower-tasks-github
 
+## 1.0.3 · 2026-11-30
+
+- README: cài kèm agent có lá này (`project-manager` · `support`, ADR-047 QĐ-5) thay "pack `tasks/`"; link `vcs` → `src/core/docs/channels.md` (hub kênh đã gộp). SKILL: cùng link. persona: "pack `vcs`" → "kênh `vcs`", "không agent bàn giao agent" → "không gọi agent khác".
+
 Mới nhất lên trên. Chỉ ghi khi `metadata.version` đổi (ADR-044 §8.1).
 
 ## 1.0.2 · 2026-11-30

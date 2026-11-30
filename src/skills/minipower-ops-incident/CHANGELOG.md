@@ -1,5 +1,9 @@
 # Changelog — minipower-ops-incident
 
+## 1.1.1 · 2026-11-30
+
+- README: "Pack `ops/`" → loại việc `ops` (ADR-047 QĐ-1).
+
 ## 1.1.0 · 2026-11-30
 
 - Thư mục đích theo cây dự án doc-graph (ADR-047 đợt 3): `docs/_shared/incidents/`, mỗi sự cố một file `YYYY-MM-DD-slug.md`.

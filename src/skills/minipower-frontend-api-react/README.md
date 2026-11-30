@@ -12,7 +12,7 @@ Skill nối frontend với API backend theo kit `@platform/core`: kiểu dữ li
 
 DOC-12 chưa có ⇒ **dừng**, không viết UI trên dữ liệu giả.
 
-**Không dùng cho:** dựng cả màn danh sách / form → [crud](../minipower-frontend-crud-react/README.md) · thay API của page có sẵn trong kit → [customization](../minipower-frontend-customization-react/README.md) · viết DOC-12 → [architecture (SA)](../../core/docs/hubs/architecture.md) · làm prototype / wireframe → DOC-19 của [analyst](../../core/docs/hubs/analyst.md) — mock ở đây không phải prototype.
+**Không dùng cho:** dựng cả màn danh sách / form → [crud](../minipower-frontend-crud-react/README.md) · thay API của page có sẵn trong kit → [customization](../minipower-frontend-customization-react/README.md) · viết DOC-12 → [architecture (SA)](../../agents/minipower-agent-solution-architect/README.md) · làm prototype / wireframe → DOC-19 của [business-analyst](../../agents/minipower-agent-business-analyst/README.md) — mock ở đây không phải prototype.
 
 ## Cách gọi
 
@@ -41,4 +41,4 @@ Feature Employee: nối GET/POST/PUT/DELETE v1/hrm/employees theo DOC-12 §4.1, 
 
 - [minipower-frontend-crud-react](../minipower-frontend-crud-react/README.md) — page gọi `call*` qua `handleAction`
 - [minipower-frontend-form-react](../minipower-frontend-form-react/README.md) — schema khớp ràng buộc DOC-12
-- Bản đồ module: [frontend/README.md](../../core/docs/hubs/frontend.md)
+- Bản đồ vai: [frontend-developer](../../agents/minipower-agent-frontend-developer/README.md)

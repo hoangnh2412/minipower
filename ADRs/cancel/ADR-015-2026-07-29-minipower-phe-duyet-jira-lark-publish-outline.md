@@ -128,7 +128,7 @@ flowchart LR
 
 ## §7. Nếu accepted — việc sẽ làm (chưa làm bây giờ)
 
-1. Bổ sung phân vai **Author (BA module) vs Approver (Lead BA)** vào [parallel-work.md](../../src/core/docs/parallel-work.md) + [roles/BA.md](../../src/core/roles/BA.md).
+1. Bổ sung phân vai **Author (BA module) vs Approver (Lead BA)** vào [parallel-work.md](../../src/core/docs/parallel-work.md) + [roles/BA.md](../../src/agents/minipower-agent-business-analyst/AGENT.md).
 2. Ghi luồng "Review → approval event → bump version → publish" vào [doc-versioning.md](../../src/core/docs-skeleton/_governance/doc-versioning.md); đổi `doc-registry.md` thành bảng ánh xạ (thêm cột Jira key / Outline URL).
 3. Cập nhật `approval-gate.md`: "chữ ký" = approve event ngoài + back-ref DEC (giữ bảng `approval_gates` — sinh từ rules.json).
 4. **Adapter riêng** (`minipower/install/…` hoặc pack adapter) cho Jira/Lark/Outline — **sau** khi chốt Q1–Q3; kèm ranh giới QĐ-3.

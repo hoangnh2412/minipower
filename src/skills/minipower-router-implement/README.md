@@ -27,4 +27,4 @@ Task: viết AC cho FR-012 theo template DOC-07. Thực thi tiết kiệm token,
 
 - [minipower-router-model](../minipower-router-model/README.md) · [minipower-router-selfcheck](../minipower-router-selfcheck/README.md) · [minipower-router-mistake](../minipower-router-mistake/README.md) — ba skill được gọi trong lúc thực thi
 - [minipower-router-plan](../minipower-router-plan/README.md) — nơi task này có thể bắt nguồn
-- Bản đồ pack: [router/README.md](../../core/docs/hubs/router.md)
+- Skill dùng chung: [agents/README.md](../../agents/README.md#skill-dùng-chung-agent-chính)

@@ -15,4 +15,6 @@ Chạy qua Node (`node …/hooks/bin/*.js`) — giống nhau trên Cursor/Claude
 | `bin/token-guard.js` | `beforeSubmitPrompt` | **Chặn** `@docs/` hoặc `@docs/_shared/` không kèm file; **cảnh báo** prompt sửa/sync thiếu Phase + Module (hoặc `docs/_shared`) + DOC |
 Prompt bị chặn hoặc cảnh báo khi thiếu scope, ví dụ `@docs/`, `@docs/_shared/`, hoặc "đồng bộ toàn bộ requirements tất cả module" mà không có phase, module và DOC.
 
+Module nhận từ đường dẫn `docs/{module}/…` **tương đối gốc dự án** (neo đầu, như `prereq-gate`): `docs/` nằm giữa một URL (`https://…/docs/latest/…`) hay sâu trong code (`frontend/src/docs/…`) không tính là module.
+
 Smoke test: [Cursor](../../../cli/cursor/README.md)

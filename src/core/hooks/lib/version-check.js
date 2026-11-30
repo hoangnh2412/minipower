@@ -1,7 +1,8 @@
 /**
  * Minipower — version:check (ADR-044 §8.1 Q2).
- * So mỗi lá `minipower-*` giữa `--base` (nhánh gốc / commit trước) và hiện tại:
- * nội dung thư mục lá đổi mà `metadata.version` trong SKILL.md không đổi → WARN. Không FAIL —
+ * So mỗi lá `minipower-*` và mỗi agent `minipower-agent-*` (ADR-047 đợt 4) giữa `--base` (nhánh
+ * gốc / commit trước) và hiện tại: nội dung thư mục đổi mà `metadata.version` trong file chính
+ * (`SKILL.md` của lá, `AGENT.md` của agent) không đổi → WARN. Không FAIL —
  * script chưa kiểm chứng qua bump thật (ADR-044 Q2: nâng FAIL sau 2 lần).
  *
  * So theo TÊN lá, không theo đường dẫn: ở base lá có thể còn nằm chỗ khác (trước ADR-047
@@ -11,7 +12,7 @@
 
 import { execFileSync } from "node:child_process"
 import { existsSync } from "node:fs"
-import { relative, dirname, join, sep } from "node:path"
+import { basename, relative, dirname, join, sep } from "node:path"
 import { frontmatter, fmVersion } from "./skill-catalog.js"
 
 /** Git coi path sau `--`/trong `rev:path` là đường dẫn trong object, luôn dùng `/`
@@ -47,12 +48,15 @@ function baseBlobs(root, base) {
   return blobs
 }
 
-/** Thư mục của lá `name` ở base: `…/skills/<name>/SKILL.md` — ưu tiên đúng đường dẫn hiện tại. */
-function baseDirOf(blobs, name, currentDir) {
-  if (blobs.has(`${currentDir}/SKILL.md`)) return currentDir
-  const tail = `skills/${name}/SKILL.md`
+/**
+ * Thư mục của `name` ở base: `…/<kho>/<name>/<file chính>` (`skills/…/SKILL.md` hoặc
+ * `agents/…/AGENT.md`) — ưu tiên đúng đường dẫn hiện tại.
+ */
+function baseDirOf(blobs, name, currentDir, mainFile) {
+  if (blobs.has(`${currentDir}/${mainFile}`)) return currentDir
+  const tail = `${basename(dirname(currentDir))}/${name}/${mainFile}`
   for (const p of blobs.keys()) {
-    if (p === tail || p.endsWith(`/${tail}`)) return p.slice(0, -"/SKILL.md".length)
+    if (p === tail || p.endsWith(`/${tail}`)) return p.slice(0, -`/${mainFile}`.length)
   }
   return null
 }
@@ -88,10 +92,10 @@ function versionAt(root, base, relSkillMd) {
 }
 
 /**
- * @param {{name:string, skillMd:string}[]} leaves từ listLeafSkills()
+ * @param {{name:string, skillMd:string}[]} leaves từ listLeafSkills(); agent truyền `skillMd` = đường dẫn AGENT.md
  * @param {string} root — repo root (để chạy git đúng cwd + relative path)
  * @param {string} base — ref để so (nhánh gốc / commit trước)
- * @returns {{name:string, path:string}[]} lá có thư mục đổi mà version không đổi
+ * @returns {{name:string, path:string}[]} lá / agent có thư mục đổi mà version không đổi
  */
 export function checkVersionBumps(leaves, root, base) {
   if (git(root, ["rev-parse", "--verify", base]) === null) return []
@@ -99,11 +103,12 @@ export function checkVersionBumps(leaves, root, base) {
   const warnings = []
   for (const leaf of leaves) {
     const relDir = toGitPath(relative(root, dirname(leaf.skillMd)))
-    const baseDir = baseDirOf(blobs, leaf.name, relDir)
-    if (baseDir === null) continue // lá mới — chưa có ở base, không có gì để so
+    const mainFile = basename(leaf.skillMd)
+    const baseDir = baseDirOf(blobs, leaf.name, relDir, mainFile)
+    if (baseDir === null) continue // lá / agent mới — chưa có ở base, không có gì để so
     const now = currentBlobs(root, relDir)
     if (now === null || sameContent(blobs, baseDir, now)) continue
-    const baseVersion = versionAt(root, base, `${baseDir}/SKILL.md`)
+    const baseVersion = versionAt(root, base, `${baseDir}/${mainFile}`)
     const currentVersion = fmVersion(frontmatter(leaf.skillMd))
     if (currentVersion === baseVersion) warnings.push({ name: leaf.name, path: relDir })
   }

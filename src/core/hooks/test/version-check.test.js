@@ -158,3 +158,53 @@ test("version:check — lá dời chỗ + sửa, quên bump (chưa commit, file 
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+// ADR-047 đợt 4: agent `src/agents/minipower-agent-*/` soát như lá — file chính là AGENT.md.
+function agentMd(version) {
+  return `---\nname: minipower-agent-fixture\ndescription: fixture\nmetadata:\n  version: ${version}\n---\n\n# fixture\n`
+}
+
+function baseWithAgent(root) {
+  const dir = join(root, "src", "agents", "minipower-agent-fixture")
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(join(dir, "AGENT.md"), agentMd("1.0.0"))
+  writeFileSync(join(dir, "README.md"), "v1\n")
+  git(root, ["add", "-A"])
+  git(root, ["commit", "-q", "-m", "base — có agent"])
+  return dir
+}
+
+const agentEntry = (root) => [
+  { name: "minipower-agent-fixture", skillMd: join(root, "src", "agents", "minipower-agent-fixture", "AGENT.md") },
+]
+
+test("version:check — agent đổi, metadata.version trong AGENT.md KHÔNG tăng → WARN", () => {
+  const root = proj()
+  try {
+    const dir = baseWithAgent(root)
+    writeFileSync(join(dir, "README.md"), "v2 — sửa mà quên bump\n")
+    const warnings = checkVersionBumps(agentEntry(root), root, "HEAD")
+    assert.equal(warnings.length, 1, "phải WARN agent đổi mà quên bump")
+    assert.equal(warnings[0].path, "src/agents/minipower-agent-fixture")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("version:check — agent đổi, có bump AGENT.md → không WARN; agent mới → không WARN", () => {
+  const root = proj()
+  try {
+    const dir = baseWithAgent(root)
+    writeFileSync(join(dir, "README.md"), "v2 — có bump\n")
+    writeFileSync(join(dir, "AGENT.md"), agentMd("1.0.1"))
+    assert.deepEqual(checkVersionBumps(agentEntry(root), root, "HEAD"), [], "bump đúng thì không được báo sai")
+
+    const fresh = join(root, "src", "agents", "minipower-agent-moi")
+    mkdirSync(fresh, { recursive: true })
+    writeFileSync(join(fresh, "AGENT.md"), agentMd("1.0.0").replace("minipower-agent-fixture", "minipower-agent-moi"))
+    const entries = [{ name: "minipower-agent-moi", skillMd: join(fresh, "AGENT.md") }]
+    assert.deepEqual(checkVersionBumps(entries, root, "HEAD"), [], "agent mới chưa có ở base — không có gì để so")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

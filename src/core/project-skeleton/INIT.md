@@ -23,7 +23,7 @@ cp "$PROJECT/memory/memory.md.example" "$PROJECT/memory/memory.md"
 | `workflows/` | PROCESS — mỗi công việc một `WF-NNN-slug/` (kế hoạch + sản phẩm từng bước, kể cả `00-deliberation.md`) |
 | `docs/` | TRUTH — tài liệu chính thức theo doc-graph (`_shared/`, `_governance/`, `{module}/{feature}/`) |
 | `delivery/` | OUTPUT — gói bàn giao |
-| `memory/` | Entry cá nhân (`memory.md` gitignore) + sổ đội phẳng (DEC, open-Q, doc-debt) + `agents/` memory từng vai + SQLite |
+| `memory/` | Entry cá nhân (`memory.md` gitignore) + sổ đội phẳng (DEC, open-Q, doc-debt) + `agents/` memory từng vai + chỉ mục doc-graph `doc-graph.db` (gitignore) |
 | `FAQ.md` | FAQ hướng dẫn thiết lập sẵn (làm gì / làm thế nào / thiếu gì) |
 
 ## Nội dung skeleton (ngoài `docs/`)
@@ -55,7 +55,7 @@ cp "$PROJECT/memory/memory.md.example" "$PROJECT/memory/memory.md"
 1. Gộp mọi `memory/*/decision-log.md` → `memory/decision-log.md` (giữ heading `### DEC-…`).
 2. Gộp `memory/*/open-questions.md` → `memory/open-questions.md`.
 3. Copy nội dung hữu ích từ `overview.md` của cây tài liệu cũ (nếu còn) vào `memory/memory.md` khối Hiện trạng / Nhắc việc — rồi **xoá** `overview.md`.
-4. Xoá 6 folder phase dưới `memory/` và thư mục `memory/tasks/` (việc đội → `artifact` trong `trace.db`).
+4. Xoá 6 folder phase dưới `memory/` và thư mục `memory/tasks/` (việc đội → `workflows/` khi `tasks_provider: none`, hoặc board của provider task).
 5. Copy `memory.md.example` → `memory.md` nếu chưa có.
 
 ## Bề mặt code (ADR-038)

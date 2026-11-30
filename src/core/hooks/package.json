@@ -15,6 +15,7 @@
     "doc:registry": "node ../doc-graph/bin/registry.js",
     "link:check": "node bin/link-check.js",
     "version:check": "node bin/version-check.js",
+    "workflow:check": "node bin/workflow-check.js",
     "minipower": "node ../../../cli/minipower.mjs"
   }
 }

@@ -11,6 +11,7 @@ import { tmpdir } from "node:os"
 import {
   checkProfileGuard,
   checkUserIdentity,
+  memberRolesWarning,
   isMinipowerProject,
   resolveSurfaces,
   isProfileComplete,
@@ -226,7 +227,6 @@ const VALID_PROFILE_V3 = {
   tasks_provider: "none",
   chat_provider: "none",
   code_provider: "local",
-  trace_store: "sqlite",
 }
 
 const VALID_USER = {
@@ -362,4 +362,132 @@ test("identity T7 — os_username lệch", async (t) => {
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+// nhắc tên cũ có chủ đích: test tương thích — khoá kho trace cũ, profile đã cài còn trường này phải vẫn hợp lệ
+test("ADR-047 đợt 4 — trace_store đã bỏ: không đòi, profile cài trước còn trường (giá trị bất kỳ) → không chặn oan", () => {
+  assert.equal(Object.hasOwn(VALID_PROFILE_V3, "trace_store"), false) // nhắc tên cũ có chủ đích: tương thích
+  assert.equal(validateProfile(VALID_PROFILE_V3).valid, true)
+  for (const v of ["sqlite", "postgres", ""]) {
+    assert.equal(validateProfile({ ...VALID_PROFILE_V3, trace_store: v }).valid, true, v) // nhắc tên cũ có chủ đích: tương thích
+  }
+})
+
+test("profile.user.json — member_id tuỳ chọn: không có → hợp lệ; chuỗi rỗng / không phải chuỗi → FAIL", () => {
+  assert.equal(validateUserProfile(VALID_USER).valid, true)
+  assert.equal(validateUserProfile({ ...VALID_USER, member_id: "ou_AAA" }).valid, true)
+  for (const bad of ["", "  ", 12, null]) {
+    const r = validateUserProfile({ ...VALID_USER, member_id: bad })
+    assert.equal(r.valid, false, JSON.stringify(bad))
+    assert.ok(r.errors.some((e) => e.includes("member_id")))
+  }
+})
+
+test("ADR-047 đợt 4 — profile-guard: vai lệch members.json → cảnh báo, không chặn", async (t) => {
+  const MEMBERS = {
+    people: [
+      { open_id: "ou_AAA", name: "Người Giả A", roles: ["business-analyst", "project-manager"] },
+      { open_id: "ou_BBB", name: "Người Giả B", roles: ["backend-developer"] },
+    ],
+  }
+  const setup = (user, members = MEMBERS) => {
+    const root = makeProject()
+    writeFileSync(join(root, "memory", "profile.json"), JSON.stringify(VALID_PROFILE_V3), "utf8")
+    writeFileSync(join(root, "memory", "profile.user.json"), JSON.stringify({ ...VALID_USER, os_username: osUsername(), ...user }), "utf8")
+    if (members !== null) {
+      mkdirSync(join(root, "memory", "tasks-config"), { recursive: true })
+      writeFileSync(join(root, "memory", "tasks-config", "members.json"), typeof members === "string" ? members : JSON.stringify(members), "utf8")
+    }
+    return root
+  }
+  const guard = (root) => checkProfileGuard("Phase: requirements — DOC-06", [], { root })
+
+  await t.test("member_id khớp, cùng tập vai (khác thứ tự) → allow", () => {
+    const root = setup({ member_id: "ou_AAA", roles: ["project-manager", "business-analyst"] })
+    try {
+      assert.deepEqual(guard(root), { action: "allow" })
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  await t.test("member_id khớp, vai lệch → warn nêu cả hai bên, không block", () => {
+    const root = setup({ member_id: "ou_AAA", roles: ["business-analyst"] })
+    try {
+      const r = guard(root)
+      assert.equal(r.action, "warn")
+      assert.match(r.message, /vai lệch .*member_id ou_AAA/)
+      assert.match(r.message, /profile\.user\.json → roles: business-analyst\n/)
+      assert.match(r.message, /members\.json → people\[\]\.roles: business-analyst, project-manager/)
+      assert.match(r.message, /Không chặn/)
+      assert.doesNotMatch(r.message, /Người Giả/, "không chép tên người")
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  await t.test("member_id không có trong members.json → warn", () => {
+    const root = setup({ member_id: "ou_ZZZ" })
+    try {
+      const r = guard(root)
+      assert.equal(r.action, "warn")
+      assert.match(r.message, /member_id "ou_ZZZ" không có trong memory\/tasks-config\/members\.json/)
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  await t.test("không có member_id mà có members.json → warn một dòng", () => {
+    const root = setup({})
+    try {
+      const r = guard(root)
+      assert.equal(r.action, "warn")
+      assert.equal(r.message, "[profile-guard] chưa khai member_id trong memory/profile.user.json — không so được vai với memory/tasks-config/members.json.")
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  await t.test("không có members.json → allow, không cảnh báo (kể cả có member_id)", () => {
+    for (const user of [{}, { member_id: "ou_AAA" }]) {
+      const root = setup(user, null)
+      try {
+        assert.deepEqual(guard(root), { action: "allow" })
+      } finally {
+        rmSync(root, { recursive: true, force: true })
+      }
+    }
+  })
+
+  await t.test("members.json hỏng / thiếu people → warn nói rõ, không chặn", () => {
+    for (const [members, re] of [["{ hỏng", /không đọc được/], [{ roles: [] }, /thiếu mảng people/]]) {
+      const root = setup({ member_id: "ou_AAA" }, members)
+      try {
+        const r = guard(root)
+        assert.equal(r.action, "warn")
+        assert.match(r.message, re)
+      } finally {
+        rmSync(root, { recursive: true, force: true })
+      }
+    }
+  })
+
+  await t.test("thiếu profile / identity vẫn block như cũ — cảnh báo vai chỉ khi đã đủ hai thứ", () => {
+    const root = setup({ member_id: "ou_ZZZ" })
+    try {
+      rmSync(join(root, "memory", "profile.json"))
+      assert.equal(guard(root).action, "block")
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  await t.test("memberRolesWarning dùng được trực tiếp (không cần prompt)", () => {
+    const root = setup({ member_id: "ou_BBB", roles: ["backend-developer"] })
+    try {
+      assert.equal(memberRolesWarning(root, { ...VALID_USER, member_id: "ou_BBB", roles: ["backend-developer"] }), null)
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
 })

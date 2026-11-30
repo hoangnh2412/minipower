@@ -9,7 +9,7 @@ Tự kiểm một bước việc đối chiếu tiêu chí hoàn thành, tối �
 | Vừa làm xong một bước, có tiêu chí hoàn thành rõ | Đối chiếu, ghi đạt/chưa |
 | `minipower-router-implement` cần khung tự kiểm từng bước | Gọi skill này sau mỗi bước |
 
-**Không dùng cho:** việc đang nằm trong kế hoạch của `minipower-router-plan` → dùng cơ chế tự kiểm sẵn có trong [minipower-router-plan](../minipower-router-plan/README.md) · review tổng thể sau khi xong → lá `*-review` của pack sinh artifact.
+**Không dùng cho:** việc đang nằm trong kế hoạch của `minipower-router-plan` → dùng cơ chế tự kiểm sẵn có trong [minipower-router-plan](../minipower-router-plan/README.md) · review tổng thể sau khi xong → lá `minipower-review-{vai}` của vai chủ artifact.
 
 ## Cách gọi
 
@@ -29,4 +29,4 @@ Tự kiểm theo tiêu chí này.
 - [minipower-router-plan](../minipower-router-plan/README.md) — nguồn gốc cơ chế, dùng trực tiếp khi có kế hoạch nhiều task
 - [minipower-router-mistake](../minipower-router-mistake/README.md) — khuôn nhật ký dùng chung
 - [minipower-router-implement](../minipower-router-implement/README.md) — gọi skill này sau mỗi bước thực thi
-- Bản đồ pack: [router/README.md](../../core/docs/hubs/router.md)
+- Skill dùng chung: [agents/README.md](../../agents/README.md#skill-dùng-chung-agent-chính)

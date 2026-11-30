@@ -1,6 +1,6 @@
 # Pipeline & luồng artifact
 
-[← README](hubs/router.md) · Tiếp: [Làm việc song song](parallel-work.md)
+[← README](../../agents/README.md#skill-dùng-chung-agent-chính) · Tiếp: [Làm việc song song](parallel-work.md)
 
 Minipower mô hình hóa vòng đời dự án hệ thống doanh nghiệp theo thứ tự **nghiệp vụ trước — giải pháp sau**:
 
@@ -10,12 +10,12 @@ Business Goal → Stakeholder → Process → Requirement → Solution → Plann
 
 | Giai đoạn | Vai trò chính | Đầu ra chính |
 |-----------|---------------|--------------|
-| Discovery | BA, PM | Phạm vi, stakeholder, BRD, danh sách module |
-| Requirements | BA (theo module) | UC, BR, Prototype, FR, AC, NFR |
-| Architecture | SA | SAD, ADR, tích hợp, data model, API |
-| Planning | PM, BA lead | WBS, ước lượng, kế hoạch, roadmap |
-| Delivery | QA, BA, DevOps | Test strategy, triển khai, go-live |
-| Change control | BA, SA, PM | CR, delta |
+| Discovery | `business-analyst` · `project-manager` | Phạm vi, stakeholder, BRD, danh sách module |
+| Requirements | `business-analyst` (theo module) · `designer` (prototype) | UC, BR, Prototype, FR, AC, NFR |
+| Architecture | `solution-architect` | SAD, ADR, tích hợp, data model, API |
+| Planning | `project-manager` · `business-analyst` | WBS, ước lượng, kế hoạch, roadmap |
+| Delivery | `quality-control` · `business-analyst` · `devsecops` | Test strategy, triển khai, go-live |
+| Change control | `business-analyst` · `solution-architect` · `project-manager` | CR, delta |
 
 Pipeline **không bắt buộc tuần tự tuyệt đối** sau khi đã có scope (DOC-03): nhiều module requirements và phần platform có thể tiến **song song** nếu tuân quy tắc ownership và điểm đồng bộ — xem [parallel-work.md](parallel-work.md).
 
@@ -44,12 +44,12 @@ flowchart LR
 
 | Bước | Thư mục | Ai làm | Mô tả |
 |------|---------|--------|--------|
-| 1 | `assets/` | PM, BA | Lưu bản gốc tài liệu khách, khảo sát, biên bản họp, link online — **không sửa** |
+| 1 | `assets/` | `presales` · `business-analyst` · `project-manager` · `support` | Lưu bản gốc tài liệu khách, khảo sát, biên bản họp, link online — **không sửa** |
 | 2 | `workflows/WF-NNN-slug/` | Vai sở hữu bước | `workflow.yaml` (kế hoạch đã duyệt) + file từng bước, kể cả `00-deliberation.md`; phân tích tự do → workflow loại `research` |
-| 3 | `memory/memory.md` + DEC/open-Q | BA, SA, PM | Entry cá nhân + sổ đội phẳng |
-| 4 | `docs/` | BA, SA | Artifact chính thức — distill từ file bước / memory |
-| 5 | `delivery/` | PM | Gói bàn giao biên dịch từ `docs/` |
-| 6 | `docs/_shared/changes/` | BA, PM | CR (khi người yêu cầu) — một CR một file, trỏ ID artifact bị ảnh hưởng |
+| 3 | `memory/memory.md` + DEC/open-Q | mọi vai (`memory/agents/{vai}/` riêng từng vai) | Entry cá nhân + sổ đội phẳng |
+| 4 | `docs/` | vai chủ của từng tài liệu / mục (`writes` trong `rules.json → roles`) | Artifact chính thức — distill từ file bước / memory |
+| 5 | `delivery/` | `project-manager` | Gói bàn giao biên dịch từ `docs/` |
+| 6 | `docs/_shared/changes/` | `business-analyst` (CR) · `project-manager` (sổ CR) | CR (khi người yêu cầu) — một CR một file, trỏ ID artifact bị ảnh hưởng |
 
 ## Phase → DOC
 

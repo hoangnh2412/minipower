@@ -1,16 +1,16 @@
 ---
 name: minipower-router-selfcheck
-description: Tự kiểm một bước việc đối chiếu tiêu chí hoàn thành (AC) đã có, tối đa 3 lần thử, dừng theo bốn điều kiện cố định. Dùng khi tự kiểm, kiểm theo tiêu chí, kiểm AC sau khi làm xong một bước — không tự nới tiêu chí, không phải review cuối của pack.
+description: Tự kiểm một bước việc đối chiếu tiêu chí hoàn thành (AC) đã có, tối đa 3 lần thử, dừng theo bốn điều kiện cố định. Dùng khi tự kiểm, kiểm theo tiêu chí, kiểm AC sau khi làm xong một bước — không tự nới tiêu chí, không phải review cuối theo vai.
 metadata:
   workflow: github
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # minipower-router-selfcheck
 
 Tự kiểm một bước việc đối chiếu tiêu chí hoàn thành đã có — tối đa 3 lần thử. Gate mềm, người quyết khi dừng.
 
-**Pack:** router · **Loại:** skill cross-phase · **Không** sinh DOC — sinh *bảng tự kiểm + verdict đạt/dừng*.
+**Loại việc:** router (cross-phase) · **Không** sinh DOC — sinh *bảng tự kiểm + verdict đạt/dừng*.
 
 Tách từ cơ chế "Tự kiểm — tối đa 3 lần thử" của [minipower-router-plan](../minipower-router-plan/SKILL.md) để gọi được độc lập ngoài luồng lập kế hoạch nhiều task — ví dụ trong [minipower-router-implement](../minipower-router-implement/SKILL.md), hoặc một việc ĐƠN không qua router-plan.
 
@@ -44,8 +44,8 @@ Nhật ký + output hiện tại + tiêu chí đã đạt / còn lại + đề x
 ## Ranh giới
 
 - Không tự nới, không tự thêm/bớt tiêu chí giữa chừng — tiêu chí sai thì báo, không tự sửa.
-- Không agent bàn giao agent (ADR-022 QĐ-1) — tự kiểm diễn ra trong chính agent đang làm việc đó.
-- Không phải review cuối của pack (`*-review`) — review cuối soi **tổng thể** sau khi việc xong, skill này soi **từng bước** trong lúc làm.
+- Agent vai không gọi agent khác (ADR-047 QĐ-4) — tự kiểm diễn ra trong chính agent đang làm việc đó.
+- Không phải review cuối theo vai (`minipower-review-{vai}`) — review cuối soi **tổng thể** sau khi việc xong, skill này soi **từng bước** trong lúc làm.
 
 ## Anti-patterns
 

@@ -14,7 +14,7 @@ Mọi quyết định (lọc, tên, `description`, cây file, câu chữ) đi qu
 - [ ] 4. Viết SKILL.md — orchestrator
 - [ ] 5. Viết README.md — người
 - [ ] 6. Tách workflows / providers / templates nếu SKILL.md phình
-- [ ] 7. Cập nhật hub src/core/docs/hubs/ + README.md gốc
+- [ ] 7. Cập nhật README agent của vai (lá không thuộc vai: src/agents/README.md · src/core/docs/channels.md · hub src/core/docs/hubs/) + README.md gốc
 - [ ] 8. Validate: npm test + npm run link:check
 ```
 
@@ -88,17 +88,17 @@ Không viết Purpose / Role / Process chung chung — xem map ở [reference/an
 
 Nguyên tắc: agent chỉ load **một** file biến thể cho một task. Provider/pattern không lặp lại nội dung orchestrator.
 
-## Bước 7 — Cập nhật hub
+## Bước 7 — Cập nhật README agent / hub
 
-Thêm **một dòng** vào bảng Skill của hub cùng loại việc trong `src/core/docs/hubs/` (đợt 4 ADR-047 gộp hub về README agent), đúng dạng `leaf-types.test.js` canh:
+Thêm **một dòng** vào bảng Skill của README agent dùng lá (`src/agents/minipower-agent-{vai}/README.md`); lá không thuộc vai nào thì vào `src/agents/README.md` (dùng chung `minipower-router*`), `src/core/docs/channels.md` (kênh theo nhà cung cấp) hoặc hub còn giữ `src/core/docs/hubs/` (toolbox · work). Đúng dạng `leaf-types.test.js` canh (đường dẫn ví dụ tính từ README agent):
 
 ```markdown
-| **minipower-{loại-việc}-{capability}** | [skills/minipower-{loại-việc}-{capability}/README.md](../../../skills/minipower-{loại-việc}-{capability}/README.md) | {việc, một dòng} |
+| **minipower-{loại-việc}-{capability}** | {việc, một dòng} | [README](../../skills/minipower-{loại-việc}-{capability}/README.md) |
 ```
 
 Rồi một dòng vào bảng cùng nhóm ở §Danh mục skill của `README.md` gốc — `minipower-catalog.test.js` canh link `skills/{tên}/`.
 
-Thiếu một trong hai → `npm test` đỏ (mọi lá có dòng ở ít nhất một hub, tên trong bảng hub phải là lá có thật).
+Thiếu một trong hai → `npm test` đỏ (mọi lá có dòng ở ít nhất một README agent hoặc hub, tên trong bảng phải là lá có thật).
 
 ## Bước 8 — Validate
 
@@ -116,7 +116,7 @@ Chỉ khi câu 2 của bảng lọc trả lời *có*. Không có thư mục lo�
 ```text
 - [ ] ADR mới (mã kế tiếp ở ADRs/README.md) + một dòng index, CÙNG commit
 - [ ] Lá đầu tiên src/skills/minipower-{loại-việc}-{capability}/ — bước 1–8 ở trên
-- [ ] Hub src/core/docs/hubs/{loại-việc}.md — bảng skill, ranh giới "cái gì KHÔNG vào đây" (hoặc thêm vào hub gần nhất)
+- [ ] README agent của vai dùng lá (`src/agents/minipower-agent-{vai}/README.md`) — không thuộc vai mà cần hub mới thì chủ repo duyệt + sửa `leaf-types.test.js` (hub còn giữ: toolbox · work): bảng skill, ranh giới "cái gì KHÔNG vào đây"
 - [ ] README.md (root) — nhóm mới ở §Minipower có gì + §Danh mục skill
 - [ ] AGENTS.md — tên loại việc ở đoạn mở đầu
 - [ ] Luật riêng của loại việc (nếu có) → test trong src/core/hooks/test/leaf-types.test.js

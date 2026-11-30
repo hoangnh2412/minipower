@@ -1,5 +1,9 @@
 # Changelog — minipower-work-profile
 
+## 1.0.2 · 2026-11-30
+
+- SKILL + `workflows/init.md` + `workflows/edit.md`: vai trong `members.json` là id trong 12 vai minipower (ADR-047 QĐ-3), không đặt vai riêng; lead khai ở `leads` theo nhánh, không thành vai.
+
 ## 1.0.1 · 2026-11-30
 
 - Dời sang `src/skills/` (ADR-047 đợt 2 — cây phẳng); sửa link tương đối theo đường dẫn mới, nội dung không đổi.

@@ -3,7 +3,7 @@ name: minipower-architecture-impact
 description: Đánh giá impact thay đổi theo góc nhìn kỹ thuật — thành phần/API/data model liên quan, rủi ro, giải pháp đề xuất, viết cho SA. Dùng khi đánh giá impact kỹ thuật trước khi sửa DOC-08/11/12. Không viết SAD đầy đủ, không convention .NET, không góc nhìn nghiệp vụ (analyze-impact).
 metadata:
   workflow: github
-  version: 0.1.2
+  version: 0.1.3
 ---
 
 # minipower-architecture-impact

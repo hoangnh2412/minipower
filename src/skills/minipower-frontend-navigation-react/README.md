@@ -32,4 +32,4 @@ layout   <AdminLayout mainNav secondaryNav>  — luôn thay menu demo của kit
 
 - [minipower-frontend-crud-react](../minipower-frontend-crud-react/README.md) — page được gắn route
 - [minipower-frontend-architecture-react](../minipower-frontend-architecture-react/README.md) — luật R1 (feature không import router)
-- Bản đồ module: [frontend/README.md](../../core/docs/hubs/frontend.md)
+- Bản đồ vai: [frontend-developer](../../agents/minipower-agent-frontend-developer/README.md)

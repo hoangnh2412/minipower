@@ -3,7 +3,7 @@ name: minipower-frontend-scaffold-react
 description: Dựng app frontend React (Vite + TypeScript + Tailwind v4 + PrimeReact 11) gắn kit @platform/core, hoặc gắn kit vào app Vite có sẵn, hoặc mount module sẵn có của kit. Dùng khi tạo frontend mới, cài @platform/core, cấu hình configurePlatformHttp / Tailwind / Vite proxy, hoặc gặp UI trắng, Invalid hook call, lỗi trùng bản React sau khi link kit.
 metadata:
   workflow: github
-  version: 1.0.3
+  version: 1.0.4
 ---
 
 # App host React + @platform/core — Orchestrator

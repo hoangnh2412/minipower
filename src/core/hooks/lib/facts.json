@@ -23,8 +23,8 @@
     "total": 71
   },
   "description": {
-    "chars": 16290,
-    "longest": 363
+    "chars": 16296,
+    "longest": 361
   },
   "adr": {
     "by_state": {
@@ -55,7 +55,7 @@
     ]
   },
   "hard_conditions": {
-    "total": 9,
+    "total": 12,
     "ids": [
       "profile-guard",
       "prereq-gate",
@@ -65,10 +65,13 @@
       "doc:check",
       "link:check",
       "test",
-      "version:check"
+      "version:check",
+      "role-write-guard",
+      "role-write-check",
+      "workflow-gate"
     ]
   },
   "repo": {
-    "hook_tests": 31
+    "hook_tests": 38
   }
 }

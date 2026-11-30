@@ -8,14 +8,14 @@ Tài liệu mô tả **cách Minipower điều phối** giữa người dùng, h
 
 | Khái niệm | Vai trò |
 |-----------|---------|
-| **Router (`minipower-router*`)** | Dispatcher: triage đơn hay phức, gợi ý **đúng một** skill lá **cho mỗi task**; việc PHỨC → `minipower-router-plan` (ADR-043). **Không** orchestrator runtime, **không** agent bàn giao agent, **không** gọi MCP L3 thay lá nghề. |
+| **Router (`minipower-router*`)** | Dispatcher: triage đơn hay phức, gợi ý **đúng một** skill lá **cho mỗi task**; việc PHỨC → `minipower-router-plan` (ADR-043). **Không** orchestrator runtime; agent vai không gọi agent khác — chuyển bước qua agent chính theo workflow đã duyệt; **không** gọi MCP L3 thay lá nghề. |
 | **Route = LLM** | Agent chọn **đúng một** `name:` trong SKILL.md đã cài cho mỗi task (ADR-034 QĐ-4). |
 | **`intent-dispatch.js`** | Bảng keyword → skill: **gợi ý / test vàng**, không thay bước chọn của LLM. |
 | **`rules.json`** | SSOT cho phase↔DOC, `gate_levels`, `prereq_by_intent`, danh sách hook cài. Bảng generated trong SKILL.md: `npm run gen`. |
-| **Loại việc** | Đoạn thứ hai của tên lá (`discovery`, `analyze`, `backend`, `docs`, `review`, …) — nhóm theo tên, không theo thư mục (ADR-047 QĐ-1). Tới đợt 4, `install` cài mọi lá trừ tiền tố `rules.json → install_exclude_prefixes`; sau đó đơn vị cài là agent theo vai (QĐ-5). |
+| **Loại việc** | Đoạn thứ hai của tên lá (`discovery`, `analyze`, `backend`, `docs`, `review`, …) — nhóm theo tên, không theo thư mục (ADR-047 QĐ-1). Đơn vị cài là agent theo vai (QĐ-5): `install` cài agent + skill vai đó tham chiếu + `minipower-router*` dùng chung (`agent_shared_prefixes`), trừ tiền tố `install_exclude_prefixes`; agent gọi skill khi cần, không nạp sẵn. |
 | **Skill lá** | Một thư mục `src/skills/minipower-{loại-việc}-{capability}/SKILL.md` — SOP thi hành một việc. |
 
-Triết lý bất biến: **con người là gatekeeper**; AI chuẩn bị và fan-out theo module, không tự bàn giao agent. Chi tiết gate: [minipower-router/SKILL.md](../../skills/minipower-router/SKILL.md#phân-tầng-công-việc-micro--light--full).
+Triết lý bất biến: **con người là gatekeeper**; AI chuẩn bị và fan-out theo module; agent chỉ tự chạy / giao việc cho nhau trong workflow người đã duyệt (ADR-047 QĐ-4), agent vai không gọi agent khác. Chi tiết gate: [minipower-router/SKILL.md](../../skills/minipower-router/SKILL.md#phân-tầng-công-việc-micro--light--full).
 
 ## 2. Điều kiện bật Minipower trên dự án đích
 
@@ -62,6 +62,8 @@ Thứ tự hook cài (SSOT: `install_hooks` trong [hooks/lib/rules.json](../hook
 | `profile-guard` | prompt | `memory/profile.json` hợp lệ |
 | `prereq-gate` | prompt | Intent thực thi vs DOC tiền đề (`prereq_by_intent`, mức `gate_levels.prereq`) |
 | `decision-staleness` | prompt | DEC cũ / mâu thuẫn |
+| `workflow-gate` | trước tool `Agent` | Gọi `minipower-agent-*` chỉ khi có workflow đã duyệt và dòng `runs` mới nhất đúng vai; agent vai gọi agent → chặn |
+| `role-write-guard` | trước `Write` / `Edit` | Subagent `minipower-agent-{vai}` (trường `agent_type`) chỉ ghi trong vùng ghi của vai |
 
 **Cứng bằng máy, mềm bằng lời:** hook kiểm tra tồn tại file, profile, prereq DOC; verdict PROCEED/PASS/RESHAPE là phán đoán **người**, không có hook FAIL trên chữ ký QC.
 
@@ -238,7 +240,8 @@ Khai thẳng ở `rules.json → gate_levels` (`prereq`) cho mọi dự án — 
 | [decision-log.md](decision-log.md) | DEC, staleness |
 | [contracts/trace-spine.md](../../../contracts/trace-spine.md) | ID UC→FR→AC→Test |
 | [contracts/pack-manifest.md](../../../contracts/pack-manifest.md) | Manifest pack — đã bỏ (ADR-047) |
-| [hubs/router.md](hubs/router.md) | Hub lá router |
+| [agents/README.md § Skill dùng chung](../../agents/README.md#skill-dùng-chung-agent-chính) | Bảng lá `minipower-router*` (agent chính) |
+| [channels.md](channels.md) | Skill kênh theo nhà cung cấp |
 
 ## 12. Bảo trì khi đổi routing
 

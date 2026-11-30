@@ -14,24 +14,24 @@ Cách làm dựa trên ba nguyên tắc:
 
 ## Minipower có gì?
 
-**Skill lá theo loại việc** (gồm lá **kênh** — ADR-033: SOP MCP, không luật UC/FR) + **hạ tầng** + **tầng nền** + **kho tạm**. Mọi skill lá nằm phẳng ở `src/skills/`, loại việc là đoạn thứ hai của tên (ADR-047 QĐ-1); hạ tầng (hook, doc-graph, template, skeleton) ở `src/core/`; code cài đặt nằm `cli/` (không chứa `hooks/` — hook ở `src/core/hooks/`). Bảng dưới nhóm skill theo loại việc, mỗi nhóm có một hub ở `src/core/docs/hubs/`.
+**Skill lá theo loại việc** (gồm lá **kênh** — ADR-033: SOP MCP, không luật UC/FR) + **hạ tầng** + **tầng nền** + **kho tạm**. Mọi skill lá nằm phẳng ở `src/skills/`, loại việc là đoạn thứ hai của tên (ADR-047 QĐ-1); hạ tầng (hook, doc-graph, template, skeleton) ở `src/core/`; code cài đặt nằm `cli/` (không chứa `hooks/` — hook ở `src/core/hooks/`). Bảng dưới nhóm skill theo loại việc; nhóm thuộc vai trỏ README agent ở `src/agents/`; skill dùng chung `minipower-router*` trỏ [chỉ mục agent](src/agents/README.md#skill-dùng-chung-agent-chính), skill kênh trỏ [channels.md](src/core/docs/channels.md), toolbox / work trỏ hub ở `src/core/docs/hubs/`.
 
 | Thành phần | Loại | Giải quyết việc gì | Bắt đầu |
 |------------|------|--------------------|---------|
-| **Dispatcher** — `minipower-router*` | Dispatcher | Gợi ý lá; triage đơn / phức; gate mềm; init provider + bề mặt. Hook, skeleton, TPL nằm ở hạ tầng `src/core/` | [hub router](src/core/docs/hubs/router.md) |
-| **Tài liệu dự án** — `minipower-discovery-*` · `minipower-analyze-*` · `minipower-architecture-*` · `minipower-plan-*` · `minipower-test-*` · `minipower-doc-*` | Loại việc | Khảo sát → SRS → SAD → kế hoạch → test strategy → registry / công bố; trace UC → FR → AC → Test | hub [discovery](src/core/docs/hubs/discovery.md) · [analyze](src/core/docs/hubs/analyst.md) · [architecture](src/core/docs/hubs/architecture.md) · [plan](src/core/docs/hubs/pm.md) · [test](src/core/docs/hubs/qa.md) · [doc](src/core/docs/hubs/support.md) |
-| **Review theo vai** — `minipower-review-*` | Loại việc | QC gate mềm: soát artifact theo vai chủ (ADR-047 QĐ-6); người ký PASS / BLOCK | dòng review trong từng hub |
-| **Code backend .NET** — `minipower-backend-*` | Loại việc | Dựng backend .NET theo framework Jarvis chuẩn công ty: scaffold chạy được ngay, gắn auth / cache / EF / observability theo nhu cầu, review PR trước khi merge — 15 skill `minipower-backend-*` | [hub backend](src/core/docs/hubs/backend.md) · cài: [§ Cài vào Cursor](src/core/docs/hubs/backend.md#cài-vào-cursor) |
-| **Code frontend React** — `minipower-frontend-*` | Loại việc | Dựng frontend React theo kit UI `@platform/core` chuẩn công ty: app host chạy được ngay, feature module đúng cấu trúc kit (API · form · CRUD · route · quyền), tuỳ biến page có sẵn của kit không fork, lint ép convention + kiến trúc, review PR — 9 skill `minipower-frontend-*` (ADR-040) | [hub frontend](src/core/docs/hubs/frontend.md) · cài: [§ Cài vào Cursor](src/core/docs/hubs/frontend.md#cài-vào-cursor) |
-| **Vận hành hạ tầng** — `minipower-ops-*` | Loại việc | Kỹ năng DevOps/SRE: thu thập metrics Grafana/Prometheus chuẩn hoá cho AI chẩn đoán sự cố; sẽ mở rộng dần sang chẩn đoán theo case (memory leak, deadlock, log flow), cài server, CI/CD — skill `minipower-ops-*` (ADR-023) | [hub ops](src/core/docs/hubs/ops.md) |
-| **Presales** — `minipower-presales-*` | Loại việc | ULNL + quotation trước ký — không sở hữu khảo sát | [hub presales](src/core/docs/hubs/presales.md) |
+| **Dispatcher** — `minipower-router*` | Dispatcher | Gợi ý lá; triage đơn / phức; gate mềm; init provider + bề mặt. Hook, skeleton, TPL nằm ở hạ tầng `src/core/` | [skill dùng chung](src/agents/README.md#skill-dùng-chung-agent-chính) |
+| **Tài liệu dự án** — `minipower-discovery-*` · `minipower-analyze-*` · `minipower-architecture-*` · `minipower-plan-*` · `minipower-test-*` · `minipower-doc-*` | Loại việc | Khảo sát → SRS → SAD → kế hoạch → test strategy → registry / công bố; trace UC → FR → AC → Test | agent [business-analyst](src/agents/minipower-agent-business-analyst/README.md) · [solution-architect](src/agents/minipower-agent-solution-architect/README.md) · [project-manager](src/agents/minipower-agent-project-manager/README.md) · [quality-control](src/agents/minipower-agent-quality-control/README.md) |
+| **Review theo vai** — `minipower-review-*` | Loại việc | QC gate mềm: soát artifact theo vai chủ (ADR-047 QĐ-6); người ký PASS / BLOCK | dòng review trong README agent của vai |
+| **Code backend .NET** — `minipower-backend-*` | Loại việc | Dựng backend .NET theo framework Jarvis chuẩn công ty: scaffold chạy được ngay, gắn auth / cache / EF / observability theo nhu cầu, review PR trước khi merge — 15 skill `minipower-backend-*` | [agent backend-developer](src/agents/minipower-agent-backend-developer/README.md) · cài: [§ Cài vào Cursor](src/agents/minipower-agent-backend-developer/README.md#cài-vào-cursor) |
+| **Code frontend React** — `minipower-frontend-*` | Loại việc | Dựng frontend React theo kit UI `@platform/core` chuẩn công ty: app host chạy được ngay, feature module đúng cấu trúc kit (API · form · CRUD · route · quyền), tuỳ biến page có sẵn của kit không fork, lint ép convention + kiến trúc, review PR — 9 skill `minipower-frontend-*` (ADR-040) | [agent frontend-developer](src/agents/minipower-agent-frontend-developer/README.md) · cài: [§ Cài vào Cursor](src/agents/minipower-agent-frontend-developer/README.md#cài-vào-cursor) |
+| **Vận hành hạ tầng** — `minipower-ops-*` | Loại việc | Kỹ năng DevOps/SRE: thu thập metrics Grafana/Prometheus chuẩn hoá cho AI chẩn đoán sự cố; sẽ mở rộng dần sang chẩn đoán theo case (memory leak, deadlock, log flow), cài server, CI/CD — skill `minipower-ops-*` (ADR-023) | [agent devsecops](src/agents/minipower-agent-devsecops/README.md) |
+| **Presales** — `minipower-presales-*` | Loại việc | ULNL + quotation trước ký — không sở hữu khảo sát | [agent presales](src/agents/minipower-agent-presales/README.md) |
 | **Công cụ làm ra Minipower** — `minipower-toolbox-*` | Loại việc | Viết/soát skill, backlog của repo. `install` không cài vào workspace khách | [hub toolbox](src/core/docs/hubs/toolbox.md) |
-| **Tài liệu (Outline)** — `minipower-docs-*` | Kênh | SOP MCP mặt `docs`: tra / publish / migrate Outline (`minipower-docs-outline`) | [hub docs](src/core/docs/hubs/docs.md) |
-| **Việc (OpenProject / Lark / GitHub)** — `minipower-tasks-*` | Kênh | SOP MCP mặt `tasks` (`minipower-tasks-openproject` · `minipower-tasks-lark` · `minipower-tasks-github`); `none` thì SQLite `artifact` | [hub tasks](src/core/docs/hubs/tasks.md) |
+| **Tài liệu (Outline)** — `minipower-docs-*` | Kênh | SOP MCP mặt `docs`: tra / publish / migrate Outline (`minipower-docs-outline`) | [kênh docs](src/core/docs/channels.md#docs--kênh-tài-liệu) |
+| **Việc (OpenProject / Lark / GitHub)** — `minipower-tasks-*` | Kênh | SOP MCP mặt `tasks` (`minipower-tasks-openproject` · `minipower-tasks-lark` · `minipower-tasks-github`); `none` thì việc theo dõi bằng `workflows/` (bước + `status`) | [kênh tasks](src/core/docs/channels.md#tasks--kênh-quản-lý-việc) |
 | **Quản lý công việc** — `minipower-work-*` | Nghiệp vụ | Tầng trên lá kênh `tasks`: làm việc trên ticket không mở app, xem tình hình, báo cáo định kỳ, giữ cấu hình board của đội — `minipower-work-*` (ADR-046). Không gắn vai, không gọi MCP thẳng; tri thức của đội ở `memory/tasks-config/` ngoài repo | [hub work](src/core/docs/hubs/work.md) |
-| **Chat (Lark IM)** — `minipower-chat-*` | Kênh | SOP MCP mặt `chat` (`minipower-chat-lark`) — tách khỏi task | [hub chat](src/core/docs/hubs/chat.md) |
-| **Mã nguồn (GitLab)** — `minipower-vcs-*` | Kênh | SOP MCP/git mặt `code` (`minipower-vcs-gitlab`) | [hub vcs](src/core/docs/hubs/vcs.md) |
-| [`contracts/`](contracts/) | Tầng nền | Luật chơi chung giữa các skill và giữa repo tài liệu ↔ repo code: trace spine, điểm bàn giao H1–H6, quy ước chung, bảng DOC × loại việc | [contracts/README.md](contracts/README.md) |
+| **Chat (Lark IM)** — `minipower-chat-*` | Kênh | SOP MCP mặt `chat` (`minipower-chat-lark`) — tách khỏi task | [kênh chat](src/core/docs/channels.md#chat--kênh-hội-thoại) |
+| **Mã nguồn (GitLab)** — `minipower-vcs-*` | Kênh | SOP MCP/git mặt `code` (`minipower-vcs-gitlab`) | [kênh vcs](src/core/docs/channels.md#vcs--kênh-mã-nguồn) |
+| [`contracts/`](contracts/) | Tầng nền | Luật chơi chung giữa các skill và giữa repo tài liệu ↔ repo code: trace spine, điểm bàn giao H0–H6 giữa các vai, quy ước chung, bảng DOC × loại việc | [contracts/README.md](contracts/README.md) |
 | [`staging/`](staging/) | Kho tạm | Kiến thức nền .NET / DDD / testing, bộ phỏng vấn kỹ thuật — **nội dung cũ viết tạm, đang rút dần thành skill/template**; dùng bằng cách `@` thẳng file trong workspace, không cần cài. *(Kho chứa tài liệu chờ chuẩn hoá — không liên quan tới "môi trường staging" của việc triển khai.)* | [staging/](staging/) |
 
 ---
@@ -46,17 +46,17 @@ Hook `prereq-gate` chỉ **nhắc** khi thiếu tiền đề (mức khai ở `ru
 
 ## Hướng dẫn bắt đầu
 
-**1. Cài** — một lệnh, script hỏi thư mục / client (số + Enter); cài mọi lá trừ tiền tố `rules.json → install_exclude_prefixes`. Không tự dò IDE.
+**1. Cài** — một lệnh, script hỏi thư mục / client (số + Enter). Cài **theo agent** (ADR-047 QĐ-5): agent của vai bạn giữ + skill vai đó tham chiếu + `minipower-router*` dùng chung, trừ tiền tố `rules.json → install_exclude_prefixes`. Vai lấy từ `--agents <id,…|all>`; không có cờ → `roles` trong `memory/profile.user.json` của thư mục đích (do `init` ghi); chưa có cả hai → dừng, không cài mặc định. Skill không nạp sẵn vào agent — agent gọi skill khi cần. Không tự dò IDE.
 
 ```bash
-node cli/minipower.mjs install
+node cli/minipower.mjs install --agents business-analyst,project-manager
 ```
 
-Flag (`--client`, `--target`) chỉ khi script/CI. Thêm client sau: chạy `install` lại, chọn client mới.
+Flag (`--client`, `--target`) chỉ khi script/CI. Thêm client sau: chạy `install` lại, chọn client mới. Đổi vai → chạy lại `install`: agent / skill không còn dùng chỉ được **đề xuất gỡ**, không tự xoá. `install --check --target DIR` báo file trỏ agent lệch.
 
 Cursor **User Rules (bắt buộc cho Agent Chat):** [cli/cursor/USER-RULES.md](cli/cursor/USER-RULES.md) — dán always-on vào Settings. File `~/.cursor/rules` do `install` ghi **không đủ** trên Cursor hiện tại (`--no-user-rules` nếu không muốn file máy).
 
-Hook neo `src/core/hooks/` (Cursor gọi qua link `.minipower/core` → `src/core/`); dispatcher: [hub router](src/core/docs/hubs/router.md). Lá: symlink `src/skills/{tên}/` → `.cursor/skills/{tên}/`.
+Hook neo `src/core/hooks/` (Cursor gọi qua link `.minipower/core` → `src/core/`); dispatcher: [skill dùng chung](src/agents/README.md#skill-dùng-chung-agent-chính). Lá: symlink `src/skills/{tên}/` → `.cursor/skills/{tên}/`. Agent: link `.agents/minipower-agent-{vai}/` + file trỏ `.claude/agents/`, `.opencode/agents/`.
 
 **2. Init dự án** — một lệnh, script hỏi từng bước (số + Enter = mặc định). Không JSON, không LLM.
 
@@ -96,7 +96,7 @@ Kênh MCP: **L1 đọc tự do · L3 chỉ sau bảng preview và một lần OK
 
 > Sẽ chạy **`minipower-…`** để xử lý **…**.
 
-Hai lá cùng lúc → kế hoạch (`minipower-router-plan`), người OK rồi mới chạy; task độc lập fan-out qua harness, đích về agent chính. Không agent bàn giao agent. Hook `auto-routing` chỉ gắn **phase theo DOC** khi bạn `@` file DOC — không chọn lá nghề.
+Hai lá cùng lúc → kế hoạch (`minipower-router-plan`), người OK rồi mới chạy; task độc lập fan-out qua harness, đích về agent chính. Agent vai không gọi agent khác; chuyển bước qua agent chính theo workflow đã duyệt. Hook `auto-routing` chỉ gắn **phase theo DOC** khi bạn `@` file DOC — không chọn lá nghề.
 
 ### Chạy test (toàn Minipower)
 
@@ -116,11 +116,11 @@ Một file: `node --test test/minipower-catalog.test.js` (cwd `src/core/hooks`).
 
 ## Danh mục skill & cách dùng
 
-Skill **đăng ký loader** = thư mục lá `src/skills/minipower-…` (có `SKILL.md` + `description`). Không còn pack — các nhóm dưới đây theo loại việc trong tên lá; dispatcher = [`minipower-router`](src/skills/minipower-router/SKILL.md).
+Skill **đăng ký loader** = thư mục lá `src/skills/minipower-…` (có `SKILL.md` + `description`). Các nhóm dưới đây theo loại việc trong tên lá (ADR-047 QĐ-1); dispatcher = [`minipower-router`](src/skills/minipower-router/SKILL.md).
 
-Hub: [router](src/core/docs/hubs/router.md) · [discovery](src/core/docs/hubs/discovery.md) · [analyst](src/core/docs/hubs/analyst.md) · [architecture](src/core/docs/hubs/architecture.md) · [pm](src/core/docs/hubs/pm.md) · [support](src/core/docs/hubs/support.md) · [qa](src/core/docs/hubs/qa.md) · [presales](src/core/docs/hubs/presales.md) · [ops](src/core/docs/hubs/ops.md) · [backend](src/core/docs/hubs/backend.md) · [frontend](src/core/docs/hubs/frontend.md) · [toolbox](src/core/docs/hubs/toolbox.md) · [docs](src/core/docs/hubs/docs.md) · [tasks](src/core/docs/hubs/tasks.md) · [chat](src/core/docs/hubs/chat.md) · [vcs](src/core/docs/hubs/vcs.md) · [work](src/core/docs/hubs/work.md).
+Hub: [toolbox](src/core/docs/hubs/toolbox.md) · [work](src/core/docs/hubs/work.md). Kênh: [channels](src/core/docs/channels.md). Skill dùng chung: [chỉ mục agent § Skill dùng chung](src/agents/README.md#skill-dùng-chung-agent-chính). Agent theo vai: [chỉ mục](src/agents/README.md) · [business-analyst](src/agents/minipower-agent-business-analyst/README.md) · [solution-architect](src/agents/minipower-agent-solution-architect/README.md) · [project-manager](src/agents/minipower-agent-project-manager/README.md) · [support](src/agents/minipower-agent-support/README.md) · [quality-control](src/agents/minipower-agent-quality-control/README.md) · [presales](src/agents/minipower-agent-presales/README.md) · [devsecops](src/agents/minipower-agent-devsecops/README.md) · [backend-developer](src/agents/minipower-agent-backend-developer/README.md) · [frontend-developer](src/agents/minipower-agent-frontend-developer/README.md).
 
-### Dispatcher — `minipower-router*` · [hub](src/core/docs/hubs/router.md)
+### Dispatcher — `minipower-router*` · [skill dùng chung](src/agents/README.md#skill-dùng-chung-agent-chính)
 
 | Skill | Dùng khi (gõ) | Cách dùng |
 |-------|----------------|-----------|
@@ -135,14 +135,14 @@ Hub: [router](src/core/docs/hubs/router.md) · [discovery](src/core/docs/hubs/di
 | **[minipower-router-mistake](src/skills/minipower-router-mistake/SKILL.md)** | ghi nhật ký sai lầm, log lần thử | Bảng chung Lần/Tiêu chí chưa đạt/Cách xử lý/Kết quả |
 | **[minipower-router-implement](src/skills/minipower-router-implement/SKILL.md)** | thực thi một task, tiết kiệm token lúc làm | Chọn model → làm → tự kiểm → ghi nhật ký khi sai |
 
-### Khảo sát — `minipower-discovery-*` · [hub](src/core/docs/hubs/discovery.md)
+### Khảo sát — `minipower-discovery-*` · [agent business-analyst](src/agents/minipower-agent-business-analyst/README.md)
 
 | Skill | Dùng khi | Cách dùng |
 |-------|----------|-----------|
 | **[minipower-discovery-survey](src/skills/minipower-discovery-survey/SKILL.md)** | khảo sát, BRD, DOC-01…03 | *Khảo sát painpoint module X* — dừng trước FR/giá |
 | **[minipower-review-business-analyst](src/skills/minipower-review-business-analyst/SKILL.md)** | QC gói khảo sát — workflow `discovery` | *Soi DOC-03 đã nhảy giải pháp chưa* |
 
-### Phân tích — `minipower-analyze-*` · [hub](src/core/docs/hubs/analyst.md)
+### Phân tích — `minipower-analyze-*` · [agent business-analyst](src/agents/minipower-agent-business-analyst/README.md)
 
 | Skill | Dùng khi | Cách dùng |
 |-------|----------|-----------|
@@ -151,7 +151,7 @@ Hub: [router](src/core/docs/hubs/router.md) · [discovery](src/core/docs/hubs/di
 | **[minipower-analyze-cr](src/skills/minipower-analyze-cr/SKILL.md)** | CR **nội dung** đổi FR/AC | *Soạn CR đổi ORD-FR-012* — ticket = PM |
 | **[minipower-analyze-impact](src/skills/minipower-analyze-impact/SKILL.md)** | impact thay đổi, góc nghiệp vụ | *Đánh giá impact nghiệp vụ trước khi soạn CR* |
 
-### Kiến trúc — `minipower-architecture-*` · [hub](src/core/docs/hubs/architecture.md)
+### Kiến trúc — `minipower-architecture-*` · [agent solution-architect](src/agents/minipower-agent-solution-architect/README.md)
 
 | Skill | Dùng khi | Cách dùng |
 |-------|----------|-----------|
@@ -162,35 +162,35 @@ Hub: [router](src/core/docs/hubs/router.md) · [discovery](src/core/docs/hubs/di
 | **[minipower-architecture-tenant-org](src/skills/minipower-architecture-tenant-org/SKILL.md)** | xếp Tenant, Org, OrgStructure | *Chi nhánh này là tenant con hay phòng ban* |
 | **[minipower-architecture-impact](src/skills/minipower-architecture-impact/SKILL.md)** | impact thay đổi, góc kỹ thuật | *Đánh giá impact kỹ thuật trước khi sửa DOC-08/12* |
 
-### Kế hoạch — `minipower-plan-*` · [hub](src/core/docs/hubs/pm.md)
+### Kế hoạch — `minipower-plan-*` · [agent project-manager](src/agents/minipower-agent-project-manager/README.md)
 
 | Skill | Dùng khi | Cách dùng |
 |-------|----------|-----------|
 | **[minipower-plan-project](src/skills/minipower-plan-project/SKILL.md)** | WBS, Story Point, DOC-14/15 | *Lập kế hoạch từ FR must-have* — không ULNL |
 | **[minipower-plan-cr-track](src/skills/minipower-plan-cr-track/SKILL.md)** | ticket CR, board | *Ghi CR-003 lên Lark/OP* — không soạn lại FR |
 
-### Tài liệu dự án — `minipower-doc-*` · [hub](src/core/docs/hubs/support.md)
+### Tài liệu dự án — `minipower-doc-*` · [agent project-manager](src/agents/minipower-agent-project-manager/README.md)
 
 | Skill | Dùng khi | Cách dùng |
 |-------|----------|-----------|
 | **[minipower-doc-registry](src/skills/minipower-doc-registry/SKILL.md)** | registry, DOC chưa điền | *Rà registry còn thiếu gì* — nhắc, không sửa FR |
 | **[minipower-doc-publish](src/skills/minipower-doc-publish/SKILL.md)** | công bố Outline/chat | *Công bố ORD-FR-012 lên Outline* → Read skill kênh, L2/L3 |
 
-### Kiểm thử — `minipower-test-*` · [hub](src/core/docs/hubs/qa.md)
+### Kiểm thử — `minipower-test-*` · [agent quality-control](src/agents/minipower-agent-quality-control/README.md)
 
 | Skill | Dùng khi | Cách dùng |
 |-------|----------|-----------|
 | **[minipower-test-strategy](src/skills/minipower-test-strategy/SKILL.md)** | DOC-16, TEST id | *Viết TEST cho ORD-AC-001* |
 | **[minipower-review-quality-control](src/skills/minipower-review-quality-control/SKILL.md)** | QC test, không fake pass | *Soi suite ORD còn AC nào thiếu TEST* |
 
-### Presales — `minipower-presales-*` · [hub](src/core/docs/hubs/presales.md)
+### Presales — `minipower-presales-*` · [agent presales](src/agents/minipower-agent-presales/README.md)
 
 | Skill | Dùng khi | Cách dùng |
 |-------|----------|-----------|
 | **[minipower-presales-estimation-ulnl](src/skills/minipower-presales-estimation-ulnl/SKILL.md)** | MH, mã loại, trước ký | Số đếm được → máy `classify`/`sumMH`. Không khảo sát lại |
 | **[minipower-presales-quotation](src/skills/minipower-presales-quotation/SKILL.md)** | MD, buffer, ROM, tờ giá | Đọc `estimate-v1.0.json`; `rate_md` local không commit |
 
-### Vận hành — `minipower-ops-*` · [hub](src/core/docs/hubs/ops.md)
+### Vận hành — `minipower-ops-*` · [agent devsecops](src/agents/minipower-agent-devsecops/README.md)
 
 | Skill | Dùng khi | Cách dùng |
 |-------|----------|-----------|
@@ -199,9 +199,9 @@ Hub: [router](src/core/docs/hubs/router.md) · [discovery](src/core/docs/hubs/di
 | **[minipower-ops-incident](src/skills/minipower-ops-incident/README.md)** | SEV, postmortem | *Ghi incident SEV2 + postmortem* |
 | **[minipower-review-devsecops](src/skills/minipower-review-devsecops/README.md)** | bảo mật thiết kế DOC-08/11/12 | *Soát bảo mật thiết kế API spec ORD* |
 
-### Backend .NET — `minipower-backend-*` · [hub](src/core/docs/hubs/backend.md)
+### Backend .NET — `minipower-backend-*` · [agent backend-developer](src/agents/minipower-agent-backend-developer/README.md)
 
-Lá-rời: **mô tả việc**. Provider/pattern con chỉ đọc khi skill cha gọi. Cài: [backend § Cài vào Cursor](src/core/docs/hubs/backend.md#cài-vào-cursor).
+Lá-rời: **mô tả việc**. Provider/pattern con chỉ đọc khi skill cha gọi. Cài: [backend § Cài vào Cursor](src/agents/minipower-agent-backend-developer/README.md#cài-vào-cursor).
 
 | Skill | Dùng khi | Cách dùng |
 |-------|----------|-----------|
@@ -222,9 +222,9 @@ Lá-rời: **mô tả việc**. Provider/pattern con chỉ đọc khi skill cha 
 | **[minipower-review-backend-developer-dotnet](src/skills/minipower-review-backend-developer-dotnet/README.md)** | review PR C# | *Review diff trước khi mở MR* |
 | **[minipower-backend-plan-dotnet](src/skills/minipower-backend-plan-dotnet/README.md)** | input kỹ thuật cho PM lập WBS | *Breakdown kỹ thuật backend cho module BILLING theo BILL-FR-021* |
 
-### Frontend React — `minipower-frontend-*` · [hub](src/core/docs/hubs/frontend.md)
+### Frontend React — `minipower-frontend-*` · [agent frontend-developer](src/agents/minipower-agent-frontend-developer/README.md)
 
-Lá-rời theo kit `@platform/core`: **mô tả việc**. Pattern con chỉ đọc khi skill cha gọi. Cài: [frontend § Cài vào Cursor](src/core/docs/hubs/frontend.md#cài-vào-cursor).
+Lá-rời theo kit `@platform/core`: **mô tả việc**. Pattern con chỉ đọc khi skill cha gọi. Cài: [frontend § Cài vào Cursor](src/agents/minipower-agent-frontend-developer/README.md#cài-vào-cursor).
 
 | Skill | Dùng khi | Cách dùng |
 |-------|----------|-----------|
@@ -268,7 +268,7 @@ Tầng trên lá kênh `tasks`. Không một tên trường, trạng thái hay d
 | **[minipower-chat-lark](src/skills/minipower-chat-lark/README.md)** | `chat=lark` | tin nhóm, nhắc việc | L1 đọc · L3 gửi sau OK |
 | **[minipower-vcs-gitlab](src/skills/minipower-vcs-gitlab/README.md)** | `code=gitlab` | MR, pipeline | L1 search · L3 MR/comment; commit sau preview |
 
-`tasks=none` → `memory/tasks/`. `docs=local` → git `docs/`.
+`tasks=none` → việc theo dõi bằng `workflows/` (bước + `status`). `docs=local` → git `docs/`. Bảng đủ: [channels.md](src/core/docs/channels.md).
 
 ### Gate & cross-cut (lá `minipower-router*` + lá theo loại việc)
 
@@ -292,9 +292,9 @@ minipower/
 ├── src/                   # gốc plugin Claude Code
 │   ├── .claude-plugin/    # plugin.json
 │   ├── skills/            # mọi skill lá, phẳng: minipower-{loại-việc}-{capability}[-{stack}]
-│   ├── core/              # hạ tầng: hooks/ · doc-graph/ · lib/ · rules/ · roles/
+│   ├── core/              # hạ tầng: hooks/ · doc-graph/ · lib/ · rules/
 │   │                      #   templates/ (TPL + DOC-*) · docs/ (+ hubs/) · *-skeleton/
-│   └── agents/            # agent theo vai minipower-agent-{vai} (ADR-047 đợt 4)
+│   └── agents/            # 12 agent theo vai minipower-agent-{vai}/ (AGENT.md · README.md · CHANGELOG.md)
 ├── cli/                   # minipower install / init + fragment IDE
 ├── contracts/ · ADRs/     # tầng nền
 ├── evals/                 # check toàn vẹn repo
@@ -312,7 +312,8 @@ Nguyên tắc tổ chức:
 ## Liên kết nhanh
 
 - [Danh mục skill & cách dùng](#danh-mục-skill--cách-dùng) · [Tutorial tài liệu](src/core/docs/tutorial.md) · [Gọi chung](#gọi-chung--tự-chọn-skill) · [Chạy test](#chạy-test-repo-này) · [dispatcher SKILL](src/skills/minipower-router/SKILL.md) · [TPL](src/core/templates/README.md)
-- [router](src/core/docs/hubs/router.md) · [discovery](src/core/docs/hubs/discovery.md) · [analyst](src/core/docs/hubs/analyst.md) · [architecture](src/core/docs/hubs/architecture.md) · [pm](src/core/docs/hubs/pm.md) · [support](src/core/docs/hubs/support.md) · [qa](src/core/docs/hubs/qa.md) · [presales](src/core/docs/hubs/presales.md)
-- [backend](src/core/docs/hubs/backend.md) · [frontend](src/core/docs/hubs/frontend.md) · [ops](src/core/docs/hubs/ops.md) · [toolbox](src/core/docs/hubs/toolbox.md)
-- [docs](src/core/docs/hubs/docs.md) · [tasks](src/core/docs/hubs/tasks.md) · [chat](src/core/docs/hubs/chat.md) · [vcs](src/core/docs/hubs/vcs.md)
+- [skill dùng chung](src/agents/README.md#skill-dùng-chung-agent-chính) · [toolbox](src/core/docs/hubs/toolbox.md) · [work](src/core/docs/hubs/work.md) · [agent theo vai](src/agents/README.md)
+- [business-analyst](src/agents/minipower-agent-business-analyst/README.md) · [solution-architect](src/agents/minipower-agent-solution-architect/README.md) · [project-manager](src/agents/minipower-agent-project-manager/README.md) · [support](src/agents/minipower-agent-support/README.md) · [quality-control](src/agents/minipower-agent-quality-control/README.md) · [presales](src/agents/minipower-agent-presales/README.md)
+- [backend-developer](src/agents/minipower-agent-backend-developer/README.md) · [frontend-developer](src/agents/minipower-agent-frontend-developer/README.md) · [devsecops](src/agents/minipower-agent-devsecops/README.md)
+- [kênh](src/core/docs/channels.md): [docs](src/core/docs/channels.md#docs--kênh-tài-liệu) · [tasks](src/core/docs/channels.md#tasks--kênh-quản-lý-việc) · [chat](src/core/docs/channels.md#chat--kênh-hội-thoại) · [vcs](src/core/docs/channels.md#vcs--kênh-mã-nguồn)
 - [contracts](contracts/README.md) · [staging](staging/) · [interview](staging/interview/)

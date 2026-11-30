@@ -7,14 +7,16 @@
  * và auto-routing chặn oan cả prompt (exit 2).
  */
 
-import { isAbsolute, relative } from "node:path"
+import { isAbsolute, relative, resolve } from "node:path"
 
 /** `scheme://…` (http, https, file, …) — địa chỉ, không phải file trong dự án. */
 const URL_RE = /^[a-z][a-z0-9+.-]*:\/\//i
 
 /**
- * Đường dẫn → dạng tương đối gốc dự án, dấu `/`, bỏ `./` đầu. URL, path tuyệt đối nằm ngoài
- * `root`, path có `..` thoát ra ngoài, chuỗi rỗng → null (không phải file của dự án).
+ * Đường dẫn → dạng tương đối gốc dự án, dấu `/`, đã chuẩn hoá: `\` → `/`, rồi resolve theo `root`
+ * và tính lại tương đối — `.` / `..` / `//` ở giữa được gộp trước khi ai so glob
+ * (`backend/../memory/x.md` → `memory/x.md`, không còn khớp oan `backend/**`). URL, path tuyệt đối
+ * nằm ngoài `root`, path `..` thoát ra ngoài, chuỗi rỗng, chính gốc → null (không phải file của dự án).
  * @param {string|null|undefined} path
  * @param {string} root gốc dự án (tuyệt đối)
  * @returns {string|null}
@@ -22,13 +24,10 @@ const URL_RE = /^[a-z][a-z0-9+.-]*:\/\//i
 export function projectRelative(path, root) {
   const raw = String(path || "").trim()
   if (!raw || URL_RE.test(raw)) return null
-  let rel = raw
-  if (isAbsolute(raw) || /^[A-Za-z]:[\\/]/.test(raw)) {
-    rel = relative(root, raw)
-    if (!rel || isAbsolute(rel)) return null
-  }
-  rel = rel.replace(/\\/g, "/").replace(/^(?:\.\/)+/, "").replace(/\/+$/, "")
-  if (!rel || rel === ".." || rel.startsWith("../")) return null
+  const slashed = raw.replace(/\\/g, "/")
+  const abs = isAbsolute(slashed) || /^[A-Za-z]:\//.test(slashed) ? slashed : resolve(root, slashed)
+  const rel = relative(root, abs).replace(/\\/g, "/")
+  if (!rel || isAbsolute(rel) || /^[A-Za-z]:\//.test(rel) || rel === ".." || rel.startsWith("../")) return null
   return rel
 }
 

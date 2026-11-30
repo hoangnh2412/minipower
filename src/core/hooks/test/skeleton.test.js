@@ -11,7 +11,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { CORE } from "../lib/skill-catalog.js"
+import { CORE, ROOT } from "../lib/skill-catalog.js"
 import { DOC_PATHS, DOC_SCOPE, PROJECT_SURFACES, ROLES } from "../lib/rules.js"
 
 const PROJECT_SKELETON = join(CORE, "project-skeleton")
@@ -202,7 +202,6 @@ test("ADR-035 — memory phẳng: decision-log + open-questions + memory.md.exam
   assert.ok(existsSync(join(MEMORY, "memory.md.example")), "thiếu memory/memory.md.example")
   assert.ok(existsSync(join(MEMORY, "doc-debt.md")), "thiếu memory/doc-debt.md")
   assert.ok(existsSync(join(MEMORY, "profile.user.json.example")))
-  // trace.sql removed — doc-graph replaces trace-store
   const example = readFileSync(join(MEMORY, "memory.md.example"), "utf8")
   assert.match(example, /decision-log\.md/)
   assert.match(example, /open-questions\.md/)
@@ -211,6 +210,31 @@ test("ADR-035 — memory phẳng: decision-log + open-questions + memory.md.exam
   const gi = readFileSync(join(MEMORY, ".gitignore"), "utf8")
   assert.match(gi, /^memory\.md$/m)
   assert.doesNotMatch(gi, /agents/, "memory/agents/ phải được commit (bài học dùng chung cả đội)")
+  // nhắc tên cũ có chủ đích: canh mẫu kho trace SQLite cũ (khái niệm đã bỏ — doc-graph + workflows/ thay) không quay lại
+  assert.doesNotMatch(gi, /trace/, "memory/.gitignore không còn mẫu kho trace cũ")
+})
+
+test("ADR-047 đợt 4 — .gitignore gốc dự án: dữ liệu theo máy (agent theo vai, .minipower/) không commit", () => {
+  const gi = readFileSync(join(PROJECT_SKELETON, ".gitignore"), "utf8")
+  const lines = gi.split(/\r?\n/)
+  for (const p of [".agents/", ".minipower/", ".claude/agents/minipower-agent-*.md", ".opencode/agents/minipower-agent-*.md"]) {
+    assert.ok(lines.includes(p), `thiếu mẫu ${p}`)
+  }
+  assert.match(gi, /^# .*theo máy/m, "comment nêu lý do")
+  assert.ok(!lines.some((l) => /^(memory|docs|workflows|assets|delivery)\b/.test(l)), "không ignore cây tài liệu / memory đội")
+})
+
+test(".gitignore gốc dự án: link skill minipower-* của từng client (skillsRel trong cli/clients.json); settings hook không ignore", () => {
+  const lines = readFileSync(join(PROJECT_SKELETON, ".gitignore"), "utf8").split(/\r?\n/)
+  const clients = Object.values(JSON.parse(readFileSync(join(ROOT, "cli", "clients.json"), "utf8")))
+  assert.ok(clients.length >= 3, "tiền đề: có đủ client trong cli/clients.json")
+  for (const c of clients) {
+    // không `/` cuối: link trên macOS / Linux là symlink — mẫu `…/` chỉ khớp thư mục thật
+    assert.ok(lines.includes(`${c.skillsRel}/minipower-*`), `${c.id}: thiếu mẫu ${c.skillsRel}/minipower-*`)
+  }
+  for (const rel of [".claude/settings.json", ".cursor/hooks.json", ".claude", ".cursor"]) {
+    assert.ok(!lines.some((l) => l === rel || l === `${rel}/`), `${rel} portable (lệnh hook tương đối .minipower/core) — không ignore`)
+  }
 })
 
 test("ADR-035 — cấm memory/{phase}/, memory/tasks/, overview.md", () => {
@@ -261,12 +285,12 @@ test("ADR-044 · ADR-047 — docs-skeleton có _governance/lessons.md (sổ bài
   assert.match(readme, /lessons\.md/, "docs-skeleton/README.md phải trỏ tới lessons.md")
 })
 
-test("ADR-035 — DOC-06/14/15 không dùng làm task board; tasks=none → SQLite", () => {
+test("ADR-035 — DOC-06/14/15 không dùng làm task board; tasks=none → việc theo dõi ngoài DOC", () => {
   const srs = readFileSync(join(CORE, "templates", "DOC-06-srs.md"), "utf8")
   assert.match(srs, /Không.*task board|không dùng SRS làm task board/i)
-  assert.match(srs, /tasks_provider|trace\.db|SQLite|artifact/i)
+  assert.match(srs, /tasks_provider|workflows\/|artifact/i)
   const wbs = readFileSync(join(CORE, "templates", "DOC-14-wbs-estimate.md"), "utf8")
-  assert.match(wbs, /tasks_provider|trace\.db|SQLite|artifact/i)
+  assert.match(wbs, /tasks_provider|workflows\/|artifact/i)
   const plan = readFileSync(join(CORE, "templates", "DOC-15-project-plan.md"), "utf8")
   assert.match(plan, /không.*board/i)
 })

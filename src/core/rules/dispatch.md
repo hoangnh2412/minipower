@@ -1,8 +1,8 @@
 # dispatch
 
-Chỉ khi workspace (CWD đi lên) **có** `.minipower/`. Không có marker → không pack, không soi folder khác, làm đúng việc người hỏi.
+Chỉ khi workspace (CWD đi lên) **có** `.minipower/`. Không có marker → không ép lá, không soi folder khác, làm đúng việc người hỏi.
 
-Một task: **một** lá. Không agent bàn giao agent; task độc lập fan-out theo kế hoạch người đã OK, đích về agent chính. Không L3 hộ nghề.
+Một task: **một** lá. Agent vai không gọi agent khác; chuyển bước qua agent chính theo workflow người đã duyệt — task độc lập fan-out theo workflow đó, đích về agent chính. Không L3 hộ nghề.
 
 **Route = LLM** (ADR-034 QĐ-4). Triage đơn hay phức (ADR-043): một lá phủ trọn → chọn **đúng một** `name:` skill lá trong catalog; không → `minipower-router-plan` lập kế hoạch, mỗi task một lá. Keyword `intent-dispatch.js` = gợi ý / test, không thay LLM.
 

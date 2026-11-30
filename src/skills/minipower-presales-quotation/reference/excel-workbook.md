@@ -62,6 +62,6 @@ MD/man-month = ((MD danh nghĩa − lễ − phép) × utilization) ÷ 12
 
 ## Thương mại — không commit
 
-`DON_GIA_MM` và `LUONG_THANG` là số thương mại. `examples/` để cả hai `null`; truyền lúc chạy bằng `--set`, hoặc điền trong `00-THAMSO`. `.gitignore` của pack chặn `*.xlsx` và `out/`.
+`DON_GIA_MM` và `LUONG_THANG` là số thương mại. `examples/` để cả hai `null`; truyền lúc chạy bằng `--set`, hoặc điền trong `00-THAMSO`. Không commit `*.xlsx` và `out/` sinh ra — chứa số thương mại.
 
 Tên khách hàng / dự án **không hardcode** ở đâu trong `scripts/` — đọc từ `00-THAMSO` (`Khách hàng`, `Dự án`) qua `read_params()`, hoặc truyền qua `--set`/cờ CLI. `examples/estimate-vna-lakehouse.json` và `references/vi-du-vna-lakehouse.md` là ví dụ minh hoạ công thức (số test, không phải đơn giá/khách thật) — không phải cấu hình mặc định.

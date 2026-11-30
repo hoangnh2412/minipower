@@ -24,10 +24,10 @@ Con người chốt ở từng chặng; AI chuẩn bị nháp. Thiếu thì ghi 
 ### Cài Minipower vào IDE
 
 ```bash
-node cli/minipower.mjs install
+node cli/minipower.mjs install --agents business-analyst,project-manager
 ```
 
-Chọn client (Cursor / Claude / OpenCode) và pack cần dùng. Chi tiết: [README gốc § Hướng dẫn bắt đầu](../../../README.md#hướng-dẫn-bắt-đầu).
+Chọn client (Cursor / Claude / OpenCode). Cài **theo agent** (ADR-047 QĐ-5): agent của vai bạn giữ + skill vai đó tham chiếu + `minipower-router*` dùng chung; không có `--agents` thì đọc `roles` trong `memory/profile.user.json` (chưa có cả hai → dừng). Skill không nạp sẵn vào agent — agent gọi skill khi cần. Chi tiết: [README gốc § Hướng dẫn bắt đầu](../../../README.md#hướng-dẫn-bắt-đầu).
 
 ### Khởi tạo dự án
 
@@ -342,7 +342,7 @@ flowchart TB
 | Cách | Ví dụ |
 |------|-------|
 | Chat Agent + mô tả việc | *“Khảo sát file trong assets, lập DOC-01 đến 03”* |
-| `/minipower-router` + mô tả | Dispatcher chọn pack phù hợp |
+| `/minipower-router` + mô tả | Dispatcher chọn lá phù hợp; việc nhiều bước → kế hoạch `workflow.yaml` |
 | `/minipower-discovery-survey` | Gọi thẳng lá discovery |
 | `@` file SKILL | `@src/skills/minipower-discovery-survey/SKILL.md` |
 | `@` file DOC đang sửa | Hook `auto-routing` gắn phase theo DOC |

@@ -1,5 +1,10 @@
 # Changelog — minipower-analyze-cr
 
+## 3.1.1 · 2026-11-30
+
+- README: dòng "Atomic pack" → lá đơn lẻ, loại việc `analyze` (ADR-047 QĐ-1 — không còn pack); câu "không agent bàn giao agent" → agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt (ADR-047 QĐ-4).
+- SKILL: dòng `**Pack:**` → `**Loại việc:**`.
+
 ## 3.1.0 · 2026-11-30
 
 - Link `doc-versioning` trỏ chỗ mới `docs-skeleton/_governance/` (ADR-047 đợt 3 — cây dự án theo doc-graph).

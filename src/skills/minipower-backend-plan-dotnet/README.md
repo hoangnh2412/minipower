@@ -32,4 +32,4 @@ Hoặc mô tả việc bằng lời — skill tự kích hoạt qua `description
 
 - [minipower-plan-project](../minipower-plan-project/README.md) — dùng output này để lập WBS
 - [minipower-backend-architecture-dotnet](../minipower-backend-architecture-dotnet/README.md) — luật layer/dependency khi code
-- Bản đồ module: [backend/README.md](../../core/docs/hubs/backend.md)
+- Bản đồ vai: [backend-developer](../../agents/minipower-agent-backend-developer/README.md)

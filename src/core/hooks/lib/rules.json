@@ -478,7 +478,8 @@
         "FR + AC (BA)"
       ],
       "hands_to": [
-        "quality-control"
+        "quality-control",
+        "devsecops"
       ],
       "review_owns": [
         "checklist-dotnet",
@@ -532,7 +533,8 @@
         "UC + AC (BA)"
       ],
       "hands_to": [
-        "quality-control"
+        "quality-control",
+        "devsecops"
       ],
       "review_owns": [
         "checklist-react",
@@ -577,7 +579,8 @@
         "UC + AC (BA)"
       ],
       "hands_to": [
-        "quality-control"
+        "quality-control",
+        "devsecops"
       ],
       "review_owns": [
         "checklist-mobile",
@@ -617,7 +620,8 @@
         "danh sách nguồn (BA)"
       ],
       "hands_to": [
-        "quality-control"
+        "quality-control",
+        "devsecops"
       ],
       "review_owns": [
         "pipeline-idempotent",
@@ -658,7 +662,7 @@
         "mobile/**"
       ],
       "inputs": [
-        "H4 — AC (BA)",
+        "H5 — AC (BA)",
         "build trên môi trường test (DEV)"
       ],
       "hands_to": [
@@ -716,6 +720,7 @@
       ],
       "inputs": [
         "kiến trúc triển khai + NFR xuyên hệ thống + chiến lược DB (SA)",
+        "build artifact — H6 (DEV backend / frontend / mobile / DA)",
         "bộ test (QC)"
       ],
       "hands_to": [
@@ -1016,11 +1021,30 @@
       "shim": "decision-staleness",
       "slot": "prompt",
       "cursor_timeout": 10
+    },
+    {
+      "shim": "workflow-gate",
+      "slot": "pre_tool",
+      "matcher": "Agent|Task"
+    },
+    {
+      "shim": "role-write-guard",
+      "slot": "pre_tool",
+      "matcher": "Write|Edit|MultiEdit|NotebookEdit"
     }
   ],
   "install_exclude_prefixes": [
     "minipower-toolbox-",
     "minipower-work-"
+  ],
+  "agent_shared_prefixes": [
+    "minipower-router"
+  ],
+  "role_common_writes": [
+    "memory/agents/{role}/**",
+    "memory/open-questions.md",
+    "memory/doc-debt.md",
+    "workflows/*/??-review-{role}.md"
   ],
   "hard_conditions": [
     {
@@ -1058,6 +1082,18 @@
     {
       "id": "version:check",
       "kind": "ci"
+    },
+    {
+      "id": "role-write-guard",
+      "kind": "hook"
+    },
+    {
+      "id": "role-write-check",
+      "kind": "step-check"
+    },
+    {
+      "id": "workflow-gate",
+      "kind": "hook"
     }
   ],
   "description_budget": {

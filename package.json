@@ -11,6 +11,7 @@
     "doc:links": "npm run doc:links --prefix src/core/hooks",
     "doc:registry": "npm run doc:registry --prefix src/core/hooks",
     "version:check": "npm run version:check --prefix src/core/hooks",
+    "workflow:check": "node src/core/hooks/bin/workflow-check.js",
     "check:integrity": "node evals/checks/run.mjs",
     "check:integrity:test": "node --test \"evals/**/*.test.mjs\"",
     "check": "npm test && npm run gen:check && npm run link:check && npm run doc:check && npm run check:integrity:test && npm run check:integrity",

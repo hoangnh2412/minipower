@@ -11,7 +11,14 @@
  *
  * Target (đường dẫn tính từ gốc repo):
  *   src/skills/minipower-router-readiness/SKILL.md — bảng tiền đề theo intent (N1)
- *   src/core/roles/README.md        — chỉ mục 12 vai: id · chức danh · agent (ADR-047 QĐ-3)
+ *   src/skills/minipower-router/SKILL.md — bảng lá → agent (`router-agents`, từ roles[].skills)
+ *   src/agents/README.md            — chỉ mục 12 vai: id · chức danh · agent (ADR-047 QĐ-3)
+ *   src/agents/minipower-agent-{vai}/AGENT.md — các vùng của mỗi agent (ADR-047 đợt 4):
+ *     agent-hard     phần cứng của vai, từ rules.json → roles[] (skill · vùng ghi · đọc · giao việc · review · MCP)
+ *                    + role_common_writes (vùng ghi chung, `{role}` đã thay)
+ *     agent-common   luật chung mọi vai, chép nguyên văn src/agents/_common.md
+ *     agent-engineer luật "platform trước" (nháp 12 vai §0.9), chép nguyên văn src/agents/_engineer.md —
+ *                    chỉ sinh ở AGENT.md nào tự đặt marker của vùng này (vai DEV / engineer)
  *   contracts/doc-mode.md           — DOC × loại việc (tiền tố skill)
  *   src/core/hooks/hooks.json, cli/claude/settings.fragment.json,
  *   cli/cursor/hooks/hooks.fragment.json — wiring hook (SSOT: rules.json install_hooks)
@@ -24,7 +31,11 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import {
   ROLES,
+  AGENT_SHARED_PREFIXES,
+  INSTALL_EXCLUDE_PREFIXES,
   PREREQ_BY_INTENT,
+  ROLE_COMMON_WRITES,
+  agentForSkill,
   docLabel,
   docScope,
   PHASE_BY_DOC,
@@ -36,15 +47,16 @@ import {
   jsonFile,
 } from "./lib/install-fragments.js"
 import { scanFacts, markdownFiles, injectInto } from "./lib/facts.js"
-import { CORE, ROOT, SKILLS_DIR } from "./lib/skill-catalog.js"
+import { AGENTS_DIR, ROOT, SKILLS_DIR, listAgents } from "./lib/skill-catalog.js"
 import { join, relative, sep } from "node:path"
 
 const rel = (p) => fileURLToPath(new URL(p, import.meta.url))
 /** Tên in ra = đường dẫn tính từ gốc repo, dấu `/` trên mọi OS. */
 const shown = (file) => relative(ROOT, file).split(sep).join("/")
 
-const marker = (id) =>
-  `<!-- BEGIN generated: ${id} (nguồn: hooks/lib/rules.json — chạy \`npm run gen\`) -->`
+const RULES_SRC = "hooks/lib/rules.json"
+const marker = (id, src = RULES_SRC) =>
+  `<!-- BEGIN generated: ${id} (nguồn: ${src} — chạy \`npm run gen\`) -->`
 const END = (id) => `<!-- END generated: ${id} -->`
 
 function prereqTable() {
@@ -91,15 +103,102 @@ function docModeTable() {
 function rolesTable() {
   const rows = ["| Vai | Chức danh | Agent |", "|-----|-----------|-------|"]
   for (const r of ROLES) {
-    rows.push(`| **${r.id}** | ${r.title} | \`${r.name}\` |`)
+    rows.push(`| **${r.id}** | ${r.title} | [${r.name}](${r.name}/AGENT.md) · [README](${r.name}/README.md) |`)
   }
   return rows.join("\n")
 }
 
+// ── Agent theo vai (ADR-047 đợt 4) ──────────────────────────────────────────
+
+/** Ô bảng markdown: `|` trong giá trị phải thoát, không thì bảng vỡ cột. */
+const cell = (s) => String(s).replace(/\|/g, "\\|")
+const codeList = (list) => list.map((x) => `\`${cell(x)}\``).join(" · ")
+const textList = (list) => list.map(cell).join(" · ")
+const excludedFromInstall = (skill) => INSTALL_EXCLUDE_PREFIXES.some((p) => skill.startsWith(p))
+
+/**
+ * Bảng phần cứng của một vai — mọi giá trị đọc từ `rules.json → roles[]`. Skill khớp
+ * `install_exclude_prefixes` tách riêng thành "chưa cài": `install` không đưa lá đó vào dự án.
+ */
+function agentHard(role) {
+  const notInstalled = role.skills.filter(excludedFromInstall)
+  const installed = role.skills.filter((s) => !excludedFromInstall(s))
+  const rows = [
+    "| Mục | Giá trị |",
+    "|-----|---------|",
+    `| Id vai | \`${role.id}\` |`,
+    `| Chức danh | ${cell(role.title)} |`,
+    `| Skill | ${installed.length ? codeList(installed) : "chưa có skill chuyên môn — chủ repo bổ sung"} |`,
+  ]
+  if (notInstalled.length) {
+    const marked = notInstalled.map((s) => `\`${s}\` (chưa cài — \`install_exclude_prefixes\`)`)
+    rows.push(`| Skill chưa cài | ${marked.join(" · ")} |`)
+  }
+  const planned = role.skills_planned.map((s) => `\`${cell(s)}\` (chưa có)`)
+  rows.push(
+    `| Skill dự kiến | ${planned.length ? planned.join(" · ") : "—"} |`,
+    `| Ghi (\`writes\`) — chỉ ghi ở đây | ${codeList(role.writes)} |`,
+    `| Vùng ghi chung mọi vai (\`role_common_writes\`) | ${codeList(ROLE_COMMON_WRITES.map((p) => p.split("{role}").join(role.id)))} |`,
+    `| Đọc (\`reads\`) | ${codeList(role.reads)} |`,
+    `| Đầu vào (\`inputs\`) | ${textList(role.inputs)} |`,
+    `| Giao cho (\`hands_to\`) | ${codeList(role.hands_to)} |`,
+    `| Review — vai chủ (\`review_owns\`) | ${codeList(role.review_owns)} |`,
+    `| Review — vai tiêu thụ (\`review_consumes\`) | ${textList(role.review_consumes)} |`,
+    `| MCP | ${codeList(role.mcp)} |`,
+  )
+  return rows.join("\n")
+}
+
+/**
+ * Bảng lá → agent của dispatcher (`minipower-router`): mỗi vai một dòng, từ `rules.json → roles[].skills`
+ * (`agentForSkill`). Lá nhiều vai tách cột riêng; vai không có skill → agent khung; dòng cuối = agent chính.
+ */
+function routerAgentsTable() {
+  const leaf = (s) => `\`${s}\`${excludedFromInstall(s) ? " (chưa cài)" : ""}`
+  const rows = ["| Agent | Lá riêng của vai | Lá nhiều vai (chọn theo vai người / hỏi) |", "|-------|------------------|------------------------------------------|"]
+  for (const r of ROLES) {
+    const own = r.skills.filter((s) => agentForSkill(s).agents.length === 1)
+    const shared = r.skills.filter((s) => agentForSkill(s).agents.length > 1)
+    const first = r.skills.length ? (own.length ? own.map(leaf).join(" · ") : "—") : "chưa có skill — agent khung"
+    rows.push(`| \`${r.name}\` | ${first} | ${shared.length ? shared.map(leaf).join(" · ") : "—"} |`)
+  }
+  rows.push(`| agent chính | ${AGENT_SHARED_PREFIXES.map((p) => `\`${p}*\``).join(" · ")} — dùng chung, không gọi agent vai | — |`)
+  return rows.join("\n")
+}
+
+/** File nguồn luật `src/agents/_*.md`, chép nguyên văn vào vùng generated. */
+const fragment = (name) => () => readFileSync(join(AGENTS_DIR, name), "utf8").trim()
+const ENGINEER_BEGIN = "<!-- BEGIN generated: agent-engineer "
+
+/**
+ * Vùng generated của mọi `AGENT.md`. Thư mục agent ≡ `roles[].name` hai chiều — thiếu bên nào
+ * cũng dừng, không bỏ qua im lặng. `agent-engineer` chỉ sinh ở AGENT.md tự đặt marker của nó.
+ */
+function agentTargets() {
+  const agents = listAgents()
+  const roleOf = new Map(ROLES.map((r) => [r.name, r]))
+  const dirs = new Set(agents.map((a) => a.name))
+  for (const a of agents) {
+    if (!roleOf.has(a.name)) throw new Error(`${shown(a.path)}: không có vai nào trong rules.json → roles mang name "${a.name}"`)
+  }
+  for (const r of ROLES) {
+    if (!dirs.has(r.name)) throw new Error(`rules.json → roles có "${r.name}" nhưng thiếu thư mục src/agents/${r.name}/`)
+  }
+  return agents.flatMap((a) => [
+    { file: a.path, id: "agent-hard", build: () => agentHard(roleOf.get(a.name)) },
+    { file: a.path, id: "agent-common", src: "agents/_common.md", build: fragment("_common.md") },
+    ...(readFileSync(a.path, "utf8").includes(ENGINEER_BEGIN)
+      ? [{ file: a.path, id: "agent-engineer", src: "agents/_engineer.md", build: fragment("_engineer.md") }]
+      : []),
+  ])
+}
+
 const TARGETS = [
   { file: join(SKILLS_DIR, "minipower-router-readiness", "SKILL.md"), id: "prereq-by-intent", build: prereqTable },
-  { file: join(CORE, "roles", "README.md"), id: "roles-index", build: rolesTable },
+  { file: join(SKILLS_DIR, "minipower-router", "SKILL.md"), id: "router-agents", build: routerAgentsTable },
+  { file: join(AGENTS_DIR, "README.md"), id: "roles-index", build: rolesTable },
   { file: rel("../../../contracts/doc-mode.md"), id: "doc-mode", build: docModeTable },
+  ...agentTargets(),
 ]
 
 function escape(s) {
@@ -108,14 +207,15 @@ function escape(s) {
 
 function render(target) {
   const current = readFileSync(target.file, "utf8")
-  const begin = marker(target.id)
+  const begin = marker(target.id, target.src)
   const end = END(target.id)
   const block = `${begin}\n\n${target.build()}\n\n${end}`
   const re = new RegExp(`${escape(begin)}[\\s\\S]*?${escape(end)}`)
   if (!re.test(current)) {
     throw new Error(`Không tìm thấy marker "${target.id}" trong ${target.file}. Thêm cặp:\n${begin}\n${end}`)
   }
-  return { current, next: current.replace(re, block) }
+  // hàm thay thế: văn bản tự do (`_common.md`) có `$&` / `$1` thì không bị hiểu là mẫu thay thế
+  return { current, next: current.replace(re, () => block) }
 }
 
 const check = process.argv.includes("--check")
@@ -123,15 +223,16 @@ let drift = false
 
 for (const target of TARGETS) {
   const { current, next } = render(target)
-  const name = shown(target.file)
+  const name = `${shown(target.file)} (${target.id})`
+  const src = target.src || RULES_SRC
   if (check) {
     if (next !== current) {
       drift = true
-      process.stderr.write(`${name} lệch rules.json. Chạy \`npm run gen\` rồi commit.\n`)
+      process.stderr.write(`${name} lệch ${src}. Chạy \`npm run gen\` rồi commit.\n`)
     }
   } else if (next !== current) {
     writeFileSync(target.file, next)
-    process.stdout.write(`Đã cập nhật ${name} từ rules.json.\n`)
+    process.stdout.write(`Đã cập nhật ${name} từ ${src}.\n`)
   } else {
     process.stdout.write(`${name} đã đồng bộ — không đổi.\n`)
   }

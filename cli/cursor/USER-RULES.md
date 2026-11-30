@@ -47,4 +47,4 @@ Fail: Phase requirements, DOC-06 → User Rules chưa vào phiên (sai ô, chat 
 1. Mở **đúng** folder sample (có `.minipower/`).
 2. New chat. Prompt: `Tóm tắt task Lark` (hoặc việc khác).
 
-Pass: một dòng `Sẽ chạy minipower-…` rồi SOP pack đó. `tasks_provider: none` → không gọi Lark MCP.
+Pass: một dòng `Sẽ chạy minipower-…` rồi SOP của lá đó. `tasks_provider: none` → không gọi Lark MCP.

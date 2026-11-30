@@ -35,7 +35,7 @@ Người phụ trách chính **không đổi**. Người được giao thì đ�
 
 | Tình huống | Người được giao mới |
 |---|---|
-| Vào bước do lead giữ (`stages[].holder`) | lead của nhánh, từ `members.leads` |
+| Vào bước có `stages[].holder` = `lead` | lead của nhánh, từ `members.leads` (lead không phải vai) |
 | Đi theo `on_fail` | **người phụ trách chính** (`on_fail.reassign_to`) |
 | Bước khác | giữ nguyên, trừ khi người nói rõ |
 

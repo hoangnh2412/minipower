@@ -3,14 +3,14 @@ name: minipower-router-mistake
 description: Ghi nhật ký sai lầm/lần thử theo một khuôn chung — Lần, Tiêu chí chưa đạt, Cách xử lý, Kết quả — dùng xuyên các skill thực thi (selfcheck, implement, kế hoạch của router-plan). Dùng khi ghi nhật ký, ghi lại sai lầm, log lần thử khi tự kiểm không đạt — không phải sổ bài học cho chính Minipower (đó là minipower-router-retro/ADR-044).
 metadata:
   workflow: github
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # minipower-router-mistake
 
 Ghi nhật ký sai lầm/lần thử theo một khuôn chung — dùng xuyên các skill thực thi. Không sinh DOC.
 
-**Pack:** router · **Loại:** skill cross-phase.
+**Loại việc:** router (cross-phase).
 
 Dùng trong [minipower-router-selfcheck](../minipower-router-selfcheck/SKILL.md), [minipower-router-implement](../minipower-router-implement/SKILL.md), hoặc trực tiếp trong kế hoạch của [minipower-router-plan](../minipower-router-plan/SKILL.md) — một khuôn, không mỗi skill bịa bảng riêng.
 
@@ -29,7 +29,7 @@ Mỗi dòng: lần thử thứ mấy · tiêu chí nào chưa đạt (trích rõ
 
 ## Nơi lưu
 
-Sống trên chat/báo cáo theo mặc định, giống `minipower-router-plan` — không tự ghi file. Người muốn giữ lâu hơn phiên làm việc → người quyết ghi vào `memory/memory.md` hoặc `memory/doc-debt.md`; skill **không** tự ghi file ra ngoài khi chưa được yêu cầu.
+Sống trên chat/báo cáo theo mặc định — không tự ghi file. Người muốn giữ lâu hơn phiên làm việc → người quyết ghi vào `memory/memory.md` hoặc `memory/doc-debt.md`; skill **không** tự ghi file ra ngoài khi chưa được yêu cầu.
 
 ## Ranh giới
 

@@ -30,4 +30,4 @@ Thêm trường joinDate (ngày vào làm, bắt buộc) và departmentId (chọ
 
 - [minipower-frontend-crud-react](../minipower-frontend-crud-react/README.md) — page / dialog sở hữu submit
 - [minipower-frontend-api-react](../minipower-frontend-api-react/README.md) — payload theo DOC-12
-- Bản đồ module: [frontend/README.md](../../core/docs/hubs/frontend.md)
+- Bản đồ vai: [frontend-developer](../../agents/minipower-agent-frontend-developer/README.md)

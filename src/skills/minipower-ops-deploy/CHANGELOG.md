@@ -1,5 +1,9 @@
 # Changelog — minipower-ops-deploy
 
+## 1.0.2 · 2026-11-30
+
+- README: "Pack `ops/`" → loại việc `ops` (ADR-047 QĐ-1).
+
 ## 1.0.1 · 2026-11-30
 
 - Dời sang `src/skills/` (ADR-047 đợt 2 — cây phẳng); sửa link tương đối theo đường dẫn mới, nội dung không đổi.

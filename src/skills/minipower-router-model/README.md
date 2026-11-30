@@ -28,4 +28,4 @@ Việc: viết AC cho FR-012 theo template có sẵn. Chọn model nào?
 ## Liên quan
 
 - [minipower-router-implement](../minipower-router-implement/README.md) — nơi gọi skill này trước khi thực thi
-- Bản đồ pack: [router/README.md](../../core/docs/hubs/router.md)
+- Skill dùng chung: [agents/README.md](../../agents/README.md#skill-dùng-chung-agent-chính)

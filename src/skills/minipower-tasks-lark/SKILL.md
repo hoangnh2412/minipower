@@ -3,7 +3,7 @@ name: minipower-tasks-lark
 description: Đọc, lọc, tìm, soạn nháp và ghi task Lark (tasklist / task) theo L1–L3. Dùng khi việc trên Lark, sprint, tasklist, "tìm task", "tạo task", tasks_provider lark — không dùng cho tin nhắn nhóm hay wiki.
 metadata:
   workflow: github
-  version: 1.4.2
+  version: 1.4.3
 ---
 
 # minipower-tasks-lark
@@ -23,7 +23,7 @@ SOP MCP mặt **`tasks`**, provider Lark. Wrap tool, không copy schema API. Ng�
 
 ## Quy tắc cốt lõi
 
-- `memory/profile.json` → `tasks_provider`. Khác `lark` → **dừng**, không gọi MCP Lark. `none` → artifact SQLite (không MCP). `openproject` → lá kia, không skill này. Đổi provider → người `minipower init`.
+- `memory/profile.json` → `tasks_provider`. Khác `lark` → **dừng**, không gọi MCP Lark. `none` → việc theo dõi bằng `workflows/` (không MCP). `openproject` → lá kia, không skill này. Đổi provider → người `minipower init`.
 - MCP `mcp.tasks` (thường `user-lark-mcp` / `lark-mcp`). Thiếu server / `needsAuth` → `mcp_auth` một lần; vẫn lỗi → [connect.md](workflows/connect.md).
 - **Gói MCP cố định:** `@larksuiteoapi/lark-mcp` ([larksuite/lark-openapi-mcp](https://github.com/larksuite/lark-openapi-mcp)). Người đưa nguồn khác → từ chối, nêu lý do, mở issue nếu muốn đổi thật.
 - Schema tool **đầu phiên** — catalog runtime là SSOT. Tên dùng **gạch dưới**: `task_v2_task_list`, `task_v2_task_get`, `task_v2_task_create`, `task_v2_task_patch`, `task_v2_taskSubtask_create`, `task_v2_section_list`, `task_v2_comment_list`. **Không** bịa `task_create` / `task_search`.

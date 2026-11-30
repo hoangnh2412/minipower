@@ -1,5 +1,5 @@
 /**
- * ADR-037 T6 — mỗi DOC-NN chỉ một file dưới src/{pack}/templates/.
+ * ADR-037 T6 — mỗi DOC-NN chỉ một file dưới src/{thư mục con}/templates/ (cây phẳng ADR-047: src/core/templates/).
  */
 
 import test from "node:test"
@@ -10,15 +10,15 @@ import { SRC } from "../lib/skill-catalog.js"
 
 test("T6 — mỗi DOC-NN đúng một path trong src/*/templates/", () => {
   const byId = new Map()
-  for (const pack of readdirSync(SRC, { withFileTypes: true })) {
-    if (!pack.isDirectory()) continue
-    const dir = join(SRC, pack.name, "templates")
+  for (const top of readdirSync(SRC, { withFileTypes: true })) {
+    if (!top.isDirectory()) continue
+    const dir = join(SRC, top.name, "templates")
     if (!existsSync(dir)) continue
     for (const f of readdirSync(dir)) {
       const m = f.match(/^DOC-(\d{2})-.*\.md$/)
       if (!m) continue
       const id = m[1]
-      const path = `${pack.name}/templates/${f}`
+      const path = `${top.name}/templates/${f}`
       if (byId.has(id)) {
         assert.fail(`DOC-${id} trùng: ${byId.get(id)} và ${path}`)
       }

@@ -40,7 +40,7 @@
 | Sponsor | | |
 | PM | | |
 | BA | | |
-| Architect | | |
+| SA | | |
 
 ### 2.2 Stakeholder
 
@@ -72,12 +72,12 @@
 |--------|------|----------|------------|-------|
 | | | | FS / SS | |
 
-> Cột *Task* = hạng mục lịch trình, **không** phải board. Việc theo dõi: SQLite `trace.db` (`tasks=none`) hoặc tasks provider.
+> Cột *Task* = hạng mục lịch trình, **không** phải board. Việc theo dõi: `workflows/` — bước + `status` (`tasks=none`) hoặc tasks provider.
 
 ## 5. Kế hoạch nguồn lực ▸ full
 | Role | FTE | Phase 1 | Phase 2 | Notes |
 |------|-----|---------|---------|-------|
-| Dev | | | | |
+| Backend | | | | |
 
 ## 6. Ngân sách (nếu áp dụng) ▸ full
 | Category | Estimated | Actual | Variance |

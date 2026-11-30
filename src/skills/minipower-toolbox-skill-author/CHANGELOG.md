@@ -1,5 +1,10 @@
 # Changelog — minipower-toolbox-skill-author
 
+## 1.3.1 · 2026-11-30
+
+- Sửa link hub `backend` / `ops` sang README agent (ADR-047 đợt 4). Câu chữ luật bảng skill (SKILL.md · `new-skill` bước 7 · `extend-skill`): lá thuộc vai có dòng ở README agent `src/agents/minipower-agent-{vai}/README.md`, lá không thuộc vai ở hub `src/core/docs/hubs/` — `leaf-types.test.js` quét cả hai.
+- Chỗ bảng skill của lá không thuộc vai: `src/agents/README.md` (dùng chung `minipower-router*`) · `src/core/docs/channels.md` (kênh) · hub còn giữ toolbox / work (chủ repo chốt gộp hub theo nhóm) — SKILL.md · `new-skill` · `extend-skill` · `templates/README.md.tpl`. `upgrade-from-lesson`: kế thừa ADR-047 QĐ-4 thay ADR-022 QĐ-1.
+
 ## 1.3.0 · 2026-11-30
 
 - Workflow `upgrade-from-lesson` bước 8: cập nhật mục `LSN` ở `docs/_governance/lessons.md` (ADR-047 đợt 3 — cây dự án theo doc-graph) theo khuôn `TPL-lesson` — tiêu đề `open` → `retired`, `Đã đưa vào skill: x.y.z` — thay cho cột trạng thái của bảng cũ.

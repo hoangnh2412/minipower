@@ -3,7 +3,7 @@ name: minipower-review-quality-control
 description: Review TEST có trỏ AC, không đánh pass giả. Dùng khi QC test case, soi DOC-16.
 metadata:
   workflow: github
-  version: 2.0.0
+  version: 2.0.1
 ---
 
 # minipower-review-quality-control

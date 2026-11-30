@@ -3,7 +3,7 @@ name: minipower-backend-plan-dotnet
 description: Breakdown kỹ thuật backend .NET (component/entity/handler/API) cho một module/feature, gắn độ phức tạp và trace {MOD}-FR-*/{MOD}-AC-*. Dùng khi PM cần input kỹ thuật backend để lập WBS/Story Point — không gán Story Point cuối, không tạo ticket, không quyết layer/dependency.
 metadata:
   workflow: github
-  version: 0.1.2
+  version: 0.1.3
 ---
 
 # minipower-backend-plan-dotnet

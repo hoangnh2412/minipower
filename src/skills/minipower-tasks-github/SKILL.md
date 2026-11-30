@@ -3,7 +3,7 @@ name: minipower-tasks-github
 description: Đọc, lọc, tìm, soạn nháp và ghi GitHub Issue theo L1–L3, kèm nhãn, sub-issue và thẻ trên Project; repo đích lấy từ git remote. Dùng khi việc trên GitHub, issue, nhãn, board, project, tasks_provider github — không dùng cho pull request, commit, review code.
 metadata:
   workflow: github
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # minipower-tasks-github
@@ -21,7 +21,7 @@ SOP MCP mặt **`tasks`**, provider GitHub. Wrap tool, không copy schema API. N
 | Đề xuất tạo / sửa / đóng issue | [workflows/l2-preview.md](workflows/l2-preview.md) → OK → [workflows/l3-write.md](workflows/l3-write.md) |
 | Phân vân issue hay sub-issue, nhãn nào, đóng với lý do gì | [reference/github-mapping.md](reference/github-mapping.md) |
 
-**Không dùng** cho pull request, commit, review code (pack [`vcs/`](../../core/docs/hubs/vcs.md)), Outline, OpenProject, Lark, sửa `docs/` FR.
+**Không dùng** cho pull request, commit, review code (kênh [`vcs`](../../core/docs/channels.md#vcs--kênh-mã-nguồn)), Outline, OpenProject, Lark, sửa `docs/` FR.
 
 ## Quy tắc cốt lõi
 

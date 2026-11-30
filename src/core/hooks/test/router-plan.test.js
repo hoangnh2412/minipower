@@ -7,7 +7,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync, existsSync } from "node:fs"
 import { join } from "node:path"
-import { CORE, ROOT, SKILLS_DIR, listLeafSkills } from "../lib/skill-catalog.js"
+import { AGENTS_DIR, CORE, ROOT, SKILLS_DIR, listLeafSkills } from "../lib/skill-catalog.js"
 import { matchIntent, matchIntents } from "../../lib/intent-dispatch.js"
 
 const PLAN_DIR = join(SKILLS_DIR, "minipower-router-plan")
@@ -111,9 +111,12 @@ test("QĐ-2 — SKILL: chỉ đọc catalog, không mở SOP, OK một lần, di
   }
 })
 
-test("C1/C3 — SKILL mềm: không hook nào chặn, không agent bàn giao agent, không hứa cổng máy", () => {
+test("C1/C3 — SKILL mềm: không hook nào chặn verdict, agent vai không gọi agent khác, không hứa cổng máy", () => {
   assert.match(SKILL, /không hook nào chặn/i)
-  assert.match(SKILL, /không agent bàn giao agent/i)
+  // \s+: bắt cả câu xuống dòng; chữ cũ còn canh toàn repo ở A12 (sổ evals/decided-removed.md)
+  assert.doesNotMatch(SKILL, /agent\s+bàn giao\s+(cho\s+)?agent/i, "lời cũ — thay bằng triết lý mới (ADR-047 task 4.5)")
+  assert.match(SKILL, /agent vai không gọi agent khác[;,] chuyển bước qua agent chính theo workflow đã duyệt/i)
+  assert.match(SKILL.split("---")[1], /agent vai không gọi agent khác/i, "description mang triết lý mới")
   for (const r of BANNED) assert.doesNotMatch(SKILL, r, `lá plan lặp lại lời ADR đã huỷ: ${r}`)
   assert.doesNotMatch(SKILL, /spawn/i, "Minipower không viết runtime")
   assert.doesNotMatch(SKILL, /bắt buộc/, "máy không FAIL được thì không viết bắt buộc")
@@ -165,9 +168,18 @@ test("QĐ-8 — matchIntents: prompt ghép ≥ 2 lá; matchIntent vẫn một", 
   assert.deepEqual(matchIntents("Viết FR luồng đặt hàng module ORD"), ["minipower-analyze-srs"])
 })
 
-test("QĐ-9 — README gốc và hub router liệt kê lá plan", () => {
+test("QĐ-9 — README gốc và bảng skill dùng chung (src/agents/README.md — hub router cũ gộp về đây) liệt kê lá plan", () => {
   const root = readFileSync(join(ROOT, "README.md"), "utf8")
-  const hub = readFileSync(join(CORE, "docs", "hubs", "router.md"), "utf8")
+  const hub = readFileSync(join(AGENTS_DIR, "README.md"), "utf8")
   assert.ok(root.includes("skills/minipower-router-plan/"), "README gốc")
-  assert.ok(hub.includes("**minipower-router-plan**"), "hub router")
+  assert.ok(hub.includes("**minipower-router-plan**"), "src/agents/README.md § Skill dùng chung")
+})
+
+test("ADR-047 task 4.5 — Thực thi: thứ tự ghi runs → workflow:check → snapshot → gọi agent (workflow-gate) → role-write-check", () => {
+  const exec = section(SKILL, "## Thực thi")
+  const steps = exec.split("\n").filter((l) => /^ {2}\d\. /.test(l))
+  assert.equal(steps.length, 5, "đúng 5 bước có thứ tự")
+  const order = [/Ghi `runs`/, /workflow-check\.js/, /role-write-check\.js --snapshot/, /Gọi agent vai.*`workflow-gate`/, /role-write-check\.js --role \{owner\} --since/]
+  order.forEach((re, i) => assert.match(steps[i], re, `bước ${i + 1}`))
+  assert.match(steps[0], /cùng `at`/, "giao ∥ một lượt: các dòng runs cùng at (workflow-gate xét dòng mới nhất)")
 })

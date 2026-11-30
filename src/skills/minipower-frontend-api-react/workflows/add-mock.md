@@ -1,6 +1,6 @@
 # Workflow: Nhánh mock tạm — và đổi sang API thật
 
-**Nhánh tuỳ chọn, không nằm trong luồng mặc định.** Mock là chỗ đứng tạm cho code thật khi backend chưa chạy — **không phải prototype**. Prototype / wireframe là DOC-19 của [analyst](../../../core/docs/hubs/analyst.md), làm trước SRS.
+**Nhánh tuỳ chọn, không nằm trong luồng mặc định.** Mock là chỗ đứng tạm cho code thật khi backend chưa chạy — **không phải prototype**. Prototype / wireframe là DOC-19 của [business-analyst](../../../agents/minipower-agent-business-analyst/README.md), làm trước SRS.
 
 ## Điều kiện vào nhánh
 

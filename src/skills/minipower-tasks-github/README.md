@@ -1,6 +1,6 @@
 # minipower-tasks-github
 
-SOP **GitHub Issue** (đọc / tìm / nháp / ghi), kèm nhãn, sub-issue và thẻ Project khi quyền cho phép. Cài khi pack `tasks/` nằm trong `minipower install`.
+SOP **GitHub Issue** (đọc / tìm / nháp / ghi), kèm nhãn, sub-issue và thẻ Project khi quyền cho phép. `minipower install` cài lá này kèm agent có nó trong `rules.json → roles[].skills` (`project-manager` · `support`).
 
 Persona (tuỳ phiên): [agents/minipower-tasks-github.md](persona.md).
 
@@ -44,7 +44,7 @@ Tên `"github"` phải **khớp** key server MCP trong cấu hình client.
 
 ## Không làm
 
-- Pull request, commit, review code — đó là pack [`vcs/`](../../core/docs/hubs/vcs.md)
+- Pull request, commit, review code — đó là kênh [`vcs`](../../core/docs/channels.md#vcs--kênh-mã-nguồn)
 - Tự tạo nhãn chưa tồn tại
 - Đổi cột Status thay người
 - Đóng issue mà không nêu lý do

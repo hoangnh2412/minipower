@@ -35,7 +35,7 @@ Liệt kê **tất cả** câu hỏi cùng lúc, kèm phương án gợi ý đ�
 | Trạng thái nằm ở nhóm hay ở một trường | Suy từ tên nhóm đọc được, nhờ xác nhận |
 | Luật chuyển: luồng chính từng nhánh, đường lỗi, đường huỷ | Vẽ chuỗi từ thứ tự nhóm, nhờ sửa |
 | Trạng thái nào thì được đóng việc | Đề nghị nhóm cuối cùng |
-| Vai của từng người | Đưa danh sách người, nhờ gán vai |
+| Vai của từng người | Đưa danh sách người, nhờ gán vai — id trong 12 vai minipower (`rules.json → roles[].id`), không đặt vai riêng; ai là lead thì khai `leads` theo nhánh, không thành vai |
 | Phạm vi mặc định: dự án nào, ai là "tôi" | Hỏi thẳng |
 
 **Chỗ nào mình đoán thì phải nói là đoán.** Người sửa một chỗ nhanh hơn phát hiện một chỗ sai sau ba tuần.

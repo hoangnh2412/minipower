@@ -1,5 +1,9 @@
 # Changelog — minipower-router-init
 
+## 1.0.3 · 2026-11-30
+
+- README: dòng "Atomic pack" → lá đơn lẻ, loại việc `router` (ADR-047 QĐ-1).
+
 ## 1.0.2 · 2026-11-24
 
 - Bỏ câu «project_mode chỉ lấy từ profile» — trường đã gỡ; provider / bề mặt vẫn chỉ lấy từ `memory/profile.json`.

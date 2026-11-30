@@ -3,14 +3,14 @@ name: minipower-analyze-cr
 description: Soạn nội dung change request đổi FR/AC với khách. Dùng khi người yêu cầu mở CR đổi scope — không ghi ticket board (plan-cr-track), không sửa registry (doc-registry).
 metadata:
   workflow: github
-  version: 3.1.0
+  version: 3.1.1
 ---
 
 # minipower-analyze-cr
 
 Change request **nội dung** (delta FR/AC, DOC-18). Ticket board = [minipower-plan-cr-track](../minipower-plan-cr-track/SKILL.md).
 
-**Pack:** minipower · **Tiên quyết:** DOC-01–07 đã duyệt.
+**Loại việc:** analyze · **Tiên quyết:** DOC-01–07 đã duyệt.
 
 **Template:** [DOC-18](../../core/templates/DOC-18-change-request-register.md) · **Folder:** `docs/_shared/changes/` — một CR một file `CR-NNN.md` (lá này soạn); sổ `cr-register.md` do PM ghi · **Versioning:** [doc-versioning](../../core/docs-skeleton/_governance/doc-versioning.md)
 

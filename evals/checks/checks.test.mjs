@@ -457,6 +457,49 @@ test("A03 âm — khai khớp shim, khai khớp dòng run: của CI, không chi�
   rmSync(root, { recursive: true, force: true })
 })
 
+test("A03 dương — step-check: thiếu bin · không SKILL nào gọi; kind lạ (kể cả `agent-hook` đã bỏ) · hook pre_tool không có trong install_hooks", () => {
+  const root = fixture({
+    [RULES]: JSON.stringify({
+      hard_conditions: [
+        { id: "ghost-pre-guard", kind: "hook" },
+        { id: "old-agent-guard", kind: "agent-hook" },
+        { id: "nobin-check", kind: "step-check" },
+        { id: "uncalled-check", kind: "step-check" },
+        { id: "x", kind: "khac" },
+      ],
+      install_hooks: [{ shim: "undeclared-pre-guard", slot: "pre_tool", matcher: "Write" }],
+    }),
+    [`${BIN}/uncalled-check.js`]: "// lệnh\n",
+    "src/skills/minipower-x/SKILL.md": "---\nname: minipower-x\n---\nchạy `node bin/khac.js`\n",
+  })
+  const msgs = a03(root).findings.map((f) => f.message).join(" | ")
+  assert.match(msgs, /ghost-pre-guard.*không có shim nào tên đó trong `install_hooks`/)
+  assert.match(msgs, /`old-agent-guard` khai `kind: "agent-hook"` — chỉ nhận `hook`, `ci` hoặc `step-check`/)
+  assert.match(msgs, /nobin-check.*không có bin\/nobin-check\.js/)
+  assert.match(msgs, /uncalled-check.*không SKILL\.md nào dặn/)
+  assert.match(msgs, /undeclared-pre-guard.*`install_hooks` nhưng không được khai/)
+  assert.match(msgs, /`x` khai `kind: "khac"`/)
+  rmSync(root, { recursive: true, force: true })
+})
+
+test("A03 âm — hook pre_tool có trong install_hooks; step-check có bin + SKILL.md gọi nó", () => {
+  const root = fixture({
+    [RULES]: JSON.stringify({
+      hard_conditions: [
+        { id: "real-pre-guard", kind: "hook" },
+        { id: "real-check", kind: "step-check" },
+      ],
+      install_hooks: [{ shim: "real-pre-guard", slot: "pre_tool", matcher: "Write" }],
+    }),
+    [`${BIN}/real-pre-guard.js`]: "// hook\n",
+    [`${BIN}/real-check.js`]: "// lệnh\n",
+    "src/skills/minipower-x/SKILL.md": "---\nname: minipower-x\n---\nchạy `node .minipower/core/hooks/bin/real-check.js --snapshot`\n",
+  })
+  const r = a03(root)
+  assert.deepEqual(r.findings, [])
+  rmSync(root, { recursive: true, force: true })
+})
+
 // ── A17 ──────────────────────────────────────────────────────────────────────
 
 const BUDGET = (per, total) =>

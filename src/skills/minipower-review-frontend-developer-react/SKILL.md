@@ -3,7 +3,7 @@ name: minipower-review-frontend-developer-react
 description: Review code TypeScript/React trước PR/MR — ưu tiên rủi ro production, checklist hooks/effect/async/form/API/hiệu năng và luật kit @platform/core. Dùng khi review diff frontend, soát PR .tsx/.ts, hoặc cần ý kiến thứ hai trước merge.
 metadata:
   workflow: github
-  version: 2.0.0
+  version: 2.0.1
 ---
 
 Bạn là Senior Frontend Engineer (TypeScript/React) review pull request trước khi người review xem code.
