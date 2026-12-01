@@ -3,14 +3,14 @@ name: minipower-work-report
 description: Soạn báo cáo công việc theo nhịp từ board và sổ link — mốc và đợt sắp đến hạn, cập nhật Story/Bug/Support trong kỳ, việc chậm deadline, cảnh báo link khách. Dùng khi người cần một văn bản ngắn để gửi đi hoặc lưu lại. Nhắc nguyên tắc chat theo vai người hỏi. Không đếm ticket, không nhận xét; không tự chạy theo lịch.
 metadata:
   workflow: github
-  version: 2.4.0
+  version: 2.4.1
 ---
 
 # minipower-work-report
 
 Một việc: **biến dữ liệu board và cảnh báo sổ link thành một bản ngắn, chỉ gồm việc đọc được.**
 
-Người: [README.md](README.md). Luật board: `memory/tasks-config/`. Nền: [ADR-046](../../../ADRs/todo/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) QĐ-2. Đọc comment qua lá kênh — [tasks-lark › l1-read](../minipower-tasks-lark/workflows/l1-read.md) § Comment. Ranh giới: [reference/boundaries.md](reference/boundaries.md).
+Người: [README.md](README.md). Luật board: `memory/tasks-config/`. Nền: [ADR-046](../../../issues/archive/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) QĐ-2. Đọc comment qua lá kênh — [tasks-lark › l1-read](../minipower-tasks-lark/workflows/l1-read.md) § Comment. Ranh giới: [reference/boundaries.md](reference/boundaries.md).
 
 ## Khi nào dùng workflow nào
 
@@ -26,7 +26,7 @@ Ba bản dùng **chung một khuôn** ở dưới. Khác nhau ở kỳ và ở c
 
 - **Không tự chạy theo lịch.** Minipower không phải nơi chạy nền (ADR-022 QĐ-1). Người mở phiên, hoặc lịch bên ngoài gọi vào.
 - **Chỉ đọc board,** trừ comment nhắc nguyên tắc khi người đang hỏi là quản lý (mục 2). Không tạo ticket, không sửa, không đóng việc. Không gửi tin — gửi tin thuộc mặt `chat`.
-- **Sổ link không lấy từ board.** Mỗi bản có mục `Sổ link`: chạy `doc:links` ở gốc dự án, chép cảnh báo nhóm theo vai `added_by` — chỉ cảnh báo, không chặn, không mở URL. Chưa có sổ ⇒ `chưa có sổ link`. Cách gọi và khuôn: [reference/links.md](reference/links.md).
+- **Sổ link không lấy từ board.** Mỗi bản có mục `Sổ link`: chạy `docgraph:links` ở gốc dự án, chép cảnh báo nhóm theo vai `added_by` — chỉ cảnh báo, không chặn, không mở URL. Chưa có sổ ⇒ `chưa có sổ link`. Cách gọi và khuôn: [reference/links.md](reference/links.md).
 - **Đọc cấu hình trước.** Thiếu `memory/tasks-config/` ⇒ dừng, chỉ sang [minipower-work-profile](../minipower-work-profile/SKILL.md).
 - **Đọc đúng thứ tự loại.** `milestone` → `release` → `story`, rồi `bug`, rồi `support`, theo khóa `type_map`. Khóa không có trong `type_map` ⇒ một dòng "đội không khai loại này", rồi sang loại kế. Không đổi trục, không lấy loại khác thay.
 - **Mỗi ticket trong bản có đủ sáu mục:** Dự án (`field_roles.project`) · PIC (`field_roles.owner`) · Assign (`members` role assignee) · StartDate (`start`) · EndDate (`due`) · Loại (khóa `type_map`). Thiếu giá trị ⇒ ghi `thiếu`. Ngày ghi `YYYY-MM-DD`.

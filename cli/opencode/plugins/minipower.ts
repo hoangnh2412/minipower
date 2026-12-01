@@ -1,6 +1,6 @@
 /**
- * Minipower — OpenCode plugin (token guard + auto-routing + prereq gate + profile guard
- * + decision staleness · workflow gate trước khi gọi tool `task`).
+ * Minipower — OpenCode plugin (token guard + auto-routing + triage-gate + prereq gate
+ * + profile guard + decision staleness · workflow gate trước khi gọi tool `task`).
  *
  * SSOT logic: src/core/hooks/lib/*.js (dùng chung với Cursor/Claude qua Node).
  * OpenCode chạy Bun → import .js trực tiếp, không build. Chỉ phần glue OpenCode
@@ -10,6 +10,7 @@
  */
 
 import { checkAutoRouting } from "../../../src/core/hooks/lib/auto-routing.js"
+import { checkTriageGate } from "../../../src/core/hooks/lib/triage-gate.js"
 import { checkTokenGuard } from "../../../src/core/hooks/lib/token-guard.js"
 import { checkPrereqGate } from "../../../src/core/hooks/lib/prereq-gate.js"
 import { checkProfileGuard } from "../../../src/core/hooks/lib/profile-guard.js"
@@ -115,6 +116,13 @@ export const MinipowerPlugin = async (ctx: { directory?: unknown } = {}) => {
         log("info", "minipower-auto-routing", `Da chen Phase: ${route.phase}`)
         prependText(parts, route.prefix)
         pushContext(parts, route.context)
+      }
+
+      // Triage-gate (#23): nhắc triage khi có intent nhưng chưa phân tầng.
+      const triage = checkTriageGate(prompt, filePaths(parts))
+      if (triage.action === "enrich") {
+        log("info", "minipower-triage-gate", triage.level)
+        pushContext(parts, triage.context)
       }
     },
 

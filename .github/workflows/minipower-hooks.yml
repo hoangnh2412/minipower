@@ -39,8 +39,8 @@ jobs:
           node-version: "22"
       - name: Run tests (node --test)
         run: node --test
-      - name: Run doc-graph tests (node --test)
-        working-directory: src/core/doc-graph
+      - name: Run docgraph tests (node --test)
+        working-directory: src/core/docgraph
         run: node --test
 
   link-check:
@@ -65,11 +65,11 @@ jobs:
         with:
           node-version: "22"
       # Cổng thật: index lại toàn bộ rồi kiểm — FAIL khi ID khai trùng / file không index được.
-      - name: Check doc-graph (npm run doc:check)
-        run: npm run doc:check
+      - name: Check docgraph (npm run docgraph:check)
+        run: npm run docgraph:check
       # Rà sổ link khách (8 tiêu chí) — chỉ cảnh báo, không chặn; không mở URL.
-      - name: Review client links (npm run doc:links)
-        run: npm run doc:links || true
+      - name: Review client links (npm run docgraph:links)
+        run: npm run docgraph:links || true
 
   version-check:
     # WARN, không chặn pipeline (ADR-044 Q2) — nâng FAIL sau khi kiểm chứng qua 2 lần bump thật.

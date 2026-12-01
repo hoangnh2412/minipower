@@ -1,8 +1,12 @@
 # Changelog — minipower-work-report
 
+## 2.4.1 · 2026-11-30
+
+- Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.
+
 ## 2.4.0 · 2026-11-30
 
-- Mục mới `Sổ link` cuối mọi bản (ADR-047, rà sổ link của PM): chạy `doc:links` ở gốc dự án (`npm run doc:links`; dự án khách `node .minipower/core/doc-graph/bin/links.js`; MCP `doc_graph_links`), chép cảnh báo theo 8 tiêu chí, nhóm theo vai `added_by`. Chỉ cảnh báo, không chặn, không mở URL. Không có `assets/links/` ⇒ `chưa có sổ link`. Cách gọi và khuôn: `reference/links.md`.
+- Mục mới `Sổ link` cuối mọi bản (ADR-047, rà sổ link của PM): chạy `docgraph:links` ở gốc dự án (`npm run docgraph:links`; dự án khách `node .minipower/core/docgraph/bin/links.js`; MCP `docgraph_links`), chép cảnh báo theo 8 tiêu chí, nhóm theo vai `added_by`. Chỉ cảnh báo, không chặn, không mở URL. Không có `assets/links/` ⇒ `chưa có sổ link`. Cách gọi và khuôn: `reference/links.md`.
 - `description` ngắn lại (361 → 316 ký tự): thêm "sổ link", gộp câu nhắc nguyên tắc theo vai.
 - README ghi rõ lá `work-*` đang nằm ngoài bộ cài (`install_exclude_prefixes`, ADR-046 Todo).
 
@@ -36,7 +40,7 @@
 
 ## 1.0.0 · 2026-11-15
 
-- Lá mới theo [ADR-046](../../../ADRs/todo/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) QĐ-2. Soạn báo cáo có khuôn từ dữ liệu board; chỉ đọc.
+- Lá mới theo [ADR-046](../../../issues/archive/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) QĐ-2. Soạn báo cáo có khuôn từ dữ liệu board; chỉ đọc.
 - Ba workflow với ba trục khác nhau: `daily` (việc cần hành động hôm nay) · `weekly` (gom theo mốc, nhiều dự án) · `monthly` (một người, đếm theo ngày đóng).
 - **Không tự chạy theo lịch** — Minipower không phải nơi chạy nền (ADR-022 QĐ-1). Nhịp đến từ bên ngoài; lá này chỉ soạn một bản khi được gọi.
 - Bốn luật giữ báo cáo dùng được: có mốc thời gian · nêu thay đổi so với kỳ trước · không suy diễn nguyên nhân · mục rỗng ghi "không có" thay vì bịa cho đầy.

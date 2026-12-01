@@ -1,5 +1,5 @@
 /**
- * `minipower migrate` (ADR-047 đợt 3, task 3.5) — dự án dựng theo cây cũ 00–06 → cây doc-graph.
+ * `minipower migrate` (ADR-047 đợt 3, task 3.5) — dự án dựng theo cây cũ 00–06 → cây docgraph.
  *
  * Fixture "dự án cũ": init bản mới rồi gỡ cây mới, dựng lại đúng cây cũ, vai cũ `BA` + `DEV`,
  * profile.json còn `current_phase`. Mỗi file cây cũ mang nội dung riêng (= đường dẫn cũ của nó)
@@ -164,7 +164,7 @@ test("migrate chạy thử — in kế hoạch từ → tới, 0 file bị ghi",
       assert.match(r.out, /memory\/profile\.json — bỏ current_phase/)
       assert.match(r.out, /memory\/profile\.user\.json — roles BA, DEV → business-analyst, backend-developer/)
       assert.match(r.out, /docs\/ord\/imported\/DOC-06-srs\.md/, "in danh sách BA cần tách")
-      assert.match(r.out, /assets\/archive\/traceability\/ — doc-graph sinh thay .*xoá tay/)
+      assert.match(r.out, /assets\/archive\/traceability\/ — docgraph sinh thay .*xoá tay/)
       assert.match(r.out, /assets\/archive\/internal\/ — phân loại: biên bản họp → assets\/meeting-note\//)
       assert.deepEqual(snapshot(dir), before)
     })
@@ -211,10 +211,14 @@ test("migrate --apply --dev-role backend-developer → cây mới, không mất 
       if (Object.hasOwn(EXPECT, f) || edited.has(f)) continue
       assert.equal(after.get(f), before.get(f), `file ngoài cây cũ bị đổi / mất: ${f}`)
     }
+    // Số "trước/sau" mà CLI in ra đến từ listFiles() — bỏ qua .minipower/ ở gốc (và link), khác
+    // files() ở trên vốn giữ nguyên mọi thứ để soát "0 mất" trên cả .minipower/. Đếm riêng cho đúng
+    // quy ước của CLI thay vì hardcode số tuyệt đối — số này trôi theo skeleton, không phải hằng số.
+    const visible = (m) => files(m).filter((f) => f !== ".minipower" && !f.startsWith(".minipower/"))
     const created = Number(/Tạo — (\d+) file/.exec(r.out)[1])
     assert.ok(created > 0)
-    assert.equal(files(after).length, files(before).length + created, "số file sau = trước + số file khuôn tạo mới")
-    assert.match(r.out, new RegExp(`file: trước ${files(before).length} · sau ${files(after).length} \\(= trước \\+ ${created} tạo mới, 0 mất\\)`))
+    assert.equal(visible(after).length, visible(before).length + created, "số file sau = trước + số file khuôn tạo mới")
+    assert.match(r.out, new RegExp(`file: trước ${visible(before).length} · sau ${visible(after).length} \\(= trước \\+ ${created} tạo mới, 0 mất\\)`))
 
     // vai + profile
     for (const rel of ROLE_FILES) assert.deepEqual(readJson(dir, rel).roles, ["business-analyst", "backend-developer"], rel)

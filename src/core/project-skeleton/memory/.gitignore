@@ -4,6 +4,6 @@ profile.user.json
 # Entry agent cá nhân (ADR-035) — tiến độ + nhắc việc; khuôn = memory.md.example
 memory.md
 
-# doc-graph — index SQLite sinh lại được từ docs/ (npm run doc:check / doc_graph_index); không commit
-doc-graph.db
-doc-graph.db-*
+# docgraph — index SQLite sinh lại được từ docs/ (npm run docgraph:check / docgraph_index); không commit
+docgraph.db
+docgraph.db-*

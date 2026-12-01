@@ -84,7 +84,7 @@ SSOT máy đọc là `memory/profile.json`. Bảng trong file này chỉ là b�
 | Phạm vi | Module và in/out trong BRD `docs/_shared/brd/` (DOC-03). Chưa có dòng module thì phạm vi là `TBD`, không tự thêm module. |
 | Phiên bản hồ sơ | Schema profile **v3**. Artifact trong `docs/` ghi `version` + `status` ở frontmatter: đổi nội dung thì tăng `version`; duyệt thì `status: approved` + `approved_by` / `approved_at` (`docs/_governance/doc-versioning.md`). |
 | Mặt công cụ | docs `{docs_provider}` · tasks `{tasks_provider}` · chat `{chat_provider}` · code `{code_provider}` |
-| Trace | Frontmatter `traces` của từng artifact → chỉ mục doc-graph `memory/doc-graph.db` (gitignore) |
+| Trace | Frontmatter `traces` của từng artifact → chỉ mục docgraph `memory/docgraph.db` (gitignore) |
 
 
 Thông tin init chưa có. Điền khi biết; chưa biết thì để `_(điền)_`.
@@ -109,7 +109,7 @@ Thông tin init chưa có. Điền khi biết; chưa biết thì để `_(điề
 
 ## 1. Tổng quan
 
-Năm nhánh ở gốc theo doc-graph. Artifact đã chốt nằm trong `docs/`. File bước trong `workflows/` là sản phẩm trung gian. `memory.md` là sổ cá nhân. Lệch nhau thì ưu tiên `docs/`.
+Năm nhánh ở gốc theo docgraph. Artifact đã chốt nằm trong `docs/`. File bước trong `workflows/` là sản phẩm trung gian. `memory.md` là sổ cá nhân. Lệch nhau thì ưu tiên `docs/`.
 
 | Thư mục | Vai trò |
 |---------|---------|
@@ -117,7 +117,7 @@ Năm nhánh ở gốc theo doc-graph. Artifact đã chốt nằm trong `docs/`. 
 | `workflows/` | Mỗi việc một `WF-NNN-slug/`: `workflow.yaml` (kế hoạch đã duyệt) + `NN-step.md` (sản phẩm từng bước, kể cả `00-deliberation.md`). Phân tích tự do → workflow loại `research`. Chốt thì đưa vào `docs/`, không để quyết định chỉ sống ở đây. |
 | `docs/` | Hồ sơ chính thức: tài liệu dùng chung, governance, artifact theo module / feature |
 | `delivery/` | Gói bàn giao biên dịch từ `docs/` |
-| `memory/` | `profile.json` (dự án, commit được), `profile.user.json` + `memory.md` (gitignore), `decision-log.md`, `open-questions.md`, `doc-debt.md`, `agents/{vai}/` (bài học từng vai, commit), `doc-graph.db` (chỉ mục doc-graph, gitignore) |
+| `memory/` | `profile.json` (dự án, commit được), `profile.user.json` + `memory.md` (gitignore), `decision-log.md`, `open-questions.md`, `doc-debt.md`, `agents/{vai}/` (bài học từng vai, commit), `docgraph.db` (chỉ mục docgraph, gitignore) |
 | `.minipower/` | Marker dự án (identity máy, SQLite local). Có mặt thì bật Minipower. |
 
 `docs/` chia ba loại folder:
@@ -128,7 +128,7 @@ Năm nhánh ở gốc theo doc-graph. Artifact đã chốt nằm trong `docs/`. 
 | `_governance/` | `lessons.md`, `business-glossary.md`, `doc-versioning.md`, `*-convention.md` riêng dự án (nếu có) | Quy tắc version, từ vựng chung, quy ước kỹ thuật riêng dự án |
 | `{module}/{feature}/` | `br.md` (DOC-04) · `uc.md` (DOC-05) · `fr.md` (DOC-06) · `ac.md` (DOC-07) · `nfr.md` · `sad.md` · `tc.md` (DOC-16), frontmatter `id` / `kind` / `traces` | Một module một owner; mỗi file một vai viết theo `kind` |
 
-Prototype (DOC-19) ở `design/{module}/`. Chuỗi UC → FR → AC → TC đi bằng doc-graph (`doc_graph_chain`), không có bảng trace viết tay.
+Prototype (DOC-19) ở `design/{module}/`. Chuỗi UC → FR → AC → TC đi bằng docgraph (`docgraph_chain`), không có bảng trace viết tay.
 
 Bề mặt đang có: `{surfaces}`. Khi bề mặt có backend, code nằm ở `backend/src/`. `frontend/`, `mobile/`, `autotest/` chỉ có khi dự án chọn bề mặt đó. Mỗi folder một README. Không giả định framework.
 
@@ -158,19 +158,19 @@ Thứ tự đầu phiên:
 | Quyết định đã có | `memory/decision-log.md` | Status `accepted`; cái `proposed` chưa phải luật |
 | Câu hỏi còn mở | `memory/open-questions.md` | Không trả lời hộ phần đang TBD |
 | Nợ tài liệu | `memory/doc-debt.md` | Khoản bỏ qua phải có dòng ở đây |
-| CR (khi người yêu cầu) | `docs/_shared/changes/CR-NNN.md` | Artifact bị ảnh hưởng (theo `doc_graph_impact`) |
+| CR (khi người yêu cầu) | `docs/_shared/changes/CR-NNN.md` | Artifact bị ảnh hưởng (theo `docgraph_impact`) |
 
 Thứ tự trong một module:
 
 ```text
 DOC-03 (dòng module) → br.md → uc.md → fr.md → ac.md   (docs/{module}/{feature}/)
-        → doc_graph_chain (đúng ID đang làm) → tc.md (nếu có)
+        → docgraph_chain (đúng ID đang làm) → tc.md (nếu có)
         → docs/_shared/integration · api (chỉ slice liên quan)
 ```
 
 Trong từng loại file, ưu tiên: frontmatter `version` / `status`, ID, bảng scope hoặc FR, mục TBD, link sang ID khác. Bỏ qua lịch sử nháp và ví dụ mẫu chưa điền.
 
-Không tự đọc: cả `docs/_shared/doc-registry.md`, cả `workflows/`, cả `assets/`. Tra doc-graph trước (`doc_graph_search`, `doc_graph_chain`); chỉ mở file khi người chỉ đúng file hoặc đúng ID.
+Không tự đọc: cả `docs/_shared/doc-registry.md`, cả `workflows/`, cả `assets/`. Tra docgraph trước (`docgraph_search`, `docgraph_chain`); chỉ mở file khi người chỉ đúng file hoặc đúng ID.
 
 Checklist ngày đầu, làm một lần rồi thôi:
 
@@ -187,7 +187,7 @@ Checklist ngày đầu, làm một lần rồi thôi:
 | `solution-architect` | DOC-08 và ADR liên quan, `decision-log.md` (DEC-ARC) | Sửa `br` / `uc` / `fr` / `ac` của BA |
 | `project-manager` | DOC-15, `doc-debt.md`, sổ CR | Viết FR hộ BA |
 | `backend-developer` · `frontend-developer` · `mobile-developer` | DOC-06, DOC-07, slice DOC-12 | Cả vision nếu DOC-03 đã rõ module |
-| `quality-control` | `ac.md`, `tc.md`, `doc_graph_coverage` của module | Sinh FR mới |
+| `quality-control` | `ac.md`, `tc.md`, `docgraph_coverage` của module | Sinh FR mới |
 | `devsecops` | DOC-17, NFR (DOC-13) của bề mặt triển khai | Đổi hành vi nghiệp vụ |
 
 ## 3. Quy tắc
@@ -197,7 +197,7 @@ Checklist ngày đầu, làm một lần rồi thôi:
 - Một phiên một slice. Không rewrite cả file. Không sửa DOC của owner khác: BA giữ `br` / `uc` / `fr` / `ac` / `nfr` trong `docs/{module}/{feature}/`, SA giữ `sad.md` và `docs/_shared/sad/` · `adr/` · `db/` · `api/`. Thiếu FR thì ghi `TBD` và `open-questions.md`, không đè module người khác.
 - Không @ cả `docs/`, cả `docs/_shared/` hoặc cả folder module khi chưa có slice.
 - Tối đa ba file đọc thêm ngoài file người đã chỉ. Hết mức thì hỏi.
-- Không ghi tay `docs/_shared/doc-registry.md` — bảng sinh bằng `npm run doc:registry`. Trace nằm ở frontmatter `traces` của từng artifact; sửa xong file trong `docs/` thì gọi `doc_graph_index`. `memory.md` chỉ khi người bảo cập nhật sổ.
+- Không ghi tay `docs/_shared/doc-registry.md` — bảng sinh bằng `npm run docgraph:registry`. Trace nằm ở frontmatter `traces` của từng artifact; sửa xong file trong `docs/` thì gọi `docgraph_index`. `memory.md` chỉ khi người bảo cập nhật sổ.
 - Thiếu tiền đề: liệt kê **hết** một lượt (readiness), không hỏi nhỏ giọt. Người được hoãn có ghi nợ vào `open-questions.md` hoặc `doc-debt.md`.
 - Agent vai không gọi agent khác; chuyển bước qua agent chính theo `workflow.yaml` người đã duyệt, điều phối qua ID. Module xong trước đi tiếp trước, không chờ module khác.
 - Micro (typo, format) làm thẳng. Scope mới hoặc đổi hướng thì đủ gate. Không chắc thì coi là light: có kế hoạch ngắn.
@@ -289,7 +289,7 @@ Mở cổng theo việc, không mở cả ba cho mọi prompt:
 ## 7. Bảo mật
 
 - Không ghi token, mật khẩu, connection string, khoá API, nội dung `.env` vào `docs/`, `workflows/`, `memory/`, `AGENTS.md`, hay hội thoại. Thấy secret trong repo thì nói vị trí file, không dán giá trị.
-- Không commit `memory/profile.user.json`, `memory/memory.md`, `memory/doc-graph.db`, file SQLite trong `.minipower/`. Những file này là dữ liệu máy.
+- Không commit `memory/profile.user.json`, `memory/memory.md`, `memory/docgraph.db`, file SQLite trong `.minipower/`. Những file này là dữ liệu máy.
 - Không lấy danh bạ, nội dung chat, hay ticket từ MCP để nhét vào tài liệu khi người chưa chỉ đúng bản ghi.
 - Ghi ra ngoài máy (Outline, Lark, GitLab, git push) là L3: kế hoạch nêu đích, người OK rồi mới gọi.
 - Log và ví dụ trong DOC dùng dữ liệu giả. Không dùng dữ liệu khách thật để minh hoạ.

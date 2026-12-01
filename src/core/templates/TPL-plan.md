@@ -4,7 +4,7 @@
 |------|------|------------|
 | micro \| light \| full | YYYY-MM-DD | chờ OK \| đã OK \| đạt |
 
-**Khi nào dùng:** [minipower-router](../../skills/minipower-router/SKILL.md) triage ra **PHỨC** (một lá không phủ trọn yêu cầu) → [minipower-router-plan](../../skills/minipower-router-plan/SKILL.md) điền khuôn này cho **repo minipower** (không có `memory/profile.json`): ghi `staging/plan-{slug}.md`, không ghi file DOC. Dự án khách dùng [TPL-workflow.yaml](TPL-workflow.yaml) — `workflows/WF-NNN-slug/workflow.yaml`.
+**Khi nào dùng:** [minipower-router](../../skills/minipower-router/SKILL.md) triage ra **PHỨC** (một lá không phủ trọn yêu cầu) → [minipower-router-plan](../../skills/minipower-router-plan/SKILL.md) điền khuôn này cho **repo minipower** (không có `memory/profile.json`): ghi `issues/WRK-NNN-slug/plan.md`, không ghi file DOC. Dự án khách dùng [TPL-workflow.yaml](TPL-workflow.yaml) — `workflows/WF-NNN-slug/workflow.yaml`.
 
 Nguyên tắc: kế hoạch và tiêu chí là **tờ giấy người duyệt** trước khi chạy. Mỗi task một lá. Agent vai không gọi agent khác; chuyển bước qua agent chính theo kế hoạch đã duyệt. Người ký kết luận đạt / chưa đạt cuối.
 
@@ -57,7 +57,7 @@ Mọi task kế thừa, không chép lại vào khối chi tiết.
 | # | Tiêu chí cơ bản | Cách kiểm |
 |---|---|---|
 | B1 | Output tồn tại đúng đường dẫn / đúng DOC đã khai | `ls`, mở file |
-| B2 | ID theo hệ `{MOD}-{UC\|FR\|BR\|AC\|NFR}-NNN`, `DEC-`, `ADR-`; không trùng | `doc:check` không FAIL |
+| B2 | ID theo hệ `{MOD}-{UC\|FR\|BR\|AC\|NFR}-NNN`, `DEC-`, `ADR-`; không trùng | `docgraph:check` không FAIL |
 | B3 | Không còn `TBD` ở mục bắt buộc của template; `TBD` còn lại có chủ và hạn | grep `TBD` + đối chiếu |
 | B4 | Cross-ref bằng ID, không copy nội dung FR giữa module | đọc chéo |
 | B5 | Link markdown không gãy mới | `link:check` 0 MỚI |
@@ -81,13 +81,19 @@ Trả về theo "Gói báo về"
 
 ## Gói báo về
 
-Agent con → agent chính. Agent chính tổng hợp (gộp góp ý trùng theo `{DOC}#{section/ID}`, ghép trace) rồi mới sang task kế hoặc review.
+Agent con → agent chính. Agent chính tổng hợp (gộp góp ý trùng theo `{DOC}#{section/ID}`, ghép trace) rồi mới sang task kế hoặc review. **Thiếu bằng chứng → chưa đạt** (xem § Bằng chứng theo loại bước trong [minipower-router-plan](../../skills/minipower-router-plan/SKILL.md)).
 
 ```text
 Task #{n}/{N} · Kết quả: ĐẠT | DỪNG (lý do a/b/c/d — xem Nhật ký tự kiểm)
 Output: {đường dẫn / ID}
 Tiêu chí:
 | Tiêu chí | Đạt / Chưa | Bằng chứng |
+Bằng chứng theo loại bước:
+  Loại: {code | unit-test | autotest | review | doc | deploy | discovery}
+  Chi tiết:
+    - {danh sách file / test / artifact đã xử lý}
+    - {kết quả: output lệnh / pass-fail / finding / section đã viết}
+    - {bài học (nếu có — review / retro)}
 Nhật ký tự kiểm: (bảng dưới)
 Đề xuất cho người: …
 ```

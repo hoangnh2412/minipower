@@ -2,7 +2,7 @@
 
 **Trạng thái:** 🟡 Một phần sống — nhóm A có <!--f:checks.total-->12<!--/f--> check (<!--f:checks.ids-->A03 · A04 · A05 · A06 · A07 · A09 · A10 · A11 · A12 · A13 · A16 · A17<!--/f-->); nhóm B đã kiểm chứng runner chạy được nhưng chưa có case nào.
 
-Bộ này đo **chính repo Minipower**, không đo dự án khách. Thiết kế gốc: [ADR-026](../ADRs/doing/ADR-026-2026-08-27-phuong-phap-danh-gia-chat-luong-minipower.md).
+Bộ này đo **chính repo Minipower**, không đo dự án khách. Thiết kế gốc: [ADR-026](../issues/archive/ADR-026-2026-08-27-phuong-phap-danh-gia-chat-luong-minipower.md).
 
 ## Hai nhóm, hai cách chạy
 
@@ -38,7 +38,7 @@ Bốn điều phải sửa trong ADR-026 trước khi viết case:
 npm run check:integrity        # 10 check, in báo cáo
 npm run check:integrity -- --json
 npm run check:integrity:test   # test của chính bộ check
-npm run check                  # gói nhóm A đầy đủ: test + gen:check + link:check + doc:check + <!--f:checks.total-->12<!--/f--> check này
+npm run check                  # gói nhóm A đầy đủ: test + gen:check + link:check + docgraph:check + <!--f:checks.total-->12<!--/f--> check này
 ```
 
 ## <!--f:checks.total-->12<!--/f--> check hiện có
@@ -68,7 +68,7 @@ Một file có thể tự khai `evals: không soát — <lý do>` ở header đ�
 
 ## Mức cưỡng chế
 
-**A05 ở mức chặn** — nó canh QĐ-7, và một lần lọt là CI tự tiêu tiền. Chín check còn lại ở mức **WARN** — in ra, `exit 0`. Cùng luật với `version:check` ([ADR-044](../ADRs/doing/ADR-044-2026-10-29-vong-phan-hoi-bai-hoc-github-issue-version-skill.md) §8.1): nâng lên chặn sau khi check đã bắt đúng ít nhất hai lần trên thay đổi thật. Nâng bằng cách đổi `level` của check sang `"block"`.
+**A05 ở mức chặn** — nó canh QĐ-7, và một lần lọt là CI tự tiêu tiền. Chín check còn lại ở mức **WARN** — in ra, `exit 0`. Cùng luật với `version:check` ([ADR-044](../issues/archive/ADR-044-2026-10-29-vong-phan-hoi-bai-hoc-github-issue-version-skill.md) §8.1): nâng lên chặn sau khi check đã bắt đúng ít nhất hai lần trên thay đổi thật. Nâng bằng cách đổi `level` của check sang `"block"`.
 
 ## Đọc kết quả
 
@@ -78,6 +78,6 @@ Dòng `(N phát hiện / M đã soát)` — **M là phần quan trọng**. `0 ph
 
 - **Case nhóm B.** Runner đã kiểm chứng; chưa viết `case.yaml` / `prompt.md` / grader nào.
 - **A03** (mỗi điều kiện cứng phải có ≥1 test làm nó FAIL) của §7.1 — chưa có test meta nào.
-- **A08** (hai tỷ lệ coverage `TC_FR` / `TC_chain` in từ `doc:check`) — thuộc vùng sở hữu của [#8](https://github.com/hoangnh2412/minipower/issues/8), nên làm cùng lượt S2 thay vì sửa lẻ `src/core/doc-graph/`.
+- **A08** (hai tỷ lệ coverage `TC_FR` / `TC_chain` in từ `docgraph:check`) — thuộc vùng sở hữu của [#8](https://github.com/hoangnh2412/minipower/issues/8), nên làm cùng lượt S2 thay vì sửa lẻ `src/core/docgraph/`.
 - **A14** — mỗi test phải có một đột biến làm nó đỏ (mutation nhẹ). Đắt nhất, dễ phình to.
 - **A15** — hợp của "vùng sở hữu" các thẻ con phải phủ kín cây file. Phải đọc thẻ từ GitHub nên không thuần offline.

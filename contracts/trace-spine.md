@@ -1,6 +1,6 @@
 # Trace spine — xương sống ID (LUẬT)
 
-**Trạng thái:** 🟡 Một phần sống — luật `UC→FR→AC→Test` + `doc:check` đang chạy thật trong `src/core/doc-graph/`; test case `{MOD}-TC-NNN` đã sống (`minipower-test-strategy` + `doc:check`); hai ID mở rộng (`CMP`/`DEPLOY`) **chưa áp dụng** — bật khi skill code cắm vào spine.
+**Trạng thái:** 🟡 Một phần sống — luật `UC→FR→AC→Test` + `docgraph:check` đang chạy thật trong `src/core/docgraph/`; test case `{MOD}-TC-NNN` đã sống (`minipower-test-strategy` + `docgraph:check`); hai ID mở rộng (`CMP`/`DEPLOY`) **chưa áp dụng** — bật khi skill code cắm vào spine.
 
 Skill tài liệu trace `Goal → … → AC → Test`. Contract **kéo dài xuống code + ops** để skill downstream (backend, frontend, test, ops) cắm vào cùng một xương sống.
 

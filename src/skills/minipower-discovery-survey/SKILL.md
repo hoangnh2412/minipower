@@ -3,7 +3,7 @@ name: minipower-discovery-survey
 description: Khảo sát painpoint stakeholder scope BRD DOC-01 DOC-02 DOC-03. Dùng khi discovery, khảo sát, brainstorm, vision — không viết FR AC, không báo giá.
 metadata:
   workflow: github
-  version: 1.1.1
+  version: 1.1.2
 ---
 
 # minipower-discovery-survey

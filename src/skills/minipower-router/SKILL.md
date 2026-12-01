@@ -3,7 +3,7 @@ name: minipower-router
 description: Triage intent Minipower đơn / phức, gợi ý lá + agent cho mỗi task. Dùng khi làm gì tiếp, chọn skill, chọn agent, dispatcher — không gọi MCP L3; agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt.
 metadata:
   workflow: github
-  version: 1.4.2
+  version: 1.5.0
 ---
 
 # minipower-router
@@ -82,7 +82,7 @@ Gọi agent vai làm subagent **chỉ trong workflow đã duyệt**, kể cả v
 | `minipower-agent-business-analyst` | `minipower-analyze-srs` · `minipower-analyze-cr` · `minipower-review-business-analyst` | `minipower-discovery-survey` · `minipower-analyze-impact` · `minipower-docs-outline` |
 | `minipower-agent-designer` | chưa có skill — agent khung | — |
 | `minipower-agent-project-manager` | `minipower-plan-project` · `minipower-plan-cr-track` · `minipower-doc-registry` · `minipower-doc-publish` · `minipower-work-desk` (chưa cài) · `minipower-work-status` (chưa cài) · `minipower-work-report` (chưa cài) · `minipower-work-profile` (chưa cài) | `minipower-tasks-openproject` · `minipower-tasks-lark` · `minipower-tasks-github` · `minipower-chat-lark` · `minipower-docs-outline` |
-| `minipower-agent-solution-architect` | `minipower-architecture-sad` · `minipower-architecture-tenant-org` · `minipower-architecture-as-built` · `minipower-architecture-impact` · `minipower-review-solution-architect` | `minipower-backend-architecture-dotnet` · `minipower-frontend-architecture-react` · `minipower-docs-outline` |
+| `minipower-agent-solution-architect` | `minipower-architecture-boundary` · `minipower-architecture-sad` · `minipower-architecture-tenant-org` · `minipower-architecture-as-built` · `minipower-architecture-impact` · `minipower-review-solution-architect` | `minipower-backend-architecture-dotnet` · `minipower-frontend-architecture-react` · `minipower-docs-outline` |
 | `minipower-agent-backend-developer` | `minipower-backend-plan-dotnet` · `minipower-backend-scaffold-dotnet` · `minipower-backend-convention-dotnet` · `minipower-backend-authentication-dotnet` · `minipower-backend-tenants-dotnet` · `minipower-backend-orgs-dotnet` · `minipower-backend-orgstructure-dotnet` · `minipower-backend-caching-dotnet` · `minipower-backend-blobstoring-dotnet` · `minipower-backend-notification-dotnet` · `minipower-backend-realtime-dotnet` · `minipower-backend-observability-dotnet` · `minipower-backend-swashbuckle-dotnet` · `minipower-review-backend-developer-dotnet` | `minipower-backend-architecture-dotnet` · `minipower-backend-entityframework-dotnet` · `minipower-vcs-gitlab` |
 | `minipower-agent-frontend-developer` | `minipower-frontend-plan-react` · `minipower-frontend-scaffold-react` · `minipower-frontend-convention-react` · `minipower-frontend-api-react` · `minipower-frontend-crud-react` · `minipower-frontend-form-react` · `minipower-frontend-navigation-react` · `minipower-frontend-customization-react` · `minipower-review-frontend-developer-react` | `minipower-frontend-architecture-react` · `minipower-vcs-gitlab` |
 | `minipower-agent-mobile-developer` | chưa có skill — agent khung | — |
@@ -107,6 +107,10 @@ Loader Cursor có thể tự gắn lá theo `description`; dispatcher vẫn khuy
 ## Phân tầng công việc (micro / light / full)
 
 **Chi phí tương xứng:** không phải việc nào cũng qua đủ gate. Trước khi áp workflow, tự phân tầng — **hook token-guard đã hạ cảnh báo cho micro rõ ràng và có thể tiêm gợi ý "[Minipower tier]"; nhưng verdict cuối là của bạn** (hook chỉ đoán bề mặt).
+
+**Hook hỗ trợ triage (#23):**
+- `auto-routing`: ngoài map DOC→phase (có sẵn), nay **bắt cả keyword intent** từ [`intent-match.js`](../../core/hooks/lib/intent-match.js) khi prompt không nhắc DOC/file. ≥ 2 skills hoặc từ nối chuỗi → chèn tín hiệu PHỨC + nhắc `minipower-router-plan`.
+- `triage-gate` (mới): chạy sau auto-routing. Prompt có intent nhưng **chưa phân tầng** (thiếu `Phase:` và `@minipower-router`) → chèn context nhắc triage. ≥ 2 intents / từ nối chuỗi → **BẮT BUỘC lập kế hoạch**. Micro → bỏ qua. `BYPASS` thoát được. Gate mềm (chèn context, không block).
 
 **Phép thử:** *việc này có đổi nội dung/quyết định, hay ảnh hưởng DOC khác không?* Không → micro. Đổi nội dung trong DOC đã có → light. Cấu trúc/quyết định mới → full.
 

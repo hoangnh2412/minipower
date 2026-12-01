@@ -1,5 +1,13 @@
 # Changelog — minipower-router-plan
 
+## 2.2.0 · 2026-11-30
+
+- **Bằng chứng theo loại bước (#23):** mỗi bước workflow xong phải có evidence cụ thể theo loại việc (code → file + build output; unit test → danh sách test + pass/fail; autotest → scenario + kết quả; review → finding + bài học; DOC → section + ID + trace; deploy → lệnh + trạng thái; discovery → nguồn + phát hiện). Thiếu bằng chứng → chưa đạt. Bảng evidence nằm trong SKILL.md § "Bằng chứng theo loại bước"; gói báo về trong TPL-plan.md cập nhật tương ứng.
+
+## 2.1.2 · 2026-11-30
+
+- Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.
+
 ## 2.1.1 · 2026-11-30
 
 - Giờ của dòng `runs` lấy bằng `new Date().toISOString()` (UTC, `Z`): lượt chạy thật 6.R — `date` của Git Bash trên Windows trả sai múi giờ, `workflow:check` chặn vì chạy "trước lúc duyệt".
@@ -23,7 +31,7 @@
 
 ## 1.1.1 · 2026-11-30
 
-- Ví dụ kế hoạch trong README trỏ theo cây dự án doc-graph (`docs/{module}/{feature}/`) — ADR-047 đợt 3; luật không đổi.
+- Ví dụ kế hoạch trong README trỏ theo cây dự án docgraph (`docs/{module}/{feature}/`) — ADR-047 đợt 3; luật không đổi.
 
 ## 1.1.0 · 2026-11-30
 
@@ -44,7 +52,7 @@
 
 ## 1.0.2 · 2026-11-29
 
-- `trace:check` → `doc:check` (alias cũ đã gỡ, doc-graph thay thế).
+- `trace:check` → `docgraph:check` (alias cũ đã gỡ, docgraph thay thế).
 
 ## 1.0.1 · 2026-11-24
 

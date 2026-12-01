@@ -1,9 +1,9 @@
 # Nợ link gãy đã biết — link:check chỉ FAIL khi có gãy NGOÀI danh sách này.
 # Cập nhật (sau khi soát diff bằng mắt): npm run link:check -- --update-baseline
-ADRs/done/ADR-004-2026-07-25-minipower-proposal-skills.md → ../../SOPs/ULNL.md
-ADRs/done/ADR-005-2026-07-25-proposal-quotation.md → ../../SOPs/ULNL.md
-ADRs/done/ADR-011-2026-07-26-minipower-claude-code-plugin.md → ../../SOPs/NguyenTac_ClaudeCode.md
-ADRs/todo/ADR-008-2026-07-25-minipower-proposal-suite.md → ../../SOPs/ULNL.md
+issues/archive/ADR-004-2026-07-25-minipower-proposal-skills.md → ../../SOPs/ULNL.md
+issues/archive/ADR-005-2026-07-25-proposal-quotation.md → ../../SOPs/ULNL.md
+issues/archive/ADR-008-2026-07-25-minipower-proposal-suite.md → ../../SOPs/ULNL.md
+issues/archive/ADR-011-2026-07-26-minipower-claude-code-plugin.md → ../../SOPs/NguyenTac_ClaudeCode.md
 src/skills/minipower-backend-observability-dotnet/workflows/health-ui.md → ../../../Sample/appsettings.json
 src/skills/minipower-backend-realtime-dotnet/README.md → ../notifications-module-dotnet/README.md
 src/skills/minipower-backend-realtime-dotnet/SKILL.md → ../notifications-module-dotnet/README.md

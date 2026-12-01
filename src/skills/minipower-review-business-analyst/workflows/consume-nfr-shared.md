@@ -6,7 +6,7 @@ Vai tiêu thụ `business-analyst` · artifact: `docs/_shared/nfr/**` (viết b�
 
 | # | Soát gì | Cách kiểm | Mức mặc định |
 |---|---|---|---|
-| 1 | NFR feature (`docs/*/*/nfr.md`) cần nền chung — thời hạn lưu theo luật, số người dùng đồng thời, giờ hoạt động — có NFR xuyên hệ thống đáp ứng hoặc trỏ tới | `doc_graph_chain` NFR feature → NFR chung | phải sửa |
+| 1 | NFR feature (`docs/*/*/nfr.md`) cần nền chung — thời hạn lưu theo luật, số người dùng đồng thời, giờ hoạt động — có NFR xuyên hệ thống đáp ứng hoặc trỏ tới | `docgraph_chain` NFR feature → NFR chung | phải sửa |
 | 2 | Ràng buộc pháp lý / tuân thủ của nghiệp vụ (lưu trữ, dữ liệu cá nhân) có mặt | đối chiếu BRD, NFR feature | phải sửa |
 | 3 | Con số NFR chung không thấp hơn điều đã cam kết với khách (BRD, phạm vi đã ký) | đối chiếu `docs/_shared/brd/` · `docs/_shared/presales/` | nên sửa |
 

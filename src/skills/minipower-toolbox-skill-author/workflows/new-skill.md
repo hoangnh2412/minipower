@@ -114,7 +114,7 @@ cd src/core/hooks && npm test && npm run link:check
 Chỉ khi câu 2 của bảng lọc trả lời *có*. Không có thư mục loại việc — lá vẫn nằm phẳng trong `src/skills/`, loại việc chỉ là đoạn thứ hai của tên (ADR-047 QĐ-1). Ngoài skill, phải làm đủ — **thiếu bất kỳ mục nào là loại việc nửa vời**:
 
 ```text
-- [ ] ADR mới (mã kế tiếp ở ADRs/README.md) + một dòng index, CÙNG commit
+- [ ] ADR mới (mã kế tiếp ở issues/archive/ADRs-README.md) + một dòng index, CÙNG commit
 - [ ] Lá đầu tiên src/skills/minipower-{loại-việc}-{capability}/ — bước 1–8 ở trên
 - [ ] README agent của vai dùng lá (`src/agents/minipower-agent-{vai}/README.md`) — không thuộc vai mà cần hub mới thì chủ repo duyệt + sửa `leaf-types.test.js` (hub còn giữ: toolbox · work): bảng skill, ranh giới "cái gì KHÔNG vào đây"
 - [ ] README.md (root) — nhóm mới ở §Minipower có gì + §Danh mục skill

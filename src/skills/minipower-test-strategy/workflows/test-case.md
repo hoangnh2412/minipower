@@ -4,7 +4,7 @@ Ghi `docs/{module}/{feature}/tc.md` §2 · code test dưới `autotest/` · file
 
 ## 1. Lấy AC cần phủ
 
-`doc_graph_coverage` của module → AC chưa có TC; AC `Must` trước. Đọc AC qua `doc_graph_chain` (AC → FR → UC) để biết ngữ cảnh, không chép nội dung FR sang `tc.md`.
+`docgraph_coverage` của module → AC chưa có TC; AC `Must` trước. Đọc AC qua `docgraph_chain` (AC → FR → UC) để biết ngữ cảnh, không chép nội dung FR sang `tc.md`.
 
 ## 2. Viết test case
 

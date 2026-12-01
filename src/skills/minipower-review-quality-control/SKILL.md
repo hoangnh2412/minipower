@@ -3,7 +3,7 @@ name: minipower-review-quality-control
 description: Review theo vai QC: TC DOC-16, autotest (AC có test tự động, chạy CI, không pass giả, ca âm/biên); tiêu thụ AC, code testable. Dùng khi review test, QC test case.
 metadata:
   workflow: github
-  version: 3.0.0
+  version: 3.0.1
 ---
 
 # minipower-review-quality-control
@@ -29,7 +29,7 @@ Nguồn: `rules.json → roles[quality-control].review_owns` / `review_consumes`
 
 ## Quy trình
 
-1. Đọc artifact qua doc-graph — `doc_graph_chain` (AC → TC) · `doc_graph_coverage` · `doc_graph_orphans`; code test / code sản phẩm thì diff của bước (`git diff <base>...HEAD`) + kết quả CI.
+1. Đọc artifact qua docgraph — `docgraph_chain` (AC → TC) · `docgraph_coverage` · `docgraph_orphans`; code test / code sản phẩm thì diff của bước (`git diff <base>...HEAD`) + kết quả CI.
 2. Chạy **đúng** workflow `own-*` / `consume-*` được giao — chỉ tiêu chí trong đó; tiêu chí của vai khác để vai đó soát (AC đo được → `minipower-review-business-analyst`).
 3. Mỗi vi phạm một dòng góp ý theo khuôn Output; mức lấy mặc định của tiêu chí, nâng / hạ thì nói lý do trong `Góp ý`.
 4. Đề xuất kết luận.

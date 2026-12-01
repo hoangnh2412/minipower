@@ -1,6 +1,6 @@
 # Assets — Đầu vào thô
 
-Giữ **bản gốc** tài liệu nhận về, khảo sát, biên bản, link online của khách — **không sửa file gốc**. Phân tích làm trong bước của [`../workflows/`](../workflows/); nội dung chốt vào [`../docs/`](../docs/). doc-graph chỉ index `links/` và `meeting-note/` (lấy frontmatter), không index phần còn lại.
+Giữ **bản gốc** tài liệu nhận về, khảo sát, biên bản, link online của khách — **không sửa file gốc**. Phân tích làm trong bước của [`../workflows/`](../workflows/); nội dung chốt vào [`../docs/`](../docs/). docgraph chỉ index `links/` và `meeting-note/` (lấy frontmatter), không index phần còn lại.
 
 | Folder | Mô tả |
 |--------|--------|

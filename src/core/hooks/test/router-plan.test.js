@@ -30,7 +30,7 @@ const section = (t, h) => {
 
 const LOG_SELF = /\| Lần \| Tiêu chí chưa đạt \| Cách xử lý \| Kết quả \|/
 const LOG_REVIEW = /\| Vòng \| Góp ý \| Task # \| Lá \| Cách xử lý \| Kết quả \|/
-/** Từ ngữ review cũ (ADR-047 đợt 5) — `WARN` của `doc:check` không phải output review, không cấm. */
+/** Từ ngữ review cũ (ADR-047 đợt 5) — `WARN` của `docgraph:check` không phải output review, không cấm. */
 const OLD_REVIEW_WORDS = /\bPASS\b|\bBLOCK\b|finding|dedup/i
 const BANNED = [
   /mới được fan-out/i,
@@ -72,7 +72,7 @@ test("QĐ-3 — TPL-plan: Gate chỉ bốn giá trị", () => {
 
 test("QĐ-4 — TPL-plan: bộ tiêu chí cơ bản B1–B7 + định nghĩa đo được", () => {
   for (let i = 1; i <= 7; i++) assert.match(TPL, new RegExp(`^\\| B${i} \\|`, "m"), `thiếu B${i}`)
-  assert.match(TPL, /doc:check/)
+  assert.match(TPL, /docgraph:check/)
   assert.match(TPL, /link:check/)
   assert.match(TPL, /TBD/)
   assert.match(TPL, /không hợp lệ/)

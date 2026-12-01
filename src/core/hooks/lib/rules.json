@@ -188,7 +188,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "docs"
       ]
     },
@@ -275,7 +275,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "docs",
         "tasks"
       ]
@@ -324,7 +324,7 @@
         }
       ],
       "mcp": [
-        "doc-graph"
+        "docgraph"
       ]
     },
     {
@@ -436,7 +436,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "tasks",
         "chat",
         "docs"
@@ -447,6 +447,7 @@
       "name": "minipower-agent-solution-architect",
       "title": "Solution Architect (gồm thiết kế dữ liệu)",
       "skills": [
+        "minipower-architecture-boundary",
         "minipower-architecture-sad",
         "minipower-architecture-tenant-org",
         "minipower-architecture-as-built",
@@ -542,7 +543,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "docs",
         "code-intel",
         "metrics"
@@ -621,7 +622,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "code",
         "code-intel"
       ]
@@ -693,7 +694,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "code"
       ]
     },
@@ -742,7 +743,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "code"
       ]
     },
@@ -792,7 +793,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "code"
       ]
     },
@@ -854,7 +855,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "code"
       ]
     },
@@ -953,7 +954,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "code",
         "metrics"
       ]
@@ -1044,7 +1045,7 @@
         }
       ],
       "mcp": [
-        "doc-graph",
+        "docgraph",
         "docs",
         "tasks",
         "chat"
@@ -1253,6 +1254,11 @@
       "cursor_timeout": 5
     },
     {
+      "shim": "triage-gate",
+      "slot": "prompt",
+      "cursor_timeout": 5
+    },
+    {
       "shim": "profile-guard",
       "slot": "prompt",
       "cursor_timeout": 5
@@ -1314,7 +1320,7 @@
       "kind": "hook"
     },
     {
-      "id": "doc:check",
+      "id": "docgraph:check",
       "kind": "ci"
     },
     {

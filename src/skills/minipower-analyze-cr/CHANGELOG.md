@@ -1,8 +1,12 @@
 # Changelog — minipower-analyze-cr
 
+## 3.1.3 · 2026-11-30
+
+- Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.
+
 ## 3.1.2 · 2026-11-30
 
-- SKILL bước 4: `doc:check` xanh = không ID nào khai trùng, file nào cũng index được — bỏ chữ "ID không trỏ sai" (không máy nào kiểm; ADR-047 đợt 6, dọn trước 6.R).
+- SKILL bước 4: `docgraph:check` xanh = không ID nào khai trùng, file nào cũng index được — bỏ chữ "ID không trỏ sai" (không máy nào kiểm; ADR-047 đợt 6, dọn trước 6.R).
 
 ## 3.1.1 · 2026-11-30
 
@@ -11,8 +15,8 @@
 
 ## 3.1.0 · 2026-11-30
 
-- Link `doc-versioning` trỏ chỗ mới `docs-skeleton/_governance/` (ADR-047 đợt 3 — cây dự án theo doc-graph).
-- CR ghi vào `docs/_shared/changes/CR-NNN.md` (một CR một file, chỉ trỏ ID artifact bị ảnh hưởng theo `doc_graph_impact`); bỏ thư mục delta riêng — artifact bị ảnh hưởng sửa tại chỗ, tăng `version`. Sự cố vận hành ở `docs/_shared/incidents/`.
+- Link `doc-versioning` trỏ chỗ mới `docs-skeleton/_governance/` (ADR-047 đợt 3 — cây dự án theo docgraph).
+- CR ghi vào `docs/_shared/changes/CR-NNN.md` (một CR một file, chỉ trỏ ID artifact bị ảnh hưởng theo `docgraph_impact`); bỏ thư mục delta riêng — artifact bị ảnh hưởng sửa tại chỗ, tăng `version`. Sự cố vận hành ở `docs/_shared/incidents/`.
 
 ## 3.0.0 · 2026-11-30
 
@@ -26,7 +30,7 @@
 
 ## 1.1.2 · 2026-11-29
 
-- `trace:check` → `doc:check` (alias cũ đã gỡ, doc-graph thay thế).
+- `trace:check` → `docgraph:check` (alias cũ đã gỡ, docgraph thay thế).
 
 ## 1.1.1 · 2026-11-24
 

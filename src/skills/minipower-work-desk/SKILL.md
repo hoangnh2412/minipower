@@ -10,7 +10,7 @@ metadata:
 
 Một việc: **làm trọn vòng đời một ticket từ chỗ đang ngồi, không phải mở app lên.**
 
-Người: [README.md](README.md). Luật board của đội: `memory/tasks-config/`. Nền: [ADR-046](../../../ADRs/todo/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) QĐ-2/QĐ-5/QĐ-6.
+Người: [README.md](README.md). Luật board của đội: `memory/tasks-config/`. Nền: [ADR-046](../../../issues/archive/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) QĐ-2/QĐ-5/QĐ-6.
 
 ## Khi nào dùng workflow nào
 

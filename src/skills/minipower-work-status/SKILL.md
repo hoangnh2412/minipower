@@ -10,7 +10,7 @@ metadata:
 
 Một việc: **trả lời câu hỏi tình hình ngay tại chỗ, bằng số liệu đọc từ board.**
 
-Người: [README.md](README.md). Luật board: `memory/tasks-config/`. Nền: [ADR-046](../../../ADRs/todo/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) QĐ-2.
+Người: [README.md](README.md). Luật board: `memory/tasks-config/`. Nền: [ADR-046](../../../issues/archive/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) QĐ-2.
 
 ## Khi nào dùng workflow nào
 

@@ -3,7 +3,7 @@ name: minipower-architecture-as-built
 description: Đọc source để khai quật hệ đang chạy thành tài liệu as-built — pattern theo stack .NET · Java · React · Flutter. Dùng khi tiếp quản, legacy, hệ cũ không tài liệu, đọc source, reverse-engineer, hiểu luồng, trace flow, codebase lạ — người trigger.
 metadata:
   workflow: github
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # minipower-architecture-as-built
@@ -65,7 +65,7 @@ Wrap [codegraph](https://github.com/colbymchenry/codegraph) (tree-sitter → SQL
    **Mâu thuẫn ⛔ là quy tắc dẫn xuất:** cùng một điểm có Documented và Observed nói khác nhau → gom thành mục riêng, nêu cả hai bên, **không** tự chọn bên đúng — việc đó của người.
 
 6. **Trình người**: bản nháp + **danh sách câu hỏi**. Người xác nhận từng mục.
-7. **Chỉ mục đã xác nhận mới thành DOC**, có ID (`{MOD}-BR-001`…) để `doc:check` kiểm được. Mục chưa xác nhận → `memory/open-questions.md`.
+7. **Chỉ mục đã xác nhận mới thành DOC**, có ID (`{MOD}-BR-001`…) để `docgraph:check` kiểm được. Mục chưa xác nhận → `memory/open-questions.md`.
 8. **Ghi nợ.** Vùng chưa khảo sát → [`memory/doc-debt.md`](../../core/project-skeleton/memory/doc-debt.md).
 
 ## Đích đến theo DOC

@@ -8,7 +8,7 @@ Dự án lớn thường chia **theo bounded context (module)** và **theo vai t
 >
 > **Mô hình: pipeline theo module, không phải barrier** (ADR-020 QĐ-14). Mỗi module một nhịp riêng; module xong trước đi tiếp trước, **không chờ nhau**. Người duyệt workflow mở từng nhánh; trong workflow đã duyệt, agent chính gọi vai kế khi bước kế có trong kế hoạch và đủ đầu vào tối thiểu — agent vai không gọi agent khác.
 >
-> **Mỗi module một nhịp riêng** ([ADR-020](../../../ADRs/cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) QĐ-14): module xong trước đi tiếp trước, **không** chờ nhau ở vạch đích nào. Con người quyết từng nhánh đã đủ thông tin để chảy tiếp chưa — đó chính là mô hình cả trang này mô tả.
+> **Mỗi module một nhịp riêng** ([ADR-020](../../../issues/archive/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) QĐ-14): module xong trước đi tiếp trước, **không** chờ nhau ở vạch đích nào. Con người quyết từng nhánh đã đủ thông tin để chảy tiếp chưa — đó chính là mô hình cả trang này mô tả.
 
 ## Phân vai mẫu
 
@@ -34,7 +34,7 @@ flowchart LR
     PLAN["DOC-14/15 · memory/"]
   end
   subgraph SYNC["Đồng bộ"]
-    TM["doc-graph (traces)"]
+    TM["docgraph (traces)"]
     MEM["memory/"]
   end
   BA1 --> TM
@@ -96,11 +96,11 @@ Cập nhật DOC-14/15 và `memory/memory.md` / open-questions **lặp lại** k
 |------------|---------|
 | `memory/memory.md` | Entry cá nhân — hiện trạng + nhắc việc |
 | `memory/decision-log.md` · `open-questions.md` | DEC / hỏi đội |
-| doc-graph (`doc_graph_chain` · `doc_graph_coverage`) | Trace UC → FR → AC — đọc từ `traces` trong frontmatter, không có file trace viết tay |
-| `docs/_shared/doc-registry.md` | Bảng tổng tài liệu, mục, người viết — sinh từ các `_index.md` (`npm run doc:registry`) |
+| docgraph (`docgraph_chain` · `docgraph_coverage`) | Trace UC → FR → AC — đọc từ `traces` trong frontmatter, không có file trace viết tay |
+| `docs/_shared/doc-registry.md` | Bảng tổng tài liệu, mục, người viết — sinh từ các `_index.md` (`npm run docgraph:registry`) |
 | `docs/_shared/brd/` | Module index, in/out scope |
 
-**Sync ngắn định kỳ (~15 phút):** module nào đã có FR Must? Module mới trong DOC-03? SA có assumption cần BA xác nhận? FR nào còn thiếu AC (`doc_graph_coverage`)?
+**Sync ngắn định kỳ (~15 phút):** module nào đã có FR Must? Module mới trong DOC-03? SA có assumption cần BA xác nhận? FR nào còn thiếu AC (`docgraph_coverage`)?
 
 ## Mức tối thiểu để dev bắt đầu (không chờ hết 18 DOC)
 
@@ -114,7 +114,7 @@ Cập nhật DOC-14/15 và `memory/memory.md` / open-questions **lặp lại** k
 
 | Tình huống | Sai | Đúng |
 |------------|-----|------|
-| Hai BA cùng sửa một file trace chung | Conflict | Không có file trace chung — mỗi người ghi `traces` trong artifact của module mình; doc-graph gộp |
+| Hai BA cùng sửa một file trace chung | Conflict | Không có file trace chung — mỗi người ghi `traces` trong artifact của module mình; docgraph gộp |
 | SA chốt API trước FR | Lệch nghiệp vụ | Chờ FR liên quan hoặc draft + TBD + assumption |
 | Dev cần contract giữa 2 module | Chờ SAD đầy đủ | SA xuất sequence / DOC-10 slice |
 | Thay đổi UC đã duyệt của vai khác | Sửa trực tiếp DOC-05 | Ghi góp ý; owner sửa tại chỗ, tăng `version` (CR khi người yêu cầu) |

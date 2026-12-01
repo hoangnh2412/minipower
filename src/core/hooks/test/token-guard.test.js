@@ -24,7 +24,7 @@
  *   [FIX-7] Cursor @ folder → attachments[].file_path, prompt có thể không còn
  *           chữ "@docs". → checkTokenGuard(prompt, filePaths).
  *
- * Cây doc-graph (ADR-047 đợt 3): module = docs/<module>/ (không bắt đầu bằng _),
+ * Cây docgraph (ADR-047 đợt 3): module = docs/<module>/ (không bắt đầu bằng _),
  * tài liệu dùng chung = docs/_shared/. Mẫu cây cũ 00–06 đã bỏ.
  *
  * Thứ tự quyết định (giữ nguyên từ .sh):

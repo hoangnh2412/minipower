@@ -36,7 +36,7 @@ steps:
     inputs: ["docs/_shared/brd/ mục HSO"]
     acceptance:
       - "mỗi FR có ≥ 1 AC Given/When/Then"
-      - doc:check 0 WARN cho HSO
+      - docgraph:check 0 WARN cho HSO
     gate: none
     status: done
   - id: 02-review

@@ -1,7 +1,7 @@
 # Memory — {Tên dự án} ({user_name local})
 
 > **Cá nhân — gitignore.** Agent đọc file này **trước** khi làm DOC/phase.
-> SSOT đội: `docs/` · [`decision-log.md`](decision-log.md) · [`open-questions.md`](open-questions.md) · doc-graph · `docs/_shared/doc-registry.md` · tasks provider / SQLite.
+> SSOT đội: `docs/` · [`decision-log.md`](decision-log.md) · [`open-questions.md`](open-questions.md) · docgraph · `docs/_shared/doc-registry.md` · tasks provider / SQLite.
 
 ## Hiện trạng (góc nhìn tôi)
 
@@ -32,6 +32,6 @@
 | Open questions (đội) | [`open-questions.md`](open-questions.md) |
 | Sổ nợ tài liệu | [`doc-debt.md`](doc-debt.md) |
 | Registry DOC | `docs/_shared/doc-registry.md` (sinh tự động từ `_index.md`) |
-| Trace | doc-graph — `doc_graph_chain` (UC → FR → AC → TC) |
+| Trace | docgraph — `docgraph_chain` (UC → FR → AC → TC) |
 | Module tôi | `docs/{module}/` |
 | Bài học vai tôi | `memory/agents/{vai}/lessons.md` |

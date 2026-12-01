@@ -34,7 +34,7 @@ _(điền)_
 
 ## 5. Truy vết ▸ full
 
-_(doc-graph sinh từ `traces`)_
+_(docgraph sinh từ `traces`)_
 
 ## 6. Phê duyệt ▸ full
 

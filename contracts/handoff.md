@@ -1,6 +1,6 @@
 # Handoff boundaries — điểm bàn giao H1–H6 (GIAO THỨC)
 
-**Trạng thái:** 🟢 Nguyên tắc **per-module đã sống** ([ADR-020](../ADRs/cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) QĐ-13/14 — `prereq-gate` kiểm tiền đề theo module, `fan-out` = pipeline theo module). Hai điểm liên-repo **H4/H6** chờ mô hình 2 repo — xem [cross-repo-bridge.md](cross-repo-bridge.md).
+**Trạng thái:** 🟢 Nguyên tắc **per-module đã sống** ([ADR-020](../issues/archive/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) QĐ-13/14 — `prereq-gate` kiểm tiền đề theo module, `fan-out` = pipeline theo module). Hai điểm liên-repo **H4/H6** chờ mô hình 2 repo — xem [cross-repo-bridge.md](cross-repo-bridge.md).
 
 Tổng quát bảng *"Mức tối thiểu để dev bắt đầu"* của [parallel-work.md](../src/core/docs/parallel-work.md) thành boundary có tên. **H0** (trước ký) bổ sung ADR-030/033; **H1–H6** không đổi sau ký. Producer / consumer ghi bằng **id vai** (ADR-047 QĐ-3 — khớp `rules.json → roles[].hands_to` / `inputs`); agent của vai consumer bắt đầu khi đủ input tối thiểu.
 
@@ -20,7 +20,7 @@ Bàn giao khác trong `hands_to` / `inputs` chưa mang mã H (không phải boun
 
 ## 1. Handoff là **per-module**, không phải per-project
 
-Sau [ADR-020](../ADRs/cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) QĐ-14, mỗi boundary xảy ra **cho từng module một**, theo nhịp riêng của module đó:
+Sau [ADR-020](../issues/archive/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) QĐ-14, mỗi boundary xảy ra **cho từng module một**, theo nhịp riêng của module đó:
 
 > `ORD` qua **H4** sang code trong khi `INV` còn chưa qua **H2**. Đó là trạng thái **đúng**, không phải lệch pha cần đồng bộ.
 
@@ -28,7 +28,7 @@ Sau [ADR-020](../ADRs/cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-ba
 |---|---|
 | **Đơn vị bàn giao** | Một module, không phải cả dự án. "Input tối thiểu" ở bảng trên đọc là *"tối thiểu **cho module đang bàn giao**"* |
 | **Ai mở cổng** | **Người** — duyệt `workflow.yaml` (kế hoạch · đầu vào · tiêu chí, ADR-047 QĐ-4); trong workflow đã duyệt, agent chính gọi agent của vai consumer khi bước kế có trong kế hoạch và đủ input tối thiểu; bước bàn giao (`gate: deliver`) cần người duyệt. Không hook nào phán module đã đủ để qua boundary — `prereq-gate` chỉ nhắc khi thiếu DOC tiền đề *của đúng module đó* (QĐ-13) ở mức khai `rules.json → gate_levels.prereq`; người quyết đi tiếp |
-| **Không có vạch đích chung** | Không boundary nào chờ "mọi module xong". Tổng hợp (chuỗi trace qua doc-graph, BRD đầy đủ) là **bước riêng** của workflow, làm khi người cần |
+| **Không có vạch đích chung** | Không boundary nào chờ "mọi module xong". Tổng hợp (chuỗi trace qua docgraph, BRD đầy đủ) là **bước riêng** của workflow, làm khi người cần |
 | **Tài liệu chưa đủ** | Hạ *input tối thiểu* là quyết định của người, **không** bỏ boundary. Cái hụt ghi `memory/doc-debt.md` |
 
 **Hệ quả cho repo consumer (Jarvis):** nhận bàn giao theo module, không chờ trọn bộ docs. Thiếu gì thì nêu tên module + DOC cụ thể, đừng trả lại cả lô.
@@ -49,7 +49,7 @@ business-analyst:    BILL-FR-021, BILL-AC-005        (repo docs, H2→)
 solution-architect:  DOC-08 §billing, DOC-12 /billing/retry, ADR-005   (H4 freeze + pin)
 backend-developer:   BILL-CMP-003 (RetryHandler) — PR nhắc BILL-FR-021 (repo code, H4→)
 quality-control:     BILL-TC-004 → BILL-AC-005       (H5)
-devsecops:           BILL-DEPLOY-001 theo DOC-17     (H6, back-ref về doc-graph)
+devsecops:           BILL-DEPLOY-001 theo DOC-17     (H6, back-ref về docgraph)
 ```
 
 Mọi mắt xích trace ngược về `BILL-FR-021`/`BILL-AC-005` → khép kín [trace-spine.md](trace-spine.md).

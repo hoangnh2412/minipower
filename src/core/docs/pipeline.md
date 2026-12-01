@@ -29,7 +29,7 @@ Pipeline **không bắt buộc tuần tự tuyệt đối** sau khi đã có sco
 | 4 | **Đánh giá rủi ro** | Mỗi phase nêu rủi ro và phụ thuộc |
 | 5 | **Một module — một owner** | Tránh nhiều người sửa cùng folder module |
 | 6 | **Distill, không nhồi draft** | File bước trong `workflows/` + memory = working; `docs/` = artifact chính thức |
-| 7 | **Trace xuyên suốt** | UC → FR → AC → test; cập nhật `traces` trong frontmatter khi có thay đổi — doc-graph đi chuỗi (`doc_graph_chain`) |
+| 7 | **Trace xuyên suốt** | UC → FR → AC → test; cập nhật `traces` trong frontmatter khi có thay đổi — docgraph đi chuỗi (`docgraph_chain`) |
 | 8 | **Thay đổi có kiểm soát** | Sau khi duyệt — sửa tại chỗ, tăng `version`, báo vai bị ảnh hưởng; CR chỉ khi người yêu cầu |
 
 ## Luồng artifact
@@ -69,20 +69,20 @@ flowchart LR
 - Requirements: DOC-03 scope đã review; module đăng ký trong BRD
 - Architecture: DOC-06 + DOC-13 **draft tối thiểu** theo module đang thiết kế
 - Planning: DOC-03 + đủ FR Must-have (ít nhất sơ bộ) để ước lượng
-- Duyệt bàn giao: DOC-01–07 + chuỗi trace UC → FR → AC khép (`doc_graph_coverage`) + review DOC-08–12
+- Duyệt bàn giao: DOC-01–07 + chuỗi trace UC → FR → AC khép (`docgraph_coverage`) + review DOC-08–12
 
 ## Luồng trong một module (BA)
 
 ```mermaid
 flowchart LR
   BR[DOC-04 BR] --> UC[DOC-05 UC] --> PROTO[DOC-19 Prototype] --> FR[DOC-06 FR] --> AC[DOC-07 AC]
-  UC -.->|traces| TM["doc-graph (doc_graph_chain)"]
+  UC -.->|traces| TM["docgraph (docgraph_chain)"]
   PROTO -.->|cổng chốt| G["SAMPLE mục 6"]
   FR -.-> TM
   AC -.-> TM
 ```
 
-> **Điểm chốt của người ([ADR-020](../../../ADRs/cancel/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) QĐ-11):** giữa các bước có những điểm **nên** có người chốt và ghi DEC — nhưng **không hook nào chặn trên chữ ký**. Cái chặn được bằng máy là *tồn tại DOC tiền đề* (`prereq-gate`, theo module), và cả nó cũng mở bằng `BYPASS`. Bảng điểm chốt: [SAMPLE mục 6](../templates/SAMPLE-agents.md) — **dữ liệu tham chiếu**, không phải rào. Mỗi module đi theo nhịp riêng (QĐ-14). Prototype (DOC-19) sinh HTML wireframe qua MCP ngoài (hoãn).
+> **Điểm chốt của người ([ADR-020](../../../issues/archive/ADR-020-2026-08-20-minipower-3-che-do-du-an-gate-bang-hook.md) QĐ-11):** giữa các bước có những điểm **nên** có người chốt và ghi DEC — nhưng **không hook nào chặn trên chữ ký**. Cái chặn được bằng máy là *tồn tại DOC tiền đề* (`prereq-gate`, theo module), và cả nó cũng mở bằng `BYPASS`. Bảng điểm chốt: [SAMPLE mục 6](../templates/SAMPLE-agents.md) — **dữ liệu tham chiếu**, không phải rào. Mỗi module đi theo nhịp riêng (QĐ-14). Prototype (DOC-19) sinh HTML wireframe qua MCP ngoài (hoãn).
 
 ## Luồng kiến trúc (SA)
 

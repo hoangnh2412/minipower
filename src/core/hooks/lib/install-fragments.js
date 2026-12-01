@@ -6,7 +6,7 @@
 
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, join, posix, relative, resolve, sep } from "node:path"
-import { parseSimpleYaml } from "../../doc-graph/lib/parser.js"
+import { parseSimpleYaml } from "../../docgraph/lib/parser.js"
 import { rolePatterns } from "./role-write-guard.js"
 import { AGENT_SHARED_PREFIXES, INSTALL_EXCLUDE_PREFIXES, INSTALL_HOOKS, PROVIDER_KEYS, RULES, optionalMatches } from "./rules.js"
 import { CORE, ROOT, frontmatter } from "./skill-catalog.js"

@@ -20,7 +20,7 @@
  *   [FIX-7] Cursor @ folder → path nằm trong attachments, không còn chữ
  *           "@docs/…" trong prompt. Soi cả filePaths (giống auto-routing).
  *
- * Cây doc-graph (ADR-047 đợt 3): module = `docs/<module>/` (không bắt đầu bằng `_`);
+ * Cây docgraph (ADR-047 đợt 3): module = `docs/<module>/` (không bắt đầu bằng `_`);
  * tài liệu dùng chung = `docs/_shared/`. "Quá rộng" = @ cả `docs/` (mọi module) hoặc cả
  * `docs/_shared/` (mọi tài liệu dùng chung) mà chưa xuống file.
  */
@@ -42,8 +42,9 @@ const MICRO_SIGNAL =
 const MICRO_EXCLUDE =
   /module moi|moi module|doi kien truc|thay doi kien truc|kien truc moi|adr moi|doc moi|tai lieu moi/
 
-/** Micro? Dựa trên tín hiệu bề mặt + độ ngắn; loại trừ breadth/việc nặng. */
-function isMicroTask(norm) {
+/** Micro? Dựa trên tín hiệu bề mặt + độ ngắn; loại trừ breadth/việc nặng.
+ * @param {string} norm text đã stripDiacritics + toLowerCase */
+export function isMicroTask(norm) {
   const words = norm.trim().split(/\s+/).filter(Boolean).length
   if (words > 20) return false
   if (BREADTH.test(norm) || MICRO_EXCLUDE.test(norm)) return false

@@ -6,7 +6,7 @@ Vai tiêu thụ `business-analyst` · artifact: `docs/*/*/tc.md` (viết bởi `
 
 | # | Soát gì | Cách kiểm | Mức mặc định |
 |---|---|---|---|
-| 1 | Kỳ vọng của TC khớp AC và BR nó dựa vào — giá trị, thông báo, trạng thái sau thao tác | `doc_graph_chain` AC → TC, đọc song song AC / BR / TC | phải sửa |
+| 1 | Kỳ vọng của TC khớp AC và BR nó dựa vào — giá trị, thông báo, trạng thái sau thao tác | `docgraph_chain` AC → TC, đọc song song AC / BR / TC | phải sửa |
 | 2 | Vai thực hiện và quyền trong TC đúng UC / BR phân quyền | đối chiếu actor của UC | phải sửa |
 | 3 | Thứ tự bước không trái luồng UC; dữ liệu và thuật ngữ đúng nghiệp vụ của khách | đọc luồng chính / phụ của UC | nên sửa |
 

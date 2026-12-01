@@ -10,7 +10,7 @@ metadata:
 
 Một việc: **giữ cho `memory/tasks-config/` khớp với board thật của đội.**
 
-Người: [README.md](README.md). Nền: [ADR-046](../../../ADRs/todo/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) QĐ-3.
+Người: [README.md](README.md). Nền: [ADR-046](../../../issues/archive/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md) QĐ-3.
 
 ## Khi nào dùng workflow nào
 

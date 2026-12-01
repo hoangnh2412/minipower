@@ -200,7 +200,7 @@ test("docForPath (ADR-047 đợt 3) — đường dẫn → DOC suy ngược doc
   assert.equal(docForPath(undefined), null)
 })
 
-test("link_review_days — số nguyên dương (doc:links đọc khoá này)", () => {
+test("link_review_days — số nguyên dương (docgraph:links đọc khoá này)", () => {
   assert.ok(Number.isInteger(RULES.link_review_days) && RULES.link_review_days > 0, `${RULES.link_review_days}`)
 })
 

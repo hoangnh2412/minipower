@@ -1,6 +1,6 @@
 # Hồ sơ tài liệu dự án — Skeleton
 
-Khung `docs/` **generic** của dự án khách — không gắn ngành, module hay dự án cụ thể. Cấu trúc theo quy ước [doc-graph](../doc-graph/convention.md): tài liệu sống ở `docs/`, doc-graph index frontmatter để đi chuỗi UC → FR → AC → TC, không cần bảng trace viết tay.
+Khung `docs/` **generic** của dự án khách — không gắn ngành, module hay dự án cụ thể. Cấu trúc theo quy ước [docgraph](../docgraph/convention.md): tài liệu sống ở `docs/`, docgraph index frontmatter để đi chuỗi UC → FR → AC → TC, không cần bảng trace viết tay.
 
 ## Cấu trúc
 
@@ -34,9 +34,9 @@ DOC-NN sống ở đâu: `rules.json → doc_paths` (vd DOC-06 → `docs/{module
 
 1. **Tạo module** — tạo folder `docs/{module}/` (viết thường, không tiền tố). Mã module viết hoa (`{MOD}`, 3–6 ký tự) dùng trong ID.
 2. **Tạo feature** — copy `_template/feature/` → `docs/{module}/{feature}/`, chỉ giữ file cần dùng.
-3. **Quy ước ID** — `{MOD}-{BR|UC|FR|AC|NFR|CMP|TC}-NNN`; sau khi sửa file gọi `doc_graph_index` để index lại.
+3. **Quy ước ID** — `{MOD}-{BR|UC|FR|AC|NFR|CMP|TC}-NNN`; sau khi sửa file gọi `docgraph_index` để index lại.
 4. **Tài liệu dùng chung** — PM thêm / gán mục trong `_index.md`; vai được giao viết file mục cạnh nó.
 
 ## Thay đổi
 
-Sửa tại chỗ: cập nhật nội dung, tăng `version` trong frontmatter, `doc_graph_impact` để báo các vai bị kéo theo. CR (`_shared/changes/`) chỉ mở khi người yêu cầu.
+Sửa tại chỗ: cập nhật nội dung, tăng `version` trong frontmatter, `docgraph_impact` để báo các vai bị kéo theo. CR (`_shared/changes/`) chỉ mở khi người yêu cầu.

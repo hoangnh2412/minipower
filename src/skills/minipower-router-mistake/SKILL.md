@@ -35,7 +35,7 @@ Sống trên chat/báo cáo theo mặc định — không tự ghi file. Ngườ
 
 - Không tự đánh giá đúng/sai thay người khi nguyên nhân mơ hồ — ghi "chưa rõ nguyên nhân", không đoán.
 - Không gộp nhật ký của nhiều việc khác nhau vào một bảng.
-- **Khác** [ADR-044](../../../ADRs/doing/ADR-044-2026-10-29-vong-phan-hoi-bai-hoc-github-issue-version-skill.md) (`minipower-router-retro`): ADR-044 bắt bài học khi **một skill của Minipower** (công cụ) làm chưa tốt, gửi về tác giả qua GitHub Issue. Skill này ghi nhật ký lỗi khi **thực thi một việc của dự án đích** — không gửi đi đâu, không đụng version/CHANGELOG của skill nào.
+- **Khác** [ADR-044](../../../issues/archive/ADR-044-2026-10-29-vong-phan-hoi-bai-hoc-github-issue-version-skill.md) (`minipower-router-retro`): ADR-044 bắt bài học khi **một skill của Minipower** (công cụ) làm chưa tốt, gửi về tác giả qua GitHub Issue. Skill này ghi nhật ký lỗi khi **thực thi một việc của dự án đích** — không gửi đi đâu, không đụng version/CHANGELOG của skill nào.
 
 ## Anti-patterns
 

@@ -3,7 +3,7 @@ name: minipower-test-strategy
 description: Chiến lược test tự động, test case DOC-16 trỏ AC, test chạy CI. Dùng khi QA, QC, kiểm thử, test strategy — không pass giả, không viết FR.
 metadata:
   workflow: github
-  version: 3.0.0
+  version: 3.0.1
 ---
 
 # minipower-test-strategy
@@ -42,7 +42,7 @@ Chiến lược test và test case DOC-16 của vai `quality-control` — **ch�
 
 ## Output
 
-1. **`docs/{module}/{feature}/tc.md`** — khuôn `docs/_template/feature/tc.md` (DOC-16). Frontmatter `traces.tests` liệt kê mọi AC các TC trong file trỏ tới — doc-graph tính phủ AC từ đây. Catalog §2 theo cột của `business-glossary` §5, thêm cột `AC` và `Test tự động`:
+1. **`docs/{module}/{feature}/tc.md`** — khuôn `docs/_template/feature/tc.md` (DOC-16). Frontmatter `traces.tests` liệt kê mọi AC các TC trong file trỏ tới — docgraph tính phủ AC từ đây. Catalog §2 theo cột của `business-glossary` §5, thêm cột `AC` và `Test tự động`:
 
 ```markdown
 | TC ID | AC | Mô tả | Kết quả mong muốn | Layer | Path | Priority | Test tự động | Trạng thái |
@@ -57,7 +57,7 @@ Chiến lược test và test case DOC-16 của vai `quality-control` — **ch�
 
 ## Tự kiểm rồi review
 
-- `doc_graph_coverage`: 100% AC Must có TC · `doc_graph_check` không còn `ac-no-test`.
+- `docgraph_coverage`: 100% AC Must có TC · `docgraph_check` không còn `ac-no-test`.
 - Mọi dòng catalog có cột `Test tự động` (đường dẫn test, hoặc lý do + đề xuất) · CI xanh trên các TC có test.
 - Review: [minipower-review-quality-control](../minipower-review-quality-control/SKILL.md) — `own-tc` + `own-autotest`. Tiêu chí review sống ở lá đó, không chép sang đây.
 

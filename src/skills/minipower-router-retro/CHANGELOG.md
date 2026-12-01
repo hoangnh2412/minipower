@@ -1,5 +1,9 @@
 # Changelog — minipower-router-retro
 
+## 2.1.1 · 2026-11-30
+
+- Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.
+
 ## 2.1.0 · 2026-11-30
 
 - **Minor — bốn nơi ghi bài học (ADR-047 QĐ-7, QĐ-8, đợt 6 task 6.3):** bước 4 phân loại mỗi bài học về vai (`memory/agents/{vai}/lessons.md`) · dự án (`docs/_governance/lessons.md`) · lỗi skill minipower (sổ của vai đã chạy skill + nháp issue, `Đã đưa vào skill: chưa — issue #NNN`) · platform (`memory/agents/{vai}/platform-gaps.md`, khuôn `TPL-platform-gap`); AI đề xuất, người chốt. Nháp issue (bước 5–8) chỉ còn cho loại lỗi skill, trừ khi người muốn gửi thêm.
@@ -15,7 +19,7 @@
 
 ## 2.0.0 · 2026-11-30
 
-- **Major — đổi khuôn output:** sổ bài học dự án dời sang `docs/_governance/lessons.md` (ADR-047 đợt 3 — cây dự án theo doc-graph) và ghi mỗi bài học thành một mục theo khuôn `TPL-lesson` (`## LSN-NNN · ngày · open` + Bối cảnh · Sai · Làm đúng · Skill liên quan · Đã đưa vào skill) thay cho dòng bảng. Trạng thái đăng issue ghi ở dòng `Đã đưa vào skill`.
+- **Major — đổi khuôn output:** sổ bài học dự án dời sang `docs/_governance/lessons.md` (ADR-047 đợt 3 — cây dự án theo docgraph) và ghi mỗi bài học thành một mục theo khuôn `TPL-lesson` (`## LSN-NNN · ngày · open` + Bối cảnh · Sai · Làm đúng · Skill liên quan · Đã đưa vào skill) thay cho dòng bảng. Trạng thái đăng issue ghi ở dòng `Đã đưa vào skill`.
 
 ## 1.1.2 · 2026-11-30
 

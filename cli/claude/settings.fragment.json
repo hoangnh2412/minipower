@@ -13,6 +13,10 @@
           },
           {
             "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && node .minipower/core/hooks/bin/triage-gate.js"
+          },
+          {
+            "type": "command",
             "command": "cd \"$CLAUDE_PROJECT_DIR\" && node .minipower/core/hooks/bin/profile-guard.js"
           },
           {

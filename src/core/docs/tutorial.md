@@ -149,7 +149,7 @@ Presales **không** khảo sát lại và **không** thay BA viết FR.
 | 5 | **DOC-07** | `ac.md` | AC Gherkin: `ORD-AC-001` trỏ `ORD-FR-001` |
 | 6 | **DOC-13** | `nfr.md` (theo feature) · `docs/_shared/nfr/` (cả dự án) | NFR: performance, security, audit… |
 
-Trace ghi ngay trong frontmatter `traces` của từng file (`ORD-AC-001` `satisfies` `ORD-FR-001`); doc-graph đi chuỗi UC → FR → AC (`doc_graph_chain`), không có bảng trace viết tay.
+Trace ghi ngay trong frontmatter `traces` của từng file (`ORD-AC-001` `satisfies` `ORD-FR-001`); docgraph đi chuỗi UC → FR → AC (`docgraph_chain`), không có bảng trace viết tay.
 
 ### Điểm chốt trong module
 
@@ -241,10 +241,10 @@ PM **không** sửa FR — chỉ lập kế hoạch từ SRS đã có.
 
 ## Bước 6 — Duyệt bàn giao
 
-Khi DOC-01–07 + chuỗi trace UC → FR → AC khép (`doc_graph_coverage`) + review DOC-08–12 đạt mức duyệt:
+Khi DOC-01–07 + chuỗi trace UC → FR → AC khép (`docgraph_coverage`) + review DOC-08–12 đạt mức duyệt:
 
 1. PM/sponsor duyệt — artifact ghi `status: approved` + `approved_by` / `approved_at`
-2. Sinh lại bảng tổng `docs/_shared/doc-registry.md` (`npm run doc:registry`) — không sửa tay
+2. Sinh lại bảng tổng `docs/_shared/doc-registry.md` (`npm run docgraph:registry`) — không sửa tay
 
 Sau khi duyệt, thay đổi mặc định **sửa tại chỗ** (cập nhật nội dung, tăng `version`, báo vai bị ảnh hưởng); CR chỉ mở khi người yêu cầu rõ ràng.
 
@@ -259,7 +259,7 @@ Sau khi duyệt, thay đổi mặc định **sửa tại chỗ** (cập nhật n
 | DOC | File | Nội dung |
 |-----|------|----------|
 | **DOC-18** | `docs/_shared/changes/cr-register.md` | Sổ CR |
-| CR | `docs/_shared/changes/CR-003.md` | Mô tả, ID artifact bị ảnh hưởng (`doc_graph_impact`), quyết định — artifact sửa tại chỗ, tăng `version` |
+| CR | `docs/_shared/changes/CR-003.md` | Mô tả, ID artifact bị ảnh hưởng (`docgraph_impact`), quyết định — artifact sửa tại chỗ, tăng `version` |
 
 ---
 

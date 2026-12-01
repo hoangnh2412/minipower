@@ -10,7 +10,7 @@ Hệ điều hành đứng giữa ứng dụng và phần cứng; Minipower đ�
 | Chương trình | Skill lá — kỹ năng vị trí và quy trình đóng gói dùng lại được |
 | Lập lịch | `workflow.yaml` — agent chính điều phối, bước độc lập chạy song song |
 | Phân quyền | Vùng ghi theo vai, gate, các chỗ người duyệt |
-| Bộ nhớ | `memory/` của dự án, chỉ mục tài liệu (doc-graph), chỉ mục code |
+| Bộ nhớ | `memory/` của dự án, chỉ mục tài liệu (docgraph), chỉ mục code |
 | Driver thiết bị | Skill kênh nối công cụ qua MCP — quản lý việc, wiki, Git, chat |
 | Nhật ký hệ thống | Bằng chứng từng bước, sổ quyết định, truy vết UC → FR → AC → Test |
 
@@ -29,7 +29,7 @@ Cách làm dựa trên ba nguyên tắc:
 ## Có gì mới — v2.3.0
 
 - **Index code qua MCP** — agent tra code qua chỉ mục thay vì đọc cả file; giảm khoảng 85% token khi đọc code.
-- **Index tài liệu qua MCP** — `doc-graph` lập chỉ mục `docs/`, agent lấy đúng phần cần; giảm khoảng 90% token khi đọc tài liệu.
+- **Index tài liệu qua MCP** — `docgraph` lập chỉ mục `docs/`, agent lấy đúng phần cần; giảm khoảng 90% token khi đọc tài liệu.
 - **Tài liệu theo tính năng** — mỗi tính năng một bộ BR · FR · UC · AC; giảm khoảng 70% token khi đọc theo tính năng. Tổng hợp lại thành bộ tài liệu tiêu chuẩn, xuất Word / Excel theo style chung hoặc style của khách.
 - **Workflow theo loại việc** — code, fix bug, tài liệu; subagent chạy song song, mỗi bước để lại bằng chứng.
 - **Đánh giá ảnh hưởng và lập kế hoạch tự động** — kế hoạch tổng thể rồi chi tiết; người duyệt xong, agent tự chia subagent chạy song song hoặc tuần tự.
@@ -43,7 +43,7 @@ Chi tiết và lưu ý nâng cấp: [release-notes/v2.3.0.md](release-notes/v2.3
 
 ## Minipower có gì?
 
-**Skill lá theo loại việc** (gồm lá **kênh** — ADR-033: SOP MCP, không luật UC/FR) + **hạ tầng** + **tầng nền** + **kho tạm**. Mọi skill lá nằm phẳng ở `src/skills/`, loại việc là đoạn thứ hai của tên (ADR-047 QĐ-1); hạ tầng (hook, doc-graph, template, skeleton) ở `src/core/`; code cài đặt nằm `cli/` (không chứa `hooks/` — hook ở `src/core/hooks/`). Bảng dưới nhóm skill theo loại việc; nhóm thuộc vai trỏ README agent ở `src/agents/`; skill dùng chung `minipower-router*` trỏ [chỉ mục agent](src/agents/README.md#skill-dùng-chung-agent-chính), skill kênh trỏ [channels.md](src/core/docs/channels.md), toolbox / work trỏ hub ở `src/core/docs/hubs/`.
+**Skill lá theo loại việc** (gồm lá **kênh** — ADR-033: SOP MCP, không luật UC/FR) + **hạ tầng** + **tầng nền** + **kho tạm**. Mọi skill lá nằm phẳng ở `src/skills/`, loại việc là đoạn thứ hai của tên (ADR-047 QĐ-1); hạ tầng (hook, docgraph, template, skeleton) ở `src/core/`; code cài đặt nằm `cli/` (không chứa `hooks/` — hook ở `src/core/hooks/`). Bảng dưới nhóm skill theo loại việc; nhóm thuộc vai trỏ README agent ở `src/agents/`; skill dùng chung `minipower-router*` trỏ [chỉ mục agent](src/agents/README.md#skill-dùng-chung-agent-chính), skill kênh trỏ [channels.md](src/core/docs/channels.md), toolbox / work trỏ hub ở `src/core/docs/hubs/`.
 
 | Thành phần | Loại | Giải quyết việc gì | Bắt đầu |
 |------------|------|--------------------|---------|
@@ -62,7 +62,7 @@ Chi tiết và lưu ý nâng cấp: [release-notes/v2.3.0.md](release-notes/v2.3
 | **Chat (Lark IM)** — `minipower-chat-*` | Kênh | SOP MCP mặt `chat` (`minipower-chat-lark`) — tách khỏi task | [kênh chat](src/core/docs/channels.md#chat--kênh-hội-thoại) |
 | **Mã nguồn (GitLab)** — `minipower-vcs-*` | Kênh | SOP MCP/git mặt `code` (`minipower-vcs-gitlab`) | [kênh vcs](src/core/docs/channels.md#vcs--kênh-mã-nguồn) |
 | **Agent theo vai** — `minipower-agent-*` | Agent | Mỗi vai một agent trợ lý cho người giữ vai; đơn vị cài đặt là agent (ADR-047 QĐ-5). Agent chính điều phối theo `workflow.yaml` người đã duyệt, agent vai không gọi agent khác | [chỉ mục agent](src/agents/README.md) |
-| **Doc-graph** — `src/core/doc-graph/` | Hạ tầng | Lập chỉ mục tài liệu dự án, phục vụ agent qua MCP (`doc_graph_*`): tra theo ID, chuỗi truy vết, đánh giá ảnh hưởng, trạng thái workflow. Kiểm `doc:check`; tổng hợp `docs/` thành bộ bàn giao | [convention](src/core/doc-graph/convention.md) |
+| **Docgraph** — `src/core/docgraph/` | Hạ tầng | Lập chỉ mục tài liệu dự án, phục vụ agent qua MCP (`docgraph_*`): tra theo ID, chuỗi truy vết, đánh giá ảnh hưởng, trạng thái workflow. Kiểm `docgraph:check`; tổng hợp `docs/` thành bộ bàn giao | [convention](src/core/docgraph/convention.md) |
 | **Index code** — CodeGraph | Hạ tầng | Repo code đã index thì agent tra code qua MCP thay vì đọc cả file; rule `codegraph-when-indexed` do `install` gắn cho Cursor | [cli/cursor](cli/cursor/README.md) |
 | [`evals/`](evals/) | Chất lượng | Bộ tiêu chí đánh giá chính repo Minipower — check không cần LLM, chạy trong CI | [evals/README.md](evals/README.md) |
 | [`contracts/`](contracts/) | Tầng nền | Luật chơi chung giữa các skill và giữa repo tài liệu ↔ repo code: trace spine, điểm bàn giao H0–H6 giữa các vai, quy ước chung, bảng DOC × loại việc | [contracts/README.md](contracts/README.md) |
@@ -83,9 +83,9 @@ docs/
 └── {module}/{feature}/   # br.md · uc.md · fr.md · ac.md · nfr.md · tc.md · sad.md
 ```
 
-- **Tra cứu:** `doc-graph` lập chỉ mục các file này; agent hỏi qua MCP theo ID thay vì mở cả tài liệu.
-- **Bàn giao:** `src/core/doc-graph/delivery/compile.js` gom các file lẻ thành bộ tài liệu tiêu chuẩn theo template trong `delivery/_standard/`, hoặc `delivery/{client}/` cho format và style riêng của khách; xuất Markdown, Word, Excel.
-- Quy ước đầy đủ: [doc-graph convention](src/core/doc-graph/convention.md).
+- **Tra cứu:** `docgraph` lập chỉ mục các file này; agent hỏi qua MCP theo ID thay vì mở cả tài liệu.
+- **Bàn giao:** `src/core/docgraph/delivery/compile.js` gom các file lẻ thành bộ tài liệu tiêu chuẩn theo template trong `delivery/_standard/`, hoặc `delivery/{client}/` cho format và style riêng của khách; xuất Markdown, Word, Excel.
+- Quy ước đầy đủ: [docgraph convention](src/core/docgraph/convention.md).
 
 Hook `prereq-gate` chỉ **nhắc** khi thiếu tiền đề (mức khai ở `rules.json → gate_levels`). **Con người là người ra lệnh** — hệ cảnh báo, bạn xác nhận là chạy.
 
@@ -160,7 +160,7 @@ Mỗi công việc ở dự án đích là một thư mục `workflows/WF-NNN-sl
 Node ≥ 22. Từ **gốc repo** (ủy quyền `src/core/hooks/` — catalog mọi lá):
 
 ```bash
-npm test              # mọi skill lá · kho SOP · agents · hook · doc-graph
+npm test              # mọi skill lá · kho SOP · agents · hook · docgraph
 npm run gen:check     # bảng generated khớp rules.json
 npm run link:check    # link markdown gãy mới (ngoài baseline)
 npm run check:integrity   # bộ tiêu chí chất lượng repo (evals)
@@ -169,7 +169,7 @@ npm run check         # chạy tất cả các lệnh kiểm
 
 Cùng lệnh nếu đang ở `src/core/hooks/`. Chạm `rules.json` / `lib/*.js`: `npm run gen` → `npm test` → `npm run gen:check`.
 
-Một file: `node --test test/minipower-catalog.test.js` (cwd `src/core/hooks`). Trace ID trên **dự án đích**: `npm run doc:check`. CI: [minipower-hooks.yml](.github/workflows/minipower-hooks.yml).
+Một file: `node --test test/minipower-catalog.test.js` (cwd `src/core/hooks`). Trace ID trên **dự án đích**: `npm run docgraph:check`. CI: [minipower-hooks.yml](.github/workflows/minipower-hooks.yml).
 
 ---
 
@@ -221,6 +221,7 @@ Hub: [toolbox](src/core/docs/hubs/toolbox.md) · [work](src/core/docs/hubs/work.
 | Skill | Dùng khi | Cách dùng |
 |-------|----------|-----------|
 | **[minipower-architecture-solution-lite](src/skills/minipower-architecture-solution-lite/SKILL.md)** | giải pháp mức bán, trước ký | *Phương án module cho báo giá* — không ULNL |
+| **[minipower-architecture-boundary](src/skills/minipower-architecture-boundary/SKILL.md)** | ranh giới module, ownership capability/data | *Capability "quản lý hạn mức" thuộc module nào* |
 | **[minipower-architecture-sad](src/skills/minipower-architecture-sad/SKILL.md)** | SAD, ADR, API, data | *Viết DOC-08/12 cho ORD* |
 | **[minipower-review-solution-architect](src/skills/minipower-review-solution-architect/SKILL.md)** | QC SAD/ADR | *Soi ADR header DOC-09* |
 | **[minipower-architecture-as-built](src/skills/minipower-architecture-as-built/SKILL.md)** | tiếp quản hệ cũ, legacy, CodeGraph | *Khai quật bounded context thanh toán* — người trigger |
@@ -313,7 +314,7 @@ Lá-rời theo kit `@platform/core`: **mô tả việc**. Pattern con chỉ đ�
 
 ### Work — `minipower-work-*` · [hub](src/core/docs/hubs/work.md) (nghiệp vụ, không gắn vai)
 
-Tầng trên lá kênh `tasks`. Không một tên trường, trạng thái hay dự án nào nằm trong lá `minipower-work-*` — tất cả đọc từ `memory/tasks-config/` của workspace ([ADR-046](ADRs/todo/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md)).
+Tầng trên lá kênh `tasks`. Không một tên trường, trạng thái hay dự án nào nằm trong lá `minipower-work-*` — tất cả đọc từ `memory/tasks-config/` của workspace ([ADR-046](issues/archive/ADR-046-2026-11-15-tang-nghiep-vu-work-tren-la-kenh-tasks.md)).
 
 | Skill | Khi nào | Prompt mẫu |
 |-------|---------|------------|
@@ -357,11 +358,11 @@ minipower/
 ├── src/                   # gốc plugin Claude Code
 │   ├── .claude-plugin/    # plugin.json
 │   ├── skills/            # mọi skill lá, phẳng: minipower-{loại-việc}-{capability}[-{stack}]
-│   ├── core/              # hạ tầng: hooks/ · doc-graph/ · lib/ · rules/
+│   ├── core/              # hạ tầng: hooks/ · docgraph/ · lib/ · rules/
 │   │                      #   templates/ (TPL + DOC-*) · docs/ (+ hubs/) · *-skeleton/
 │   └── agents/            # 12 agent theo vai minipower-agent-{vai}/ (AGENT.md · README.md · CHANGELOG.md)
 ├── cli/                   # minipower install / init + fragment IDE
-├── contracts/ · ADRs/     # tầng nền
+├── contracts/ · issues/   # tầng nền — issues/WRK-NNN-slug/ gắn GitHub Issue
 ├── evals/                 # check toàn vẹn repo
 ├── release-notes/         # mỗi lần phát hành một file vX.Y.Z.md
 └── staging/               # kho tạm
