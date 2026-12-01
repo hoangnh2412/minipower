@@ -145,7 +145,9 @@ sections:
 
 Bảng là gợi ý; bước thật do kế hoạch quyết (`minipower-router-plan`: mỗi task một bước). Bước có thể skip: `status: skipped` + `skip_reason`.
 
-Người duyệt ở ba chỗ, cộng production: `workflow.yaml` (phần tử `approvals` của workflow — chưa có thì không chạy bước nào) · bước `gate: review` · bước `gate: deliver` · bước `gate: production` (duyệt trước khi chạy). Bước `gate: none` agent tự đánh `done` sau tự kiểm. Bản ghi duyệt là danh sách `approved_by` · `approved_at` · `content` (+ `source`, `evidence` tuỳ chọn) — bản ghi, chưa phải chữ ký máy xác thực được.
+**`done` nghĩa là đã có bằng chứng:** bước chỉ được đánh `done` khi file bước `NN-name.md` có mục `## Bằng chứng` có nội dung (máy kiểm — `workflow:check`, hook `workflow-gate`), tiêu chí `acceptance` đạt, và — với `gate` review / deliver / production — có `approvals` của bước (máy kiểm). Bằng chứng theo loại bước: `minipower-router-plan` § Tự kiểm.
+
+Người duyệt ở ba chỗ, cộng production: `workflow.yaml` (phần tử `approvals` của workflow — chưa có thì không chạy bước nào) · bước `gate: review` · bước `gate: deliver` · bước `gate: production` (duyệt trước khi chạy). Bước `gate: none` agent chính đánh `done` sau khi agent vai tự kiểm đạt và ghi bằng chứng. Bản ghi duyệt là danh sách `approved_by` · `approved_at` · `content` (+ `source`, `evidence` tuỳ chọn) — bản ghi, chưa phải chữ ký máy xác thực được.
 
 ### `workflow.yaml`
 

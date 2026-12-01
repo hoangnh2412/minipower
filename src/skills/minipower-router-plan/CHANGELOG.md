@@ -1,5 +1,11 @@
 # Changelog — minipower-router-plan
 
+## 2.3.0 · 2026-12-01
+
+- **Bằng chứng thành cổng máy:** `workflow:check` (và hook `workflow-gate`) FAIL khi bước `status: done` mà file bước `NN-name.md` không có mục `## Bằng chứng` có nội dung. Tiêu đề cột "Bằng chứng bắt buộc" → "Bằng chứng cần có".
+- Rút gọn SKILL về dưới 150 dòng, không đổi luật: bỏ mục Anti-patterns (lặp các luật đã nêu ở mục trên) và câu lặp "agent con báo về agent chính"; bảng bằng chứng gom vào § Tự kiểm, bước kiểm bằng chứng gom vào phần tổng hợp của § Thực thi.
+- Bảng bằng chứng, dòng Review: "finding" → "góp ý" (từ ngữ review theo ADR-047 đợt 5).
+
 ## 2.2.0 · 2026-11-30
 
 - **Bằng chứng theo loại bước (#23):** mỗi bước workflow xong phải có evidence cụ thể theo loại việc (code → file + build output; unit test → danh sách test + pass/fail; autotest → scenario + kết quả; review → finding + bài học; DOC → section + ID + trace; deploy → lệnh + trạng thái; discovery → nguồn + phát hiện). Thiếu bằng chứng → chưa đạt. Bảng evidence nằm trong SKILL.md § "Bằng chứng theo loại bước"; gói báo về trong TPL-plan.md cập nhật tương ứng.

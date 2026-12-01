@@ -18,6 +18,8 @@
  *   8  `runs[].at` ở tương lai — muộn hơn giờ máy quá `FUTURE_SKEW_MS` (dòng đó sẽ mãi là "mới
  *      nhất", khoá `workflow-gate` cho một vai)
  *   9  hai `workflow.yaml` cùng `id` (bản chép) — `failDuplicateIds`, kiểm trên cả `workflows/`
+ *   10 bước `status: done` mà file bước `NN-name.md` (cạnh `workflow.yaml`) không có, hoặc không có
+ *      mục `## Bằng chứng` có nội dung — `checkEvidence`, đọc đĩa nên nằm ngoài `checkWorkflow`
  *   parse  YAML không đọc được — FAIL, không bỏ qua file
  * Cảnh báo (không đổi exit code): phần tử `approvals` thiếu `content`, hoặc thiếu
  * `approved_by` / `approved_at` (phần tử đó không tính là đã duyệt); `approved_by` không có trong
@@ -28,7 +30,7 @@
  */
 
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
-import { join, relative, isAbsolute } from "node:path"
+import { dirname, join, relative, isAbsolute } from "node:path"
 import { parseWorkflow } from "../../docgraph/lib/parser.js"
 import { RULES } from "./rules.js"
 
@@ -245,6 +247,38 @@ export function checkWorkflow(data, roleIds = ROLE_IDS, { now = Date.now(), memb
   return { fails, warns }
 }
 
+/** Heading mục bằng chứng trong file bước. */
+const EVIDENCE_HEADING = /^##\s+Bằng chứng\b.*$/m
+
+/**
+ * Luật 10 — bước `status: done` phải có file bước `<id>.md` cạnh `workflow.yaml`, trong đó mục
+ * `## Bằng chứng` có ít nhất một dòng nội dung. Máy chỉ kiểm CÓ bằng chứng; đủ hay đúng là việc của
+ * người duyệt và vai review.
+ * @param {string} workflowFile đường dẫn workflow.yaml
+ * @param {Record<string, any>} data
+ * @returns {{rule: number, message: string}[]}
+ */
+export function checkEvidence(workflowFile, data) {
+  const fails = []
+  const dir = dirname(workflowFile)
+  for (const s of Array.isArray(data?.steps) ? data.steps : []) {
+    if (!isObj(s) || s.status !== "done" || !present(s.id)) continue
+    const name = `${s.id}.md`
+    const p = join(dir, name)
+    if (!existsSync(p)) {
+      fails.push({ rule: 10, message: `bước "${s.id}": status done nhưng chưa có file bước ${name} — bước xong phải để lại bằng chứng` })
+      continue
+    }
+    const text = readFileSync(p, "utf8")
+    const m = EVIDENCE_HEADING.exec(text)
+    const body = m ? text.slice(m.index + m[0].length).split(/^##\s/m)[0] : ""
+    if (!body.trim()) {
+      fails.push({ rule: 10, message: `bước "${s.id}": status done nhưng ${name} chưa có mục "## Bằng chứng" có nội dung` })
+    }
+  }
+  return fails
+}
+
 /**
  * Kiểm một file. YAML không đọc được → một FAIL `parse`, không bỏ qua.
  * @param {string} absPath
@@ -259,7 +293,8 @@ export function checkFile(absPath, roleIds = ROLE_IDS, ctx = {}) {
   } catch (e) {
     return { file: absPath, fails: [{ rule: "parse", message: e.message }], warns: [] }
   }
-  return { file: absPath, data, ...checkWorkflow(data, roleIds, ctx) }
+  const { fails, warns } = checkWorkflow(data, roleIds, ctx)
+  return { file: absPath, data, fails: [...fails, ...checkEvidence(absPath, data)], warns }
 }
 
 /**

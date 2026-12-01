@@ -3,7 +3,7 @@ name: minipower-router-plan
 description: Kế hoạch việc PHỨC — workflow.yaml mỗi bước một vai, tiêu chí đo được; người duyệt một lần, điều phối, review cuối. Dùng khi lập kế hoạch nhiều skill, nhiều bước, plan trước khi làm, chia task, phân chia công việc — không phải WBS (minipower-plan-project), không làm hộ; agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt.
 metadata:
   workflow: github
-  version: 2.2.0
+  version: 2.3.0
 ---
 
 # minipower-router-plan
@@ -72,7 +72,7 @@ Mỗi task là một lượt dispatch như router: `Sẽ chạy minipower-… đ
 
 Agent con **không** gọi agent khác, **không** mở task kế, **không** ghi ra ngoài, **không** hỏi người trực tiếp. Fan-out task `∥` theo kế hoạch người đã OK, đích về agent chính; Minipower không viết runtime.
 
-Agent chính **tổng hợp** sau mỗi đợt: gộp góp ý trùng theo `{DOC}#{section/ID}`, ghép trace, rồi mới sang task phụ thuộc kế hoặc review.
+Agent chính **tổng hợp** sau mỗi đợt: kiểm cột Bằng chứng của gói báo về (thiếu → chưa đánh `done`, chưa sang bước kế), gộp góp ý trùng theo `{DOC}#{section/ID}`, ghép trace, rồi mới sang task phụ thuộc kế hoặc review.
 
 **Dự án khách — `workflow.yaml`:**
 
@@ -83,13 +83,13 @@ Agent chính **tổng hợp** sau mỗi đợt: gộp góp ý trùng theo `{DOC}
   3. Snapshot: `node .minipower/core/hooks/bin/role-write-check.js --snapshot > .minipower/snap-<WF>-<bước>.json` — trong dự án (ghi ra ngoài thì client đòi duyệt; ghi vào `.git/` thì Claude Code chặn); lệnh kiểm tự bỏ file này.
   4. Gọi agent vai. Hook `workflow-gate` (Claude Code, OpenCode) chặn lần gọi khi workflow không ở `approved` / `running` hoặc thiếu `approvals`, `workflow:check` có lỗi, hoặc dòng `runs` mới nhất không phải vai này → dừng, đọc thông điệp, sửa đúng chỗ thiếu.
   5. Agent vai trả về → trước khi ghi gì khác: `node .minipower/core/hooks/bin/role-write-check.js --role {owner} --since .minipower/snap-<WF>-<bước>.json`. Giao `∥` → một snapshot chung, mỗi `owner` một `--role` (hợp vùng ghi). Exit ≠ 0 ⇒ bước **chưa đạt**: không sang bước kế, báo người nguyên danh sách file.
-- Bước chạy đầu → `status: running`. Bước `gate: none` đạt tự kiểm → agent chính đánh `done`. Bước `review` / `deliver` → người duyệt, agent chính ghi `approvals` của bước rồi mới `done`. Bước `production` → `approvals` của bước có trước dòng `runs` đầu tiên của nó.
+- Bước chạy đầu → `status: running`. `done` nghĩa là đã có bằng chứng. Bước `gate: none` đạt tự kiểm và có bằng chứng → agent chính đánh `done`. Bước `review` / `deliver` → người duyệt, agent chính ghi `approvals` của bước rồi mới `done`. Bước `production` → `approvals` của bước có trước dòng `runs` đầu tiên của nó.
 - Xong mọi bước → `status: done`. Dừng giữa chừng → `status: stopped` + `stop_reason`.
-- `workflow:check` FAIL khi: chạy bước ngoài `steps` · `role` khác `owner` · chạy / `status` approved khi workflow chưa có `approved_by` + `approved_at` · chạy trước `approved_at` sớm nhất · bước review / deliver / production `done` hoặc production đã chạy mà chưa có `approved_by` + `approved_at` · sai khuôn · YAML hỏng. Thiếu `content` chỉ cảnh báo.
+- `workflow:check` FAIL khi: chạy bước ngoài `steps` · `role` khác `owner` · chạy / `status` approved khi workflow chưa có `approved_by` + `approved_at` · chạy trước `approved_at` sớm nhất · bước review / deliver / production `done` hoặc production đã chạy mà chưa có `approved_by` + `approved_at` · bước `done` mà file bước thiếu mục `## Bằng chứng` có nội dung · sai khuôn · YAML hỏng. Thiếu `content` chỉ cảnh báo.
 
 ## Tự kiểm — tối đa 3 lần thử
 
-Cho mọi task, tuần tự hay song song. Làm xong → đối chiếu từng tiêu chí (B1–B7 + riêng) → ghi đạt / chưa. Có tiêu chí chưa đạt → sửa → kiểm lại. **Tối đa 3 lần thử** = lần làm đầu + 2 lần sửa.
+Cho mọi task, tuần tự hay song song. Làm xong → đối chiếu từng tiêu chí (B1–B7 + riêng) → ghi đạt / chưa kèm bằng chứng (bảng cuối mục). Có tiêu chí chưa đạt → sửa → kiểm lại. **Tối đa 3 lần thử** = lần làm đầu + 2 lần sửa.
 
 Cơ chế này dùng gọi độc lập được qua [minipower-router-selfcheck](../minipower-router-selfcheck/SKILL.md) (khuôn nhật ký ở [minipower-router-mistake](../minipower-router-mistake/SKILL.md)) khi cần ngoài luồng plan — ví dụ trong [minipower-router-implement](../minipower-router-implement/SKILL.md).
 
@@ -107,25 +107,17 @@ Báo cáo khi dừng — nhật ký + output hiện tại + tiêu chí đã đ�
 | Lần | Tiêu chí chưa đạt | Cách xử lý | Kết quả |
 |---|---|---|---|
 
-Agent con gửi báo cáo về agent chính; agent chính trình người.
+**Bằng chứng theo loại bước** — bước xong ghi bằng chứng cụ thể vào **gói báo về** (cột Bằng chứng) và, ở dự án khách, mục `## Bằng chứng` của file bước `NN-name.md` (`workflow:check` FAIL khi bước `done` thiếu mục này). Thiếu bằng chứng → **chưa đạt**, dù tiêu chí khác đã OK; bước thuộc nhiều loại → đủ bằng chứng của mỗi loại.
 
-## Bằng chứng theo loại bước
-
-Mỗi bước xong phải có **bằng chứng cụ thể** (evidence) theo loại việc — không chỉ "đạt / chưa đạt". Bằng chứng nằm trong **gói báo về** (cột Bằng chứng) và, ở dự án khách, file bước `NN-name.md`.
-
-| Loại bước | Bằng chứng bắt buộc |
+| Loại bước | Bằng chứng cần có |
 |---|---|
 | **Code** (backend / frontend / mobile) | Danh sách file đã thay đổi + tóm tắt thay đổi từng file (thêm / sửa / xoá gì). Output lệnh build + lint (xanh / đỏ + dòng lỗi nếu đỏ) |
 | **Unit test** | Danh sách test đã chạy (tên hoặc pattern) + kết quả: pass / fail / skip từng test + tổng (N pass, M fail). Coverage nếu repo có |
 | **Autotest** (e2e / integration) | Danh sách scenario / test suite đã chạy + kết quả từng scenario. Log hoặc screenshot khi fail |
-| **Review** | Danh sách artifact đã review + finding theo format góp ý (`Vị trí · Mức · Tiêu chí · Góp ý · Đề xuất`). Bài học rút ra (nếu có — ghi vào `lessons.md` của vai) |
+| **Review** | Danh sách artifact đã review + góp ý theo format (`Vị trí · Mức · Tiêu chí · Góp ý · Đề xuất`). Bài học rút ra (nếu có — ghi vào `lessons.md` của vai) |
 | **Tài liệu** (DOC) | Danh sách section đã viết / sửa + ID mới (nếu có) + trace links đến artifact liên quan |
 | **Deploy / Ops** | Lệnh đã chạy + output tóm tắt + trạng thái hệ thống sau deploy (health check, smoke test) |
 | **Discovery / Phân tích** | Nguồn đã đọc + phát hiện chính + câu hỏi mở + assumption mới |
-
-Bước **không có** bằng chứng → **chưa đạt**, dù tiêu chí khác đã OK. Agent chính kiểm cột Bằng chứng trong gói báo về trước khi đánh `done` hoặc sang bước kế.
-
-Bước thuộc **nhiều loại** (ví dụ: code + unit test) → bằng chứng của **mỗi loại** đều phải có.
 
 ## Review cuối — trần 3 vòng
 
@@ -154,13 +146,3 @@ Review theo vai, soi **tổng thể** sau khi các task sinh artifact xong. Mứ
 - Không thực thi hộ lá nghề. Không L3 hộ nghề.
 - **Agent vai không gọi agent khác; chuyển bước qua agent chính theo workflow đã duyệt**: agent con chỉ báo về.
 - Trần 3 và điều kiện dừng là lời; nhật ký là thứ người soi.
-
-## Anti-patterns
-
-- Mở SOP lá nghề lúc lập kế hoạch.
-- Tiêu chí "đầy đủ", "rõ ràng", "đúng chuẩn" — không đo được.
-- Đánh `∥` cho hai task ghi cùng file.
-- Agent con hỏi người trực tiếp, hoặc tự mở task kế.
-- Đếm quá 3, hoặc tự thêm task khi góp ý ngoài kế hoạch.
-- Tự sửa tiêu chí giữa chừng.
-- Gọi agent vai khi chưa thêm dòng `runs` / chưa chạy `workflow:check` / chưa chụp `role-write-check --snapshot`, hoặc sửa dòng `runs` cũ.

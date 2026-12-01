@@ -81,7 +81,7 @@ Trả về theo "Gói báo về"
 
 ## Gói báo về
 
-Agent con → agent chính. Agent chính tổng hợp (gộp góp ý trùng theo `{DOC}#{section/ID}`, ghép trace) rồi mới sang task kế hoặc review. **Thiếu bằng chứng → chưa đạt** (xem § Bằng chứng theo loại bước trong [minipower-router-plan](../../skills/minipower-router-plan/SKILL.md)).
+Agent con → agent chính. Agent chính tổng hợp (gộp góp ý trùng theo `{DOC}#{section/ID}`, ghép trace) rồi mới sang task kế hoặc review. **Thiếu bằng chứng → chưa đạt** (bảng bằng chứng theo loại bước ở § Tự kiểm của [minipower-router-plan](../../skills/minipower-router-plan/SKILL.md)).
 
 ```text
 Task #{n}/{N} · Kết quả: ĐẠT | DỪNG (lý do a/b/c/d — xem Nhật ký tự kiểm)
@@ -92,7 +92,7 @@ Bằng chứng theo loại bước:
   Loại: {code | unit-test | autotest | review | doc | deploy | discovery}
   Chi tiết:
     - {danh sách file / test / artifact đã xử lý}
-    - {kết quả: output lệnh / pass-fail / finding / section đã viết}
+    - {kết quả: output lệnh / pass-fail / góp ý / section đã viết}
     - {bài học (nếu có — review / retro)}
 Nhật ký tự kiểm: (bảng dưới)
 Đề xuất cho người: …
