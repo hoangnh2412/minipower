@@ -22,8 +22,6 @@ import { basename, join } from "node:path"
 
 import { HOOKS, ROOT, listLeafSkills } from "./skill-catalog.js"
 
-/** Thư mục trạng thái của ADR — cùng bộ với ADRs/README.md. */
-const ADR_STATES = ["pending", "todo", "doing", "done", "cancel"]
 
 /** `description` trong frontmatter — bề mặt AI đọc mỗi lượt. */
 function descriptionOf(skillMd) {
@@ -66,33 +64,35 @@ export function descriptionBudget() {
   return { chars, longest }
 }
 
-/** ADR: đếm theo thư mục trạng thái, và mã kế tiếp = cao nhất + 1. */
-export function adrFacts() {
-  const dir = join(ROOT, "ADRs")
-  const byState = {}
-  let total = 0
+/**
+ * Hồ sơ công việc ở `issues/`: số thư mục `WRK-NNN-slug`, mã kế tiếp = cao nhất + 1,
+ * và số ADR cũ nằm trong `issues/archive/` (không tạo ADR mới).
+ */
+export function issueFacts() {
+  const dir = join(ROOT, "issues")
+  let wrk = 0
   let highest = 0
-  for (const state of ADR_STATES) {
-    const d = join(dir, state)
-    let names = []
-    if (existsSync(d)) {
-      try {
-        names = readdirSync(d).filter((f) => /^ADR-\d{3}-.*\.md$/.test(f))
-      } catch (e) {
-        process.stderr.write(`[facts] không đọc được ADRs/${state}: ${e.message}\n`)
+  let adrArchived = 0
+  if (existsSync(dir)) {
+    try {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const m = e.isDirectory() && /^WRK-(\d{3})-/.exec(e.name)
+        if (!m) continue
+        wrk += 1
+        if (Number(m[1]) > highest) highest = Number(m[1])
       }
-    }
-    byState[state] = names.length
-    total += names.length
-    for (const f of names) {
-      const n = Number(f.slice(4, 7))
-      if (n > highest) highest = n
+      const archive = join(dir, "archive")
+      if (existsSync(archive)) {
+        adrArchived = readdirSync(archive).filter((f) => /^ADR-\d{3}-.*\.md$/.test(f)).length
+      }
+    } catch (e) {
+      process.stderr.write(`[facts] không đọc được issues/: ${e.message}\n`)
     }
   }
   return {
-    by_state: byState,
-    total,
-    next_code: `ADR-${String(highest + 1).padStart(3, "0")}`,
+    wrk_total: wrk,
+    next_code: `WRK-${String(highest + 1).padStart(3, "0")}`,
+    adr_archived: adrArchived,
   }
 }
 
@@ -148,7 +148,7 @@ export function scanFacts() {
   return {
     leaves: leafCounts(),
     description: descriptionBudget(),
-    adr: adrFacts(),
+    issues: issueFacts(),
     checks: checkCount(),
     hard_conditions: hardConditions(),
     repo: repoShape(),
@@ -223,4 +223,4 @@ export function injectInto(text, facts) {
   return { next, bad }
 }
 
-export { ADR_STATES, basename }
+export { basename }
