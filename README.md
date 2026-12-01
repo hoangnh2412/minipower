@@ -22,11 +22,11 @@ Cách làm dựa trên ba nguyên tắc:
 2. **Đóng gói kinh nghiệm thành skill dùng lại được.** Kinh nghiệm dẫn dự án (BA/SA/PM) và kinh nghiệm dựng code (.NET) không nằm trong đầu ai nữa — nằm trong các skill, cài thẳng vào công cụ AI đang dùng (Cursor, Claude, OpenCode). Ai cần gì cài phần đó; gõ "minipower" trong ô search là thấy toàn bộ đồ nghề.
 3. **Giữ cách làm, không giữ dữ liệu.** minipower chứa quy trình, template và quy tắc truy vết — tức *cách làm việc*; còn tài liệu nghiệp vụ, code và task của từng dự án vẫn nằm ở hệ thống chuyên trách của chúng (wiki, Git, công cụ quản lý việc). minipower không phải kho lưu trữ.
 
-**Phiên bản:** 2.3.0 · [Release note](release-notes/v2.3.0.md) · **License:** [MIT](LICENSE) · Copyright (c) 2026 Hoàng Nguyễn
+**Phiên bản:** 2.0.0 · [Release note](release-notes/v2.0.0.md) · **License:** [MIT](LICENSE) · Copyright (c) 2026 Hoàng Nguyễn
 
 ---
 
-## Có gì mới — v2.3.0
+## Có gì mới — v2.0.0
 
 - **Index code qua MCP** — agent tra code qua chỉ mục thay vì đọc cả file; giảm khoảng 85% token khi đọc code.
 - **Index tài liệu qua MCP** — `docgraph` lập chỉ mục `docs/`, agent lấy đúng phần cần; giảm khoảng 90% token khi đọc tài liệu.
@@ -37,7 +37,7 @@ Cách làm dựa trên ba nguyên tắc:
 - **Chỉ trả phần cần xem** — agent trả nội dung chưa review hoặc đã review nhưng bị ảnh hưởng, dạng gạch đầu dòng từng ý.
 - **Bộ tiêu chí đánh giá chất lượng Minipower** — check tự động trên toàn repo ([evals](evals/README.md)).
 
-Chi tiết và lưu ý nâng cấp: [release-notes/v2.3.0.md](release-notes/v2.3.0.md). Mỗi lần phát hành một file trong [`release-notes/`](release-notes/).
+Chi tiết và lưu ý nâng cấp: [release-notes/v2.0.0.md](release-notes/v2.0.0.md). Mỗi lần phát hành một file trong [`release-notes/`](release-notes/).
 
 ---
 
@@ -378,7 +378,7 @@ Nguyên tắc tổ chức:
 
 ## Liên kết nhanh
 
-- [Danh mục skill & cách dùng](#danh-mục-skill--cách-dùng) · [Tutorial tài liệu](src/core/docs/tutorial.md) · [Gọi chung](#gọi-chung--tự-chọn-skill) · [Chạy test](#chạy-test-toàn-minipower) · [Release note](release-notes/v2.3.0.md) · [dispatcher SKILL](src/skills/minipower-router/SKILL.md) · [TPL](src/core/templates/README.md)
+- [Danh mục skill & cách dùng](#danh-mục-skill--cách-dùng) · [Tutorial tài liệu](src/core/docs/tutorial.md) · [Gọi chung](#gọi-chung--tự-chọn-skill) · [Chạy test](#chạy-test-toàn-minipower) · [Release note](release-notes/v2.0.0.md) · [dispatcher SKILL](src/skills/minipower-router/SKILL.md) · [TPL](src/core/templates/README.md)
 - [skill dùng chung](src/agents/README.md#skill-dùng-chung-agent-chính) · [toolbox](src/core/docs/hubs/toolbox.md) · [work](src/core/docs/hubs/work.md) · [agent theo vai](src/agents/README.md)
 - [business-analyst](src/agents/minipower-agent-business-analyst/README.md) · [solution-architect](src/agents/minipower-agent-solution-architect/README.md) · [project-manager](src/agents/minipower-agent-project-manager/README.md) · [support](src/agents/minipower-agent-support/README.md) · [quality-control](src/agents/minipower-agent-quality-control/README.md) · [presales](src/agents/minipower-agent-presales/README.md)
 - [backend-developer](src/agents/minipower-agent-backend-developer/README.md) · [frontend-developer](src/agents/minipower-agent-frontend-developer/README.md) · [devsecops](src/agents/minipower-agent-devsecops/README.md) · [data-engineer](src/agents/minipower-agent-data-engineer/README.md) · [designer](src/agents/minipower-agent-designer/README.md) · [mobile-developer](src/agents/minipower-agent-mobile-developer/README.md)
