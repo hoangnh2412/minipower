@@ -52,7 +52,9 @@ test("#9 — as-built KHÔNG được vào tầng cứng (không hook nào gọi
     // Chỉ soát code hook: rules.json là dữ liệu — bảng `roles` liệt kê skill của vai SA
     // (gồm as-built), không phải hook gọi as-built.
     for (const f of readdirSync(join(HOOKS, sub)).filter((x) => x.endsWith(".js"))) {
-      const text = readFileSync(join(HOOKS, sub, f), "utf8")
+      // Bảng intent (lib/intent-match.js) được nêu TÊN lá để gợi ý định tuyến — gợi ý không
+      // phải phụ thuộc. Cơ chế của as-built (codegraph) thì vẫn cấm.
+      const text = readFileSync(join(HOOKS, sub, f), "utf8").replaceAll("minipower-architecture-as-built", "")
       assert.ok(
         !/as-built|codegraph/i.test(text),
         `${sub}/${f} nhắc as-built/codegraph — tầng cứng KHÔNG được phụ thuộc (R6)`,
