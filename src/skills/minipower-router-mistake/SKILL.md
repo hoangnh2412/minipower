@@ -1,9 +1,9 @@
 ---
 name: minipower-router-mistake
-description: Ghi nhật ký sai lầm/lần thử theo một khuôn chung — Lần, Tiêu chí chưa đạt, Cách xử lý, Kết quả — dùng xuyên các skill thực thi (selfcheck, implement, kế hoạch của router-plan). Dùng khi ghi nhật ký, ghi lại sai lầm, log lần thử khi tự kiểm không đạt — không phải sổ bài học cho chính Minipower (đó là minipower-router-retro/ADR-044).
+description: Ghi nhật ký sai lầm/lần thử theo một khuôn chung — Lần, Tiêu chí chưa đạt, Cách xử lý, Kết quả — dùng xuyên các skill thực thi. Dùng khi ghi nhật ký, ghi lại sai lầm, log lần thử khi tự kiểm không đạt — không phải sổ bài học cho chính Minipower (đó là minipower-router-retro).
 metadata:
   workflow: github
-  version: 0.1.3
+  version: 0.2.0
 ---
 
 # minipower-router-mistake

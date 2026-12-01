@@ -1,9 +1,9 @@
 ---
 name: minipower-architecture-boundary
-description: Xác định module sở hữu capability/feature/business object — trace 4 tầng TOGAF (Capability → Process → Application → Technical), áp câu phân xử, verdict cho SA. Dùng khi cân nhắc "cái này thuộc module nào", thêm module mới, tranh chấp ownership, xác định integration point.
+description: Xác định module sở hữu capability/feature/business object, verdict cho SA. Dùng khi cân nhắc "cái này thuộc module nào", thêm module mới, tranh chấp ownership, xác định integration point.
 metadata:
   workflow: github
-  version: 0.1.0
+  version: 0.2.0
 ---
 
 # minipower-architecture-boundary
