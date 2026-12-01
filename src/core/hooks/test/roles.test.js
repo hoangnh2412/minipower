@@ -145,7 +145,7 @@ test("roles — PM nắm đầu mục: chỉ project-manager ghi docs/_shared/*/
 })
 
 test("roles — vai khung chưa có skill chuyên môn vẫn có agent, skill dự kiến nằm ở skills_planned", () => {
-  for (const id of ["designer", "mobile-developer", "data-engineer"]) {
+  for (const id of ["mobile-developer", "data-engineer"]) {
     const r = ROLES.find((x) => x.id === id)
     assert.deepEqual(r.skills, [], `${id}: vai khung chưa có skill thật`)
     assert.ok(r.skills_planned.length > 0, `${id}: phải ghi skill dự kiến`)

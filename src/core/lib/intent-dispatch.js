@@ -25,11 +25,10 @@ export function announceLine(skill, task) {
 
 /**
  * Việc của vai mà chưa có lá riêng → khoá trỏ thẳng **vai** (id trong `rules.json → roles`):
- * vai khung chưa có skill (designer, mobile-developer, data-engineer) và việc support (mọi lá của
+ * vai khung chưa có skill (mobile-developer, data-engineer) và việc support (mọi lá của
  * support đều dùng chung với vai khác). Cùng luật khoá dài thắng với INTENT_RULES.
  */
 export const AGENT_INTENT_RULES = [
-  { role: "designer", keys: ["prototype", "wireframe", "mockup", "thiết kế giao diện"] },
   { role: "mobile-developer", keys: ["app mobile", "ứng dụng di động", "flutter", "react native"] },
   { role: "data-engineer", keys: ["pipeline dữ liệu", "data pipeline", "kho dữ liệu", "data warehouse"] },
   { role: "support", keys: ["ticket khách", "phiếu khách", "trả lời khách", "sự cố từ khách"] },

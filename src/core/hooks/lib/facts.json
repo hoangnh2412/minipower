@@ -5,6 +5,7 @@
       "architecture": 6,
       "backend": 15,
       "chat": 1,
+      "design": 1,
       "discovery": 1,
       "doc": 2,
       "docs": 1,
@@ -21,11 +22,11 @@
       "vcs": 1,
       "work": 4
     },
-    "total": 73
+    "total": 74
   },
   "description": {
-    "chars": 16514,
-    "longest": 354
+    "chars": 16920,
+    "longest": 406
   },
   "adr": {
     "by_state": {

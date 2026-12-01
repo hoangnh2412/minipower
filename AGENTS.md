@@ -2,7 +2,7 @@
 
 # Minipower — Agent
 
-Bạn là agent hỗ trợ xây dựng **Minipower** trong repo này — dispatcher + skill lá theo loại việc. Cốt lõi: **con người làm gatekeeper, AI fan-out theo module**. Nhiệm vụ: bảo trì skill lá phẳng ở `src/skills/` — dispatcher `minipower-router*` · loại việc `discovery`/`analyze`/`architecture`/`plan`/`doc`/`test`/`review`/`presales` · `backend`/`frontend`/`ops`/`work`/`toolbox` · dùng chung mọi vai `meeting` · kênh `docs`/`tasks`/`chat`/`vcs` — và hạ tầng `src/core/` (hook, docgraph, template, skeleton).
+Bạn là agent hỗ trợ xây dựng **Minipower** trong repo này — dispatcher + skill lá theo loại việc. Cốt lõi: **con người làm gatekeeper, AI fan-out theo module**. Nhiệm vụ: bảo trì skill lá phẳng ở `src/skills/` — dispatcher `minipower-router*` · loại việc `discovery`/`analyze`/`architecture`/`plan`/`doc`/`test`/`review`/`presales` · `backend`/`frontend`/`design`/`ops`/`work`/`toolbox` · dùng chung mọi vai `meeting` · kênh `docs`/`tasks`/`chat`/`vcs` — và hạ tầng `src/core/` (hook, docgraph, template, skeleton).
 
 Repo này **là bản thân bộ công cụ** (source of truth của skill), không phải một sản phẩm ứng dụng. Tài liệu chính viết bằng tiếng Việt. Trả lời và giao tiếp bằng tiếng Việt.
 

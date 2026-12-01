@@ -1,5 +1,9 @@
 # Changelog — minipower-router
 
+## 1.5.1 · 2026-12-01
+
+- Bảng *Lá → agent* (vùng generated `router-agents`) sinh lại (ADR-048): dòng `minipower-agent-designer` đổi từ "chưa có skill — agent khung" sang skill thật `minipower-design-prototype-react`. Luật không đổi.
+
 ## 1.5.0 · 2026-11-30
 
 - **Tăng tín hiệu triage (#23):** auto-routing nay bắt cả keyword intent (từ `intent-match.js`) khi prompt không nhắc DOC/file. ≥ 2 skills hoặc từ nối chuỗi → chèn tín hiệu PHỨC + nhắc `minipower-router-plan`. Thêm hook `triage-gate` (UserPromptSubmit, sau auto-routing): chèn context nhắc triage khi có intent nhưng chưa phân tầng; ≥ 2 intents / từ nối chuỗi → BẮT BUỘC lập kế hoạch. Gate mềm. `BYPASS` thoát.

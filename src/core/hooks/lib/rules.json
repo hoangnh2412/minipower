@@ -283,12 +283,12 @@
     {
       "id": "designer",
       "name": "minipower-agent-designer",
-      "title": "UI/UX Designer (prototype HTML/CSS/JS)",
-      "skills": [],
-      "skills_optional": [],
-      "skills_planned": [
-        "minipower-design-prototype"
+      "title": "UI/UX Designer (prototype React)",
+      "skills": [
+        "minipower-design-prototype-react"
       ],
+      "skills_optional": [],
+      "skills_planned": [],
       "writes": [
         "design/**",
         "assets/links/**",
@@ -1097,7 +1097,7 @@
       "label": "Design",
       "path": "design",
       "default": false,
-      "role": "Prototype HTML/CSS/JS theo design system frontend — init không sinh màn hình"
+      "role": "Prototype React chạy được, dùng component thật của design system frontend (@platform/core) — init scaffold host, không sinh sẵn feature/variant"
     },
     {
       "id": "data",

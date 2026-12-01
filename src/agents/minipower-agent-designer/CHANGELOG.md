@@ -1,5 +1,9 @@
 # Changelog — minipower-agent-designer
 
+## 1.1.0 · 2026-12-01
+
+- Skill chuyên môn đầu tiên (ADR-048, mở loại việc `design`): [minipower-design-prototype-react](../../skills/minipower-design-prototype-react/README.md). Đổi mô tả vai từ "prototype HTML/CSS/JS" sang "prototype React" — `@platform/core` thực chất là React + PrimeReact, không có CSS độc lập dùng ngoài React; prototype dùng component thật mới giống 100% frontend thật. Đầu ra thêm cấp `{variant}/` (nhiều phương án song song). Không còn là agent khung.
+
 ## 1.0.3 · 2026-11-30
 
 - Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.

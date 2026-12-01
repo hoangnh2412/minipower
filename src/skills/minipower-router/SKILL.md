@@ -3,7 +3,7 @@ name: minipower-router
 description: Triage intent Minipower đơn / phức, gợi ý lá + agent cho mỗi task. Dùng khi làm gì tiếp, chọn skill, chọn agent, dispatcher — không gọi MCP L3; agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt.
 metadata:
   workflow: github
-  version: 1.5.0
+  version: 1.5.1
 ---
 
 # minipower-router
@@ -80,7 +80,7 @@ Gọi agent vai làm subagent **chỉ trong workflow đã duyệt**, kể cả v
 |-------|------------------|------------------------------------------|
 | `minipower-agent-presales` | `minipower-architecture-solution-lite` · `minipower-presales-estimation-ulnl` · `minipower-presales-quotation` | `minipower-discovery-survey` · `minipower-docs-outline` |
 | `minipower-agent-business-analyst` | `minipower-analyze-srs` · `minipower-analyze-cr` · `minipower-review-business-analyst` | `minipower-discovery-survey` · `minipower-analyze-impact` · `minipower-docs-outline` |
-| `minipower-agent-designer` | chưa có skill — agent khung | — |
+| `minipower-agent-designer` | `minipower-design-prototype-react` | — |
 | `minipower-agent-project-manager` | `minipower-plan-project` · `minipower-plan-cr-track` · `minipower-doc-registry` · `minipower-doc-publish` · `minipower-work-desk` (chưa cài) · `minipower-work-status` (chưa cài) · `minipower-work-report` (chưa cài) · `minipower-work-profile` (chưa cài) | `minipower-tasks-openproject` · `minipower-tasks-lark` · `minipower-tasks-github` · `minipower-chat-lark` · `minipower-docs-outline` |
 | `minipower-agent-solution-architect` | `minipower-architecture-boundary` · `minipower-architecture-sad` · `minipower-architecture-tenant-org` · `minipower-architecture-as-built` · `minipower-architecture-impact` · `minipower-review-solution-architect` | `minipower-backend-architecture-dotnet` · `minipower-frontend-architecture-react` · `minipower-docs-outline` |
 | `minipower-agent-backend-developer` | `minipower-backend-plan-dotnet` · `minipower-backend-scaffold-dotnet` · `minipower-backend-convention-dotnet` · `minipower-backend-authentication-dotnet` · `minipower-backend-tenants-dotnet` · `minipower-backend-orgs-dotnet` · `minipower-backend-orgstructure-dotnet` · `minipower-backend-caching-dotnet` · `minipower-backend-blobstoring-dotnet` · `minipower-backend-notification-dotnet` · `minipower-backend-realtime-dotnet` · `minipower-backend-observability-dotnet` · `minipower-backend-swashbuckle-dotnet` · `minipower-review-backend-developer-dotnet` | `minipower-backend-architecture-dotnet` · `minipower-backend-entityframework-dotnet` · `minipower-vcs-gitlab` |

@@ -111,7 +111,7 @@ const SAMPLES = [
 
 test("router gợi ý đúng agent cho 12 intent mẫu (mỗi vai ≥ 1); vai khung → 'chưa có skill — agent khung'", () => {
   const frame = new Set(ROLES.filter((r) => r.skills.length === 0).map((r) => r.id))
-  assert.deepEqual([...frame].sort(), ["data-engineer", "designer", "mobile-developer"], "tiền đề: ba vai khung")
+  assert.deepEqual([...frame].sort(), ["data-engineer", "mobile-developer"], "tiền đề: hai vai khung (designer đã có skill thật — ADR-048)")
   for (const [prompt, role] of SAMPLES) {
     const s = suggestAgent(prompt)
     assert.ok(s, `không gợi ý được: ${prompt}`)
@@ -160,7 +160,7 @@ test("router SKILL — bảng lá → agent sinh từ rules.json (vùng generate
   assert.ok(m, "thiếu vùng generated router-agents")
   for (const r of ROLES) assert.match(m[1], new RegExp(`^\| \`${r.name}\` \|`, "m"), `thiếu dòng ${r.name}`)
   assert.match(m[1], /^\| agent chính \| `minipower-router\*`/m)
-  assert.match(m[1], /`minipower-agent-designer` \| chưa có skill — agent khung/)
+  assert.match(m[1], /`minipower-agent-designer` \| `minipower-design-prototype-react` \|/)
 })
 
 test("router SKILL — lời triết lý mới: agent vai không gọi agent khác, chuyển bước qua agent chính; bỏ chữ cũ + chữ pack", () => {

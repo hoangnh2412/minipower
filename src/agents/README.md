@@ -12,7 +12,7 @@
 |-----|-----------|-------|
 | **presales** | Presales / Solution Consultant | [minipower-agent-presales](minipower-agent-presales/AGENT.md) · [README](minipower-agent-presales/README.md) |
 | **business-analyst** | Business Analyst (+ Product Owner) | [minipower-agent-business-analyst](minipower-agent-business-analyst/AGENT.md) · [README](minipower-agent-business-analyst/README.md) |
-| **designer** | UI/UX Designer (prototype HTML/CSS/JS) | [minipower-agent-designer](minipower-agent-designer/AGENT.md) · [README](minipower-agent-designer/README.md) |
+| **designer** | UI/UX Designer (prototype React) | [minipower-agent-designer](minipower-agent-designer/AGENT.md) · [README](minipower-agent-designer/README.md) |
 | **project-manager** | Project Manager (+ Scrum Master, quản lý tài liệu dự án) | [minipower-agent-project-manager](minipower-agent-project-manager/AGENT.md) · [README](minipower-agent-project-manager/README.md) |
 | **solution-architect** | Solution Architect (gồm thiết kế dữ liệu) | [minipower-agent-solution-architect](minipower-agent-solution-architect/AGENT.md) · [README](minipower-agent-solution-architect/README.md) |
 | **backend-developer** | Backend Developer (.NET / Jarvis) | [minipower-agent-backend-developer](minipower-agent-backend-developer/AGENT.md) · [README](minipower-agent-backend-developer/README.md) |

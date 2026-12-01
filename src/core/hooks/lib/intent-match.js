@@ -87,6 +87,7 @@ export const INTENT_RULES = [
   { skill: "minipower-frontend-navigation-react", keys: ["navigatebridge", "menu sidebar", "configure navigate"] },
   { skill: "minipower-frontend-customization-react", keys: ["tuỳ biến page", "tùy biến page", "slot content"] },
   { skill: "minipower-review-frontend-developer-react", keys: ["review react", "review tsx", "review frontend"] },
+  { skill: "minipower-design-prototype-react", keys: ["prototype", "wireframe", "mockup", "vẽ prototype", "phác giao diện", "bản vẽ giao diện", "thiết kế giao diện"] },
   { skill: "minipower-toolbox-skill-author", keys: ["viết skill", "soát skill", "skill lá"] },
   { skill: "minipower-docs-outline", keys: ["outline", "wiki"] },
   { skill: "minipower-tasks-openproject", keys: ["openproject", "work package", "wp #"] },
