@@ -1,5 +1,9 @@
 # Changelog — minipower-agent-project-manager
 
+## 1.1.0 · 2026-12-01
+
+- Luật chung: `done` nghĩa là đã có bằng chứng — xong bước, agent vai ghi mục `## Bằng chứng` vào file bước `NN-name.md` rồi mới báo về; agent chính (không phải agent vai) đánh `done`. `workflow:check` và hook `workflow-gate` chặn bước `done` thiếu bằng chứng.
+
 ## 1.0.3 · 2026-11-30
 
 - Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.

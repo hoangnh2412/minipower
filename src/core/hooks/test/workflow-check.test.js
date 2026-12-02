@@ -81,11 +81,20 @@ function mutate(from, to) {
   return CLEAN.replace(from, to)
 }
 
+const DONE_STEPS = ["01-requirements", "02-review"]
+const EVIDENCE = "# Bước\n\n## Bằng chứng\n\n- docs/ord/fr.md: thêm ORD-FR-001..003\n"
+
+/** File bước kèm bằng chứng cho hai bước `done` của CLEAN (luật 10). */
+function writeEvidence(dir) {
+  for (const id of DONE_STEPS) writeFileSync(join(dir, `${id}.md`), EVIDENCE, "utf8")
+}
+
 function withFile(text, fn, name = "workflow.yaml") {
   const dir = mkdtempSync(join(tmpdir(), "wf-check-"))
   try {
     const p = join(dir, name)
     writeFileSync(p, text, "utf8")
+    writeEvidence(dir)
     return fn(p, dir)
   } finally {
     rmSync(dir, { recursive: true, force: true })
@@ -186,6 +195,8 @@ test("CLI — mỗi lỗi một dòng `file: lỗi`, exit 1; thư mục quét m�
     mkdirSync(join(dir, "workflows", "WF-002-b"), { recursive: true })
     writeFileSync(join(dir, "workflows", "WF-001-a", "workflow.yaml"), CLEAN)
     writeFileSync(join(dir, "workflows", "WF-002-b", "workflow.yaml"), CASES[0][2].replace("id: WF-007", "id: WF-008"))
+    writeEvidence(join(dir, "workflows", "WF-001-a"))
+    writeEvidence(join(dir, "workflows", "WF-002-b"))
 
     const out = run([], dir)
     assert.equal(out.status, 1, out.stdout + out.stderr)
@@ -274,6 +285,7 @@ test("approved_by không có trong members.json (khi file có) → cảnh báo, 
     mkdirSync(join(dir, "memory", "tasks-config"), { recursive: true })
     const members = join(dir, "memory", "tasks-config", "members.json")
     writeFileSync(join(dir, "workflow.yaml"), CLEAN)
+    writeEvidence(dir)
     writeFileSync(members, JSON.stringify({ people: [{ open_id: "ou_AAA" }, { open_id: "ou_CCC" }] }))
     const out = run(["workflow.yaml"], dir)
     assert.equal(out.status, 0, out.stdout)
@@ -288,4 +300,32 @@ test("approved_by không có trong members.json (khi file có) → cảnh báo, 
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test("luật 10 — bước done phải có file bước với mục Bằng chứng có nội dung", () => {
+  const rule10 = (prepare) =>
+    withFile(CLEAN, (p, dir) => {
+      prepare(dir)
+      return checkFile(p).fails.filter((f) => f.rule === 10)
+    })
+  assert.deepEqual(rule10(() => {}), [], "đủ bằng chứng thì không lỗi")
+
+  const missing = rule10((dir) => rmSync(join(dir, "01-requirements.md")))
+  assert.equal(missing.length, 1)
+  assert.match(missing[0].message, /01-requirements.*chưa có file bước/)
+
+  const noHeading = rule10((dir) => writeFileSync(join(dir, "02-review.md"), "# Bước\n\nĐã review xong.\n", "utf8"))
+  assert.equal(noHeading.length, 1)
+  assert.match(noHeading[0].message, /02-review.*Bằng chứng/)
+
+  const empty = rule10((dir) => writeFileSync(join(dir, "02-review.md"), "## Bằng chứng\n\n## Ghi chú\n\n- x\n", "utf8"))
+  assert.equal(empty.length, 1, "mục rỗng không tính là có bằng chứng")
+})
+
+test("luật 10 — bước chưa done hoặc skipped không đòi bằng chứng", () => {
+  const r = withFile(CLEAN, (p, dir) => {
+    for (const id of DONE_STEPS) rmSync(join(dir, id + ".md"))
+    return checkFile(p).fails.filter((f) => f.rule === 10)
+  })
+  assert.equal(r.length, DONE_STEPS.length, "chỉ hai bước done bị đòi, bước todo / doing thì không")
 })

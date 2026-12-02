@@ -1,5 +1,9 @@
 # Changelog — minipower-architecture-as-built
 
+## 1.2.0 · 2026-12-01
+
+- Tầng tra cứu thêm docgraph bên cạnh codegraph: đã cài thì ưu tiên tra qua tool; chưa cài thì tự đọc code và tài liệu bằng `Read` / `Grep`, không dừng, không bắt cài.
+
 ## 1.1.1 · 2026-11-30
 
 - Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.

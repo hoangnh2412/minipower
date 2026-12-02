@@ -1,5 +1,9 @@
 # Changelog — minipower-agent-solution-architect
 
+## 1.1.0 · 2026-12-01
+
+- Luật chung: `done` nghĩa là đã có bằng chứng — xong bước, agent vai ghi mục `## Bằng chứng` vào file bước `NN-name.md` rồi mới báo về; agent chính (không phải agent vai) đánh `done`. `workflow:check` và hook `workflow-gate` chặn bước `done` thiếu bằng chứng.
+
 ## 1.0.4 · 2026-11-30
 
 - Bảng Phần cứng sinh lại (`rules.json → roles[solution-architect].skills`) + mục *Skill* (phần lời): thêm lá mới `minipower-architecture-boundary` — xác định module sở hữu capability/feature/business object (trace 4 tầng TOGAF), dùng trước khi viết SAD chi tiết.

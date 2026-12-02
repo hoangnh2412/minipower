@@ -24,7 +24,8 @@ approvals: []
 #    source: chat                             # tuỳ chọn: chat | meeting | external
 #    evidence: MTG-2026-11-29-01              # tuỳ chọn: id biên bản họp, link tin nhắn
 
-# Mỗi task của kế hoạch = một bước. gate: none — agent tự đánh done sau tự kiểm;
+# Mỗi task của kế hoạch = một bước. done = file bước NN-name.md đã có mục "## Bằng chứng" (workflow:check chặn khi thiếu).
+# gate: none — agent chính đánh done sau khi agent vai tự kiểm đạt;
 # review | deliver — người duyệt trước khi done; production — người duyệt trước khi chạy.
 steps:
   - id: 01-requirements       # NN-name ≡ tên file bước 01-requirements.md

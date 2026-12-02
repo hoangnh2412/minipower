@@ -25,19 +25,13 @@
     "total": 74
   },
   "description": {
-    "chars": 16920,
+    "chars": 16690,
     "longest": 406
   },
-  "adr": {
-    "by_state": {
-      "pending": 0,
-      "todo": 0,
-      "doing": 0,
-      "done": 0,
-      "cancel": 0
-    },
-    "total": 0,
-    "next_code": "ADR-001"
+  "issues": {
+    "wrk_total": 2,
+    "next_code": "WRK-003",
+    "adr_archived": 48
   },
   "checks": {
     "total": 12,
@@ -57,7 +51,7 @@
     ]
   },
   "hard_conditions": {
-    "total": 12,
+    "total": 13,
     "ids": [
       "profile-guard",
       "prereq-gate",
@@ -70,7 +64,8 @@
       "version:check",
       "role-write-guard",
       "role-write-check",
-      "workflow-gate"
+      "workflow-gate",
+      "triage-gate"
     ]
   },
   "repo": {

@@ -15,7 +15,7 @@
  *
  * Chỉ soát `SKILL.md`: AGENTS.md chốt *"SKILL.md cho agent, README.md cho
  * người"* — chỉ lá là văn bản **ràng buộc agent**, nên chỉ ở đó chữ này mới là
- * lời tự nhận có cổng. Không soát `ADRs/` (bản ghi lịch sử, cùng lý do A12 bỏ
+ * lời tự nhận có cổng. Không soát `issues/` (bản ghi lịch sử, cùng lý do A12 bỏ
  * qua) và `staging/` (kho tạm).
  *
  * Nhận "tham chiếu cổng máy" — đọc từ dữ liệu: tên script npm có dấu `:` của
@@ -57,7 +57,7 @@ const EXTERNAL = [
   "dotnet test",
 ]
 
-const SKIP_TOP = ["ADRs/", "staging/"]
+const SKIP_TOP = ["issues/", "staging/"]
 
 function escapeRe(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")

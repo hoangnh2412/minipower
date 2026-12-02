@@ -1,9 +1,9 @@
 ---
 name: minipower-router-model
-description: Chọn model phù hợp cho một việc/skill cụ thể theo độ phức tạp, tiết kiệm ngân sách token — việc đơn giản dùng model rẻ, việc ảnh hưởng nhiều/rủi ro cao dùng model mạnh, nêu lý do khi chọn model đắt. Dùng khi chọn model, tiết kiệm token, phân bổ model theo task — không tự chốt model cho việc ảnh hưởng lớn mà không giải trình.
+description: Chọn model cho một việc/skill theo độ phức tạp để tiết kiệm token — việc đơn giản dùng model rẻ, việc ảnh hưởng nhiều/rủi ro cao dùng model mạnh, chọn model đắt phải nêu lý do. Dùng khi chọn model, tiết kiệm token, phân bổ model theo task.
 metadata:
   workflow: github
-  version: 0.1.3
+  version: 0.2.0
 ---
 
 # minipower-router-model

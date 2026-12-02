@@ -3,6 +3,7 @@
 ## 1.1.0 · 2026-12-01
 
 - Skill chuyên môn đầu tiên (ADR-048, mở loại việc `design`): [minipower-design-prototype-react](../../skills/minipower-design-prototype-react/README.md). Đổi mô tả vai từ "prototype HTML/CSS/JS" sang "prototype React" — `@platform/core` thực chất là React + PrimeReact, không có CSS độc lập dùng ngoài React; prototype dùng component thật mới giống 100% frontend thật. Đầu ra thêm cấp `{variant}/` (nhiều phương án song song). Không còn là agent khung.
+- Luật chung: `done` nghĩa là đã có bằng chứng — xong bước, agent vai ghi mục `## Bằng chứng` vào file bước `NN-name.md` rồi mới báo về; agent chính (không phải agent vai) đánh `done`. `workflow:check` và hook `workflow-gate` chặn bước `done` thiếu bằng chứng.
 
 ## 1.0.3 · 2026-11-30
 

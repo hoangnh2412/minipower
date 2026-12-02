@@ -31,7 +31,8 @@ const section = (t, h) => {
 const LOG_SELF = /\| Lần \| Tiêu chí chưa đạt \| Cách xử lý \| Kết quả \|/
 const LOG_REVIEW = /\| Vòng \| Góp ý \| Task # \| Lá \| Cách xử lý \| Kết quả \|/
 /** Từ ngữ review cũ (ADR-047 đợt 5) — `WARN` của `docgraph:check` không phải output review, không cấm. */
-const OLD_REVIEW_WORDS = /\bPASS\b|\bBLOCK\b|finding|dedup/i
+// PASS / BLOCK viết hoa là verdict review cũ; "pass / fail" viết thường là kết quả test — hợp lệ.
+const OLD_REVIEW_WORDS = /\bPASS\b|\bBLOCK\b|[Ff]inding|[Dd]edup/
 const BANNED = [
   /mới được fan-out/i,
   /fan-out chỉ nằm giữa hai cổng/i,

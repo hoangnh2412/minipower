@@ -74,7 +74,7 @@ const NEGATED_BEFORE = /(?:không phải|không theo)[^.;]{0,30}$/i
 
 const TABLE_SEPARATOR = /^\s*\|[\s:|-]+\|\s*$/
 
-const SKIP_TOP = ["ADRs/", "staging/"]
+const SKIP_TOP = ["issues/", "staging/"]
 
 /** Loại việc = đoạn thứ hai của tên mọi lá `src/skills/minipower-<loại>-…`. */
 export function leafTypes(root) {

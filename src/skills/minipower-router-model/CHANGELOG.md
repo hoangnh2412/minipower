@@ -1,5 +1,9 @@
 # Changelog — minipower-router-model
 
+## 0.2.0 · 2026-12-01
+
+- `description` rút gọn theo ngân sách mô tả (A17), từ kích hoạt giữ nguyên: bỏ vế cuối lặp ý "chọn model đắt phải nêu lý do".
+
 ## 0.1.3 · 2026-11-30
 
 - README: link hub router (đã gộp) → [src/agents/README.md § Skill dùng chung](../../agents/README.md#skill-dùng-chung-agent-chính).

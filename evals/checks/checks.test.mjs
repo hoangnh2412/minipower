@@ -152,19 +152,19 @@ test("A13 âm — nói ra, ném lại, có marker, hoặc có xử lý thật", 
 
 const LEDGER = "evals/decided-removed.md"
 
-test("A12 dương — từ khoá `đã gỡ` còn sót ngoài ADRs/", () => {
+test("A12 dương — từ khoá `đã gỡ` còn sót ngoài issues/", () => {
   const root = fixture({
     [LEDGER]: "- `GHOST_MECH` — đã gỡ — ADR-001 ngày 2026-01-01\n",
     "src/leftover.md": "Tài liệu này còn mô tả GHOST_MECH như đang sống.\n",
-    "ADRs/done/ADR-001-x.md": "Quyết định gỡ GHOST_MECH.\n",
+    "issues/archive/ADR-001-x.md": "Quyết định gỡ GHOST_MECH.\n",
   })
   const r = a12(root)
-  assert.equal(r.findings.length, 1, "chỉ src/ bị bắt, ADRs/ là bản ghi lịch sử nên bỏ qua")
+  assert.equal(r.findings.length, 1, "chỉ src/ bị bắt, issues/ là bản ghi lịch sử nên bỏ qua")
   assert.equal(r.findings[0].file, "src/leftover.md")
   rmSync(root, { recursive: true, force: true })
 })
 
-test("A12 — kho tạm staging/ không bị soát, như ADRs/", () => {
+test("A12 — kho tạm staging/ không bị soát, như issues/", () => {
   const root = fixture({
     [LEDGER]: "- `GHOST_MECH` — đã gỡ — ADR-001 ngày 2026-01-01\n",
     "staging/plan.md": "Task 1 — gỡ GHOST_MECH.\n",

@@ -1,5 +1,9 @@
 # Changelog — minipower-router-mistake
 
+## 0.2.0 · 2026-12-01
+
+- `description` rút gọn theo ngân sách mô tả (A17), từ kích hoạt giữ nguyên: bỏ danh sách skill trong ngoặc và mã ADR.
+
 ## 0.1.3 · 2026-11-30
 
 - Từ ngữ review mới (ADR-047 đợt 5): "finding" → "góp ý".

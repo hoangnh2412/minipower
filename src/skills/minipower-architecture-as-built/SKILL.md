@@ -3,7 +3,7 @@ name: minipower-architecture-as-built
 description: Đọc source để khai quật hệ đang chạy thành tài liệu as-built — pattern theo stack .NET · Java · React · Flutter. Dùng khi tiếp quản, legacy, hệ cũ không tài liệu, đọc source, reverse-engineer, hiểu luồng, trace flow, codebase lạ — người trigger.
 metadata:
   workflow: github
-  version: 1.1.1
+  version: 1.2.0
 ---
 
 # minipower-architecture-as-built
@@ -32,7 +32,7 @@ Khai quật hệ đang chạy thành bản vẽ hoàn công. **Người trigger*
 
 > Vì sao chặt thế: agent tự khảo cổ rồi sinh hàng loạt DOC là cách nhanh nhất tạo ra một thư viện tài liệu **trông có vẻ đúng** mà không ai kiểm — tệ hơn không có tài liệu, vì người sau sẽ tin nó.
 
-## Tầng tra cứu — codegraph (tuỳ chọn)
+## Tầng tra cứu — codegraph · docgraph (tuỳ chọn)
 
 Wrap [codegraph](https://github.com/colbymchenry/codegraph) (tree-sitter → SQLite FTS5, 40+ ngôn ngữ, có MCP server + CLI, chạy local) làm tầng tra cứu cấu trúc.
 
@@ -40,6 +40,8 @@ Wrap [codegraph](https://github.com/colbymchenry/codegraph) (tree-sitter → SQL
 |---|---|
 | Hỏi symbol / call graph / impact trực tiếp | Degrade về `Grep` + `Read` theo vùng hẹp |
 | Rẻ token: trả đúng vùng liên quan | Đắt hơn — càng phải giữ vùng chạm hẹp |
+
+Tài liệu cũng vậy: có docgraph (MCP `docgraph_*`) → tra tài liệu theo ID / chuỗi truy vết qua tool trước; không có → `Read` thẳng file trong `docs/` · `assets/`. Đã cài thì **ưu tiên dùng tool**; chưa cài thì tự đọc code và tài liệu, không qua tool.
 
 **Kiểm khả dụng trước, không giả định.** Không có → nói ra một câu rồi làm tiếp bằng Read/Grep, **không** dừng và **không** bắt người cài. Việc đang là code và chưa ghi `.minipower/codegraph-offer.json` (`offered` hoặc `declined`) thì gợi ý cài **một lần** theo rule `codegraph-when-indexed` (lợi ích + lệnh từ repo), rồi ghi `offered`. Người bỏ qua → `declined`, không nhắc lại.
 
@@ -50,7 +52,7 @@ Wrap [codegraph](https://github.com/colbymchenry/codegraph) (tree-sitter → SQL
 ## Quy trình
 
 1. **Chốt vùng chạm với người.** "Khảo sát luồng thanh toán" — không phải "khảo sát hệ thống". Chưa rõ vùng → hỏi, đừng đoán.
-2. **Kiểm codegraph** khả dụng; báo một câu chế độ đang dùng.
+2. **Kiểm codegraph · docgraph** khả dụng; báo một câu chế độ đang dùng.
 3. **Đọc `assets/archive/`** trước khi đọc code — nhưng theo **cột độ tin cậy** trong [`archive/README.md`](../../core/project-skeleton/assets/archive/README.md): *"còn đúng"* đọc trước, *"đã lỗi thời"* chỉ đọc để hiểu lịch sử. **Không** tin tài liệu cũ hơn code.
 4. **Khai quật theo phương pháp** — [reference/reading-method.md](reference/reading-method.md) (6 tầng · 5 câu hỏi · 3 pass) + đúng **một** pattern theo stack: [.NET](patterns/dotnet/SKILL.md) · [Java](patterns/java/SKILL.md) · [React](patterns/react/SKILL.md) · [Flutter](patterns/flutter/SKILL.md). Mỗi flow một [Flow Map nháp](templates/TPL-flow-map.tpl). Với mỗi phát hiện, ghi: điều rút ra · **bằng chứng `path:line`** · nhãn.
 5. **Gắn một trong 4 nhãn bằng chứng** — không trộn (ADR-042 QĐ-4):

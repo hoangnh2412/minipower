@@ -1346,6 +1346,10 @@
     {
       "id": "workflow-gate",
       "kind": "hook"
+    },
+    {
+      "id": "triage-gate",
+      "kind": "hook"
     }
   ],
   "description_budget": {

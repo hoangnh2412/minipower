@@ -27,7 +27,7 @@ import { join, relative } from "node:path"
 import { parseWorkflow } from "../../docgraph/lib/parser.js"
 import { AGENT_PREFIX, hookAgentType } from "./role-write-guard.js"
 import { ROLES } from "./rules.js"
-import { FUTURE_SKEW_MS, checkWorkflow, failDuplicateIds, listWorkflowFiles, readMemberIds, toTime } from "./workflow-check.js"
+import { FUTURE_SKEW_MS, checkEvidence, checkWorkflow, failDuplicateIds, listWorkflowFiles, readMemberIds, toTime } from "./workflow-check.js"
 
 export { AGENT_PREFIX }
 const OPEN_STATUSES = new Set(["approved", "running"])
@@ -97,7 +97,7 @@ function block(subagent, role, why) {
 function readWorkflow(file, ctx) {
   try {
     const data = parseWorkflow(file, file).data
-    return { file, data, fails: checkWorkflow(data, undefined, ctx).fails }
+    return { file, data, fails: [...checkWorkflow(data, undefined, ctx).fails, ...checkEvidence(file, data)] }
   } catch (e) {
     return { file, error: e.message }
   }

@@ -1,6 +1,20 @@
 # Minipower
 
-**Minipower** là **AI Operating Model** của doanh nghiệp — mô hình vận hành viết thành dạng AI thi hành được: chứa **kỹ năng của từng vị trí** và **quy trình của từng phòng ban — kể cả quy trình liên phòng ban**, dưới dạng AI thi hành được; tích hợp với bộ công cụ công ty đang dùng (quản lý việc, wiki, Git, giám sát) để doanh nghiệp **vận hành theo quy trình phát triển phần mềm thống nhất**.
+**Minipower** là **AgentOS của doanh nghiệp** — lớp điều hành cho đội agent AI làm việc cùng con người: tổ chức agent theo vai, giao việc theo workflow người đã duyệt, giới hạn quyền của từng vai và để lại bằng chứng ở mỗi bước.
+
+Hệ điều hành đứng giữa ứng dụng và phần cứng; Minipower đứng giữa AI client (Claude Code, Cursor, OpenCode) và bộ công cụ công ty đang dùng:
+
+| Hệ điều hành | Minipower |
+|--------------|-----------|
+| Tiến trình | Agent theo vai — mỗi vai một agent, trợ lý cho người giữ vai |
+| Chương trình | Skill lá — kỹ năng vị trí và quy trình đóng gói dùng lại được |
+| Lập lịch | `workflow.yaml` — agent chính điều phối, bước độc lập chạy song song |
+| Phân quyền | Vùng ghi theo vai, gate, các chỗ người duyệt |
+| Bộ nhớ | `memory/` của dự án, chỉ mục tài liệu (docgraph), chỉ mục code |
+| Driver thiết bị | Skill kênh nối công cụ qua MCP — quản lý việc, wiki, Git, chat |
+| Nhật ký hệ thống | Bằng chứng từng bước, sổ quyết định, truy vết UC → FR → AC → Test |
+
+Minipower **không tự chạy model**: việc thực thi do AI client đảm nhiệm, model là engine thay được. Tài sản nằm ở tri thức, memory và cách làm việc — tức **AI Operating Model**, mô hình vận hành viết thành dạng AI thi hành được. Minipower chứa **kỹ năng của từng vị trí** và **quy trình của từng phòng ban — kể cả quy trình liên phòng ban**, dưới dạng AI thi hành được; tích hợp với bộ công cụ công ty đang dùng (quản lý việc, wiki, Git, giám sát) để doanh nghiệp **vận hành theo quy trình phát triển phần mềm thống nhất**.
 
 Cách làm dựa trên ba nguyên tắc:
 
@@ -8,7 +22,22 @@ Cách làm dựa trên ba nguyên tắc:
 2. **Đóng gói kinh nghiệm thành skill dùng lại được.** Kinh nghiệm dẫn dự án (BA/SA/PM) và kinh nghiệm dựng code (.NET) không nằm trong đầu ai nữa — nằm trong các skill, cài thẳng vào công cụ AI đang dùng (Cursor, Claude, OpenCode). Ai cần gì cài phần đó; gõ "minipower" trong ô search là thấy toàn bộ đồ nghề.
 3. **Giữ cách làm, không giữ dữ liệu.** minipower chứa quy trình, template và quy tắc truy vết — tức *cách làm việc*; còn tài liệu nghiệp vụ, code và task của từng dự án vẫn nằm ở hệ thống chuyên trách của chúng (wiki, Git, công cụ quản lý việc). minipower không phải kho lưu trữ.
 
-**License:** [MIT](LICENSE) · Copyright (c) 2026 Hoàng Nguyễn
+**Phiên bản:** 2.0.0 · [Release note](release-notes/v2.0.0.md) · **License:** [MIT](LICENSE) · Copyright (c) 2026 Hoàng Nguyễn
+
+---
+
+## Có gì mới — v2.0.0
+
+- **Index code qua MCP** — agent tra code qua chỉ mục thay vì đọc cả file; giảm khoảng 85% token khi đọc code.
+- **Index tài liệu qua MCP** — `docgraph` lập chỉ mục `docs/`, agent lấy đúng phần cần; giảm khoảng 90% token khi đọc tài liệu.
+- **Tài liệu theo tính năng** — mỗi tính năng một bộ BR · FR · UC · AC; giảm khoảng 70% token khi đọc theo tính năng. Tổng hợp lại thành bộ tài liệu tiêu chuẩn, xuất Word / Excel theo style chung hoặc style của khách.
+- **Workflow theo loại việc** — code, fix bug, tài liệu; subagent chạy song song, mỗi bước để lại bằng chứng.
+- **Đánh giá ảnh hưởng và lập kế hoạch tự động** — kế hoạch tổng thể rồi chi tiết; người duyệt xong, agent tự chia subagent chạy song song hoặc tuần tự.
+- **Lark qua MCP** — ticket Milestone / Story / Release / Sprint / Task / Bug, assign, estimate và deadline, note tiến độ, comment, brainstorm break task theo quy trình công ty.
+- **Chỉ trả phần cần xem** — agent trả nội dung chưa review hoặc đã review nhưng bị ảnh hưởng, dạng gạch đầu dòng từng ý.
+- **Bộ tiêu chí đánh giá chất lượng Minipower** — check tự động trên toàn repo ([evals](evals/README.md)).
+
+Chi tiết và lưu ý nâng cấp: [release-notes/v2.0.0.md](release-notes/v2.0.0.md). Mỗi lần phát hành một file trong [`release-notes/`](release-notes/).
 
 ---
 
@@ -33,6 +62,10 @@ Cách làm dựa trên ba nguyên tắc:
 | **Quản lý công việc** — `minipower-work-*` | Nghiệp vụ | Tầng trên lá kênh `tasks`: làm việc trên ticket không mở app, xem tình hình, báo cáo định kỳ, giữ cấu hình board của đội — `minipower-work-*` (ADR-046). Không gắn vai, không gọi MCP thẳng; tri thức của đội ở `memory/tasks-config/` ngoài repo | [hub work](src/core/docs/hubs/work.md) |
 | **Chat (Lark IM)** — `minipower-chat-*` | Kênh | SOP MCP mặt `chat` (`minipower-chat-lark`) — tách khỏi task | [kênh chat](src/core/docs/channels.md#chat--kênh-hội-thoại) |
 | **Mã nguồn (GitLab)** — `minipower-vcs-*` | Kênh | SOP MCP/git mặt `code` (`minipower-vcs-gitlab`) | [kênh vcs](src/core/docs/channels.md#vcs--kênh-mã-nguồn) |
+| **Agent theo vai** — `minipower-agent-*` | Agent | Mỗi vai một agent trợ lý cho người giữ vai; đơn vị cài đặt là agent (ADR-047 QĐ-5). Agent chính điều phối theo `workflow.yaml` người đã duyệt, agent vai không gọi agent khác | [chỉ mục agent](src/agents/README.md) |
+| **Docgraph** — `src/core/docgraph/` | Hạ tầng | Lập chỉ mục tài liệu dự án, phục vụ agent qua MCP (`docgraph_*`): tra theo ID, chuỗi truy vết, đánh giá ảnh hưởng, trạng thái workflow. Kiểm `docgraph:check`; tổng hợp `docs/` thành bộ bàn giao | [convention](src/core/docgraph/convention.md) |
+| **Index code** — CodeGraph | Hạ tầng | Repo code đã index thì agent tra code qua MCP thay vì đọc cả file; rule `codegraph-when-indexed` do `install` gắn cho Cursor | [cli/cursor](cli/cursor/README.md) |
+| [`evals/`](evals/) | Chất lượng | Bộ tiêu chí đánh giá chính repo Minipower — check không cần LLM, chạy trong CI | [evals/README.md](evals/README.md) |
 | [`contracts/`](contracts/) | Tầng nền | Luật chơi chung giữa các skill và giữa repo tài liệu ↔ repo code: trace spine, điểm bàn giao H0–H6 giữa các vai, quy ước chung, bảng DOC × loại việc | [contracts/README.md](contracts/README.md) |
 | [`staging/`](staging/) | Kho tạm | Kiến thức nền .NET / DDD / testing, bộ phỏng vấn kỹ thuật — **nội dung cũ viết tạm, đang rút dần thành skill/template**; dùng bằng cách `@` thẳng file trong workspace, không cần cài. *(Kho chứa tài liệu chờ chuẩn hoá — không liên quan tới "môi trường staging" của việc triển khai.)* | [staging/](staging/) |
 
@@ -41,6 +74,19 @@ Cách làm dựa trên ba nguyên tắc:
 ## Tài liệu xây dần theo tiến trình
 
 Minipower **không** bắt chọn chế độ dự án hay «bộ tài liệu cần» từ đầu. Mọi dự án dùng **một cấu trúc thư mục**; tài liệu được viết **trong quá trình phát triển**, đến cuối chỉ **tổng hợp lại** rồi duyệt. Chỗ chưa điền ghi vào `memory/doc-debt.md` — nợ hiện hình, trả trước khi duyệt bước bàn giao.
+
+**Tài liệu theo tính năng.** Trong `docs/`, mỗi module một thư mục, mỗi tính năng một thư mục con chứa bộ file riêng — agent làm tính năng nào chỉ đọc bộ của tính năng đó:
+
+```text
+docs/
+├── _shared/              # tài liệu dùng chung mọi vai
+├── _governance/          # quy tắc riêng dự án
+└── {module}/{feature}/   # br.md · uc.md · fr.md · ac.md · nfr.md · tc.md · sad.md
+```
+
+- **Tra cứu:** `docgraph` lập chỉ mục các file này; agent hỏi qua MCP theo ID thay vì mở cả tài liệu.
+- **Bàn giao:** `src/core/docgraph/delivery/compile.js` gom các file lẻ thành bộ tài liệu tiêu chuẩn theo template trong `delivery/_standard/`, hoặc `delivery/{client}/` cho format và style riêng của khách; xuất Markdown, Word, Excel.
+- Quy ước đầy đủ: [docgraph convention](src/core/docgraph/convention.md).
 
 Hook `prereq-gate` chỉ **nhắc** khi thiếu tiền đề (mức khai ở `rules.json → gate_levels`). **Con người là người ra lệnh** — hệ cảnh báo, bạn xác nhận là chạy.
 
@@ -100,14 +146,26 @@ Kênh MCP: **L1 đọc tự do · L3 chỉ sau bảng preview và một lần OK
 
 Hai lá cùng lúc → kế hoạch (`minipower-router-plan`), người OK rồi mới chạy; task độc lập fan-out qua harness, đích về agent chính. Agent vai không gọi agent khác; chuyển bước qua agent chính theo workflow đã duyệt. Hook `auto-routing` chỉ gắn **phase theo DOC** khi bạn `@` file DOC — không chọn lá nghề.
 
+### Workflow theo loại việc
+
+Mỗi công việc ở dự án đích là một thư mục `workflows/WF-NNN-slug/` với `workflow.yaml` — loại `feature` · `bugfix` · `refactor` · `research` ([khuôn](src/core/templates/TPL-workflow.yaml) · [hướng dẫn](src/core/project-skeleton/workflows/README.md)).
+
+- **Lập kế hoạch:** agent đánh giá ảnh hưởng (`minipower-analyze-impact` · `minipower-architecture-impact`), rồi [minipower-router-plan](src/skills/minipower-router-plan/SKILL.md) ghi kế hoạch: mỗi bước một vai `owner`, đầu vào tối thiểu, tiêu chí nghiệm thu đo được.
+- **Duyệt:** người duyệt `workflow.yaml` một lần; bản ghi duyệt nằm trong `approvals`.
+- **Thực thi:** agent chính gọi agent vai theo từng bước, bước độc lập chạy song song. Mỗi bước để lại file `NN-step-name.md` làm bằng chứng; mỗi lần gọi ghi một dòng `runs`.
+- **Chặn bằng máy:** `workflow-gate` (chưa duyệt hoặc sai vai thì chặn) · `workflow:check` · `role-write-check` (agent vai ghi ngoài vùng của mình thì báo lỗi).
+- **Chỗ người duyệt:** kế hoạch · bước `review` · bước `deliver`; bước `production` luôn cần người duyệt trước khi chạy.
+
 ### Chạy test (toàn Minipower)
 
 Node ≥ 22. Từ **gốc repo** (ủy quyền `src/core/hooks/` — catalog mọi lá):
 
 ```bash
-npm test              # mọi skill lá · kho SOP · agents · hook
+npm test              # mọi skill lá · kho SOP · agents · hook · docgraph
 npm run gen:check     # bảng generated khớp rules.json
 npm run link:check    # link markdown gãy mới (ngoài baseline)
+npm run check:integrity   # bộ tiêu chí chất lượng repo (evals)
+npm run check         # chạy tất cả các lệnh kiểm
 ```
 
 Cùng lệnh nếu đang ở `src/core/hooks/`. Chạm `rules.json` / `lib/*.js`: `npm run gen` → `npm test` → `npm run gen:check`.
@@ -120,7 +178,7 @@ Một file: `node --test test/minipower-catalog.test.js` (cwd `src/core/hooks`).
 
 Skill **đăng ký loader** = thư mục lá `src/skills/minipower-…` (có `SKILL.md` + `description`). Các nhóm dưới đây theo loại việc trong tên lá (ADR-047 QĐ-1); dispatcher = [`minipower-router`](src/skills/minipower-router/SKILL.md).
 
-Hub: [toolbox](src/core/docs/hubs/toolbox.md) · [work](src/core/docs/hubs/work.md). Kênh: [channels](src/core/docs/channels.md). Skill dùng chung: [chỉ mục agent § Skill dùng chung](src/agents/README.md#skill-dùng-chung-agent-chính). Agent theo vai: [chỉ mục](src/agents/README.md) · [business-analyst](src/agents/minipower-agent-business-analyst/README.md) · [solution-architect](src/agents/minipower-agent-solution-architect/README.md) · [project-manager](src/agents/minipower-agent-project-manager/README.md) · [support](src/agents/minipower-agent-support/README.md) · [quality-control](src/agents/minipower-agent-quality-control/README.md) · [presales](src/agents/minipower-agent-presales/README.md) · [devsecops](src/agents/minipower-agent-devsecops/README.md) · [backend-developer](src/agents/minipower-agent-backend-developer/README.md) · [frontend-developer](src/agents/minipower-agent-frontend-developer/README.md) · [designer](src/agents/minipower-agent-designer/README.md).
+Hub: [toolbox](src/core/docs/hubs/toolbox.md) · [work](src/core/docs/hubs/work.md). Kênh: [channels](src/core/docs/channels.md). Skill dùng chung: [chỉ mục agent § Skill dùng chung](src/agents/README.md#skill-dùng-chung-agent-chính). Agent theo vai: [chỉ mục](src/agents/README.md) · [business-analyst](src/agents/minipower-agent-business-analyst/README.md) · [solution-architect](src/agents/minipower-agent-solution-architect/README.md) · [project-manager](src/agents/minipower-agent-project-manager/README.md) · [support](src/agents/minipower-agent-support/README.md) · [quality-control](src/agents/minipower-agent-quality-control/README.md) · [presales](src/agents/minipower-agent-presales/README.md) · [devsecops](src/agents/minipower-agent-devsecops/README.md) · [backend-developer](src/agents/minipower-agent-backend-developer/README.md) · [frontend-developer](src/agents/minipower-agent-frontend-developer/README.md) · [data-engineer](src/agents/minipower-agent-data-engineer/README.md) · [designer](src/agents/minipower-agent-designer/README.md) · [mobile-developer](src/agents/minipower-agent-mobile-developer/README.md).
 
 ### Dispatcher — `minipower-router*` · [skill dùng chung](src/agents/README.md#skill-dùng-chung-agent-chính)
 
@@ -313,6 +371,7 @@ minipower/
 ├── cli/                   # minipower install / init + fragment IDE
 ├── contracts/ · issues/   # tầng nền — issues/WRK-NNN-slug/ gắn GitHub Issue
 ├── evals/                 # check toàn vẹn repo
+├── release-notes/         # mỗi lần phát hành một file vX.Y.Z.md
 └── staging/               # kho tạm
 ```
 
@@ -326,9 +385,9 @@ Nguyên tắc tổ chức:
 
 ## Liên kết nhanh
 
-- [Danh mục skill & cách dùng](#danh-mục-skill--cách-dùng) · [Tutorial tài liệu](src/core/docs/tutorial.md) · [Gọi chung](#gọi-chung--tự-chọn-skill) · [Chạy test](#chạy-test-repo-này) · [dispatcher SKILL](src/skills/minipower-router/SKILL.md) · [TPL](src/core/templates/README.md)
+- [Danh mục skill & cách dùng](#danh-mục-skill--cách-dùng) · [Tutorial tài liệu](src/core/docs/tutorial.md) · [Gọi chung](#gọi-chung--tự-chọn-skill) · [Chạy test](#chạy-test-toàn-minipower) · [Release note](release-notes/v2.0.0.md) · [dispatcher SKILL](src/skills/minipower-router/SKILL.md) · [TPL](src/core/templates/README.md)
 - [skill dùng chung](src/agents/README.md#skill-dùng-chung-agent-chính) · [toolbox](src/core/docs/hubs/toolbox.md) · [work](src/core/docs/hubs/work.md) · [agent theo vai](src/agents/README.md)
 - [business-analyst](src/agents/minipower-agent-business-analyst/README.md) · [solution-architect](src/agents/minipower-agent-solution-architect/README.md) · [project-manager](src/agents/minipower-agent-project-manager/README.md) · [support](src/agents/minipower-agent-support/README.md) · [quality-control](src/agents/minipower-agent-quality-control/README.md) · [presales](src/agents/minipower-agent-presales/README.md)
-- [backend-developer](src/agents/minipower-agent-backend-developer/README.md) · [frontend-developer](src/agents/minipower-agent-frontend-developer/README.md) · [designer](src/agents/minipower-agent-designer/README.md) · [devsecops](src/agents/minipower-agent-devsecops/README.md)
+- [backend-developer](src/agents/minipower-agent-backend-developer/README.md) · [frontend-developer](src/agents/minipower-agent-frontend-developer/README.md) · [devsecops](src/agents/minipower-agent-devsecops/README.md) · [data-engineer](src/agents/minipower-agent-data-engineer/README.md) · [designer](src/agents/minipower-agent-designer/README.md) · [mobile-developer](src/agents/minipower-agent-mobile-developer/README.md)
 - [kênh](src/core/docs/channels.md): [docs](src/core/docs/channels.md#docs--kênh-tài-liệu) · [tasks](src/core/docs/channels.md#tasks--kênh-quản-lý-việc) · [chat](src/core/docs/channels.md#chat--kênh-hội-thoại) · [vcs](src/core/docs/channels.md#vcs--kênh-mã-nguồn)
 - [contracts](contracts/README.md) · [staging](staging/) · [interview](staging/interview/)
