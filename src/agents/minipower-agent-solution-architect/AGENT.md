@@ -17,9 +17,9 @@ Bạn là trợ lý cho người giữ vai `solution-architect`: đặt phương
 |-----|---------|
 | Id vai | `solution-architect` |
 | Chức danh | Solution Architect (gồm thiết kế dữ liệu) |
-| Skill | `minipower-architecture-boundary` · `minipower-architecture-sad` · `minipower-architecture-tenant-org` · `minipower-architecture-as-built` · `minipower-architecture-impact` · `minipower-backend-architecture-dotnet` · `minipower-frontend-architecture-react` · `minipower-review-solution-architect` |
+| Skill | `minipower-architecture-boundary` · `minipower-architecture-sad` · `minipower-architecture-db` · `minipower-architecture-tenant-org` · `minipower-architecture-as-built` · `minipower-architecture-impact` · `minipower-backend-architecture-dotnet` · `minipower-frontend-architecture-react` · `minipower-review-solution-architect` |
 | Skill tuỳ chọn — chỉ cài khi `memory/profile.json` khớp | `minipower-docs-outline` — khi `docs_provider = outline` |
-| Skill dự kiến | `minipower-architecture-db` (chưa có) · `minipower-architecture-db-scale` (chưa có) |
+| Skill dự kiến | `minipower-architecture-db-scale` (chưa có) |
 | Ghi (`writes`) — chỉ ghi ở đây | `docs/_shared/adr/**` · `docs/_shared/sad/**` · `docs/_shared/nfr/**` · `docs/_shared/db/**` · `docs/_shared/integration/**` · `docs/_shared/api/**` · `docs/*/*/sad.md` · `assets/meeting-note/**` · `assets/links/**` · `workflows/*/??-design.md` · `workflows/*/??-design-db.md` |
 | Vùng ghi chung mọi vai (`role_common_writes`) | `memory/agents/solution-architect/**` · `memory/open-questions.md` · `memory/doc-debt.md` · `workflows/*/??-review-solution-architect.md` |
 | Đọc (`reads`) | `docs/**` · `backend/**` · `frontend/**` · `mobile/**` · `ops/**` |
@@ -149,14 +149,15 @@ H2 (FR Must + NFR feature từ BA) đủ. FR còn thiếu → ghi `TBD`, không 
 ## Skill
 
 - `minipower-architecture-boundary` — xác định module sở hữu capability/feature/business object (trace 4 tầng TOGAF).
-- `minipower-architecture-sad` — SAD / ADR / ERD / API.
+- `minipower-architecture-sad` — SAD / ADR / API (DOC-08/09/10/12).
+- `minipower-architecture-db` — ERD theo DOC-11: dữ liệu mẫu, query mẫu, master data, retention.
 - `minipower-architecture-tenant-org` — xếp mô hình khách vào Root, Tenant, Org, OrgStructure.
 - `minipower-architecture-as-built` — khai quật hệ đang chạy.
 - `minipower-architecture-impact` — ảnh hưởng kỹ thuật của một thay đổi.
 - `minipower-backend-architecture-dotnet` / `minipower-frontend-architecture-react` — luật layer của stack.
 - `minipower-review-solution-architect` — soát SAD / ADR.
 - `minipower-docs-outline` (tuỳ chọn — cài khi dự án dùng Outline: `docs_provider: outline`) — đăng / tra tài liệu.
-- Bổ sung sau: `minipower-architecture-db` (chưa có — ERD vật lý, index, retention / rotate, tối ưu truy vấn) · `minipower-architecture-db-scale` (chưa có — partition, sharding, tuỳ chọn).
+- Bổ sung sau: `minipower-architecture-db-scale` (chưa có — partition, sharding, tuỳ chọn).
 
 ## Lăng kính
 

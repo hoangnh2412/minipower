@@ -223,7 +223,8 @@ Hub: [toolbox](src/core/docs/hubs/toolbox.md) · [work](src/core/docs/hubs/work.
 |-------|----------|-----------|
 | **[minipower-architecture-solution-lite](src/skills/minipower-architecture-solution-lite/SKILL.md)** | giải pháp mức bán, trước ký | *Phương án module cho báo giá* — không ULNL |
 | **[minipower-architecture-boundary](src/skills/minipower-architecture-boundary/SKILL.md)** | ranh giới module, ownership capability/data | *Capability "quản lý hạn mức" thuộc module nào* |
-| **[minipower-architecture-sad](src/skills/minipower-architecture-sad/SKILL.md)** | SAD, ADR, API, data | *Viết DOC-08/12 cho ORD* |
+| **[minipower-architecture-sad](src/skills/minipower-architecture-sad/SKILL.md)** | SAD, ADR, API (DOC-08/09/10/12) | *Viết SAD + API cho ORD* |
+| **[minipower-architecture-db](src/skills/minipower-architecture-db/SKILL.md)** | ERD theo DOC-11, dữ liệu mẫu, query mẫu | *Thiết kế ERD cho feature duyệt hồ sơ* |
 | **[minipower-review-solution-architect](src/skills/minipower-review-solution-architect/SKILL.md)** | QC SAD/ADR | *Soi ADR header DOC-09* |
 | **[minipower-architecture-as-built](src/skills/minipower-architecture-as-built/SKILL.md)** | tiếp quản hệ cũ, legacy, CodeGraph | *Khai quật bounded context thanh toán* — người trigger |
 | **[minipower-architecture-tenant-org](src/skills/minipower-architecture-tenant-org/SKILL.md)** | xếp Tenant, Org, OrgStructure | *Chi nhánh này là tenant con hay phòng ban* |

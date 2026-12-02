@@ -58,18 +58,29 @@ const DELIVERY_BY_DOC = {
   "16": "skills/minipower-test-strategy/SKILL.md",
   "17": "skills/minipower-ops-deploy/SKILL.md",
 }
+// DOC-11 (Data Model) tách thành skill riêng — tương tự delivery tách DOC-16/17.
+const ARCHITECTURE_BY_DOC = {
+  "11": "skills/minipower-architecture-db/SKILL.md",
+}
 
 /** @typedef {{label:string, doc:string}} DocRef nhãn hiển thị (path / `DOC-NN`) + số DOC đã nhận */
 
 /** @param {string} phase @param {DocRef[]} refs */
 function leafRels(phase, refs) {
-  if (phase === "delivery") {
+  const byDoc = phase === "delivery" ? DELIVERY_BY_DOC
+    : phase === "architecture" ? ARCHITECTURE_BY_DOC
+    : null
+  if (byDoc) {
     const rels = []
+    let hasUnmapped = false
     for (const { doc } of refs || []) {
-      const rel = DELIVERY_BY_DOC[doc]
-      if (rel && !rels.includes(rel)) rels.push(rel)
+      const rel = byDoc[doc]
+      if (rel) { if (!rels.includes(rel)) rels.push(rel) }
+      else hasUnmapped = true
     }
-    return rels
+    // DOC khớp bảng tách → skill tách; DOC không khớp → thêm lá chung của phase.
+    if (hasUnmapped && LEAF[phase] && !rels.includes(LEAF[phase])) rels.push(LEAF[phase])
+    if (rels.length) return rels
   }
   return LEAF[phase] ? [LEAF[phase]] : []
 }

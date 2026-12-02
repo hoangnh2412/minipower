@@ -1,5 +1,9 @@
 # Changelog — minipower-architecture-sad
 
+## 1.2.0 · 2026-12-02
+
+- Tách DOC-11 Data Model thành skill riêng `minipower-architecture-db`; bảng DOC dòng 11 trỏ sang lá mới. Description bỏ "data model", ghi rõ "DOC-08 09 10 12". Anti-patterns bỏ dòng ERD (thuộc lá mới). Format phản hồi bỏ mục Data.
+
 ## 1.1.2 · 2026-11-30
 
 - Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.

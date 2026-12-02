@@ -449,6 +449,7 @@
       "skills": [
         "minipower-architecture-boundary",
         "minipower-architecture-sad",
+        "minipower-architecture-db",
         "minipower-architecture-tenant-org",
         "minipower-architecture-as-built",
         "minipower-architecture-impact",
@@ -465,7 +466,6 @@
         }
       ],
       "skills_planned": [
-        "minipower-architecture-db",
         "minipower-architecture-db-scale"
       ],
       "writes": [

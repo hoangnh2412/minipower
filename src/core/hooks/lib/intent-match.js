@@ -52,6 +52,7 @@ export const INTENT_RULES = [
   { skill: "minipower-architecture-solution-lite", keys: ["giải pháp mức bán", "phương án module", "solution lite"] },
   { skill: "minipower-architecture-boundary", keys: ["thuộc module nào", "tạo module mới", "ai sở hữu dữ liệu", "ranh giới module", "integration point"] },
   { skill: "minipower-architecture-sad", keys: ["viết sad", "doc-08", "doc-12", "viết adr", "thiết kế kiến trúc"] },
+  { skill: "minipower-architecture-db", keys: ["doc-11", "thiết kế erd", "erd", "data model", "mô hình dữ liệu", "thiết kế bảng", "thiết kế dữ liệu"] },
   { skill: "minipower-review-solution-architect", keys: ["review sad", "soi adr"] },
   { skill: "minipower-architecture-as-built", keys: ["khai quật", "bounded context đang chạy", "tiếp quản hệ cũ"] },
   { skill: "minipower-architecture-tenant-org", keys: ["xếp tenant", "tenant con", "orgstructure", "multi-org", "phân loại tenant"] },

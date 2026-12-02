@@ -18,7 +18,8 @@ as-built cùng loại việc `minipower-architecture-*` (intel). Lá `sad/adr/in
 | Skill | Việc | Tài liệu |
 |---|---|---|
 | **minipower-architecture-boundary** | Xác định module sở hữu capability/feature/data (trace TOGAF 4 tầng) | [README](../../skills/minipower-architecture-boundary/README.md) |
-| **minipower-architecture-sad** | SAD, ADR, integration, data, API sau ký | [README](../../skills/minipower-architecture-sad/README.md) |
+| **minipower-architecture-sad** | SAD, ADR, integration, API sau ký (DOC-08/09/10/12) | [README](../../skills/minipower-architecture-sad/README.md) |
+| **minipower-architecture-db** | ERD theo DOC-11: dữ liệu mẫu, query mẫu, master data, retention | [README](../../skills/minipower-architecture-db/README.md) |
 | **minipower-review-solution-architect** | Review SAD / ADR theo nghề SA | [README](../../skills/minipower-review-solution-architect/README.md) |
 | **minipower-architecture-as-built** | Khai quật hệ cũ | [README](../../skills/minipower-architecture-as-built/README.md) |
 | **minipower-architecture-tenant-org** | Xếp mô hình khách vào Root, Tenant, Org, OrgStructure | [README](../../skills/minipower-architecture-tenant-org/README.md) |
@@ -31,7 +32,6 @@ as-built cùng loại việc `minipower-architecture-*` (intel). Lá `sad/adr/in
 
 | Tên | Việc |
 |---|---|
-| `minipower-architecture-db` | ERD vật lý, index, retention / rotate, tối ưu truy vấn — dự án nào cũng cần |
 | `minipower-architecture-db-scale` | Partition, sharding — tuỳ chọn |
 
 ## Prompt mẫu
