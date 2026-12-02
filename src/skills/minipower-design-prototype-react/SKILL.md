@@ -3,7 +3,7 @@ name: minipower-design-prototype-react
 description: Dựng prototype React chạy được cho vai Designer — dùng component thật của @platform/core (PrimeReact), đủ trạng thái màn hình (rỗng/tải/lỗi/không quyền), nhiều phương án song song dưới design/{module}/{feature}/{variant}/, mock data cục bộ, không gọi API thật. Dùng khi vẽ prototype/wireframe, demo luồng UC trước khi code, soát prototype đã có khớp UC chưa, hoặc bàn giao prototype cho frontend-developer.
 metadata:
   workflow: github
-  version: 0.1.0
+  version: 0.2.0
 ---
 
 # Prototype React @platform/core — Orchestrator
@@ -22,13 +22,13 @@ Hướng dẫn người: [README.md](README.md).
 
 ## Quy tắc cốt lõi
 
-- **Không bao giờ ghi ngoài `design/**`** — không sửa `frontend/**`, `modules/*/frontend/**`, `Sample/**` hay bất kỳ code sản phẩm nào đã tích hợp. Cần xem lại UI hiện tại thì **đọc**, không sửa (code chưa chốt không được đụng).
-- **Component thật, không chép CSS.** Import thẳng từ `@platform/core` (giống cách frontend thật làm) — không tự viết lại markup/class PrimeReact, không bắt chước bằng Tailwind tay.
-- **Không gọi API thật.** Dữ liệu mock cục bộ (fixture TS cạnh màn hình) — không nối `call*`, không cần MSW.
-- **Mỗi phương án một `{variant}/`** — nhiều phương án sống song song dưới `design/{module}/{feature}/`, không ghi đè lẫn nhau. Variant không tự xoá, kể cả sau khi khách đã chốt một phương án khác.
-- **Mỗi màn hình trỏ đúng UC/FR** nó phục vụ (đọc `docs/{module}/{feature}/{uc,fr,ac}.md`), đủ trạng thái rỗng/tải/lỗi/không quyền — thiếu UC/FR thì dừng, hỏi `business-analyst`, không tự suy.
-
-> Rule máy kiểm được (ghi ngoài `design/**`) do `role-write-guard` canh — không nhắc lại bằng lời ở đây ngoài việc nêu lý do.
+1. **Chỉ ghi trong `design/**`.** Không `Write`/`Edit` bất kỳ file nào ngoài `design/` — không sửa `frontend/**`, `modules/*/frontend/**`, `Sample/**` hay code sản phẩm đã tích hợp. `role-write-guard` canh cứng bằng máy.
+2. **Đọc tham khảo bất kỳ folder nào, nhưng chỉ đọc.** Được phép `Read` code frontend thật (`frontend/**`, `modules/*/frontend/**`, `Sample/**`, `frameworks/frontend/**`) để hiểu cấu trúc, component đang dùng, pattern hiện tại — rồi dựng prototype tương ứng **trong** `design/`. Trường hợp hay dùng: tạo prototype ban đầu từ source code đã có, hoặc sửa prototype khi feature đã tích hợp.
+3. **Chỉ ReactJS theo kit `@platform/core`. CẤM HTML thuần.** Mọi màn hình phải là component React (`.tsx`), import component thật từ `@platform/core` / `primereact` — giống cách frontend thật làm. Không viết HTML thuần (`.html`), không viết CSS thuần rồi đặt tên `.tsx`, không tự bắt chước class PrimeReact bằng Tailwind/CSS tay. Nếu `@platform/core` chưa có component cần → dừng, đề xuất `frontend-developer`, không tự viết bản thay thế.
+4. **Dữ liệu 100% mock, lưu tại localStorage.** Mọi dữ liệu trong prototype là giả, nằm trong `mock.ts` (fixture TS cạnh màn hình) và/hoặc `localStorage` của trình duyệt. Chuyển trạng thái (rỗng/tải/lỗi/không quyền) qua state React + localStorage — không cần server, không cần MSW.
+5. **Cấm mọi kết nối ra ngoài.** Không gọi API (`axios`, `fetch`, `call*`, `XMLHttpRequest`), không kết nối database, không dùng WebSocket/SignalR, không gọi MCP, không import module backend, không đọc file từ server — **không có ngoại lệ**. Prototype phải chạy hoàn toàn offline sau khi `npm run dev` khởi động xong.
+6. **Mỗi phương án một `{variant}/`** — nhiều phương án sống song song dưới `design/{module}/{feature}/`, không ghi đè lẫn nhau. Variant không tự xoá, kể cả sau khi khách đã chốt một phương án khác.
+7. **Mỗi màn hình trỏ đúng UC/FR** nó phục vụ (đọc `docs/{module}/{feature}/{uc,fr,ac}.md`), đủ trạng thái rỗng/tải/lỗi/không quyền — thiếu UC/FR thì dừng, hỏi `business-analyst`, không tự suy.
 
 ## Cấu trúc
 
@@ -61,9 +61,10 @@ Host (`package.json`/`vite.config.ts`/`index.html`/`src/main.tsx`/`src/App.tsx`/
 
 ## Output bắt buộc
 
-- `npm run dev` trong `design/` mở `/{module}/{feature}/{variant}`: màn hình render bằng component `@platform/core` thật, chuyển được qua đủ trạng thái đã viết, không lỗi console
+- `npm run dev` trong `design/` mở `/{module}/{feature}/{variant}`: màn hình render bằng component React `@platform/core` thật (không có file `.html` nào trong `design/src/`), chuyển được qua đủ trạng thái đã viết, không lỗi console
+- Prototype chạy **hoàn toàn offline** — tắt mạng sau khi `npm run dev` khởi động xong, mọi màn hình vẫn hoạt động
 - Mỗi `{variant}/Screen.tsx` có comment đầu file trỏ đúng UC/FR nó phục vụ
-- Không file nào trong `design/` gọi `axios`/`fetch`/`call*` thật
+- Không file nào trong `design/` chứa `import axios` / `import fetch` / `call*` / `new WebSocket` / `new XMLHttpRequest` / bất kỳ lời gọi nào ra ngoài
 - Không `Write`/`Edit` nào của skill này chạm tới path ngoài `design/**`
 
 ## Liên quan
