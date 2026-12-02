@@ -57,10 +57,30 @@ steps:
     inputs:
       - "02-design: API contract + ERD"
     acceptance:
-      - "build + test của backend/ xanh"
+      - "build + lint của backend/ xanh"
     gate: none
     status: todo
-  - id: 04-review-business-analyst
+  - id: 04-test-backend          # unit test — cùng owner với bước code
+    name: test-backend
+    owner: backend-developer
+    inputs:
+      - "03-develop-backend: build xanh"
+    acceptance:
+      - "mọi unit test pass, 0 fail"
+      - "coverage ≥ ngưỡng repo (nếu có)"
+    gate: none
+    status: todo
+  - id: 05-autotest              # e2e / integration — sau khi unit test xanh
+    name: autotest
+    owner: backend-developer
+    inputs:
+      - "04-test-backend: unit test xanh"
+    acceptance:
+      - "mọi e2e scenario pass, 0 fail"
+      - "log / screenshot cho scenario fail (nếu có)"
+    gate: none
+    status: todo
+  - id: 06-review-business-analyst
     name: review-business-analyst
     owner: business-analyst
     skill: minipower-review-business-analyst
@@ -71,22 +91,23 @@ steps:
     gate: review
     status: todo
     approvals: []             # người duyệt bước — cùng khuôn approvals ở trên; review / deliver thiếu thì không done
-  - id: 05-deliver-docs
+  - id: 07-deliver-docs
     name: deliver-docs
     owner: project-manager
     inputs:
-      - "04-review-business-analyst: đạt"
+      - "06-review-business-analyst: đạt"
     acceptance:
       - "delivery/ có gói bàn giao của MOD"
     gate: deliver
     status: todo
     approvals: []
-  - id: 06-deliver-deploy
+  - id: 08-deliver-deploy
     name: deliver-deploy
     owner: devsecops
     skill: minipower-ops-deploy
     inputs:
-      - "05-deliver-docs: done"
+      - "07-deliver-docs: done"
+      - "05-autotest: mọi scenario pass"
     acceptance:
       - "smoke test production xanh"
     gate: production

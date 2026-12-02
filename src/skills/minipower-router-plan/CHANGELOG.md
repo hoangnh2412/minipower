@@ -1,5 +1,11 @@
 # Changelog — minipower-router-plan
 
+## 2.4.0 · 2026-12-02
+
+- **Bước test bắt buộc trong kế hoạch:** thêm quy tắc 6 — bước code (backend / frontend / mobile) phải có bước **unit test** ngay sau (cùng `owner`); workflow `feature` / `bugfix` / `refactor` phải có ≥ 1 bước **autotest** (e2e / integration) trước review. Thiếu bước test → kế hoạch chưa hợp lệ.
+- `TPL-workflow.yaml`: thêm bước mẫu `04-test-backend` (unit test) và `05-autotest` (e2e); đánh lại số thứ tự 06–08; bước `03-develop-backend` acceptance đổi `build + test` → `build + lint` (test tách riêng bước).
+- `convention.md` § Workflow types: bỏ "Bảng là gợi ý; bước thật do kế hoạch quyết" → agent lập kế hoạch theo chuỗi bước tiêu chuẩn, người duyệt workflow.
+
 ## 2.3.0 · 2026-12-01
 
 - **Bằng chứng thành cổng máy:** `workflow:check` (và hook `workflow-gate`) FAIL khi bước `status: done` mà file bước `NN-name.md` không có mục `## Bằng chứng` có nội dung. Tiêu đề cột "Bằng chứng bắt buộc" → "Bằng chứng cần có".

@@ -143,7 +143,7 @@ sections:
 | `refactor` | analyze → design → plan → refactor → test → review | Cải tiến code |
 | `research` | discovery → explore → research → prototype → evaluate → decision | Nghiên cứu/POC, phân tích tự do |
 
-Bảng là gợi ý; bước thật do kế hoạch quyết (`minipower-router-plan`: mỗi task một bước). Bước có thể skip: `status: skipped` + `skip_reason`.
+Agent lập kế hoạch theo bảng trên — mỗi type một chuỗi bước tiêu chuẩn; người duyệt workflow trước khi chạy, bớt / thêm / sửa lúc đó. Bước có thể skip: `status: skipped` + `skip_reason`.
 
 **`done` nghĩa là đã có bằng chứng:** bước chỉ được đánh `done` khi file bước `NN-name.md` có mục `## Bằng chứng` có nội dung (máy kiểm — `workflow:check`, hook `workflow-gate`), tiêu chí `acceptance` đạt, và — với `gate` review / deliver / production — có `approvals` của bước (máy kiểm). Bằng chứng theo loại bước: `minipower-router-plan` § Tự kiểm.
 
