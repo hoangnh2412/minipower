@@ -1,5 +1,9 @@
 # Changelog — minipower-router
 
+## 1.6.0 · 2026-12-03
+
+- **Tín hiệu thực thi ngắn (#27):** §Triage thêm luật — prompt ngắn xác nhận thực thi ("ok", "làm đi", "bắt đầu"…) cho context PHỨC mà session chưa có workflow → hỏi tạo workflow. Hook `triage-gate` nhận diện exec-confirmation, enrich level `suggest`.
+
 ## 1.5.1 · 2026-12-01
 
 - Bảng *Lá → agent* (vùng generated `router-agents`) sinh lại (ADR-048): dòng `minipower-agent-designer` đổi từ "chưa có skill — agent khung" sang skill thật `minipower-design-prototype-react`. Luật không đổi.

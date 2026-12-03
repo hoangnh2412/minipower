@@ -19,6 +19,19 @@ import { stripDiacritics } from "./rules.js"
 const HAS_PHASE = /Phase:\s*(discovery|requirements|architecture|planning|delivery|change-control|intent)/i
 const HAS_ROUTER = /@minipower-router\b|\/minipower-router\b/
 
+// Tín hiệu xác nhận thực thi ngắn (#27).
+// Diacritics đã strip, lowercase. Chỉ khớp prompt ngắn ≤ 5 từ.
+const EXEC_CONFIRM =
+  /^(ok|oke|okay|yes|yep|yeah|vang|duoc( roi)?|dong y|lam( di| thoi| luon| theo| ngay)?|bat dau|tien hanh|thuc (hien|thi)|chay( di| thoi)?|chien|go|let'?s?\s*go)[.!,;?]*$/
+
+/** @param {string} norm — stripDiacritics + lowercase */
+export function isExecConfirmation(norm) {
+  const trimmed = norm.trim()
+  const words = trimmed.split(/\s+/).filter(Boolean).length
+  if (words === 0 || words > 5) return false
+  return EXEC_CONFIRM.test(trimmed)
+}
+
 /**
  * @param {string|null|undefined} prompt
  * @param {string[]|null|undefined} _filePaths unused, giữ chữ ký đồng nhất với auto-routing
@@ -35,6 +48,19 @@ export function checkTriageGate(prompt, _filePaths) {
   if (isMicroTask(norm)) return { action: "allow" }
 
   const intents = matchSkillIntents(p)
+
+  // Prompt xác nhận thực thi ngắn + không có intent rõ → nhắc kiểm workflow (#27)
+  if (intents.length === 0 && isExecConfirmation(norm)) {
+    return {
+      action: "enrich",
+      context: [
+        "[Minipower triage] Prompt ngắn xác nhận thực thi.",
+        "Nếu việc trước đó là PHỨC (≥ 2 vai / ≥ 3 artifact) và session chưa có workflow → tạo workflow trước khi thực thi.",
+      ].join(" "),
+      level: "suggest",
+    }
+  }
+
   if (intents.length === 0) return { action: "allow" }
 
   const complex = intents.length >= 2 || hasChainWords(p)

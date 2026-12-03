@@ -3,7 +3,7 @@ name: minipower-router-plan
 description: Kế hoạch việc PHỨC — workflow.yaml mỗi bước một vai, tiêu chí đo được; người duyệt một lần, điều phối, review cuối. Dùng khi lập kế hoạch nhiều skill, nhiều bước, plan trước khi làm, chia task, phân chia công việc — không phải WBS (minipower-plan-project), không làm hộ; agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt.
 metadata:
   workflow: github
-  version: 2.4.0
+  version: 2.5.0
 ---
 
 # minipower-router-plan
@@ -37,8 +37,8 @@ Không khớp dòng nào → **hỏi người**, không đoán. Kế hoạch n�
 2. Mỗi task đủ bảy mục: Mô tả · Điều kiện cần · Tiêu chí hoàn thành · Phụ thuộc (cần *cái gì* từ task trước) · Input tối thiểu · Output · Gate.
 3. Đánh `∥` chỉ khi task không chờ task khác, không ghi cùng file, khác module hoặc khác artifact.
 4. Cuối kế hoạch là **review theo vai** (ADR-047 QĐ-6): mỗi vai trong danh sách của § Review cuối một task, lá `minipower-review-{vai}` (hoặc `-{stack}`); dự án khách → bước `NN-review-{vai}`, `owner` = vai, đánh `∥`. Vai chưa có lá review → ghi `Lá: (chưa có — self-check)` — nợ ghi rõ, không phải review thật.
-5. **Đề xuất tiêu chí riêng** cho từng task, mỗi dòng đo được: có số, lệnh, đường dẫn, `≥` / `=` / `0`. Tiêu chí "đầy đủ / rõ ràng" không hợp lệ. Ví dụ: *mỗi FR có ≥ 1 AC Given/When/Then* · *`docgraph:check` 0 WARN cho module TEN*.
-6. Bước **code** (backend / frontend / mobile) phải có bước **unit test** ngay sau (cùng `owner`). Workflow `feature` / `bugfix` / `refactor` phải có ≥ 1 bước **autotest** (e2e / integration) sau khi mọi bước code + unit test xong, trước review. Tiêu chí của bước test: bảng bằng chứng § Tự kiểm. Thiếu bước test → kế hoạch chưa hợp lệ.
+5. **Đề xuất tiêu chí riêng** cho từng task, mỗi dòng đo được: có số, lệnh, đường dẫn, `≥` / `=` / `0`. Tiêu chí "đầy đủ / rõ ràng" không hợp lệ. Ví dụ: *mỗi FR có ≥ 1 AC Given/When/Then* · *`docgraph:check` 0 WARN cho module TEN* · *mỗi AC trong scope có ≥ 1 TC ghi layer (unit/integration/E2E)* · *mỗi AC có ≥ 1 assertion kiểm hành vi — không chỉ build xanh*.
+6. Bước **code** (backend / frontend / mobile) phải có bước **unit test** ngay sau (cùng `owner`). Workflow `feature` / `bugfix` / `refactor` phải có ≥ 1 bước **autotest** (e2e / integration) sau khi mọi bước code + unit test xong, trước review. Tiêu chí bước unit test phải gồm: *mỗi AC trong scope có ≥ 1 test ở layer phù hợp*; bảng bằng chứng liệt kê AC ref → test file#test name. Tiêu chí bước autotest: bảng bằng chứng § Tự kiểm. Thiếu bước test → kế hoạch chưa hợp lệ.
 
 **Dự án khách — task → bước của `workflow.yaml`** (`status: draft`, kèm một dòng tầng):
 
@@ -132,7 +132,7 @@ Review theo vai, soi **tổng thể** sau khi các task sinh artifact xong. Mứ
 - Còn góp ý *phải sửa* → chuyển về **đúng task, đúng lá**, sửa, gọi lại review của các vai nêu.
 - Review đầu = vòng 0; mỗi lượt sửa + review lại = một vòng. **Trần 3 vòng**, một bộ đếm **chung cả kế hoạch**.
 - Dừng theo bốn điều kiện ở mục Tự kiểm, thêm: góp ý **ngoài kế hoạch** (scope mới) → dừng ngay, không tự thêm task.
-- Nhật ký vòng, kèm kế hoạch (dự án khách: file bước của bước review):
+- **Ghi nhật ký mỗi vòng (#26):** sau mỗi vòng sửa + review lại, append nhật ký vòng vào file bước review **trước khi** báo kết quả — file bước là audit trail duy nhất, chat không lưu. Prompt gọi fork review vòng N ≥ 1 **luôn** chứa: *"Ghi kết quả vào cuối file bước `NN-review-*.md`."* Khuôn (dự án khách: file bước):
 
 | Vòng | Góp ý | Task # | Lá | Cách xử lý | Kết quả |
 |---|---|---|---|---|---|

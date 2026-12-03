@@ -1,5 +1,9 @@
 # Changelog — minipower-review-frontend-developer-react
 
+## 3.1.0 · 2026-12-03
+
+- Bảng finding §Output thêm cột `AC` (`{MOD}-AC-…` bị vi phạm; thiếu AC phủ → `gap AC`) (#25). Ví dụ bảng cập nhật.
+
 ## 3.0.1 · 2026-11-30
 
 - Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.

@@ -3,7 +3,7 @@ name: minipower-test-strategy
 description: Chiến lược test tự động, test case DOC-16 trỏ AC, test chạy CI. Dùng khi QA, QC, kiểm thử, test strategy — không pass giả, không viết FR.
 metadata:
   workflow: github
-  version: 3.0.1
+  version: 3.0.2
 ---
 
 # minipower-test-strategy
@@ -59,6 +59,7 @@ Chiến lược test và test case DOC-16 của vai `quality-control` — **ch�
 
 - `docgraph_coverage`: 100% AC Must có TC · `docgraph_check` không còn `ac-no-test`.
 - Mọi dòng catalog có cột `Test tự động` (đường dẫn test, hoặc lý do + đề xuất) · CI xanh trên các TC có test.
+- Mọi dòng catalog TC có cột `AC` trỏ đúng `{MOD}-AC-…` — dòng thiếu AC ref = gap, phải bổ sung trước khi review.
 - Review: [minipower-review-quality-control](../minipower-review-quality-control/SKILL.md) — `own-tc` + `own-autotest`. Tiêu chí review sống ở lá đó, không chép sang đây.
 
 Hướng dẫn người: [README.md](README.md).

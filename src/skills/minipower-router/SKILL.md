@@ -3,7 +3,7 @@ name: minipower-router
 description: Triage intent Minipower đơn / phức, gợi ý lá + agent cho mỗi task. Dùng khi làm gì tiếp, chọn skill, chọn agent, dispatcher — không gọi MCP L3; agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt.
 metadata:
   workflow: github
-  version: 1.5.1
+  version: 1.6.0
 ---
 
 # minipower-router
@@ -23,6 +23,8 @@ Trước khi chọn lá, hỏi một câu: **một lá trong catalog có phủ t
 | e | `matchIntents` gợi ý ≥ 2 lá | tín hiệu gợi ý, không phải verdict |
 
 **Không chắc → PHỨC** — kế hoạch ba dòng rẻ hơn bỏ sót một lá. Người gạt *"không cần plan"* → đi thẳng lá đầu, nhắc một dòng phần việc còn lại. Sau khi người OK kế hoạch, mỗi task là một lượt chọn lá như dưới, thêm nhãn `(task n/N)`.
+
+**Tín hiệu thực thi ngắn (#27):** prompt ngắn xác nhận thực thi ("ok", "làm đi", "bắt đầu"…) cho context PHỨC mà session chưa có workflow → hỏi xác nhận tạo workflow, không tự thực thi. Hook `triage-gate` nhắc (level `suggest`).
 
 ## Cách chọn lá
 

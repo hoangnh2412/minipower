@@ -3,7 +3,7 @@ name: minipower-review-backend-developer-dotnet
 description: Review theo vai backend .NET: diff C# (checklist C#/Jarvis, rủi ro production, layer, Jarvis trước); tiêu thụ SAD, tc.md. Dùng khi review PR, soát diff backend.
 metadata:
   workflow: github
-  version: 3.0.1
+  version: 3.1.0
 ---
 
 # minipower-review-backend-developer-dotnet
@@ -49,9 +49,9 @@ Thiếu diff, base hay ngữ cảnh để soát → hỏi trọn gói một lư�
 Ghi vào file bước `NN-review-backend-developer.md`:
 
 ```markdown
-| # | Mức | Vị trí | Tiêu chí | Góp ý | Đề xuất |
-|---|---|---|---|---|---|
-| 1 | phải sửa | backend/src/Hso.Application/HoSo/DuyetHoSoHandler.cs#Handle | rủi-ro-production | hai request duyệt cùng lúc đều qua kiểm trạng thái → duyệt hai lần | thêm concurrency token RowVersion, bắt DbUpdateConcurrencyException |
+| # | Mức | Vị trí | Tiêu chí | AC | Góp ý | Đề xuất |
+|---|---|---|---|---|---|---|
+| 1 | phải sửa | backend/src/Hso.Application/HoSo/DuyetHoSoHandler.cs#Handle | rủi-ro-production | HSO-AC-005 | hai request duyệt cùng lúc đều qua kiểm trạng thái → duyệt hai lần | thêm concurrency token RowVersion, bắt DbUpdateConcurrencyException |
 
 **Đề xuất kết luận: chưa đạt** — còn 1 góp ý phải sửa. Người duyệt ký.
 ```
@@ -59,6 +59,7 @@ Ghi vào file bước `NN-review-backend-developer.md`:
 - `Mức` ∈ **phải sửa** (chưa xử lý thì không duyệt được) · **nên sửa** (duyệt được, sửa sau) · **ghi chú** (để biết).
 - `Vị trí` = khoá gộp góp ý trùng, viết **chuẩn** để vai khác nêu cùng chỗ ra cùng khoá: `{đường dẫn}#{ID}` khi chỗ đó có ID (`docs/ord/dat-hang/fr.md#ORD-FR-012`); không có ID → `{đường dẫn}#§{số mục}` (chỉ số mục, không tiêu đề, không backtick: `docs/ord/dat-hang/fr.md#§2`); code → `{đường dẫn file}#{hàm hoặc dòng}`.
 - `Tiêu chí` = slug `review_owns` (`own-*`) hoặc `consume-<id>`.
+- `AC` = `{MOD}-AC-…` bị vi phạm; vi phạm chưa có AC phủ → ghi `gap AC` (#25).
 - Dòng cuối: đề xuất `đạt` / `chưa đạt` — còn góp ý *phải sửa* ⇒ `chưa đạt`; không góp ý nào ⇒ bảng trống + `đạt`.
 
 Hướng dẫn người: [README.md](README.md).

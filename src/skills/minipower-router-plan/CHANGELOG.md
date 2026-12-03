@@ -1,5 +1,10 @@
 # Changelog — minipower-router-plan
 
+## 2.5.0 · 2026-12-03
+
+- **Tiêu chí bước buộc trace AC→TC (#25):** §Lập kế hoạch mục 5 thêm ví dụ tiêu chí AC→TC; mục 6 — tiêu chí bước unit test phải gồm *mỗi AC trong scope có ≥ 1 test ở layer phù hợp*, bảng bằng chứng liệt kê AC ref → test file#test name.
+- **Audit trail review nhiều vòng (#26):** §Review cuối — ép ghi nhật ký vòng vào file bước review **trước khi** báo kết quả; prompt gọi fork review vòng N ≥ 1 luôn chứa yêu cầu ghi file bước.
+
 ## 2.4.0 · 2026-12-02
 
 - **Bước test bắt buộc trong kế hoạch:** thêm quy tắc 6 — bước code (backend / frontend / mobile) phải có bước **unit test** ngay sau (cùng `owner`); workflow `feature` / `bugfix` / `refactor` phải có ≥ 1 bước **autotest** (e2e / integration) trước review. Thiếu bước test → kế hoạch chưa hợp lệ.

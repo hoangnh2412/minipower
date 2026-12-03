@@ -8,7 +8,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 
-import { checkTriageGate } from "../lib/triage-gate.js"
+import { checkTriageGate, isExecConfirmation } from "../lib/triage-gate.js"
 
 const gate = (prompt) => checkTriageGate(prompt, [])
 
@@ -93,6 +93,74 @@ test("triage-gate: từ nối chuỗi + 1 intent → require", async (t) => {
     const r = gate("viết FR xong thì gửi review")
     assert.equal(r.action, "enrich")
     assert.equal(r.level, "require")
+  })
+})
+
+test("triage-gate: prompt xác nhận thực thi ngắn → suggest (#27)", async (t) => {
+  await t.test('"ok" → enrich suggest', () => {
+    const r = gate("ok")
+    assert.equal(r.action, "enrich")
+    assert.equal(r.level, "suggest")
+    assert.match(r.context, /xác nhận thực thi/)
+    assert.match(r.context, /workflow/)
+  })
+
+  await t.test('"làm đi" → enrich suggest', () => {
+    const r = gate("làm đi")
+    assert.equal(r.action, "enrich")
+    assert.equal(r.level, "suggest")
+  })
+
+  await t.test('"được rồi" → enrich suggest', () => {
+    const r = gate("được rồi")
+    assert.equal(r.action, "enrich")
+    assert.equal(r.level, "suggest")
+  })
+
+  await t.test('"bắt đầu" → enrich suggest', () => {
+    const r = gate("bắt đầu")
+    assert.equal(r.action, "enrich")
+    assert.equal(r.level, "suggest")
+  })
+
+  await t.test('"go" → enrich suggest', () => {
+    const r = gate("go")
+    assert.equal(r.action, "enrich")
+    assert.equal(r.level, "suggest")
+  })
+
+  await t.test('"ok." (trailing punctuation) → enrich suggest', () => {
+    const r = gate("ok.")
+    assert.equal(r.action, "enrich")
+    assert.equal(r.level, "suggest")
+  })
+
+  await t.test('"ok viết FR rồi review" → require (có intent, không exec-confirm)', () => {
+    const r = gate("ok viết FR rồi review SAD")
+    assert.equal(r.action, "enrich")
+    assert.equal(r.level, "require")
+  })
+})
+
+test("triage-gate: isExecConfirmation unit", async (t) => {
+  await t.test("từ xác nhận → true", () => {
+    assert.ok(isExecConfirmation("ok"))
+    assert.ok(isExecConfirmation("lam di"))
+    assert.ok(isExecConfirmation("bat dau"))
+    assert.ok(isExecConfirmation("duoc roi"))
+    assert.ok(isExecConfirmation("dong y"))
+    assert.ok(isExecConfirmation("tien hanh"))
+    assert.ok(isExecConfirmation("thuc hien"))
+    assert.ok(isExecConfirmation("chay di"))
+    assert.ok(isExecConfirmation("ok."))
+    assert.ok(isExecConfirmation("go"))
+  })
+
+  await t.test("prompt dài / không khớp → false", () => {
+    assert.ok(!isExecConfirmation("giai thich he thong cho toi"))
+    assert.ok(!isExecConfirmation("module org hien dang co gi"))
+    assert.ok(!isExecConfirmation(""))
+    assert.ok(!isExecConfirmation("ok sua typo trong file readme"))
   })
 })
 

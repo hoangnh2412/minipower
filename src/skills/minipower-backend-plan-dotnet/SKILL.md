@@ -3,7 +3,7 @@ name: minipower-backend-plan-dotnet
 description: Breakdown kỹ thuật backend .NET (component/entity/handler/API) cho một module/feature, gắn độ phức tạp và trace {MOD}-FR-*/{MOD}-AC-*. Dùng khi PM cần input kỹ thuật backend để lập WBS/Story Point — không gán Story Point cuối, không tạo ticket, không quyết layer/dependency.
 metadata:
   workflow: github
-  version: 0.1.3
+  version: 0.2.0
 ---
 
 # minipower-backend-plan-dotnet
@@ -21,7 +21,7 @@ Hướng dẫn người: [README.md](README.md).
 
 1. Theo lát cắt dọc của feature, liệt kê đầu việc backend cần có: component · entity · handler · API. Tên đầu việc là **danh từ sản phẩm** (`API /billing/retry`, `Entity RetryPolicy`) — không dùng động từ thuần (`viết`, `code`, `fix`).
 2. Mỗi đầu việc gắn: mô tả ngắn · tín hiệu độ phức tạp (**nhỏ/vừa/lớn** — tín hiệu riêng cho từng đầu việc, khác rubric 5 chiều của PM dùng cho cả module: [complexity-rubric.md](../minipower-plan-project/complexity-rubric.md)) · trace `{MOD}-FR-*`/`{MOD}-AC-*`.
-3. FR nào chưa có AC tương ứng → ghi rõ, không tự bịa AC.
+3. FR nào chưa có AC tương ứng → ghi rõ, không tự bịa AC. AC nào có → ghi TC tối thiểu cần (layer, ca chính) để PM thấy effort test; AC chưa có TC → ghi gap.
 
 ## Không làm
 

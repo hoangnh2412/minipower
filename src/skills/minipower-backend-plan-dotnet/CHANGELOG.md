@@ -1,5 +1,9 @@
 # Changelog — minipower-backend-plan-dotnet
 
+## 0.2.0 · 2026-12-03
+
+- §Việc làm mục 3: AC có → ghi TC tối thiểu cần (layer, ca chính); AC chưa có TC → ghi gap (#25).
+
 ## 0.1.3 · 2026-11-30
 
 - Sửa link: hub theo vai `src/core/docs/hubs/*.md` đã gộp về README agent `src/agents/minipower-agent-*/README.md` (ADR-047 đợt 4); nội dung không đổi.

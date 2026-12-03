@@ -3,7 +3,7 @@ name: minipower-review-frontend-developer-react
 description: Review theo vai frontend React: diff .tsx/.ts (hooks/effect/async, luật kit @platform/core, kit trước); tiêu thụ prototype, API contract. Dùng khi review PR frontend trước merge.
 metadata:
   workflow: github
-  version: 3.0.1
+  version: 3.1.0
 ---
 
 # minipower-review-frontend-developer-react
@@ -49,9 +49,9 @@ Thiếu diff, base hay ngữ cảnh để soát → hỏi trọn gói một lư�
 Ghi vào file bước `NN-review-frontend-developer.md`:
 
 ```markdown
-| # | Mức | Vị trí | Tiêu chí | Góp ý | Đề xuất |
-|---|---|---|---|---|---|
-| 1 | phải sửa | frontend/src/features/ho-so/pages/HoSoList/HoSoListPage.tsx#useEffect | hooks-effect-async | gõ tìm nhanh: response cũ về sau đè kết quả mới | dùng AbortController / bộ đếm request |
+| # | Mức | Vị trí | Tiêu chí | AC | Góp ý | Đề xuất |
+|---|---|---|---|---|---|---|
+| 1 | phải sửa | frontend/src/features/ho-so/pages/HoSoList/HoSoListPage.tsx#useEffect | hooks-effect-async | HSO-AC-010 | gõ tìm nhanh: response cũ về sau đè kết quả mới | dùng AbortController / bộ đếm request |
 
 **Đề xuất kết luận: chưa đạt** — còn 1 góp ý phải sửa. Người duyệt ký.
 ```
@@ -59,6 +59,7 @@ Ghi vào file bước `NN-review-frontend-developer.md`:
 - `Mức` ∈ **phải sửa** (chưa xử lý thì không duyệt được) · **nên sửa** (duyệt được, sửa sau) · **ghi chú** (để biết).
 - `Vị trí` = khoá gộp góp ý trùng, viết **chuẩn** để vai khác nêu cùng chỗ ra cùng khoá: `{đường dẫn}#{ID}` khi chỗ đó có ID (`docs/ord/dat-hang/fr.md#ORD-FR-012`); không có ID → `{đường dẫn}#§{số mục}` (chỉ số mục, không tiêu đề, không backtick: `docs/ord/dat-hang/fr.md#§2`); code → `{đường dẫn file}#{hàm, hook hoặc dòng}`.
 - `Tiêu chí` = slug `review_owns` (`own-*`) hoặc `consume-<id>`.
+- `AC` = `{MOD}-AC-…` bị vi phạm; vi phạm chưa có AC phủ → ghi `gap AC` (#25).
 - Dòng cuối: đề xuất `đạt` / `chưa đạt` — còn góp ý *phải sửa* ⇒ `chưa đạt`; không góp ý nào ⇒ bảng trống + `đạt`.
 
 Hướng dẫn người: [README.md](README.md).
