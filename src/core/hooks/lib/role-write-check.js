@@ -183,10 +183,10 @@ export function parseSnapshot(text, where) {
  * File đổi sau snapshot, đối chiếu hợp vùng ghi của các vai.
  * @param {{root: string, roles: {id:string, writes:string[]}[], snapshot: object, ignore?: string[]}} o
  *   `roles` — một vai, hoặc các vai giao song song cùng `at`; `ignore` — đường dẫn tuyệt đối không
- *   tính (chính file snapshot nếu git liệt kê được)
+ *   tính (chính file snapshot nếu git liệt kê được); `pathMap` — tuỳ chỉnh đường dẫn surface
  * @returns {{changed: number, outside: {path: string, why: string, owners: string[]}[]}}
  */
-export function checkSince({ root, roles, snapshot, ignore = [] }) {
+export function checkSince({ root, roles, snapshot, ignore = [], pathMap = null }) {
   if (!roles.length) throw new CheckError("thiếu vai để kiểm")
   const now = gitState(root)
   if (now.head !== snapshot.head) {
@@ -212,10 +212,10 @@ export function checkSince({ root, roles, snapshot, ignore = [] }) {
   const outside = []
   for (const p of [...changed].sort()) {
     const rel = projectRelative(join(now.top, ...p.split("/")), base)
-    const ds = roles.map((role) => ({ role, d: decideWrite(rel, role, base, cache) }))
+    const ds = roles.map((role) => ({ role, d: decideWrite(rel, role, base, cache, undefined, pathMap) }))
     if (ds.some((x) => x.d.allow)) continue
     const why = ds.length === 1 ? ds[0].d.why : ds.map((x) => `${x.role.id}: ${x.d.why}`).join("; ")
-    const owners = rel ? [...new Set(ds.flatMap((x) => ownersFor(rel, x.d, base, cache)))] : []
+    const owners = rel ? [...new Set(ds.flatMap((x) => ownersFor(rel, x.d, base, cache, pathMap)))] : []
     outside.push({ path: rel ?? p, why, owners })
   }
   return { changed: changed.size, outside }

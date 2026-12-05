@@ -52,7 +52,7 @@ import {
   opencodePluginFiles,
   projectProviders,
 } from "../src/core/hooks/lib/install-fragments.js"
-import { resolveSurfaces, validateProfile, validateUserProfile } from "../src/core/hooks/lib/profile-guard.js"
+import { readPathMap, resolveSurfaces, validateProfile, validateUserProfile } from "../src/core/hooks/lib/profile-guard.js"
 import {
   AGENT_SHARED_PREFIXES,
   DOC_PATHS,
@@ -159,7 +159,14 @@ function copyTree(src, dest) {
   }
 }
 
-function applyLayout(target, surfaces) {
+/** Danh sách path thật của một surface (pathMap cho phép chuỗi hoặc mảng). */
+function surfacePaths(spec, pathMap) {
+  const raw = pathMap?.[spec.id]
+  if (!raw) return [spec.path]
+  return Array.isArray(raw) ? raw : [raw]
+}
+
+function applyLayout(target, surfaces, pathMap) {
   const picked = new Set(surfaces)
   if (picked.has("docs")) {
     copyTree(join(CORE, "project-skeleton"), target)
@@ -170,15 +177,20 @@ function applyLayout(target, surfaces) {
   for (const spec of RULES.project_surfaces) {
     if (spec.id === "docs" || !picked.has(spec.id)) continue
     const src = join(CORE, "surface-skeleton", spec.id)
-    if (existsSync(src)) copyTree(src, join(target, spec.path))
+    if (!existsSync(src)) continue
+    for (const destPath of surfacePaths(spec, pathMap)) copyTree(src, join(target, destPath))
   }
 }
 
-function writeSurfaceIndex(target, surfaces) {
+function writeSurfaceIndex(target, surfaces, pathMap) {
   const code = RULES.project_surfaces.filter((s) => s.id !== "docs" && surfaces.includes(s.id))
   const readme = join(target, "README.md")
   if (!code.length || !existsSync(readme)) return
-  const rows = code.map((s) => `| \`${s.path}/\` | ${s.role} |`).join("\n")
+  const rows = code.map((s) => {
+    const paths = surfacePaths(s, pathMap)
+    const col = paths.map((p) => `\`${p}/\``).join(" · ")
+    return `| ${col} | ${s.role} |`
+  }).join("\n")
   const block = [
     "## Code",
     "",
@@ -473,7 +485,8 @@ async function cmdInstall(flags, rest) {
       n++
     }
     const target = resolve(flags.target || process.cwd())
-    const { names, errors } = checkAgents(target)
+    const checkPathMap = readPathMap(target)
+    const { names, errors } = checkAgents(target, checkPathMap)
     const clients = recordedClients(target)
     const opencode = opencodeInstalled(target)
     if (names.length || clients.length || opencode) errors.push(...checkCoreLink(target))
@@ -542,8 +555,9 @@ async function cmdInstall(flags, rest) {
     }
   }
 
+  const pathMap = readPathMap(target)
   for (const id of clients) installClient(id, target, dry, { userRules, skills })
-  installAgents(target, roles, dry)
+  installAgents(target, roles, dry, pathMap)
   proposeRemovals(target, roles, skills, clients, catalog, providers)
   if (!dry) recordInstalledClients(target, clients)
 }
@@ -625,8 +639,8 @@ function agentSource(role) {
  * Link `.minipower/core` → `src/core` để hook `.claude/settings.json` (gồm `role-write-guard`,
  * `workflow-gate`) và lệnh kiểm của agent chính chạy được.
  */
-function installAgents(target, roles, dry) {
-  const files = roles.flatMap((r) => agentPointerFiles(r, agentSource(r).path))
+function installAgents(target, roles, dry, pathMap = null) {
+  const files = roles.flatMap((r) => agentPointerFiles(r, agentSource(r).path, pathMap))
   if (dry) {
     for (const r of roles) process.stdout.write(`[dry-run] ${AGENT_SOURCE_DIR}/${r.name} → src/agents/${r.name}\n`)
     for (const f of files) process.stdout.write(`[dry-run] ${f.rel}\n`)
@@ -674,7 +688,7 @@ const samePath = (a, b) => (process.platform === "win32" ? resolve(a).toLowerCas
  * `install --check` phần agent: với mọi agent đã cài, link `.agents/{agent}` trỏ đúng `src/agents/{agent}`
  * và hai file trỏ trùng khít từng byte nội dung sinh lại từ rules.json + AGENT.md. Lệch / thiếu → lỗi.
  */
-function checkAgents(target) {
+function checkAgents(target, pathMap = null) {
   const names = installedAgentNames(target)
   const errors = []
   for (const name of names) {
@@ -689,7 +703,7 @@ function checkAgents(target) {
     if (!lstatSync(link, { throwIfNoEntry: false })) errors.push(`${AGENT_SOURCE_DIR}/${name}: thiếu — chạy lại minipower install`)
     else if (!t) errors.push(`${AGENT_SOURCE_DIR}/${name}: không phải link tới repo (bản copy / thư mục tự tạo) — gỡ rồi chạy lại minipower install`)
     else if (!samePath(t, want)) errors.push(`${AGENT_SOURCE_DIR}/${name}: trỏ ${t}, cần ${want} — chạy lại minipower install`)
-    for (const f of agentPointerFiles(role, agentSource(role).path)) {
+    for (const f of agentPointerFiles(role, agentSource(role).path, pathMap)) {
       const p = join(target, ...f.rel.split("/"))
       if (!existsSync(p)) errors.push(`${f.rel}: thiếu — chạy lại minipower install`)
       else if (!readFileSync(p).equals(Buffer.from(f.content, "utf8"))) {
@@ -1142,6 +1156,25 @@ async function promptAnswers(target) {
     )
     const member_id = await nextLine(iter, "")
     const surfaces = await askSurfacesFrom(iter)
+    let path_map = undefined
+    const nonDocsSurfaces = surfaces.filter((id) => id !== "docs")
+    if (nonDocsSurfaces.length > 0) {
+      stdout.write("\nTuỳ chỉnh đường dẫn folder code? (cho dự án cũ có cấu trúc folder khác) [y/N]: ")
+      const customPaths = (await nextLine(iter, "N")).toLowerCase()
+      if (customPaths === "y" || customPaths === "yes") {
+        const map = {}
+        for (const id of nonDocsSurfaces) {
+          const defaultPath = RULES.project_surfaces.find((s) => s.id === id)?.path || id
+          stdout.write(`  ${id} [${defaultPath}] (nhiều folder: a, b, c): `)
+          const raw = await nextLine(iter, defaultPath)
+          const parts = raw.split(",").map((s) => s.trim()).filter(Boolean)
+          const unique = [...new Set(parts)]
+          if (unique.length === 1 && unique[0] === defaultPath) continue
+          map[id] = unique.length === 1 ? unique[0] : unique
+        }
+        if (Object.keys(map).length) path_map = map
+      }
+    }
     const minipower_experience = await askChoiceFrom(
       iter,
       "Đã dùng Minipower chưa",
@@ -1151,8 +1184,9 @@ async function promptAnswers(target) {
       ],
       0,
     )
+    const pathMapInfo = path_map ? ` · path_map: ${Object.entries(path_map).map(([k, v]) => `${k}→${v}`).join(", ")}` : ""
     stdout.write(
-      `\n${project_name} · ${surfaces.join("+")} · ${user_name} (${honorific}) · ${roles.join("+")} · member_id ${member_id || "bỏ trống"}\n`,
+      `\n${project_name} · ${surfaces.join("+")} · ${user_name} (${honorific}) · ${roles.join("+")} · member_id ${member_id || "bỏ trống"}${pathMapInfo}\n`,
     )
     stdout.write("Ghi cây dự án? [Y/n]\n")
     const ok = (await nextLine(iter, "Y")).toLowerCase()
@@ -1167,6 +1201,7 @@ async function promptAnswers(target) {
       roles,
       member_id,
       surfaces,
+      path_map,
       minipower_experience,
     }
   } finally {
@@ -1211,10 +1246,11 @@ async function cmdInit(flags, rest) {
   // đọc trước khi ghi bất cứ gì: members.json hỏng thì dừng ở đây, không dựng cây dở
   const team = readTeamRoles(target)
 
+  const pathMap = a.path_map && Object.keys(a.path_map).length ? a.path_map : null
   const readmeExisted = existsSync(join(target, "README.md"))
   const gitignoreExisted = existsSync(join(target, ".gitignore"))
-  applyLayout(target, surfaces)
-  if (!readmeExisted) writeSurfaceIndex(target, surfaces)
+  applyLayout(target, surfaces, pathMap)
+  if (!readmeExisted) writeSurfaceIndex(target, surfaces, pathMap)
   gitignoreHint(target, gitignoreExisted)
 
   // ADR-035: entry cá nhân — copy khuôn → memory.md (gitignore trên dự án đích)
@@ -1233,6 +1269,7 @@ async function cmdInit(flags, rest) {
     surfaces,
   }
   if (a.mcp && typeof a.mcp === "object") profile.mcp = a.mcp
+  if (pathMap) profile.path_map = pathMap
   const pv = validateProfile(profile)
   if (!pv.valid) die(`profile.json: ${pv.errors.join("; ")}`)
   mkdirSync(join(target, "memory"), { recursive: true })
@@ -1392,11 +1429,14 @@ function checkInit(target) {
   if (!existsSync(join(target, "memory", "decision-log.md"))) errors.push("memory/decision-log.md")
   if (!existsSync(join(target, "memory", "open-questions.md"))) errors.push("memory/open-questions.md")
   const surfaces = declaredSurfaces(target)
+  const initPathMap = readPathMap(target)
   for (const spec of RULES.project_surfaces) {
     if (!surfaces.includes(spec.id)) continue
-    if (!existsSync(join(target, spec.path))) errors.push(`${spec.path}/`)
-    if (spec.id !== "docs" && !existsSync(join(target, spec.path, "README.md"))) {
-      errors.push(`${spec.path}/README.md`)
+    for (const sp of surfacePaths(spec, initPathMap)) {
+      if (!existsSync(join(target, sp))) errors.push(`${sp}/`)
+      if (spec.id !== "docs" && !existsSync(join(target, sp, "README.md"))) {
+        errors.push(`${sp}/README.md`)
+      }
     }
   }
   const tree = [...(surfaces.includes("docs") ? NEW_TREE_DOCS : []), ...NEW_TREE_ALWAYS]

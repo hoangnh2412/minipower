@@ -169,6 +169,37 @@ function validateProjectV3(p, errors) {
     errors.push(`surfaces phải là mảng không rỗng gồm: ${ids}`)
   }
 
+  if (p.path_map !== undefined) {
+    if (typeof p.path_map !== "object" || Array.isArray(p.path_map) || p.path_map === null) {
+      errors.push("path_map phải là object { surface_id: đường_dẫn | [đường_dẫn, …] }")
+    } else {
+      const known = new Set((RULES.project_surfaces || []).map((s) => s.id))
+      const surfaces = resolveSurfaces(p.surfaces) || []
+      for (const [k, v] of Object.entries(p.path_map)) {
+        if (k === "docs") {
+          errors.push('path_map: "docs" không được tuỳ chỉnh (cấu trúc tài liệu dùng docs/ cố định)')
+        } else if (!known.has(k)) {
+          errors.push(`path_map: "${k}" không phải surface hợp lệ (${[...known].join(", ")})`)
+        } else if (!surfaces.includes(k)) {
+          errors.push(`path_map: "${k}" không nằm trong surfaces đã chọn`)
+        } else {
+          const paths = Array.isArray(v) ? v : [v]
+          if (!paths.length) {
+            errors.push(`path_map.${k} phải là chuỗi hoặc mảng không rỗng`)
+          } else {
+            for (const item of paths) {
+              if (typeof item !== "string" || !item.trim()) {
+                errors.push(`path_map.${k} chứa phần tử không phải chuỗi hoặc rỗng`)
+              } else if (item.includes("..")) {
+                errors.push(`path_map.${k}: "${item}" không được chứa ..`)
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
   const mcp = p.mcp
   if (mcp != null) {
     if (typeof mcp !== "object" || Array.isArray(mcp)) {
@@ -303,6 +334,22 @@ export function providersFromProfile(data) {
  */
 export function loadProfile(root) {
   return readJson(join(root, "memory", "profile.json"))
+}
+
+/**
+ * Đọc `path_map` từ `memory/profile.json` (tuỳ chỉnh đường dẫn surface cho dự án cũ).
+ * Không có file / không có `path_map` / rỗng / sai kiểu → null. Không validate — hook
+ * không crash vì path_map hỏng; `validateProfile` kiểm riêng.
+ * @param {string} root gốc dự án (tuyệt đối hoặc qua `projectRoot`)
+ * @returns {Record<string,string>|null}
+ */
+export function readPathMap(root) {
+  const data = loadProfile(projectRoot(root))
+  if (!data) return null
+  const map = data.path_map
+  if (!map || typeof map !== "object" || Array.isArray(map)) return null
+  if (!Object.keys(map).length) return null
+  return /** @type {Record<string,string>} */ (map)
 }
 
 /**

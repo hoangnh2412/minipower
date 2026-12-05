@@ -24,7 +24,7 @@
  */
 import { readStdin } from "./_io.js"
 import { AGENT_PREFIX, checkRoleWrite, denyMessage, findRole, hookAgentType } from "../lib/role-write-guard.js"
-import { projectRoot } from "../lib/profile-guard.js"
+import { projectRoot, readPathMap } from "../lib/profile-guard.js"
 import { ROLES } from "../lib/rules.js"
 
 /** @returns {string|null} thông điệp chặn; null = cho ghi */
@@ -53,9 +53,10 @@ function decide(args, raw) {
     return `[role-write-guard] không thấy tool_input.file_path / notebook_path hợp lệ (tool ${data.tool_name ?? "?"}) — chặn`
   }
   const root = projectRoot()
+  const pathMap = readPathMap(root)
   for (const path of paths) {
-    const r = checkRoleWrite(path, role, root)
-    if (!r.allow) return denyMessage(path, role, r)
+    const r = checkRoleWrite(path, role, root, pathMap)
+    if (!r.allow) return denyMessage(path, role, r, pathMap)
   }
   return null
 }

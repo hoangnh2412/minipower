@@ -18,7 +18,7 @@ import { resolve } from "node:path"
 
 import { CheckError, checkSince, parseSnapshot, takeSnapshot } from "../lib/role-write-check.js"
 import { findRole } from "../lib/role-write-guard.js"
-import { projectRoot } from "../lib/profile-guard.js"
+import { projectRoot, readPathMap } from "../lib/profile-guard.js"
 import { ROLES } from "../lib/rules.js"
 
 const USAGE = "Dùng: role-write-check.js --snapshot  |  role-write-check.js --role <id vai> [--role <id vai> …] --since <file snapshot>"
@@ -52,7 +52,8 @@ function main(args, root) {
   } catch (e) {
     throw new CheckError(`không đọc được snapshot ${since}: ${e.message}`)
   }
-  const r = checkSince({ root, roles, snapshot: parseSnapshot(text, since), ignore: [since] })
+  const pathMap = readPathMap(root)
+  const r = checkSince({ root, roles, snapshot: parseSnapshot(text, since), ignore: [since], pathMap })
   const who = `vai ${roles.map((x) => x.id).join(" + ")}`
   if (!r.outside.length) {
     process.stdout.write(`role-write-check: ${who} — OK, ${r.changed} file đổi sau snapshot, 0 ngoài vùng ghi\n`)

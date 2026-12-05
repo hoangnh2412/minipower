@@ -26,7 +26,7 @@ import { basename, dirname, isAbsolute, join, posix, resolve } from "node:path"
 
 import { parseSimpleYaml } from "../../docgraph/lib/parser.js"
 import { projectRelative } from "./project-paths.js"
-import { ROLE_COMMON_WRITES, ROLES } from "./rules.js"
+import { ROLE_COMMON_WRITES, ROLES, RULES } from "./rules.js"
 
 const SHARED = "docs/_shared/"
 const INDEX = "_index.md"
@@ -90,9 +90,35 @@ export function findRole(id, roles = ROLES) {
   return roles.find((r) => r.id === id) || null
 }
 
-/** Mọi mẫu vùng ghi tĩnh của vai: `writes` + `role_common_writes` đã thay `{role}`. */
-export function rolePatterns(role, common = ROLE_COMMON_WRITES) {
-  return [...role.writes, ...common.map((p) => p.split("{role}").join(role.id))]
+/**
+ * Thay prefix chuẩn của surface bằng path tuỳ chỉnh trong một mẫu glob.
+ * `docs` không được map (cấu trúc `docs/_shared/` + `_index.md` phụ thuộc prefix cố định).
+ * Giá trị `pathMap[surface]` có thể là chuỗi đơn hoặc mảng (nhiều folder cùng surface).
+ * @param {string} pattern mẫu glob chuẩn, vd `backend/**`
+ * @param {Record<string,string|string[]>|null} pathMap `{surface_id: path | [path, …]}` hoặc null
+ * @returns {string[]} mẫu đã thay prefix — một hoặc nhiều; nguyên mẫu nếu không khớp / pathMap null
+ */
+export function mapPattern(pattern, pathMap) {
+  if (!pathMap) return [pattern]
+  for (const s of RULES.project_surfaces) {
+    if (s.id === "docs") continue
+    const raw = pathMap[s.id]
+    if (!raw) continue
+    const customs = Array.isArray(raw) ? raw : [raw]
+    if (customs.length === 1 && customs[0] === s.path) continue
+    const prefix = s.path + "/"
+    if (pattern.startsWith(prefix)) {
+      return customs.map((c) => c + "/" + pattern.slice(prefix.length))
+    }
+  }
+  return [pattern]
+}
+
+/** Mọi mẫu vùng ghi tĩnh của vai: `writes` + `role_common_writes` đã thay `{role}` (và `pathMap` nếu có). */
+export function rolePatterns(role, common = ROLE_COMMON_WRITES, pathMap = null) {
+  const raw = [...role.writes, ...common.map((p) => p.split("{role}").join(role.id))]
+  if (!pathMap) return raw
+  return raw.flatMap((p) => mapPattern(p, pathMap))
 }
 
 /**
@@ -144,11 +170,12 @@ function governingDoc(rel, root, ci) {
  * @param {string} root
  * @param {Map<string, ReturnType<typeof readDocIndex>>} [cache] đầu mục đã đọc trong cùng lượt
  * @param {boolean} [ci] so không phân biệt hoa thường (mặc định theo FS của máy)
+ * @param {Record<string,string>|null} [pathMap] tuỳ chỉnh đường dẫn surface (`profile.json → path_map`)
  * @returns {{allow: boolean, why: string, owners?: string[]}} `owners` = vai nhận góp ý khi luật chỉ đích danh
  */
-export function decideWrite(rel, role, root, cache = new Map(), ci = CASE_FOLD) {
+export function decideWrite(rel, role, root, cache = new Map(), ci = CASE_FOLD, pathMap = null) {
   if (!rel) return { allow: false, why: "file nằm ngoài dự án" }
-  const patterns = rolePatterns(role)
+  const patterns = rolePatterns(role, ROLE_COMMON_WRITES, pathMap)
   const isIndex = (p) => fold(posix.basename(p), ci) === INDEX
   if (fold(rel, ci).startsWith(SHARED) && isIndex(rel)) {
     const hit = patterns.find((p) => isIndex(p) && matchGlob(p, rel, ci))
@@ -184,18 +211,18 @@ export function decideWrite(rel, role, root, cache = new Map(), ci = CASE_FOLD) 
 }
 
 /** Vai nào được ghi `rel` — để chỉ đường "ghi góp ý cho vai sở hữu". */
-export function ownersOf(rel, root, roles = ROLES, cache = new Map()) {
-  return roles.filter((r) => decideWrite(rel, r, root, cache).allow).map((r) => r.id)
+export function ownersOf(rel, root, roles = ROLES, cache = new Map(), pathMap = null) {
+  return roles.filter((r) => decideWrite(rel, r, root, cache, undefined, pathMap).allow).map((r) => r.id)
 }
 
 /** Vai nhận góp ý khi `d` chặn `rel`: vai luật chỉ đích danh (`d.owners`), không có thì mọi vai được ghi `rel`. */
-export function ownersFor(rel, d, root, cache = new Map()) {
-  return d.owners || ownersOf(rel, root, ROLES, cache)
+export function ownersFor(rel, d, root, cache = new Map(), pathMap = null) {
+  return d.owners || ownersOf(rel, root, ROLES, cache, pathMap)
 }
 
 /** Vùng ghi rút gọn cho thông điệp chặn. */
-export function zoneSummary(role, max = 10) {
-  const all = rolePatterns(role)
+export function zoneSummary(role, max = 10, pathMap = null) {
+  const all = rolePatterns(role, ROLE_COMMON_WRITES, pathMap)
   const head = all.slice(0, max).map((p) => `\`${p}\``).join(" · ")
   return all.length > max ? `${head} · … +${all.length - max} mẫu (đủ ở mục Phần cứng của AGENT.md)` : head
 }
@@ -252,7 +279,7 @@ function lexicalRelative(path, root) {
  * Kiểm một lần ghi: `path` tuyệt đối hoặc tương đối gốc dự án. Quyết theo đường dẫn thật.
  * @returns {{allow: boolean, rel: string|null, real: string|null, why: string, owners: string[]}}
  */
-export function checkRoleWrite(path, role, root) {
+export function checkRoleWrite(path, role, root, pathMap = null) {
   const lexical = lexicalRelative(path, root)
   if ("error" in lexical) return { allow: false, rel: null, real: null, why: lexical.error, owners: [] }
   const rel = lexical.rel
@@ -262,19 +289,19 @@ export function checkRoleWrite(path, role, root) {
   if (!r.rel) return { allow: false, rel, real: null, why: "đường dẫn thật (qua symlink / junction) nằm ngoài dự án", owners: [] }
   const base = realpathSync.native(root)
   const cache = new Map()
-  const d = decideWrite(r.rel, role, base, cache)
+  const d = decideWrite(r.rel, role, base, cache, undefined, pathMap)
   const via = r.rel === rel ? "" : ` (đường dẫn thật \`${r.rel}\`)`
-  return { allow: d.allow, rel, real: r.rel, why: `${d.why}${via}`, owners: d.allow ? [] : ownersFor(r.rel, d, base, cache) }
+  return { allow: d.allow, rel, real: r.rel, why: `${d.why}${via}`, owners: d.allow ? [] : ownersFor(r.rel, d, base, cache, pathMap) }
 }
 
 /** Thông điệp chặn: file, vai, lý do, vùng được ghi, cách làm đúng. */
-export function denyMessage(path, role, r) {
+export function denyMessage(path, role, r, pathMap = null) {
   const owner = r.owners.length
     ? `ghi góp ý cho vai sở hữu (${r.owners.join(", ")}) — vd. vào file bước của mình hoặc memory/open-questions.md`
     : "không vai nào được ghi file này — dừng, hỏi người"
   return [
     `[role-write-guard] CHẶN ghi ${r.rel ?? path} — vai ${role.id}: ${r.why}.`,
-    `Vùng ghi của ${role.id}: ${zoneSummary(role)}.`,
+    `Vùng ghi của ${role.id}: ${zoneSummary(role, 10, pathMap)}.`,
     `Cách làm đúng: không sửa artifact của vai khác; ${owner}.`,
   ].join("\n")
 }

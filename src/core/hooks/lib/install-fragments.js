@@ -224,7 +224,7 @@ export function claudeAgentFile(role, description) {
  * Khoá số ít `permission:` — kiểm trên opencode 1.18.18 (`opencode debug agent`, 2026-11-30): khoá số nhiều
  * `permissions:` dạng danh sách bị đẩy vào `options`, quyền thực tế thành `* allow`.
  */
-export function opencodeAgentFile(role, description) {
+export function opencodeAgentFile(role, description, pathMap = null) {
   const lines = [
     "---",
     `description: ${q(description)}`,
@@ -236,7 +236,7 @@ export function opencodeAgentFile(role, description) {
     "  edit:",
     '    "*": deny',
   ]
-  for (const p of rolePatterns(role)) lines.push(`    ${q(p)}: allow`)
+  for (const p of rolePatterns(role, undefined, pathMap)) lines.push(`    ${q(p)}: allow`)
   lines.push("  task:", '    "*": deny', "---", ...pointerBody(role.name))
   return lines.join("\n")
 }
@@ -245,10 +245,10 @@ export function opencodeAgentFile(role, description) {
  * Mọi file trỏ của một agent, đường dẫn tương đối gốc dự án — `install` ghi, `install --check` so.
  * @returns {{client:string, rel:string, content:string}[]}
  */
-export function agentPointerFiles(role, agentMd) {
+export function agentPointerFiles(role, agentMd, pathMap = null) {
   const description = agentDescription(agentMd)
   return [
     { client: "claude", rel: `${AGENT_POINTER_DIRS.claude}/${role.name}.md`, content: claudeAgentFile(role, description) },
-    { client: "opencode", rel: `${AGENT_POINTER_DIRS.opencode}/${role.name}.md`, content: opencodeAgentFile(role, description) },
+    { client: "opencode", rel: `${AGENT_POINTER_DIRS.opencode}/${role.name}.md`, content: opencodeAgentFile(role, description, pathMap) },
   ]
 }
