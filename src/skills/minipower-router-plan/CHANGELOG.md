@@ -1,5 +1,12 @@
 # Changelog — minipower-router-plan
 
+## 2.6.0
+
+- Thêm 2 bước bắt buộc cuối workflow: selfcheck + evident (#29)
+- Thêm quy tắc brief cấm thu hẹp scope (#28)
+- Thêm bước rà doc-debt khi lập workflow từ nợ (#28)
+- Mở rộng bảng bằng chứng: thêm Prototype (screenshot bắt buộc), làm rõ unit test + autotest phải paste output thật (#29)
+
 ## 2.5.0 · 2026-12-03
 
 - **Tiêu chí bước buộc trace AC→TC (#25):** §Lập kế hoạch mục 5 thêm ví dụ tiêu chí AC→TC; mục 6 — tiêu chí bước unit test phải gồm *mỗi AC trong scope có ≥ 1 test ở layer phù hợp*, bảng bằng chứng liệt kê AC ref → test file#test name.

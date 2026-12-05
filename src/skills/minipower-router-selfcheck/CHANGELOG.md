@@ -1,5 +1,9 @@
 # Changelog — minipower-router-selfcheck
 
+## 0.2.0
+
+- Thêm quy tắc đối chiếu từng dòng acceptance, không nhận "gần đúng" (#28, #29)
+
 ## 0.1.2 · 2026-11-30
 
 - README: link hub router (đã gộp) → [src/agents/README.md § Skill dùng chung](../../agents/README.md#skill-dùng-chung-agent-chính). "lá `*-review` của pack" → lá `minipower-review-{vai}` của vai chủ artifact.

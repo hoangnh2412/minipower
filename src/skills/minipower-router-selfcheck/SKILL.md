@@ -3,7 +3,7 @@ name: minipower-router-selfcheck
 description: Tự kiểm một bước việc đối chiếu tiêu chí hoàn thành (AC) đã có, tối đa 3 lần thử, dừng theo bốn điều kiện cố định. Dùng khi tự kiểm, kiểm theo tiêu chí, kiểm AC sau khi làm xong một bước — không tự nới tiêu chí, không phải review cuối theo vai.
 metadata:
   workflow: github
-  version: 0.1.2
+  version: 0.2.0
 ---
 
 # minipower-router-selfcheck
@@ -21,6 +21,8 @@ Việc đang nằm trong kế hoạch của `minipower-router-plan` → dùng c�
 ## Cách làm
 
 Làm xong một bước → đối chiếu từng tiêu chí hoàn thành đã có (do người hoặc kế hoạch đưa ra, không tự bịa) → ghi đạt / chưa. Có tiêu chí chưa đạt → sửa → kiểm lại. **Tối đa 3 lần thử** = lần làm đầu + 2 lần sửa.
+
+**Đối chiếu từng dòng:** Liệt kê từng dòng acceptance của bước → so với output thực tế → ghi đạt/chưa cho TỪNG dòng, kèm bằng chứng cụ thể (output lệnh, file path, screenshot). Dòng nào chưa khớp → bước chưa đạt. Không nhận "gần đúng", "cơ bản xong" hoặc tóm tắt bằng lời thay cho output thật từ agent con.
 
 ## Bốn điều kiện dừng
 

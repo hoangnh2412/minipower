@@ -80,7 +80,25 @@ steps:
       - "log / screenshot cho scenario fail (nếu có)"
     gate: none
     status: todo
-  - id: 06-review-business-analyst
+  - id: 06-selfcheck
+    name: selfcheck
+    owner: project-manager
+    inputs:
+      - "mọi bước nghiệp vụ done"
+    acceptance:
+      - "mỗi dòng acceptance của mỗi bước có verdict đạt/chưa + bằng chứng"
+    gate: none
+    status: todo
+  - id: 07-evident
+    name: evident
+    owner: project-manager
+    inputs:
+      - "06-selfcheck: đạt"
+    acceptance:
+      - "mỗi bước done có file NN-name.md + mục Bằng chứng có nội dung đúng loại"
+    gate: none
+    status: todo
+  - id: 08-review-business-analyst
     name: review-business-analyst
     owner: business-analyst
     skill: minipower-review-business-analyst
@@ -91,22 +109,22 @@ steps:
     gate: review
     status: todo
     approvals: []             # người duyệt bước — cùng khuôn approvals ở trên; review / deliver thiếu thì không done
-  - id: 07-deliver-docs
+  - id: 09-deliver-docs
     name: deliver-docs
     owner: project-manager
     inputs:
-      - "06-review-business-analyst: đạt"
+      - "08-review-business-analyst: đạt"
     acceptance:
       - "delivery/ có gói bàn giao của MOD"
     gate: deliver
     status: todo
     approvals: []
-  - id: 08-deliver-deploy
+  - id: 10-deliver-deploy
     name: deliver-deploy
     owner: devsecops
     skill: minipower-ops-deploy
     inputs:
-      - "07-deliver-docs: done"
+      - "09-deliver-docs: done"
       - "05-autotest: mọi scenario pass"
     acceptance:
       - "smoke test production xanh"

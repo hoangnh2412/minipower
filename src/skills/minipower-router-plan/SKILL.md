@@ -3,7 +3,7 @@ name: minipower-router-plan
 description: Kế hoạch việc PHỨC — workflow.yaml mỗi bước một vai, tiêu chí đo được; người duyệt một lần, điều phối, review cuối. Dùng khi lập kế hoạch nhiều skill, nhiều bước, plan trước khi làm, chia task, phân chia công việc — không phải WBS (minipower-plan-project), không làm hộ; agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt.
 metadata:
   workflow: github
-  version: 2.5.0
+  version: 2.6.0
 ---
 
 # minipower-router-plan
@@ -14,9 +14,7 @@ Gate mềm — kế hoạch là **tờ giấy người duyệt**. Verdict cuối
 
 ## Khi nào được gọi
 
-Từ [minipower-router § Triage](../minipower-router/SKILL.md) khi yêu cầu là **PHỨC** (một lá không phủ trọn). Việc ĐƠN không qua đây.
-
-Người nói *"không cần plan"* → trả về router, đi thẳng lá đầu, nhắc một dòng phần việc còn lại.
+Từ [minipower-router § Triage](../minipower-router/SKILL.md) khi yêu cầu là **PHỨC** (một lá không phủ trọn). Việc ĐƠN không qua đây. Người nói *"không cần plan"* → trả về router, đi thẳng lá đầu, nhắc một dòng phần việc còn lại.
 
 ## Kế hoạch ghi ở đâu
 
@@ -39,6 +37,8 @@ Không khớp dòng nào → **hỏi người**, không đoán. Kế hoạch n�
 4. Cuối kế hoạch là **review theo vai** (ADR-047 QĐ-6): mỗi vai trong danh sách của § Review cuối một task, lá `minipower-review-{vai}` (hoặc `-{stack}`); dự án khách → bước `NN-review-{vai}`, `owner` = vai, đánh `∥`. Vai chưa có lá review → ghi `Lá: (chưa có — self-check)` — nợ ghi rõ, không phải review thật.
 5. **Đề xuất tiêu chí riêng** cho từng task, mỗi dòng đo được: có số, lệnh, đường dẫn, `≥` / `=` / `0`. Tiêu chí "đầy đủ / rõ ràng" không hợp lệ. Ví dụ: *mỗi FR có ≥ 1 AC Given/When/Then* · *`docgraph:check` 0 WARN cho module TEN* · *mỗi AC trong scope có ≥ 1 TC ghi layer (unit/integration/E2E)* · *mỗi AC có ≥ 1 assertion kiểm hành vi — không chỉ build xanh*.
 6. Bước **code** (backend / frontend / mobile) phải có bước **unit test** ngay sau (cùng `owner`). Workflow `feature` / `bugfix` / `refactor` phải có ≥ 1 bước **autotest** (e2e / integration) sau khi mọi bước code + unit test xong, trước review. Tiêu chí bước unit test phải gồm: *mỗi AC trong scope có ≥ 1 test ở layer phù hợp*; bảng bằng chứng liệt kê AC ref → test file#test name. Tiêu chí bước autotest: bảng bằng chứng § Tự kiểm. Thiếu bước test → kế hoạch chưa hợp lệ.
+7. **Rà doc-debt khi lập workflow từ nợ:** rà hết mục liên quan trong `memory/doc-debt.md`, tạo bảng mapping doc-debt item → step. Mục không map → thêm step hoặc ghi lý do exclude tường minh trong kế hoạch.
+8. **Hai bước kiểm cuối mỗi workflow** (SAU mọi bước nghiệp vụ, TRƯỚC review): **`NN-selfcheck`** (`owner`: agent chính, `gate: none`) đối chiếu từng dòng acceptance của MỌI bước → đạt/chưa cho TỪNG dòng, có dòng chưa đạt → dừng; **`NN-evident`** (`owner`: agent chính, `gate: none`) kiểm file bước + `## Bằng chứng` đúng loại (bảng § Bằng chứng theo loại bước), thiếu → liệt kê. Thiếu hai bước này → kế hoạch chưa hợp lệ.
 
 **Dự án khách — task → bước của `workflow.yaml`** (`status: draft`, kèm một dòng tầng):
 
@@ -57,7 +57,6 @@ Không khớp dòng nào → **hỏi người**, không đoán. Kế hoạch n�
 Trình kế hoạch **và** tiêu chí một lần, OK một lần cho cả kế hoạch. Người sửa, bớt, thêm, rồi OK. Người nói *"từng bước"* → chuyển sang OK từng task.
 
 Dự án khách — người nói duyệt → agent chính thêm một phần tử `approvals` của workflow: `approved_by` = id người trong `memory/tasks-config/members.json` (không ghi tên; không tìm thấy id → hỏi), `approved_at` = thời điểm ISO 8601 có múi giờ, `content` = tóm nội dung duyệt (số bước, phạm vi), `source` / `evidence` nếu có → `status: approved`. **Chưa có `approvals` thì không chạy bước nào.**
-
 Sau OK, tiêu chí là **hợp đồng** của task: tự kiểm đối chiếu theo đó, review đối chiếu theo đó. Giữa chừng thấy tiêu chí sai hoặc thiếu → **không tự sửa, không tự thêm**; ghi nhật ký, báo về, trình người. Người đồng ý thêm / đổi bước → sửa `workflow.yaml` + thêm phần tử `approvals` mới (duyệt lại). Giới hạn: bước thêm vào mà không duyệt lại thì máy không tự biết — luật này là lời.
 
 ## Thực thi
@@ -72,6 +71,8 @@ Mỗi task là một lượt dispatch như router: `Sẽ chạy minipower-… đ
 | Gate `⏸ người` | Agent chính | Dừng, hỏi người. Agent con gặp `⏸ người` → làm tới điểm dừng, báo về, agent chính hỏi |
 
 Agent con **không** gọi agent khác, **không** mở task kế, **không** ghi ra ngoài, **không** hỏi người trực tiếp. Fan-out task `∥` theo kế hoạch người đã OK, đích về agent chính; Minipower không viết runtime.
+
+**Brief agent cấm thu hẹp scope:** Brief giao agent vai phải bao đủ mọi dòng acceptance đã duyệt của bước. Muốn bỏ bớt → sửa `workflow.yaml` (đổi acceptance hoặc dời sang bước mới), trình người duyệt lại (`approvals` mới), rồi mới brief. Đánh done step với scope khác acceptance đã duyệt = vi phạm.
 
 Agent chính **tổng hợp** sau mỗi đợt: kiểm cột Bằng chứng của gói báo về (thiếu → chưa đánh `done`, chưa sang bước kế), gộp góp ý trùng theo `{DOC}#{section/ID}`, ghép trace, rồi mới sang task phụ thuộc kế hoặc review.
 
@@ -90,9 +91,7 @@ Agent chính **tổng hợp** sau mỗi đợt: kiểm cột Bằng chứng củ
 
 ## Tự kiểm — tối đa 3 lần thử
 
-Cho mọi task, tuần tự hay song song. Làm xong → đối chiếu từng tiêu chí (B1–B7 + riêng) → ghi đạt / chưa kèm bằng chứng (bảng cuối mục). Có tiêu chí chưa đạt → sửa → kiểm lại. **Tối đa 3 lần thử** = lần làm đầu + 2 lần sửa.
-
-Cơ chế này dùng gọi độc lập được qua [minipower-router-selfcheck](../minipower-router-selfcheck/SKILL.md) (khuôn nhật ký ở [minipower-router-mistake](../minipower-router-mistake/SKILL.md)) khi cần ngoài luồng plan — ví dụ trong [minipower-router-implement](../minipower-router-implement/SKILL.md).
+Cho mọi task, tuần tự hay song song. Làm xong → đối chiếu từng tiêu chí (B1–B7 + riêng) → ghi đạt / chưa kèm bằng chứng (bảng cuối mục). Có tiêu chí chưa đạt → sửa → kiểm lại. **Tối đa 3 lần thử** = lần làm đầu + 2 lần sửa. Cơ chế này dùng gọi độc lập được qua [minipower-router-selfcheck](../minipower-router-selfcheck/SKILL.md) (khuôn nhật ký ở [minipower-router-mistake](../minipower-router-mistake/SKILL.md)) khi cần ngoài luồng plan — ví dụ trong [minipower-router-implement](../minipower-router-implement/SKILL.md).
 
 **Bốn điều kiện dừng** — gặp một là dừng, báo cáo, không thử tiếp:
 
@@ -104,7 +103,6 @@ Cơ chế này dùng gọi độc lập được qua [minipower-router-selfcheck
 | d | Sửa đòi **ghi ra ngoài** (`⏸ người`) hoặc đụng task khác | Dừng ngay, không tính lần |
 
 Báo cáo khi dừng — nhật ký + output hiện tại + tiêu chí đã đạt / còn lại + đề xuất:
-
 | Lần | Tiêu chí chưa đạt | Cách xử lý | Kết quả |
 |---|---|---|---|
 
@@ -112,13 +110,14 @@ Báo cáo khi dừng — nhật ký + output hiện tại + tiêu chí đã đ�
 
 | Loại bước | Bằng chứng cần có |
 |---|---|
-| **Code** (backend / frontend / mobile) | Danh sách file đã thay đổi + tóm tắt thay đổi từng file (thêm / sửa / xoá gì). Output lệnh build + lint (xanh / đỏ + dòng lỗi nếu đỏ) |
-| **Unit test** | Danh sách test đã chạy (tên hoặc pattern) + kết quả: pass / fail / skip từng test + tổng (N pass, M fail). Coverage nếu repo có |
-| **Autotest** (e2e / integration) | Danh sách scenario / test suite đã chạy + kết quả từng scenario. Log hoặc screenshot khi fail |
-| **Review** | Danh sách artifact đã review + góp ý theo format (`Vị trí · Mức · Tiêu chí · Góp ý · Đề xuất`). Bài học rút ra (nếu có — ghi vào `lessons.md` của vai) |
-| **Tài liệu** (DOC) | Danh sách section đã viết / sửa + ID mới (nếu có) + trace links đến artifact liên quan |
-| **Deploy / Ops** | Lệnh đã chạy + output tóm tắt + trạng thái hệ thống sau deploy (health check, smoke test) |
-| **Discovery / Phân tích** | Nguồn đã đọc + phát hiện chính + câu hỏi mở + assumption mới |
+| **Code** (backend / frontend / mobile) | Danh sách file đã thay đổi + tóm tắt thay đổi từng file. Output lệnh build + lint (xanh / đỏ + dòng lỗi nếu đỏ) |
+| **Unit test** | Danh sách test đã chạy + kết quả: pass / fail / skip từng test + tổng. **Phải paste output thật của test runner** (không tóm tắt bằng lời). Coverage nếu repo có |
+| **Autotest** (e2e / integration) | Danh sách scenario / test suite đã chạy + kết quả từng scenario. **Phải paste output thật của test runner.** Log hoặc screenshot khi fail |
+| **Prototype** | **Phải chụp screenshot kết quả** (file ảnh đính kèm file bước hoặc link). Mô tả UI/flow đã verify. Không có screenshot → chưa đạt |
+| **Review** | Danh sách artifact đã review + góp ý theo format. Bài học rút ra |
+| **Tài liệu** (DOC) | Danh sách section đã viết / sửa + ID mới + trace links |
+| **Deploy / Ops** | Lệnh đã chạy + output tóm tắt + trạng thái sau deploy |
+| **Discovery / Phân tích** | Nguồn đã đọc + phát hiện chính + câu hỏi mở |
 
 ## Review cuối — trần 3 vòng
 
@@ -128,7 +127,6 @@ Review theo vai, soi **tổng thể** sau khi các task sinh artifact xong. Mứ
 2. **Mỗi vai một subagent** `minipower-agent-{vai}`, giao `∥` theo § Thực thi: vai chủ soát theo `workflows/own-*.md`, vai tiêu thụ theo `workflows/consume-<consumeId>.md` của lá trong `leaves`; `leaves` rỗng → agent vai tự kiểm theo `review_owns` / `check` của vai trong `rules.json`, ghi rõ "chưa có lá review", dùng đúng bảng ở bước 3 (`Tiêu chí` = slug hoặc `consume-<consumeId>`). Gọi **chờ kết quả** (không chạy nền): đủ mọi agent vai trả về mới sang bước 3–4.
 3. Agent vai trả bảng `| # | Mức | Vị trí | Tiêu chí | Góp ý | Đề xuất |` — `Mức`: phải sửa · nên sửa · ghi chú; `Vị trí` viết chuẩn: `{đường dẫn}#{ID}`, không có ID → `{đường dẫn}#§{số mục}` (code: `{đường dẫn}#{hàm}`); góp ý nêu **tiêu chí nào của task nào** bị vi phạm — kèm đề xuất kết luận đạt / chưa đạt.
 4. Agent chính **gộp góp ý trùng** theo `Vị trí`: giữ mức cao hơn, ghi đủ các vai nêu.
-
 - Còn góp ý *phải sửa* → chuyển về **đúng task, đúng lá**, sửa, gọi lại review của các vai nêu.
 - Review đầu = vòng 0; mỗi lượt sửa + review lại = một vòng. **Trần 3 vòng**, một bộ đếm **chung cả kế hoạch**.
 - Dừng theo bốn điều kiện ở mục Tự kiểm, thêm: góp ý **ngoài kế hoạch** (scope mới) → dừng ngay, không tự thêm task.
