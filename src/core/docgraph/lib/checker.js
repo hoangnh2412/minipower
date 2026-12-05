@@ -5,7 +5,7 @@
  * Giữ nguyên triết lý: không phạt vì tài liệu chưa viết.
  *
  * FAIL — máy chắc chắn đúng: ID khai trùng, file không index được (không kiểm được).
- * WARN — chưa làm, không phải sai: FR thiếu AC, AC thiếu Test.
+ * WARN — chưa làm, không phải sai: UC thiếu FR, FR thiếu AC, AC thiếu Test.
  */
 
 import { open, close } from "./store.js"
@@ -79,6 +79,27 @@ export function checkOnDb(db) {
       findings.push({
         level: "warn", code: "fr-no-ac",
         message: `${r.id} chưa thấy AC nào nối vào`,
+        file: r.file_path, line: r.start_line,
+      })
+    }
+  }
+
+  // ── WARN: uc-no-fr ──────────────────────────────────────────────────────
+  // UC chưa có FR. Chỉ cảnh báo khi FR TỒN TẠI trong corpus.
+  const hasFr = db.prepare("SELECT COUNT(*) as n FROM artifact WHERE type='fr'").get().n > 0
+  if (hasFr) {
+    const rows = db.prepare(
+      `SELECT a.id, a.file_path, a.start_line FROM artifact a
+       WHERE a.type = 'uc'
+         AND NOT EXISTS (
+           SELECT 1 FROM link l JOIN artifact b ON b.type = 'fr'
+           WHERE (l.from_id = a.id AND l.to_id = b.id) OR (l.to_id = a.id AND l.from_id = b.id)
+         )`,
+    ).all()
+    for (const r of rows) {
+      findings.push({
+        level: "warn", code: "uc-no-fr",
+        message: `${r.id} chưa thấy FR nào nối vào`,
         file: r.file_path, line: r.start_line,
       })
     }

@@ -126,6 +126,50 @@ test("WARN fr-no-ac: FR không có cạnh tới AC nào (chỉ nối UC) dù cor
   }
 })
 
+// ── WARN uc-no-fr ────────────────────────────────────────────────────────────
+
+test("WARN uc-no-fr: UC without FR link", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/t/crud/uc.md", fm("T-UC-001", "UC", "T"))
+    write(root, "docs/t/crud/fr.md", fm("T-FR-001", "FR", "T")) // FR exists but not linked to UC
+    indexRebuild(root)
+    const r = check(root)
+    const warn = r.findings.find(f => f.code === "uc-no-fr")
+    assert.ok(warn, "should have uc-no-fr warning")
+    assert.equal(warn.level, "warn")
+    assert.match(warn.message, /T-UC-001/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("uc-no-fr: UC có FR refines tới → không warn", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/t/crud/uc.md", fm("T-UC-001", "UC", "T"))
+    write(root, "docs/t/crud/fr.md", fm("T-FR-001", "FR", "T", { refines: ["T-UC-001"] }))
+    indexRebuild(root)
+    const r = check(root)
+    assert.deepEqual(r.findings.filter(f => f.code === "uc-no-fr"), [])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("không phạt UC thiếu FR khi chưa có FR nào trong corpus", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/t/crud/uc.md", fm("T-UC-001", "UC", "T"))
+    // Không có FR nào trong toàn project
+    indexRebuild(root)
+    const r = check(root)
+    assert.equal(r.findings.filter(f => f.code === "uc-no-fr").length, 0, "should not warn when no FR exists at all")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 // ── WARN ac-no-test ──────────────────────────────────────────────────────────
 
 test("WARN ac-no-test: AC without TC link", () => {
