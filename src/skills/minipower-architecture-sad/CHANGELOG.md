@@ -1,5 +1,9 @@
 # Changelog — minipower-architecture-sad
 
+## 1.3.0 · 2026-12-05
+
+- Folder: thêm vị trí module-level `docs/{module}/sad.md` cho SAD xuyên feature, riêng module — giữa `_shared/sad/` (cross-module) và `{module}/{feature}/sad.md` (feature-specific).
+
 ## 1.2.0 · 2026-12-02
 
 - Tách DOC-11 Data Model thành skill riêng `minipower-architecture-db`; bảng DOC dòng 11 trỏ sang lá mới. Description bỏ "data model", ghi rõ "DOC-08 09 10 12". Anti-patterns bỏ dòng ERD (thuộc lá mới). Format phản hồi bỏ mục Data.

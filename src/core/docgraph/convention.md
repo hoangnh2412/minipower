@@ -26,6 +26,7 @@ project-root/
 │   │   └── doc-registry.md      ← bảng tổng, SINH từ mọi _index.md (npm run docgraph:registry)
 │   ├── _governance/  ← quy tắc riêng dự án (docgraph indexed)
 │   └── {module}/     ← mỗi module 1 folder
+│       ├── {sad|db|api|nfr}.md              ← module-level: xuyên feature, riêng module
 │       └── {feature}/
 │           └── {br|uc|fr|ac|nfr|tc|sad}.md
 │
