@@ -84,6 +84,17 @@ Toàn bộ Minipower (mọi skill lá + hook + catalog): từ **gốc repo** `np
 
 
 
+### Quy tắc giao tiếp
+
+- **Indexed response (phản hồi có chỉ mục):** mọi nội dung phản hồi (câu hỏi, đề xuất, bảng, phân tích) phải có chỉ mục (số thứ tự hoặc ký hiệu) để người dùng phản hồi theo từng mục. Nhiều cấp → đánh số theo cấp: 1.1, 1.2, 2.1...
+- **OK/REVIEW skip:** khi tài liệu có tag `[OK]`/`[REVIEW]`: `[OK]` không trả lại cho người đọc ở lần giao tiếp sau · `[REVIEW]` trả lại bình thường. Ngoại lệ: (a) đổi yêu cầu ảnh hưởng `[OK]`, (b) `[REVIEW]` impact trực tiếp `[OK]`, (c) người chủ động yêu cầu xem lại.
+- **No silent fallback:** không thêm giải pháp thay thế / fallback khi chưa hỏi người dùng.
+- **Quiet command output:** build/test/lint chạy im lặng, chỉ bật output khi lỗi — tiết kiệm token.
+- **gh issue body-file (Windows):** Windows dùng `--body-file` thay heredoc cho `gh issue`/`gh pr` — tránh bug pipe.
+- **Business docs style (nguyên tắc chung):** tài liệu nghiệp vụ viết gạch đầu dòng, theo use case, không dùng ngôn ngữ kỹ thuật. Chi tiết format riêng từng dự án (DOC-NN) không ghi ở đây.
+
+
+
 ### Tham chiếu tài liệu
 
 - `README.md` — bản đồ toàn repo; `src/agents/README.md` — chỉ mục 12 agent theo vai, mỗi agent một README cho người, vd. [backend](src/agents/minipower-agent-backend-developer/README.md) · [frontend](src/agents/minipower-agent-frontend-developer/README.md) · [devsecops](src/agents/minipower-agent-devsecops/README.md); `src/core/docs/hubs/*.md` — hub [toolbox](src/core/docs/hubs/toolbox.md) · [work](src/core/docs/hubs/work.md); [channels](src/core/docs/channels.md) — skill kênh theo nhà cung cấp; skill dùng chung `minipower-router*` — [src/agents/README.md](src/agents/README.md#skill-dùng-chung-agent-chính).
