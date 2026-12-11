@@ -3,7 +3,7 @@ name: minipower-work-report
 description: Soạn báo cáo công việc theo nhịp từ board và sổ link — mốc và đợt sắp đến hạn, cập nhật Story/Bug/Support trong kỳ, việc chậm deadline, cảnh báo link khách. Dùng khi người cần một văn bản ngắn để gửi đi hoặc lưu lại. Nhắc nguyên tắc chat theo vai người hỏi. Không đếm ticket, không nhận xét; không tự chạy theo lịch.
 metadata:
   workflow: github
-  version: 2.4.1
+  version: 2.5.0
 ---
 
 # minipower-work-report
@@ -21,6 +21,19 @@ Người: [README.md](README.md). Luật board: `memory/tasks-config/`. Nền: [
 | Trong tháng, một người | [workflows/monthly.md](workflows/monthly.md) | tháng dương lịch |
 
 Ba bản dùng **chung một khuôn** ở dưới. Khác nhau ở kỳ và ở chỗ bản tháng lọc một người.
+
+### 6 báo cáo phân tích (issue #15)
+
+Khác ba bản trên ở chỗ **có phân tích** — đếm giờ, so kỳ trước, flag ưu tiên — không chỉ liệt kê ticket. Cần `memory/tasks-config/report-config.json` (cấu hình section) và tuỳ chọn `customers.json` (mô hình Sản phẩm/Khách hàng, [reference/report-sections.md](reference/report-sections.md)). Thiếu hai file này ⇒ dùng default nêu trong từng workflow.
+
+| Báo cáo | Workflow | Nhịp |
+|---|---|---|
+| Daily meeting | [workflows/daily-meeting.md](workflows/daily-meeting.md) | mỗi ngày |
+| Weekly analysis | [workflows/weekly-analysis.md](workflows/weekly-analysis.md) | mỗi tuần |
+| Monthly analysis | [workflows/monthly-analysis.md](workflows/monthly-analysis.md) | mỗi tháng |
+| Tiến độ dự án | [workflows/project-progress.md](workflows/project-progress.md) | bất kỳ lúc nào |
+| Tiến độ sản phẩm | [workflows/product-progress.md](workflows/product-progress.md) | bất kỳ lúc nào |
+| Tiến độ khách hàng | [workflows/customer-progress.md](workflows/customer-progress.md) | bất kỳ lúc nào |
 
 ## Quy tắc cốt lõi
 

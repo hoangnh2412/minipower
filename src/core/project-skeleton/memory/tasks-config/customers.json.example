@@ -1,0 +1,15 @@
+{"_":"VÍ DỤ — KHÔNG phải chuẩn. Mô hình Sản phẩm → Dự án ← Khách hàng (issue #15). Bổ sung cho projects.json: products[] gom nhiều key của projects.json thành một sản phẩm bán cho nhiều khách; customers[] khai khách hàng dùng sản phẩm nào, trạng thái gì. Dùng cho báo cáo 'tiến độ sản phẩm', 'tiến độ khách hàng', và mục tổng hợp theo khách trong daily/weekly/monthly. Copy thành customers.json rồi sửa theo đội mình. Không có file này ⇒ các báo cáo cần góc nhìn khách/sản phẩm bỏ qua phần đó, báo cáo khác vẫn chạy.",
+"synced_at":"2026-12-11",
+"products":[
+{"id":"lms","name":"LMS SmartSkill","projects":["minvoice-2"],"roadmap_epic_label":"roadmap"},
+{"id":"ecgw","name":"eContract Gateway","projects":["new-invoice"]}],
+"_products":"id là mã ổn định dùng trong report-config và khi hỏi 'tiến độ sản phẩm X'; name là tên hiển thị. projects[] là mảng key theo projects.json → items[].key — một project có thể thuộc nhiều product (hiếm) thì khai lặp lại ở product khác. roadmap_epic_label (tuỳ chọn) = label/tag lọc epic roadmap khi đọc board; không khai ⇒ báo cáo 'tiến độ sản phẩm' bỏ mục roadmap, ghi 'chưa khai roadmap_epic_label'.",
+"customers":[
+{"id":"wellnessstar","name":"WellnessStar","aliases":["WS"],
+"subscriptions":[
+{"product":"ecgw","status":"UAT","project_filter":"label = ws"},
+{"product":"lms","status":"production"}]},
+{"id":"elken","name":"ELKEN",
+"subscriptions":[
+{"product":"lms","status":"production","project_filter":"label = elken"}]}],
+"_customers":"id là mã ổn định dùng khi hỏi 'tiến độ khách hàng X'; name là tên hiển thị; aliases (tuỳ chọn) để nhận diện khi người gọi tên khác. subscriptions[] = danh sách sản phẩm khách đang dùng: product khớp products[].id · status là chữ tự do của đội (vd UAT, production, chờ chốt deal) · project_filter (tuỳ chọn) là cách lọc ticket/worklog của khách trong project chung (label, epic, component... tuỳ đội) — không khai ⇒ tính toàn bộ project đó cho khách. Khách không có subscriptions ⇒ bỏ khách đó khỏi mục tổng hợp theo khách, không báo lỗi."}
