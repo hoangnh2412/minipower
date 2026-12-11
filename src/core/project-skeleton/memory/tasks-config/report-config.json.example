@@ -1,0 +1,32 @@
+{"_":"VÍ DỤ — KHÔNG phải chuẩn. Cấu hình 6 loại báo cáo của minipower-work-report (issue #15): bật/tắt section, giới hạn kích thước, nơi ghi output. Copy thành report-config.json rồi sửa theo đội mình. Không có file này ⇒ mỗi workflow dùng default ghi trong SKILL.md/workflows/* của nó.",
+"synced_at":"2026-12-11",
+"daily_meeting":{
+"sections":["headline","overview","detail_by_product","actions","logwork","customer_summary"],
+"worklog_max_words":30,
+"strip_commit_hash":true,
+"target_chars":[28000,38000],
+"output":"docs",
+"compare_previous":true},
+"weekly":{
+"sections":["headline","sprint_progress","detail_by_product","logwork","customer_summary","trend"],
+"output":"docs",
+"compare_previous":true},
+"monthly":{
+"sections":["headline","detail_by_person","detail_by_product","customer_summary","quality","velocity"],
+"output":"docs",
+"compare_previous":true},
+"project_progress":{
+"sections":["sprint_status","burndown","backlog_health","risks","staffing","customer_impact"],
+"output":"session"},
+"product_progress":{
+"sections":["product_overview","customers_using","roadmap","sprint_status","staffing","tech_debt","bug_backlog","review_queue","history"],
+"output":"session"},
+"customer_progress":{
+"sections":["products_overview","detail_by_product","staffing","risks","timeline"],
+"output":"session"},
+"_sections":"Tên section tra ở reference/report-sections.md. Bỏ tên khỏi mảng ⇒ workflow bỏ hẳn phần đó, không ghi 'không có'. Thêm tên lạ (không có trong report-sections.md) ⇒ workflow dừng, hỏi người.",
+"_worklog_max_words":"Chỉ daily_meeting dùng — mô tả worklog trong §4 không vượt số từ này, luật chống báo cáo dài (bài học prototype 52K ký tự).",
+"_strip_commit_hash":"true ⇒ bỏ chuỗi hash commit khỏi mô tả worklog trước khi hiển thị.",
+"_target_chars":"[min,max] ký tự khuyến nghị cho toàn bản — không phải giới hạn cứng; lệch nhiều thì xem lại section nào đang lặp.",
+"_output":"'docs' = ghi tài liệu qua mặt docs · 'chat' = gửi qua mặt chat · 'session' = chỉ trả lời trong phiên, không tự ghi/gửi đi đâu.",
+"_compare_previous":"true ⇒ bản có mục so với kỳ trước (headline, trend); false hoặc bỏ field ⇒ không so."}

@@ -1,5 +1,13 @@
 # Changelog — minipower-work-report
 
+## 2.5.0 · 2026-12-11
+
+- 6 báo cáo phân tích mới (issue #15 P0+P1), bên cạnh `daily`/`weekly`/`monthly` cũ (giữ nguyên, không thay thế): `daily-meeting` (chi tiết đủ 5 phần + headline, target 28K–38K ký tự), `weekly-analysis`, `monthly-analysis`, `project-progress`, `product-progress`, `customer-progress` (ba bản sau on-demand).
+- `reference/report-sections.md` mới — định nghĩa section dùng chung cho 6 báo cáo (nguồn dữ liệu, format output), tránh chép lại ở từng workflow.
+- Mô hình **Sản phẩm → Dự án ← Khách hàng**: `memory/tasks-config/customers.json` (mới, tuỳ chọn) khai `products[]` + `customers[].subscriptions[]`. Không có file ⇒ các section cần góc nhìn khách/sản phẩm bỏ qua, báo cáo khác vẫn chạy.
+- `memory/tasks-config/report-config.json` (mới, tuỳ chọn) — bật/tắt section, `worklog_max_words`, `strip_commit_hash`, `target_chars`, `output`, `compare_previous` theo từng loại báo cáo. Không có file ⇒ dùng default nêu trong từng workflow.
+- Provider-agnostic: 6 workflow gọi lá kênh qua tên mặt (`minipower-tasks-{provider}`), không hardcode provider.
+
 ## 2.4.1 · 2026-11-30
 
 - Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.
