@@ -8,7 +8,7 @@
 
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { open, close } from "./store.js"
+import { open, close, getMeta, META_INDEX_SKIPPED } from "./store.js"
 
 /**
  * Mở DB, chạy query fn, đóng DB.
@@ -20,6 +20,58 @@ import { open, close } from "./store.js"
 function withDb(root, fn) {
   const db = open(root)
   try { return fn(db) } finally { close(db) }
+}
+
+// ── Độ tươi của index (WRK-004 QĐ-10) ────────────────────────────────────────
+
+/** Quá ngần này ngày thì số liệu bị coi là cũ. Hằng số, không đưa vào cấu hình. */
+const STALE_AFTER_DAYS = 3
+
+/**
+ * Index gần nhất lúc nào, cũ bao nhiêu ngày, file nào trượt, có đáng cảnh báo không.
+ * Mọi đường đọc số liệu đều trả kèm — người/agent không phải tự đi kiểm đĩa mới biết dữ liệu cũ
+ * hay thiếu phần nào.
+ * @param {object} db
+ * @returns {{ indexed_at: string|null, age_days: number|null,
+ *             skipped: {file:string, error:string}[], warning: string|null }}
+ */
+function indexFreshness(db) {
+  const row = db.prepare(
+    "SELECT MAX(indexed_at) AS at, julianday('now') - julianday(MAX(indexed_at)) AS age FROM file",
+  ).get()
+
+  // Cố ý KHÔNG bọc try/catch: JSON này do chính indexer ghi. Hỏng thì phải nổ ra cho thấy,
+  // nuốt lỗi ở đây là tái lập đúng cái bệnh mà WRK-004 đang chữa.
+  const raw = getMeta(db, META_INDEX_SKIPPED)
+  /** @type {{file:string, error:string}[]} */
+  const skipped = raw ? JSON.parse(raw) : []
+
+  if (!row?.at) {
+    return {
+      indexed_at: null,
+      age_days: null,
+      skipped,
+      warning: "⚠ docgraph: chưa index lần nào — số liệu rỗng không có nghĩa là dự án không có tài liệu. Chạy `docgraph:index`.",
+    }
+  }
+
+  const ageDays = Math.round(row.age * 10) / 10
+  const parts = []
+  if (ageDays > STALE_AFTER_DAYS) {
+    parts.push(`index gần nhất ${row.at} UTC, đã ${ageDays} ngày — số liệu có thể cũ`)
+  }
+  if (skipped.length) {
+    parts.push(`${skipped.length} file không index được — số liệu thiếu phần của chúng (xem \`skipped\`)`)
+  }
+
+  return {
+    indexed_at: row.at,
+    age_days: ageDays,
+    skipped,
+    warning: parts.length
+      ? `⚠ docgraph: ${parts.join("; ")}. Sửa rồi chạy lại \`docgraph:index\`.`
+      : null,
+  }
 }
 
 // ── Artifact queries ─────────────────────────────────────────────────────────
@@ -156,6 +208,10 @@ export function coverage(root, module) {
       if (hasLink) bucket.linked++
       else bucket.orphan++
     }
+    // Gói trong một khoá `_index` thay vì ba trường phẳng: khoá cấp 1 của coverage là kiểu artifact
+    // (`fr`, `uc`, `ac`…) và mọi giá trị là bucket đếm. Gom metadata vào đúng một khoá có tiền tố
+    // `_` để consumer duyệt Object.entries() chỉ phải bỏ qua một tên đã biết.
+    result._index = indexFreshness(db)
     return result
   })
 }
@@ -199,7 +255,13 @@ export function stats(root) {
       byRel[r.rel] = r.n
     }
     const workflows = db.prepare("SELECT COUNT(*) as n FROM workflow").get().n
-    return { nodes, edges, files, modules, byType, byProvenance, byRel, workflows }
+    // Phẳng, không gói trong object con: `printHuman` in object con thành một dòng JSON,
+    // cảnh báo sẽ chìm nghỉm. Khoá cấp 1 của stats là metadata nên không sợ đụng tên.
+    const { indexed_at, age_days, skipped, warning } = indexFreshness(db)
+    return {
+      nodes, edges, files, modules, byType, byProvenance, byRel, workflows,
+      indexed_at, age_days, skipped, warning,
+    }
   })
 }
 

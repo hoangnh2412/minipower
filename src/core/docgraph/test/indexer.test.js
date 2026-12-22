@@ -431,3 +431,89 @@ test("indexRebuild — _index.md bỏ kind doc-index → thôi là đầu mục"
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+// ── Rebuild một-transaction (WRK-004 QĐ-5) ───────────────────────────────────
+
+test("rebuild — một file hỏng không kéo đổ các file còn lại", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/t/a/fr.md", mdWithFm("T-FR-001", "FR", "T", "a"))
+    write(root, "docs/t/a/uc.md", mdWithFm("T-UC-001", "UC", "T", "a"))
+    // `closure` vừa có giá trị vừa có dòng con — parseSimpleYaml strict từ chối (ca thật WF-011)
+    write(root, "workflows/WF-900-broken/workflow.yaml", [
+      "id: WF-900", "type: feature", "title: \"hỏng\"",
+      "closure: xong", "  - note: lẫn kiểu",
+    ].join("\n"))
+
+    const r = indexRebuild(root)
+
+    assert.equal(r.total, 3)
+    assert.equal(r.indexed, 2, "hai file lành vẫn vào DB")
+    assert.equal(r.errors.length, 1)
+    assert.match(r.errors[0], /WF-900-broken\/workflow\.yaml/)
+
+    const db = open(root)
+    try {
+      assert.ok(getArtifact(db, "T-FR-001"), "file lành trước file hỏng còn nguyên")
+      assert.ok(getArtifact(db, "T-UC-001"), "file lành sau file hỏng vẫn được ghi")
+      assert.equal(getWorkflow(db, "WF-900"), null, "workflow hỏng không lọt vào DB")
+    } finally {
+      close(db)
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("rebuild — chạy hai lần cho kết quả giống hệt (clearAll nằm trong transaction)", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/t/a/fr.md", mdWithFm("T-FR-001", "FR", "T", "a", { refines: ["T-UC-001"] }))
+    write(root, "docs/t/a/uc.md", mdWithFm("T-UC-001", "UC", "T", "a"))
+
+    const first = indexRebuild(root)
+    const snapshot = () => {
+      const db = open(root)
+      try {
+        return ["artifact", "link", "file"].map(
+          t => db.prepare(`SELECT COUNT(*) c FROM ${t}`).get().c,
+        )
+      } finally { close(db) }
+    }
+    const before = snapshot()
+
+    const second = indexRebuild(root)
+
+    assert.deepEqual(
+      [second.indexed, second.total, second.errors.length],
+      [first.indexed, first.total, first.errors.length],
+    )
+    assert.deepEqual(snapshot(), before, "không nhân bản, không mất mát sau lần rebuild thứ hai")
+    assert.ok(before[1] > 0, "fixture phải có cạnh, nếu không phép kiểm này rỗng nghĩa")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("rebuild — thư mục không đọc được thì khai ra, không nuốt im lặng (WRK-004 QĐ-8)", () => {
+  const root = tmp()
+  try {
+    // `docs` là FILE chứ không phải thư mục ⇒ readdirSync ném ENOTDIR.
+    // collectDirs chỉ kiểm existsSync nên vẫn đưa vào danh sách quét — trước đây bị `catch {}` nuốt.
+    writeFileSync(join(root, "docs"), "không phải thư mục", "utf8")
+    write(root, "workflows/WF-902-ok/workflow.yaml",
+      ["id: WF-902", "type: feature", "title: \"lành\"", "status: draft"].join("\n"))
+
+    const r = indexRebuild(root)
+
+    assert.equal(r.skipped.length, 1, "lỗi đọc thư mục phải lộ ra")
+    assert.match(r.skipped[0].error, /không đọc được thư mục/)
+    assert.equal(r.errors.length, 1, "hợp đồng cũ `errors` vẫn có mặt nó")
+    assert.equal(r.indexed, 1, "phần đọc được vẫn index bình thường")
+
+    const db = open(root)
+    try { assert.ok(getWorkflow(db, "WF-902")) } finally { close(db) }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

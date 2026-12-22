@@ -5,7 +5,7 @@ import { join } from "node:path"
 import { tmpdir } from "node:os"
 
 import {
-  open, close, dbPath, transaction, clearAll,
+  open, close, dbPath, transaction, savepoint, clearAll,
   upsertArtifact, getArtifact, deleteArtifactsByFile,
   upsertLink, deleteLinksByFile,
   upsertFile, getFileHash, deleteFile, listFiles,
@@ -340,6 +340,65 @@ test("clearAll xoá toàn bộ data, giữ schema", () => {
     // meta giữ nguyên
     const ver = db.prepare("SELECT value FROM meta WHERE key='schema_version'").get()
     assert.equal(ver.value, "1")
+  } finally {
+    close(db)
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── Savepoint + rebuild nguyên tử (WRK-004 QĐ-5) ─────────────────────────────
+
+test("savepoint — RELEASE giữ việc, ROLLBACK TO cuốn lại, transaction ngoài dùng tiếp được", () => {
+  const root = tmp()
+  const db = open(root)
+  try {
+    const n = () => db.prepare("SELECT COUNT(*) c FROM artifact").get().c
+
+    transaction(db, () => {
+      savepoint(db, () => { upsertArtifact(db, { id: "A-FR-001", type: "FR" }) })
+      assert.equal(n(), 1, "savepoint xong thì bản ghi còn")
+
+      // Một "file hỏng": ghi được một phần rồi ném lỗi → chỉ phần của nó bị cuốn lại.
+      assert.throws(() => {
+        savepoint(db, () => {
+          upsertArtifact(db, { id: "A-FR-002", type: "FR" })
+          throw new Error("parse fail")
+        })
+      }, /parse fail/)
+      assert.equal(n(), 1, "chỉ phần việc của savepoint lỗi bị cuốn lại")
+
+      // Transaction ngoài vẫn lành: ghi tiếp được.
+      savepoint(db, () => { upsertArtifact(db, { id: "A-FR-003", type: "FR" }) })
+      assert.equal(n(), 2)
+    })
+
+    assert.equal(n(), 2, "COMMIT giữ đúng hai bản ghi đã RELEASE")
+    assert.equal(getArtifact(db, "A-FR-002"), null)
+  } finally {
+    close(db)
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("rebuild nguyên tử — clearAll + ghi mới trong một transaction, lỗi ⇒ dữ liệu cũ nguyên vẹn", () => {
+  const root = tmp()
+  const db = open(root)
+  try {
+    upsertArtifact(db, { id: "A-FR-001", type: "FR", title: "cũ" })
+
+    // Mô phỏng rebuild bị cắt ngang: clearAll đã chạy, vài file đã ghi, rồi tiến trình chết.
+    assert.throws(() => {
+      transaction(db, () => {
+        clearAll(db)
+        assert.equal(db.prepare("SELECT COUNT(*) c FROM artifact").get().c, 0)
+        savepoint(db, () => { upsertArtifact(db, { id: "A-FR-002", type: "FR", title: "mới" }) })
+        throw new Error("bị giết giữa chừng")
+      })
+    }, /bị giết giữa chừng/)
+
+    const rows = db.prepare("SELECT id, title FROM artifact").all().map(r => ({ ...r }))
+    assert.deepEqual(rows, [{ id: "A-FR-001", title: "cũ" }],
+      "DB cũ còn nguyên — clearAll bị cuốn lại cùng transaction")
   } finally {
     close(db)
     rmSync(root, { recursive: true, force: true })

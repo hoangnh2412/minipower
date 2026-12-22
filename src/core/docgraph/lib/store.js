@@ -69,6 +69,27 @@ export function transaction(db, fn) {
   }
 }
 
+/** Tên cố định, không nội suy dữ liệu ngoài vào câu lệnh SQL. */
+const SP = "sp_docgraph"
+
+/**
+ * Savepoint lồng trong transaction đang mở: lỗi chỉ cuốn lại phần việc của `fn`,
+ * transaction bao ngoài vẫn dùng tiếp được. Dùng cho "một file hỏng không kéo đổ cả rebuild".
+ * Các savepoint gọi tuần tự, không lồng nhau, nên dùng chung một tên là đủ.
+ * @param {object} db @param {() => void} fn
+ */
+export function savepoint(db, fn) {
+  db.exec(`SAVEPOINT ${SP}`)
+  try {
+    fn()
+    db.exec(`RELEASE ${SP}`)
+  } catch (e) {
+    db.exec(`ROLLBACK TO ${SP}`)
+    db.exec(`RELEASE ${SP}`)
+    throw e
+  }
+}
+
 // ── Artifact CRUD ────────────────────────────────────────────────────────────
 
 const UPSERT_ARTIFACT = `INSERT INTO artifact
@@ -264,6 +285,23 @@ export function deleteDocIndexByFile(db, filePath) {
     "DELETE FROM doc_section WHERE doc IN (SELECT doc FROM doc_index WHERE file_path = ?)",
   ).run(filePath)
   db.prepare("DELETE FROM doc_index WHERE file_path = ?").run(filePath)
+}
+
+// ── Meta (key/value) ─────────────────────────────────────────────────────────
+
+/** File không index được ở lần rebuild gần nhất, JSON `[{file, error}]` (WRK-004 QĐ-11). */
+export const META_INDEX_SKIPPED = "index_skipped"
+
+const UPSERT_META = `INSERT INTO meta (key, value) VALUES (?, ?)
+  ON CONFLICT(key) DO UPDATE SET value=excluded.value`
+
+export function setMeta(db, key, value) {
+  db.prepare(UPSERT_META).run(key, value)
+}
+
+export function getMeta(db, key) {
+  const row = db.prepare("SELECT value FROM meta WHERE key = ?").get(key)
+  return row ? row.value : null
 }
 
 // ── Bulk ─────────────────────────────────────────────────────────────────────

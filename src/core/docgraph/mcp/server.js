@@ -103,7 +103,7 @@ const TOOLS = [
   },
   {
     name: "docgraph_coverage",
-    description: "Coverage stats per module: total, draft, approved, linked, orphan by artifact type.",
+    description: "Coverage stats per module: total, draft, approved, linked, orphan by artifact type. Key `_index` carries last-index timestamp, age in days, and a warning when the data is stale — read it before trusting the numbers.",
     inputSchema: {
       type: "object",
       properties: {
@@ -119,7 +119,7 @@ const TOOLS = [
   },
   {
     name: "docgraph_stats",
-    description: "Graph summary: node/edge counts, modules, provenance breakdown, workflow count.",
+    description: "Graph summary: node/edge counts, modules, provenance breakdown, workflow count. Also returns indexed_at, age_days, skipped (files the last rebuild could not index) and a warning when the data is stale, incomplete, or was never indexed — read it before trusting the numbers.",
     inputSchema: { type: "object", properties: { ...PROJECT_PATH_PROP } },
   },
   {

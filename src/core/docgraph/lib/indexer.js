@@ -5,6 +5,8 @@
  * Một chế độ: index lại toàn bộ (rebuild). Không incremental / single-file: ghi từng file làm mất
  * cạnh liên file (cạnh tới file index sau bị bỏ; index lại file đích thì cạnh trỏ vào nó bị xoá
  * theo) — DB phải không phụ thuộc lịch sử index.
+ * Rebuild chạy trong MỘT transaction (WRK-004): hoặc DB mới đủ, hoặc DB cũ nguyên vẹn — không có
+ * trạng thái dở dang. Vì vậy không cần cờ "đang index" và không cần ghi ra file tạm rồi đổi tên.
  * Không periodic scan — chỉ chạy khi trigger.
  */
 
@@ -12,7 +14,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join, relative, sep, basename, extname } from "node:path"
 
 import {
-  open, close, transaction, clearAll,
+  open, close, transaction, savepoint, clearAll,
   upsertArtifact, deleteArtifactsByFile,
   upsertLink, deleteLinksByFile,
   upsertFile,
@@ -21,6 +23,7 @@ import {
   upsertImpact, deleteImpactsByWorkflow,
   upsertDocIndex, insertDocSection, deleteDocIndexByFile,
   insertDeclaration, deleteDeclarationsByFile,
+  setMeta, META_INDEX_SKIPPED,
 } from "./store.js"
 
 import { parseMarkdown, parseWorkflow, parseDocIndex, DOC_INDEX_FILE } from "./parser.js"
@@ -37,22 +40,27 @@ const INDEXED_DIRS = ["assets/links", "assets/meeting-note", "docs", "workflows"
 
 /**
  * Walk a directory recursively, collecting files.
+ * Thư mục không đọc được KHÔNG bị nuốt (WRK-004 QĐ-8): đẩy vào `skipped` để tới được
+ * `stats().skipped`. Nếu nuốt, cả một cây con biến mất khỏi index mà số liệu vẫn trông hoàn hảo.
+ * ENOENT là ngoại lệ — `collectDirs` đã lọc thư mục không tồn tại, phần còn lại là race vô hại.
  * @param {string} dir
  * @param {(name: string) => boolean} fileFilter
  * @param {string[]} out
+ * @param {{file:string, error:string}[]} [skipped]
  * @returns {string[]}
  */
-export function walk(dir, fileFilter, out = []) {
+export function walk(dir, fileFilter, out = [], skipped = []) {
   let entries
   try {
     entries = readdirSync(dir, { withFileTypes: true })
-  } catch { // cố ý im lặng: thư mục không đọc được (quyền, không tồn tại) → bỏ qua
+  } catch (e) {
+    if (e.code !== "ENOENT") skipped.push({ file: dir, error: `không đọc được thư mục: ${e.message}` })
     return out
   }
   for (const e of entries) {
     if (e.isDirectory()) {
       if (SKIP_DIR.has(e.name)) continue
-      walk(join(dir, e.name), fileFilter, out)
+      walk(join(dir, e.name), fileFilter, out, skipped)
     } else if (e.isFile() && fileFilter(e.name)) {
       out.push(join(dir, e.name))
     }
@@ -67,11 +75,12 @@ function isMdOrWorkflow(name) { return isMd(name) || isWorkflowYaml(name) }
 /**
  * Mọi file thuộc phạm vi index (đường dẫn tuyệt đối).
  * @param {string} root
+ * @param {{file:string, error:string}[]} [skipped] - nhận lỗi đọc thư mục, nếu có
  * @returns {string[]}
  */
-export function listIndexedFiles(root) {
+export function listIndexedFiles(root, skipped = []) {
   const files = []
-  for (const dir of collectDirs(root)) files.push(...walk(dir, isMdOrWorkflow))
+  for (const dir of collectDirs(root)) files.push(...walk(dir, isMdOrWorkflow, [], skipped))
   return files
 }
 
@@ -120,12 +129,11 @@ function indexDocIndexFile(db, result, relPath) {
 /**
  * Full rebuild: xoá toàn bộ → index lại tất cả.
  * @param {string} root - project root
- * @returns {{ indexed: number, total: number, errors: string[] }}
+ * @returns {{ indexed: number, total: number, errors: string[], skipped: {file:string, error:string}[] }}
  */
 export function indexRebuild(root) {
   const db = open(root)
   try {
-    clearAll(db)
     return indexAll(db, root)
   } finally {
     close(db)
@@ -135,40 +143,60 @@ export function indexRebuild(root) {
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 function indexAll(db, root) {
-  const errors = []
+  /** @type {{file:string, error:string}[]} */
+  const skipped = []
   let indexed = 0
 
-  const allFiles = listIndexedFiles(root)
+  // Quét đĩa TRƯỚC khi mở transaction — không giữ khoá ghi trong lúc đi cây thư mục.
+  // Thư mục không đọc được đi thẳng vào `skipped`, không bị nuốt như trước.
+  const allFiles = listIndexedFiles(root, skipped)
 
   // 2-pass: artifacts first (so FK targets exist), then links.
   /** @type {{relPath:string, links:object[], wfImpacts:object[]}[]} */
   const deferred = []
 
-  // Pass 1: artifacts + workflows (no links)
-  for (const absPath of allFiles) {
-    const relPath = relative(root, absPath).split(sep).join("/")
-    try {
-      transaction(db, () => {
-        const d = indexOneFileArtifactsOnly(db, absPath, relPath)
-        if (d) deferred.push(d)
-      })
-      indexed++
-    } catch (e) {
-      errors.push(`${relPath}: ${e.message}`)
-    }
-  }
+  // Một transaction cho cả clearAll + pass 1 + pass 2 (WRK-004 QĐ-5): tiến trình bị giết giữa
+  // chừng ⇒ SQLite tự ROLLBACK ⇒ DB cũ còn nguyên, không có trạng thái dở dang để phải đánh dấu.
+  // Cũng gom hàng nghìn autocommit (mỗi cái một chuỗi fsync) về đúng một lần COMMIT.
+  transaction(db, () => {
+    clearAll(db)
 
-  // Pass 2: links + workflow impacts (FK targets now exist)
-  for (const d of deferred) {
-    for (const l of d.links) {
-      try { upsertLink(db, l) } catch { /* cố ý im lặng: FK target chưa tồn tại trong pass 2 */ }
+    // Pass 1: artifacts + workflows (no links). Savepoint mỗi file để một file hỏng không kéo đổ
+    // cả rebuild — giữ đúng hành vi cũ của transaction-theo-file.
+    for (const absPath of allFiles) {
+      const relPath = relative(root, absPath).split(sep).join("/")
+      try {
+        let d = null
+        savepoint(db, () => { d = indexOneFileArtifactsOnly(db, absPath, relPath) })
+        if (d) deferred.push(d) // chỉ ghi nhận sau khi savepoint đã RELEASE
+        indexed++
+      } catch (e) {
+        skipped.push({ file: relPath, error: e.message })
+      }
     }
-    for (const i of d.wfImpacts) {
-      try { upsertImpact(db, i) } catch { /* cố ý im lặng: artifact chưa tồn tại */ }
-    }
-  }
 
-  return { indexed, total: allFiles.length, errors }
+    // Pass 2: links + workflow impacts (FK targets now exist)
+    for (const d of deferred) {
+      for (const l of d.links) {
+        try { upsertLink(db, l) } catch { /* cố ý im lặng: FK target không tồn tại (ID trỏ ra ngoài) */ }
+      }
+      for (const i of d.wfImpacts) {
+        try { upsertImpact(db, i) } catch { /* cố ý im lặng: artifact không tồn tại */ }
+      }
+    }
+
+    // Danh sách file trượt thuộc về CHÍNH lần rebuild này, ghi trong cùng transaction (QĐ-11):
+    // rebuild sau ghi đè, nên file đã sửa tự rụng khỏi danh sách — không phải dọn tay.
+    setMeta(db, META_INDEX_SKIPPED, JSON.stringify(skipped))
+  })
+
+  return {
+    indexed,
+    total: allFiles.length,
+    // Hợp đồng cũ — checker.js và bin/index.js đọc mảng chuỗi.
+    errors: skipped.map(s => `${s.file}: ${s.error}`),
+    skipped,
+  }
 }
 
 /**

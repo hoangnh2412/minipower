@@ -11,8 +11,9 @@ GitHub Issue = ticket ngắn, trạng thái, nhãn, bình luận. Thư mục WRK
 | [WRK-001](WRK-001-proposal-suite/issue.md) | [#24](https://github.com/hoangnh2412/minipower/issues/24) | Proposal Suite: GPKT · Báo giá · Timeline |
 | [WRK-002](WRK-002-enforce-workflow/issue.md) | [#23](https://github.com/hoangnh2412/minipower/issues/23) (closed) | Bắt buộc impact/planning/workflow cho việc nhiều bước |
 | [WRK-003](WRK-003-fix-workflow-gaps/issue.md) | [#25](https://github.com/hoangnh2412/minipower/issues/25) [#26](https://github.com/hoangnh2412/minipower/issues/26) [#27](https://github.com/hoangnh2412/minipower/issues/27) | Sửa 3 lỗ hổng workflow: triage-gate · AC→TC trace · audit trail review |
+| [WRK-004](WRK-004-docgraph-index-trust/issue.md) | [#38](https://github.com/hoangnh2412/minipower/issues/38) | Docgraph — số liệu index phải tự khai độ tin cậy |
 
-*Mã kế tiếp: **<!--f:issues.next_code-->WRK-004<!--/f-->***
+*Mã kế tiếp: **<!--f:issues.next_code-->WRK-005<!--/f-->***
 
 ## Quy ước
 

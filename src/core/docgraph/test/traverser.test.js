@@ -5,6 +5,7 @@ import { join } from "node:path"
 import { tmpdir } from "node:os"
 
 import { indexRebuild } from "../lib/indexer.js"
+import { open, close } from "../lib/store.js"
 import {
   chain, impact, neighbors, path, coverage, orphans, stats, search,
   workflowStatus, workflowsByModule, artifactWorkflows, governanceList,
@@ -406,6 +407,133 @@ test("docIndex — một tài liệu (2 cách gọi tên) + liệt kê mọi tà
       ["docs/_shared/guide/user-guide", 2],
       ["docs/_shared/vision", 1],
     ])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── Độ tươi của index (WRK-004 QĐ-10) ────────────────────────────────────────
+
+/** Lùi mốc index của mọi file về quá khứ, vd. "-4 days". */
+function ageIndex(root, expr) {
+  const db = open(root)
+  try { db.exec(`UPDATE file SET indexed_at = datetime('now', '${expr}')`) } finally { close(db) }
+}
+
+test("stats — chưa index lần nào thì nói rõ, không im lặng trả 0", () => {
+  const root = tmp()
+  try {
+    indexRebuild(root) // dự án rỗng: không docs/, không workflows/
+    const s = stats(root)
+
+    assert.equal(s.nodes, 0)
+    assert.equal(s.indexed_at, null)
+    assert.equal(s.age_days, null)
+    assert.deepEqual(s.skipped, [], "thư mục không tồn tại là ENOENT — không phải file trượt")
+    assert.match(s.warning, /chưa index lần nào/)
+    assert.match(s.warning, /docgraph:index/, "phải bảo người chạy lệnh gì")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("stats — index vừa chạy xong thì không cảnh báo", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    indexRebuild(root)
+    const s = stats(root)
+
+    assert.ok(s.indexed_at, "phải có mốc index")
+    assert.ok(s.age_days < 1, `index vừa chạy, age_days = ${s.age_days}`)
+    assert.equal(s.warning, null)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("stats — dữ liệu quá 3 ngày thì cảnh báo kèm số ngày", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    indexRebuild(root)
+    ageIndex(root, "-4 days")
+    const s = stats(root)
+
+    assert.equal(Math.round(s.age_days), 4)
+    assert.ok(s.warning, "quá 3 ngày phải có cảnh báo")
+    assert.match(s.warning, /4 ngày/)
+    assert.match(s.warning, /docgraph:index/)
+    assert.ok(s.nodes > 0, "vẫn trả số liệu, cảnh báo không thay thế dữ liệu")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("stats — đúng 2 ngày thì chưa cảnh báo (ngưỡng là 3)", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    indexRebuild(root)
+    ageIndex(root, "-2 days")
+    const s = stats(root)
+
+    assert.equal(Math.round(s.age_days), 2)
+    assert.equal(s.warning, null)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("coverage — mốc index nằm ở `_index`, không lẫn vào bảng theo kiểu artifact", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    indexRebuild(root)
+    ageIndex(root, "-5 days")
+    const c = coverage(root)
+
+    assert.ok(c._index, "coverage phải kèm `_index`")
+    assert.match(c._index.warning, /5 ngày/)
+    assert.equal(Math.round(c._index.age_days), 5)
+
+    // Bucket theo kiểu vẫn đúng hình dạng cũ — consumer duyệt kiểu không vấp phải metadata.
+    for (const [key, bucket] of Object.entries(c)) {
+      if (key === "_index") continue
+      assert.equal(typeof bucket.total, "number", `bucket ${key} phải còn nguyên hình dạng`)
+    }
+    assert.ok(c.fr?.total > 0, "fixture phải có FR, nếu không phép kiểm này rỗng nghĩa")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("stats — file trượt index bị nêu tên; sửa xong index lại thì tự rụng (WRK-004 QĐ-11)", () => {
+  const root = tmp()
+  const WF = "workflows/WF-901-broken/workflow.yaml"
+  try {
+    buildFixture(root)
+    // `closure` vừa có giá trị vừa có dòng con — parseSimpleYaml strict từ chối (ca thật WF-011)
+    write(root, WF, ["id: WF-901", "type: feature", "title: \"hỏng\"", "closure: xong", "  - note: lẫn kiểu"].join("\n"))
+    indexRebuild(root)
+
+    let s = stats(root)
+    assert.equal(s.skipped.length, 1, "phải nêu đúng một file trượt")
+    assert.match(s.skipped[0].file, /WF-901-broken/)
+    assert.ok(s.skipped[0].error, "phải kèm lý do, không chỉ tên file")
+    assert.match(s.warning, /1 file không index được/)
+    assert.match(s.warning, /docgraph:index/, "phải bảo người chạy lại lệnh gì")
+    assert.equal(coverage(root)._index.skipped.length, 1, "coverage cũng phải thấy")
+    const wfBroken = s.workflows // fixture vốn đã có workflow sẵn — đếm tương đối, không tuyệt đối
+
+    // Sửa file rồi index lại — đúng yêu cầu "file hỏng thì phải cho index lại".
+    write(root, WF, ["id: WF-901", "type: feature", "title: \"đã sửa\"", "status: draft"].join("\n"))
+    indexRebuild(root)
+
+    s = stats(root)
+    assert.deepEqual(s.skipped, [], "danh sách thuộc lần rebuild gần nhất, không tích luỹ")
+    assert.equal(s.warning, null, "sửa xong index lại thì hết cảnh báo")
+    assert.equal(s.workflows, wfBroken + 1, "workflow đã sửa vào được DB")
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
