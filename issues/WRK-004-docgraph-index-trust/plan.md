@@ -141,4 +141,6 @@ Ba điểm phát hiện khi soát diff, không chặn:
 
 | Kết luận | Người ký | Ngày |
 |---|---|---|
-| chờ người ký — mọi tiêu chí task #1–#5 có verdict đạt kèm bằng chứng ở trên | | |
+| **đạt** — task #1–#6 hoàn tất, mọi tiêu chí có verdict kèm bằng chứng ở trên | Hoang Nguyen | 2026-12-23 |
+
+Ba điểm ở § Ghi nhận review không chặn kết luận này; điểm 2 (`docgraph:links` và `registry.js` còn nuốt lỗi `readdir`) để mở thẻ riêng.
