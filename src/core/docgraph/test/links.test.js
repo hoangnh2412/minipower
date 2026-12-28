@@ -134,6 +134,26 @@ test("tiêu chí 1 — đúng N ngày chưa tính là cũ; N đọc từ tham s�
   })
 })
 
+test("tiêu chí 1 — miễn cho provider file|research|survey; tiêu chí khác vẫn áp (#44 F9)", () => {
+  for (const provider of ["file", "research", "survey"]) {
+    withRoot(root => {
+      // nguồn tĩnh: last_checked cũ 60 ngày vẫn 0 cảnh báo
+      cleanProject(root, { link: linkFile({ provider, last_checked: "2026-10-01" }) })
+      assert.deepEqual(run(root).findings, [], `provider ${provider} vẫn bị tiêu chí 1`)
+    })
+    withRoot(root => {
+      // miễn đúng tiêu chí 1, không miễn cả bản ghi
+      cleanProject(root, { link: linkFile({ provider, last_checked: "2026-10-01", used_by: "[]" }) })
+      assertOne(run(root), 2)
+    })
+  }
+  withRoot(root => {
+    // provider online vẫn bị tiêu chí 1 — canh phạm vi miễn không nới ra mọi provider
+    cleanProject(root, { link: linkFile({ provider: "notion", last_checked: "2026-10-01" }) })
+    assertOne(run(root), 1)
+  })
+})
+
 test("tiêu chí 2 — link active mà used_by rỗng", () => {
   withRoot(root => {
     cleanProject(root, { link: linkFile({ used_by: "[]" }) })

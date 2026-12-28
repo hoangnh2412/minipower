@@ -49,7 +49,27 @@ function out(data) {
   }
 }
 
+/**
+ * In mốc index thành **dòng riêng**. Nếu để `_index` rơi vào nhánh object chung, cả cảnh báo lẫn
+ * danh sách file trượt bị ép thành một dòng JSON — đúng cái bệnh mà `stats()` phải giữ phẳng để tránh.
+ */
+function printIndex(ix) {
+  process.stdout.write(`indexed_at: ${ix.indexed_at ?? "(chưa index lần nào)"} | age_days: ${ix.age_days ?? "-"}\n`)
+  for (const s of ix.skipped ?? []) {
+    process.stdout.write(`  ! không index được: ${s.file} — ${s.error}\n`)
+  }
+  if (ix.warning) process.stdout.write(`${ix.warning}\n`)
+}
+
 function printHuman(data) {
+  // Khuôn `{ _index, items }` / `coverage` — cảnh báo in trước, rồi mới tới dữ liệu.
+  if (data && typeof data === "object" && !Array.isArray(data) && data._index) {
+    printIndex(data._index)
+    const { _index, ...rest } = data
+    const keys = Object.keys(rest)
+    printHuman(keys.length === 1 && keys[0] === "items" ? rest.items : rest)
+    return
+  }
   if (Array.isArray(data)) {
     if (data.length === 0) { process.stdout.write("(empty)\n"); return }
     // Table from array of objects

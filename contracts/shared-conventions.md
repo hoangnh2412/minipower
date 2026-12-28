@@ -66,7 +66,55 @@ Secret scan là việc CI của repo đích (gitleaks hoặc tương đương) �
 | 6 | **Đường tắt có nhãn** | Giới hạn đã biết ⇒ comment đúng dạng `shortcut: <giới hạn>, <khi nào nâng>` — `grep -rn "shortcut:"` là sổ nợ kỹ thuật có địa chỉ |
 | 7 | **Kết thúc lượt bằng nợ và rủi ro** | Một–hai dòng: đã bỏ qua / chưa kiểm gì, rủi ro người phải biết |
 
-**Không bao giờ cắt:** validation ở biên tin cậy, error handling chống mất dữ liệu, bảo mật, accessibility, hiệu chuẩn mà phần cứng thật cần, và bất cứ gì người đã yêu cầu. Comment chỉ nêu *tại sao* mà code không tự nói được, một dòng.
+**Không bao giờ cắt:** validation ở biên tin cậy, error handling chống mất dữ liệu, bảo mật, accessibility, hiệu chuẩn mà phần cứng thật cần, và bất cứ gì người đã yêu cầu. Comment chỉ nêu *tại sao* mà code không tự nói được, một dòng — comment còn đúng được bao lâu là việc của § *Thông tin có hạn sử dụng* bên dưới.
+
+## Viết tài liệu — luật ứng xử của agent
+
+Áp cho mọi skill sinh hoặc sửa tài liệu trong `docs/` của dự án đích — nghiệp vụ, kỹ thuật, điều hướng. Dự án **vẫn** được giữ `docs/_governance/docs-convention.md` riêng, nhưng đó là **lớp áp thêm** lên mục này, không phải viết lại từ đầu. Vai viết từng file đọc ở `rules.json → roles[].writes`; mục này nói *viết thế nào*, không nói *ai viết*.
+
+**Trạng thái — cứng ở đâu, mềm ở đâu.** Máy hiện chỉ gác được bốn thứ: ID khai trùng · file không index được (`docgraph:check`, FAIL) · UC chưa có FR, FR chưa có AC, AC chưa có TC (`docgraph:check`, WARN) · link gãy (`link:check`) · `_index.md` lệch bảng tổng (`docgraph:registry --check`). Mọi điều còn lại ở mục này là **khuyến nghị**, không phải bắt buộc: "người đọc là ai", "mức chi tiết đủ để implement", giọng văn — không phép thử máy nào FAIL được khi người viết làm sai. Lá `minipower-review-*` theo vai soát, người quyết.
+
+| Nhóm | Khuyến nghị khi viết |
+|---|---|
+| **Chung** — mọi file trong `docs/` | Có khuôn thì điền khuôn, không tự chế mục: số mục và thứ tự mục theo `_template/` tương ứng · chi tiết sống **một chỗ**, chỗ khác chỉ trỏ ID (không chép nội dung FR sang file khác) · không đưa thông tin có hạn sử dụng vào thân tài liệu (§ dưới) · mục chưa tới lượt thì giữ nguyên heading, điền `_(điền)_` và ghi nợ `memory/doc-debt.md` — không xoá heading |
+| **Nghiệp vụ** — `br` · `uc` · `fr` · `ac`, BRD | Gạch đầu dòng, mỗi mục đọc độc lập được · viết theo use case · không tên class / bảng / endpoint / mã lỗi · thuật ngữ lấy từ glossary của dự án, không đặt tên mới trong từng file · người đọc giả định là người dùng nghiệp vụ, không phải engineer |
+| **Kỹ thuật** — `sad` · `db` · `api` · `nfr` | Người đọc giả định là engineer; mức chi tiết đủ để implement mà không phải hỏi lại · mỗi ràng buộc kèm **vì sao** · lý do kiến trúc sống ở ADR — tài liệu kỹ thuật **trỏ ADR** thay vì chép lại lý do · khuôn mục theo DOC của minipower — `DOC-08` (SAD) · `DOC-11` (data model) · `DOC-12` (API) · `DOC-13` (NFR); file module-level và file feature-level dùng cùng khuôn, khác phạm vi |
+| **Điều hướng** — `README.md` của module, `_index.md` | Chỉ chỉ mục + một dòng ý nghĩa cho mỗi file · **không** chép nội dung file khác vào (README phình sang nội dung SAD / BRD là ca đã đo trên dự án thật) · đổi cấu trúc thư mục thì sửa chỉ mục cùng lượt |
+
+## Thông tin có hạn sử dụng — luật ứng xử của agent
+
+Áp cho **comment trong mã nguồn** và **câu trong tài liệu**, mọi stack, mọi vai. Chiều phân loại ở đây là **hạn sử dụng** — thông tin còn đúng được bao lâu — chứ không phải *chất lượng diễn đạt* (thừa / dài / bù cho code xấu). Hai chiều độc lập: một comment ngắn gọn, viết hay, vẫn hết hạn sau một sprint. Thứ hết hạn âm thầm là nguồn ảo giác đắt nhất: agent đọc rồi coi là trạng thái hiện tại của hệ thống.
+
+**Không cấm comment.** Luật là cấm bốn nhóm bên dưới, không cấm comment nói chung. Đo trên một repo thật: comment lặp lại code ngay dưới nó — loại "thừa" mà luật cấm-comment nhắm tới — chỉ chiếm 0,6% trong 4.127 khối, trong khi 70,4% là hợp đồng API đang nuôi tài liệu sinh tự động và gợi ý IDE. Cấm comment diệt nhầm phần tài sản.
+
+**Trạng thái — cứng ở đâu, mềm ở đâu.** Toàn bộ là **lời** ở tầng minipower: không hook nào quét comment. Bốn nhóm cấm là **pattern cụ thể** nên dự án đích *kiểm được bằng máy nếu muốn* (lint rule hoặc một script trong CI của repo đó) — minipower không ép, không khai luật này vào hook nào. Lá `minipower-review-*` theo vai soát, người quyết.
+
+**ĐƯỢC viết** — thứ không hết hạn: hợp đồng (tham số nghĩa gì, trả về gì, `null` nghĩa là gì, điều kiện biên) · bất biến kỹ thuật (định dạng, thuật toán, thứ tự bắt buộc) · cạm bẫy vĩnh viễn (*"không dùng gói X vì chỉ hợp bản 10 của kit"*).
+
+| # | Cấm viết — có hạn sử dụng | Ví dụ |
+|---|---|---|
+| C1 | **Trạng thái tiến độ** | *"chưa enforce"*, *"sẽ làm sau"*, *"tạm thời fix cứng"*, `TODO` / `FIXME` trần |
+| C2 | **Mốc thời gian, lịch sử** | ngày tháng, số bước kế hoạch, số sprint, mã commit |
+| C3 | **Tham chiếu tài liệu bằng chữ** | *"theo BR-012"* viết trong câu — dùng cơ chế máy kiểm được ID còn sống (attribute / annotation / test đối chiếu `docs/`) |
+| C4 | **So sánh với quá khứ** | *"trước đây dùng X"*, *"thay cho Y cũ"* |
+
+**Nâng cảnh báo thành rào chắn** — chỗ đắt giá nhất của mục này: phần lớn comment hết hạn vốn là một luật đang cố tự thi hành bằng lời.
+
+| Thay vì comment | Dùng | Hơn ở chỗ |
+|---|---|---|
+| *"đừng import X"* | lint rule cấm import / analyzer cấm API | Chặn ở mọi file, kể cả file người chưa đọc |
+| *"an toàn với race vì…"* | một test đặt tên nói đúng điều đó | Tài liệu **chạy được** |
+| *"chưa triển khai"* | cơ chế đánh dấu lỗi thời của ngôn ngữ | Trình biên dịch / linter cảnh báo tại **mọi** nơi gọi |
+| *"xem lớp Y"* | tham chiếu symbol mà build kiểm được | Đổi tên Y thì build đỏ |
+
+**Hai nhãn là ngoại lệ của C1** — vì mỗi nhãn là một sổ nợ có địa chỉ, `grep -rn "shortcut:\|security-debt:"` ra đủ danh sách; `TODO` / `FIXME` trần vẫn cấm vì không nói được nợ gì và gỡ khi nào:
+
+| Nhãn | Dạng | Dùng khi | Gỡ khi |
+|---|---|---|---|
+| `shortcut:` | `shortcut: <giới hạn>, <khi nào nâng>` | Đường tắt có giới hạn đã biết (§ Viết code, luật 6) | Code hết giới hạn đó |
+| `security-debt:` | `security-debt: <lỗ hổng đang tồn tại>, <điều kiện gỡ>` | Cảnh báo một lỗ hổng **đang tồn tại** trong code | Code đã sửa — **không** sớm hơn |
+
+**Không xoá cảnh báo mà không sửa code.** Agent áp C1 một cách máy móc sẽ xoá đúng cái cảnh báo quan trọng nhất: dòng mô tả một lỗ hổng đang mở. Xoá nó là giấu lỗi, không phải dọn dẹp. Gặp comment cảnh báo lỗ hổng mà chưa có nhãn ⇒ đổi thành `security-debt:` rồi báo người trong phần nợ và rủi ro cuối lượt, **không** xoá.
 
 ---
 

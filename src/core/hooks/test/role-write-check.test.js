@@ -260,6 +260,33 @@ test("file điều khiển client bị .gitignore (settings, file trỏ, plugin,
   }
 })
 
+test("GIỚI HẠN ĐÃ BIẾT: file sửa BÊN TRONG junction .minipower/core không vào snapshot — chỉ bản thân link được canh (#49)", () => {
+  const root = repo()
+  const core = mkdtempSync(join(tmpdir(), "mp-rwc-core2-"))
+  try {
+    put(core, "hooks/lib/rules.json", '{"a":1}\n')
+    put(root, ".gitignore", ".minipower/\n")
+    git(root, ["add", "-A"])
+    git(root, ["commit", "-q", "-m", "ignore"])
+    mkdirSync(join(root, ".minipower"))
+    symlinkSync(core, join(root, ".minipower", "core"), "junction")
+    const snap = snapshotInGit(root)
+    assert.doesNotMatch(JSON.stringify(JSON.parse(check(root, ["--snapshot"]).out).files), /core\/hooks/, "snapshot không liệt kê file bên trong junction")
+    // agent vai sửa thẳng lõi minipower qua junction (bằng Bash, không qua lớp chặn trước)
+    writeFileSync(join(core, "hooks", "lib", "rules.json"), '{"a":2}\n')
+    const r = check(root, ["--role", "business-analyst", "--since", snap])
+    assert.equal(r.code, 0, r.out + r.err)
+    assert.match(r.out, /OK, 0 file đổi sau snapshot/, "lớp kiểm sau bước KHÔNG thấy — cổng duy nhất cho ca này là protected_paths của role-write-guard")
+    // đổi chính cái link thì vẫn thấy (CONTROL_FILES)
+    rmSync(join(root, ".minipower", "core"))
+    mkdirSync(join(root, ".minipower", "core"))
+    assert.match(check(root, ["--role", "business-analyst", "--since", snap]).out, /FAIL \.minipower\/core — /)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+    rmSync(core, { recursive: true, force: true })
+  }
+})
+
 /** Repo git lồng (chưa theo dõi) ở `rel`, đã commit một file. */
 function nested(root, rel, file = "A.cs") {
   const dir = join(root, ...rel.split("/"))

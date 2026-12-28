@@ -114,7 +114,7 @@ const TOOLS = [
   },
   {
     name: "docgraph_orphans",
-    description: "List artifacts with no edges (neither incoming nor outgoing).",
+    description: "List artifacts with no edges (neither incoming nor outgoing). Returns { _index, items }: read `_index` (indexed_at, age_days, skipped, warning) before trusting `items` — files the last rebuild could not index are missing from it.",
     inputSchema: { type: "object", properties: { ...PROJECT_PATH_PROP } },
   },
   {
@@ -143,18 +143,18 @@ const TOOLS = [
   },
   {
     name: "docgraph_workflow_status",
-    description: "Get workflow status including steps and impacted artifacts.",
+    description: "Get workflow status including steps and impacted artifacts. Returns { _index, items }: `items` is always an array (0 or 1 entry when `id` is given); read `_index` (indexed_at, age_days, skipped, warning) first — a workflow.yaml that failed to parse is invisible in `items` and only shows up in `_index.skipped`.",
     inputSchema: {
       type: "object",
       properties: {
         ...PROJECT_PATH_PROP,
-        id: { type: "string", description: "Workflow ID (e.g. WF-001). Omit to list all." },
+        id: { type: "string", description: "Workflow ID (e.g. WF-202612120930). Omit to list all." },
       },
     },
   },
   {
     name: "docgraph_workflow_list",
-    description: "List workflows filtered by module and/or status.",
+    description: "List workflows filtered by module and/or status. Returns { _index, items }: read `_index` (indexed_at, age_days, skipped, warning) first — a workflow.yaml that failed to parse is invisible in `items` and only shows up in `_index.skipped`.",
     inputSchema: {
       type: "object",
       properties: {
@@ -175,7 +175,7 @@ const TOOLS = [
   },
   {
     name: "docgraph_governance",
-    description: "List governance documents indexed from docs/_governance/.",
+    description: "List governance documents indexed from docs/_governance/. Returns { _index, items }: read `_index` (indexed_at, age_days, skipped, warning) before trusting `items`.",
     inputSchema: { type: "object", properties: { ...PROJECT_PATH_PROP } },
   },
   {

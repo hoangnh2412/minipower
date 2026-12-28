@@ -128,7 +128,7 @@ where deleted_at is null
 
 ## 8. Việc còn mở
 
-Câu hỏi, phương án chưa chốt, blocker — **không** trộn vào §2–§3. Nháp dài → file bước trong `workflows/WF-NNN-slug/` hoặc `memory/open-questions.md`.
+Câu hỏi, phương án chưa chốt, blocker — **không** trộn vào §2–§3. Nháp dài → file bước trong `workflows/WF-yyyyMMddHHmm-slug/` hoặc `memory/open-questions.md`.
 
 | # | Việc | Phương án | Chờ ai |
 |---|------|-----------|--------|

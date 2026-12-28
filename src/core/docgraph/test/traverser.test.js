@@ -179,7 +179,7 @@ test("orphans — NFR with no edges", () => {
   try {
     buildFixture(root)
     const r = orphans(root)
-    const ids = r.map(a => a.id)
+    const ids = r.items.map(a => a.id)
     assert.ok(ids.includes("T-NFR-001"), "NFR-001 should be orphan")
     assert.ok(!ids.includes("T-FR-001"), "FR-001 should NOT be orphan")
   } finally {
@@ -236,11 +236,12 @@ test("workflowStatus — by ID", () => {
   try {
     buildFixture(root)
     const r = workflowStatus(root, "WF-001")
-    assert.ok(r)
-    assert.equal(r.id, "WF-001")
-    assert.equal(r.type, "feature")
-    assert.ok(r.steps.length >= 2)
-    assert.ok(r.impacts.length >= 1)
+    assert.equal(r.items.length, 1, "tra theo id ⇒ đúng 1 phần tử")
+    const w = r.items[0]
+    assert.equal(w.id, "WF-001")
+    assert.equal(w.type, "feature")
+    assert.ok(w.steps.length >= 2)
+    assert.ok(w.impacts.length >= 1)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -250,7 +251,10 @@ test("workflowStatus — not found", () => {
   const root = tmp()
   try {
     buildFixture(root)
-    assert.equal(workflowStatus(root, "WF-999"), null)
+    // Không còn `null`: khuôn `{_index, items}` giữ nguyên kiểu để consumer không phải phân nhánh.
+    const r = workflowStatus(root, "WF-999")
+    assert.deepEqual(r.items, [])
+    assert.ok(r._index, "không tìm thấy vẫn phải nói index tới đâu — có thể file trượt chứ không phải không tồn tại")
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -263,8 +267,8 @@ test("workflowsByModule", () => {
   try {
     buildFixture(root)
     const r = workflowsByModule(root, "T")
-    assert.ok(r.length >= 1)
-    assert.equal(r[0].module, "T")
+    assert.ok(r.items.length >= 1)
+    assert.equal(r.items[0].module, "T")
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -291,8 +295,8 @@ test("governanceList", () => {
   try {
     buildFixture(root)
     const r = governanceList(root)
-    assert.ok(r.length >= 1)
-    assert.equal(r[0].type, "governance")
+    assert.ok(r.items.length >= 1)
+    assert.equal(r.items[0].type, "governance")
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -534,6 +538,65 @@ test("stats — file trượt index bị nêu tên; sửa xong index lại thì 
     assert.deepEqual(s.skipped, [], "danh sách thuộc lần rebuild gần nhất, không tích luỹ")
     assert.equal(s.warning, null, "sửa xong index lại thì hết cảnh báo")
     assert.equal(s.workflows, wfBroken + 1, "workflow đã sửa vào được DB")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── Khuôn `{_index, items}` (WRK-005 QĐ-C4) ──────────────────────────────────
+
+/** 4 trường bắt buộc của `_index` — thiếu trường nào thì consumer mất đúng chỗ đó. */
+function assertIndexShape(ix, where) {
+  for (const k of ["indexed_at", "age_days", "skipped", "warning"]) {
+    assert.ok(k in ix, `${where}: \`_index\` thiếu \`${k}\``)
+  }
+  assert.ok(Array.isArray(ix.skipped), `${where}: \`skipped\` phải là mảng`)
+}
+
+test("workflow queries — 1 workflow.yaml hỏng ⇒ không còn trông như bình thường", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    // Ca thật WF-011: `closure` vừa có giá trị vừa có dòng con ⇒ parseSimpleYaml strict từ chối.
+    write(root, "workflows/WF-902-broken/workflow.yaml",
+      ["id: WF-902", "type: feature", "title: \"hỏng\"", "module: T", "closure: xong", "  - note: lẫn kiểu"].join("\n"))
+    indexRebuild(root)
+
+    for (const [where, r] of [
+      ["workflowStatus()", workflowStatus(root)],
+      ["workflowsByModule()", workflowsByModule(root, "T")],
+    ]) {
+      assertIndexShape(r._index, where)
+      assert.ok(Array.isArray(r.items), `${where}: \`items\` phải là mảng`)
+      assert.ok(r.items.length >= 1, `${where}: workflow đọc được vẫn phải trả về`)
+      assert.equal(r._index.skipped.length, 1, `${where}: phải nêu đúng 1 file trượt`)
+      assert.match(r._index.skipped[0].file, /WF-902-broken/, `${where}: phải nêu tên file`)
+      assert.notEqual(r._index.warning, null, `${where}: có file trượt thì phải cảnh báo`)
+      assert.match(r._index.warning, /1 file không index được/, where)
+      // WF-902 vắng mặt trong `items` — đúng ca "workflow vô hình", chỉ `_index` nói ra.
+      assert.ok(!r.items.some(w => w.id === "WF-902"), `${where}: workflow hỏng không có trong items`)
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("orphans / governanceList — khuôn `{_index, items}`, dữ liệu nằm trong `items`", () => {
+  const root = tmp()
+  try {
+    buildFixture(root)
+    indexRebuild(root)
+    ageIndex(root, "-6 days")
+
+    const o = orphans(root)
+    assertIndexShape(o._index, "orphans()")
+    assert.match(o._index.warning, /6 ngày/, "orphans() phải nói số liệu đã cũ")
+    assert.ok(o.items.some(a => a.id === "T-NFR-001"), "NFR mồ côi nằm trong items")
+
+    const g = governanceList(root)
+    assertIndexShape(g._index, "governanceList()")
+    assert.match(g._index.warning, /6 ngày/, "governanceList() phải nói số liệu đã cũ")
+    assert.deepEqual(g.items.map(a => a.id), ["GOV-DEV-001"])
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

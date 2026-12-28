@@ -12,7 +12,7 @@ import assert from "node:assert/strict"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { CORE, ROOT } from "../lib/skill-catalog.js"
-import { DOC_PATHS, DOC_SCOPE, PROJECT_SURFACES, ROLES } from "../lib/rules.js"
+import { DOC_PATHS, DOC_SCOPE, PROJECT_SURFACES, ROLES, RULES } from "../lib/rules.js"
 
 const PROJECT_SKELETON = join(CORE, "project-skeleton")
 const DOCS_SKELETON = join(CORE, "docs-skeleton")
@@ -49,9 +49,18 @@ const SHARED_WITH_INDEX = [
 /** Mỗi mục một file — không cần `_index.md`, chỉ README ngắn. */
 const SHARED_NO_INDEX = ["adr", "incidents", "changes", "presales"]
 const FEATURE_FILES = ["br.md", "uc.md", "fr.md", "ac.md", "nfr.md", "sad.md", "tc.md"]
+/** Khuôn file tầng module (`docs/{module}/`) — README + 4 file module-level (WRK-005 #46-B). */
+const MODULE_FILES = ["README.md", "api.md", "db.md", "nfr.md", "sad.md"]
 
 /** Frontmatter thô giữa hai dòng `---`. */
 const fmOf = (text) => (/^---\r?\n([\s\S]*?)\r?\n---/.exec(text) || [])[1] || ""
+
+/**
+ * Bỏ số mục ở đầu tiêu đề — kể cả mục tách bằng **hậu tố chữ** (`5a.`, `6a.` của BRD #44).
+ * Áp cho cả hai phía khi so tiêu đề `## N.` của DOC template với `title` trong `_index.md`:
+ * số mục đã nằm ở tên file `NN-slug.md`, không bắt `title` phải chép lại.
+ */
+const stripSectionNum = (s) => s.replace(/^\s*\d+[a-z]?\.\s*/, "").trim()
 
 test("project-skeleton — đủ nhánh cây docgraph + FAQ (exit init §SKILL.md)", () => {
   for (const p of [
@@ -133,9 +142,9 @@ test("ADR-047 — _index.md: sections lấy đúng tiêu đề ## của DOC temp
     const want = readFileSync(join(CORE, "templates", tpl), "utf8")
       .split(/\r?\n/)
       .filter((l) => l.startsWith("## "))
-      .map((l) => l.replace(/^## (?:\d+\.\s*)?/, "").trim())
+      .map((l) => stripSectionNum(l.slice(3)))
     const fm = fmOf(readFileSync(join(DOCS_SKELETON, "_shared", doc, "_index.md"), "utf8"))
-    const got = [...fm.matchAll(/^\s+title: (.+)$/gm)].map((m) => m[1].trim())
+    const got = [...fm.matchAll(/^\s+title: (.+)$/gm)].map((m) => stripSectionNum(m[1]))
     assert.deepEqual(got, want, `${doc}: sections lệch tiêu đề ## của ${tpl}`)
   }
 })
@@ -165,6 +174,73 @@ test("ADR-047 — _template/feature/ đủ 7 file, frontmatter theo convention d
     assert.match(fm, new RegExp(`^id: "\\{MOD\\}-${kind}-NNN"$`, "m"), `${f}: id phải là {MOD}-${kind}-NNN`)
     assert.match(fm, /^status: draft$/m, `${f}: status khởi đầu là draft`)
   }
+})
+
+test("WRK-005 #46-B — _template/module/ đủ 5 file; README là cửa vào module, không chép nội dung", () => {
+  const dir = join(DOCS_SKELETON, "_template", "module")
+  assert.deepEqual(readdirSync(dir).sort(), MODULE_FILES, "_template/module/ phải đủ README + sad + db + api + nfr")
+  const readme = readFileSync(join(dir, "README.md"), "utf8")
+  assert.equal(fmOf(readme), "", "README module không khai frontmatter (không phải artifact truy vết)")
+  assert.match(readme, /^## 2\. Sổ feature$/m, "README module phải có sổ feature — nguồn đối chiếu của thư mục feature")
+  assert.match(readme, /doc-readme-copy/, "README module phải nhắc luật C6: README trỏ, không chép")
+  assert.match(readme, /không chứa gì/, "README module phải nói rõ cái gì KHÔNG viết ở đây")
+  for (const f of MODULE_FILES.filter((f) => f !== "README.md")) {
+    assert.match(readme, new RegExp(`\`${f.replace(".", "\\.")}\``), `README module thiếu bản đồ tới \`${f}\``)
+  }
+})
+
+test("WRK-005 #46-B — _template/module/sad.md khớp khung SAD 10 mục (rules.json → document_frames)", () => {
+  const frame = RULES.document_frames.documents.sad
+  const hs = readFileSync(join(DOCS_SKELETON, "_template", "module", "sad.md"), "utf8")
+    .split(/\r?\n/)
+    .filter((l) => /^#{2,3} /.test(l))
+    // tách số mục khỏi tiêu đề đúng như `checker.js → headings()`: dấu `.` sau số là tuỳ chọn
+    .map((l) => {
+      const raw = l.replace(/^#+\s+/, "").replace(/\s*▸\s*full\s*$/i, "").trim()
+      const m = /^(\d+(?:\.\d+)?[a-z]?)\s*[.)]?\s+(.*)$/.exec(raw)
+      return m ? `${m[1]} ${m[2].trim()}` : raw
+    })
+  const want = frame.sections.flatMap((s) => [s, ...(s.subsections || [])]).map((s) => `${s.n} ${s.title}`)
+  assert.deepEqual(hs, want, "khuôn module/sad.md lệch khung — luật doc-section-missing sẽ FAIL khi copy ra docs/{module}/")
+  // nhắc khung cũ có chủ đích: canh tiêu đề mục tự chế không quay lại
+  assert.doesNotMatch(
+    readFileSync(join(DOCS_SKELETON, "_template", "module", "sad.md"), "utf8"),
+    /^## \d+\. Các góc nhìn kiến trúc/m,
+    "khuôn module/sad.md còn mục của khung cũ",
+  )
+})
+
+test("WRK-005 #46-B · F7 — _template/project/section.md: khuôn một mục tầng dự án, không khai id", () => {
+  const text = readFileSync(join(DOCS_SKELETON, "_template", "project", "section.md"), "utf8")
+  const fm = fmOf(text)
+  assert.ok(fm, "section.md phải có frontmatter tối thiểu")
+  assert.doesNotMatch(fm, /^id:/m, "file mục không khai id — khai rồi thì ID khác loại trong bảng mất khỏi graph (#44 F7)")
+  assert.doesNotMatch(fm, /^(writer|status|due|title):/m, "writer / status / due / title thuộc `_index.md`, không khai lại")
+  assert.match(text, /^# NN — /m, "tiêu đề mục phải là `# NN — {Tiêu đề}`")
+  assert.match(text, /_index\.md/, "phải nói rõ writer lấy từ `_index.md`")
+  assert.match(text, /05a/, "phải nêu quy ước hậu tố chữ cho mục cần nhiều file")
+  assert.match(text, /không thư mục con|không phải cấu trúc hợp lệ/, "phải cấm thư mục con dưới tài liệu dự án")
+})
+
+test("WRK-005 F3 — nfr.md module-level thuộc BA: rules.json · AGENTS.md § fan-out · docs-skeleton/README.md khớp nhau", () => {
+  const owners = ROLES.filter((r) => r.writes.includes("docs/*/nfr.md")).map((r) => r.id)
+  assert.deepEqual(owners, ["business-analyst"], "rules.json: docs/*/nfr.md phải thuộc đúng một vai — business-analyst")
+
+  const bullet = readFileSync(join(ROOT, "AGENTS.md"), "utf8")
+    .split(/\r?\n/)
+    .find((l) => l.includes("**Theo module**"))
+  assert.ok(bullet, "AGENTS.md: thiếu gạch đầu dòng fan-out «Theo module»")
+  const saScope = (/SA chỉ sửa phần của SA \(([^)]*)\)/.exec(bullet) || [])[1]
+  assert.ok(saScope, "AGENTS.md § fan-out: không đọc được vùng ghi của SA")
+  assert.doesNotMatch(saScope, /nfr/i, "AGENTS.md § fan-out: nfr.md không thuộc vùng SA (owner là BA)")
+  assert.match(bullet, /`nfr\.md` → \*\*BA\*\*/, "AGENTS.md § fan-out phải nêu owner nfr.md là BA")
+
+  const row = readFileSync(join(DOCS_SKELETON, "README.md"), "utf8")
+    .split(/\r?\n/)
+    .find((l) => l.startsWith("| `{module}/`"))
+  assert.ok(row, "docs-skeleton/README.md: thiếu dòng bảng `{module}/`")
+  assert.match(row, /BA \(nfr\)/, "docs-skeleton/README.md: owner nfr.md phải là BA")
+  assert.doesNotMatch(row, /SA \([^)]*nfr/, "docs-skeleton/README.md: nfr.md không thuộc SA")
 })
 
 test("ADR-047 — doc_paths khớp cây skeleton (DOC dự án có folder, DOC module có file trong _template)", () => {

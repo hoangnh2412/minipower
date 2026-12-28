@@ -42,7 +42,7 @@ Script hỏi provider và bề mặt (`docs`, `backend`, `frontend`…). Kết q
 | Thư mục | Vai trò |
 |---------|---------|
 | `assets/` | **Giữ bản gốc** — file mô tả sơ của bạn đặt ở đây (`client/`, `survey/`, `meeting-note/`, `links/`, `archive/`), không sửa |
-| `workflows/` | Mỗi việc một `WF-NNN-slug/` — kế hoạch đã duyệt + sản phẩm từng bước; chưa phải artifact chính thức |
+| `workflows/` | Mỗi việc một `WF-yyyyMMddHHmm-slug/` — kế hoạch đã duyệt + sản phẩm từng bước; chưa phải artifact chính thức |
 | `docs/` | Artifact chính thức (DOC-01 → DOC-18): `_shared/` dùng chung, `{module}/{feature}/` theo feature, `_governance/` quy tắc dự án |
 | `delivery/` | Gói bàn giao biên dịch từ `docs/` |
 | `memory/` | Sổ đội: `decision-log.md`, `open-questions.md`, `doc-debt.md`; `agents/` bài học từng vai |
@@ -73,7 +73,7 @@ Cần làm trong Q2. Ngân sách chưa chốt. Tích hợp ERP sau — đợt 1 
 | Việc | Ai | Đầu ra |
 |------|-----|--------|
 | Copy file mô tả sơ vào `assets/client/` (khách gửi) hoặc `assets/survey/` (khảo sát) | Bạn | File gốc nguyên vẹn |
-| (Tuỳ chọn) Ghi chú phiên làm việc vào file bước của workflow đang làm, vd `workflows/WF-001-ban-hang/01-discovery.md` | Bạn + AI | Nháp trao đổi |
+| (Tuỳ chọn) Ghi chú phiên làm việc vào file bước của workflow đang làm, vd `workflows/WF-202612120930-ban-hang/01-discovery.md` | Bạn + AI | Nháp trao đổi |
 
 **Quy tắc:** `assets/` = bản gốc tham chiếu. Nội dung chốt distill vào `docs/`, không sửa file trong `assets/`.
 

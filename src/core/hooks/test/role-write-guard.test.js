@@ -6,12 +6,12 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
-import { CASE_FOLD, checkRoleWrite, decideWrite, denyMessage, findRole, globToRegExp, matchGlob, readDocIndex, rolePatterns } from "../lib/role-write-guard.js"
+import { CASE_FOLD, checkRoleWrite, decideWrite, denyMessage, findRole, globToRegExp, matchGlob, ownersOf, protectedHit, readDocIndex, rolePatterns } from "../lib/role-write-guard.js"
 import { ROLE_COMMON_WRITES, ROLES } from "../lib/rules.js"
 
 const BIN = fileURLToPath(new URL("../bin/role-write-guard.js", import.meta.url))
@@ -239,7 +239,7 @@ test("shim theo agent_type: vai đúng vùng → 0 · ngoài vùng → 2 kèm fi
   }
 })
 
-test("shim: không agent_type (agent chính) → 0 · subagent khác (general-purpose) → 0 · minipower-agent-{lạ} → 2", () => {
+test("shim: ngoài vùng khoá — không agent_type (agent chính) → 0 · subagent khác (general-purpose) → 0 · minipower-agent-{lạ} → 2", () => {
   const root = project()
   try {
     assert.equal(guard(root, write(root, "workflows/WF-001-x/workflow.yaml", undefined)).code, 0, "agent chính ghi workflow.yaml")
@@ -247,6 +247,44 @@ test("shim: không agent_type (agent chính) → 0 · subagent khác (general-pu
     const odd = guard(root, write(root, "docs/ord/f/fr.md", AG("xyz")))
     assert.equal(odd.code, 2)
     assert.match(odd.err, /agent minipower-agent-xyz: vai "xyz" không có trong rules\.json/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── #49 — vùng khoá `protected_paths`, kiểm trước nhánh thoát sớm ─────────────
+
+test("protectedHit: chỉ `.minipower/core/**`, không nới ra cả `.minipower/**` (clients.json · snap-*.json · minipower.sqlite · VERSION là file dự án ghi hợp lệ)", () => {
+  const root = project()
+  try {
+    assert.equal(protectedHit(".minipower/core/hooks/lib/rules.json", root), ".minipower/core/**")
+    assert.equal(protectedHit(join(root, ".minipower", "core", "x.js"), root), ".minipower/core/**")
+    for (const p of [".minipower/clients.json", ".minipower/snap-WF-001-01.json", ".minipower/minipower.sqlite", ".minipower/VERSION", ".minipower/core-khac/x.js", "docs/ord/f/fr.md"]) {
+      assert.equal(protectedHit(p, root), null, p)
+    }
+    assert.equal(protectedHit(join(tmpdir(), "khac", "x.js"), root), null, "ngoài dự án — lần ghi vào repo khác, lớp này không thấy")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("shim: `.minipower/core/**` → exit 2 với MỌI caller (agent chính · subagent lạ · agent vai · vai lạ); `.minipower/` còn lại → 0", () => {
+  const root = project()
+  try {
+    for (const agent of [undefined, "general-purpose", AG("business-analyst"), AG("xyz")]) {
+      const r = guard(root, write(root, ".minipower/core/hooks/lib/rules.json", agent, "Edit"))
+      assert.equal(r.code, 2, `${agent ?? "agent chính"}: ${r.err}`)
+      assert.match(r.err, /khớp vùng khoá `\.minipower\/core\/\*\*`/, `${agent ?? "agent chính"}`)
+      assert.match(r.err, /mở issue ở repo minipower/, `${agent ?? "agent chính"}`)
+    }
+    for (const rel of [".minipower/clients.json", ".minipower/snap-WF-001-01.json", ".minipower/VERSION"]) {
+      assert.equal(guard(root, write(root, rel, undefined)).code, 0, `agent chính vẫn ghi được ${rel}`)
+    }
+    const nb = {
+      tool_name: "NotebookEdit",
+      tool_input: { notebook_path: join(root, ".minipower", "core", "x.ipynb") },
+    }
+    assert.equal(guard(root, nb).code, 2, "notebook_path cũng qua vùng khoá")
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -388,6 +426,97 @@ test("symlink / junction trong vùng ghi trỏ chỗ khác → quyết theo đư
   } finally {
     rmSync(root, { recursive: true, force: true })
     rmSync(outside, { recursive: true, force: true })
+  }
+})
+
+// ── #46-A / #30 — owner cho mọi đường dẫn convention `docs/` khai ────────────
+
+const SKELETON = fileURLToPath(new URL("../../docs-skeleton", import.meta.url))
+
+/**
+ * Mọi đường dẫn `docs/` mà convention khai: cây `docs-skeleton/` nguyên trạng, cộng tầng module
+ * (`docs/{module}/`) và tầng feature (`docs/{module}/{feature}/`) sinh từ chính `_template/` —
+ * đúng cách `docs-skeleton/README.md` § Cách dùng bảo người làm (copy `_template/…` sang).
+ * Thêm file vào skeleton mà quên owner ⇒ test dưới FAIL, không phải phát hiện bằng mắt.
+ */
+function conventionPaths() {
+  const out = []
+  const walk = (rel) => {
+    for (const e of readdirSync(join(SKELETON, ...(rel ? rel.split("/") : [])), { withFileTypes: true })) {
+      const r = rel ? `${rel}/${e.name}` : e.name
+      if (e.isDirectory()) walk(r)
+      else out.push(`docs/${r}`)
+    }
+  }
+  walk("")
+  const tpl = (sub) => readdirSync(join(SKELETON, "_template", sub)).filter((n) => n.endsWith(".md"))
+  for (const n of new Set([...tpl("module"), "README.md"])) out.push(`docs/ord/${n}`)
+  for (const n of tpl("feature")) out.push(`docs/ord/dat-hang/${n}`)
+  return [...new Set(out)]
+}
+
+test("bất biến: mọi đường dẫn convention `docs/` khai có ĐÚNG MỘT vai ghi được — 0 file không owner, 0 file nhiều owner", () => {
+  const root = mkdtempSync(join(tmpdir(), "mp-rwg-skel-"))
+  try {
+    cpSync(SKELETON, join(root, "docs"), { recursive: true })
+    const paths = conventionPaths()
+    assert.ok(paths.length >= 40, `tiền đề: corpus đủ lớn (${paths.length})`)
+    const none = []
+    const multi = []
+    for (const p of paths) {
+      const owners = ownersOf(p, root)
+      if (!owners.length) none.push(p)
+      else if (owners.length > 1) multi.push(`${p} → ${owners.join(", ")}`)
+    }
+    assert.deepEqual(none, [], "không vai nào ghi được — decideWrite mặc định từ chối, nên đây là CHẶN, không phải mở")
+    assert.deepEqual(multi, [], "nhiều vai cùng ghi được — hai owner cho một file")
+    // `_template/project/section.md` (#46-B làm sau) đã có owner sẵn để lúc tạo không bị chặn
+    assert.deepEqual(ownersOf("docs/_template/project/section.md", root), ["business-analyst"])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("hồi quy #30: file module-level `docs/{module}/sad.md` nay ghi được — hook không còn thưởng cho subfolder giả", () => {
+  const root = project()
+  try {
+    const owner = (rel) => ownersOf(rel, root)
+    assert.deepEqual(owner("docs/iam/sad.md"), ["solution-architect"], "trước patch: 0 vai → SA phải tạo subfolder giả mới ghi được")
+    assert.deepEqual(owner("docs/iam/db.md"), ["solution-architect"])
+    assert.deepEqual(owner("docs/iam/api.md"), ["solution-architect"])
+    assert.deepEqual(owner("docs/iam/nfr.md"), ["business-analyst"], "nfr module-level là của BA (#46 F3)")
+    assert.deepEqual(owner("docs/iam/README.md"), ["project-manager"])
+    assert.deepEqual(owner("docs/iam/permission-catalog.md"), ["solution-architect"], "bảng tra module-level ngoài 5 tên chuẩn")
+    assert.deepEqual(owner("docs/README.md"), ["project-manager"])
+    assert.deepEqual(owner("docs/_governance/docs-convention.md"), ["project-manager"])
+    assert.deepEqual(owner("docs/_shared/changes/README.md"), ["project-manager"])
+    // GIỚI HẠN ĐÃ BIẾT: `docs/iam/xxx/sad.md` vẫn được phép vì KHÔNG phân biệt được bằng đường dẫn
+    // với tầng feature hợp lệ `docs/{module}/{feature}/sad.md`. Phân biệt feature thật / giả cần sổ
+    // feature ở `{module}/README.md` (#46-B) hoặc luật khung của #45 — không làm bằng glob.
+    assert.deepEqual(owner("docs/iam/xxx/sad.md"), ["solution-architect"], "tầng feature — xem comment trên")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("mục khai `X/README.md` là đầu mục của folder X/ — file lồng sâu trong folder đó theo cùng writer", () => {
+  const DG = "docs/_shared/guide/dev-guide"
+  const root = project({
+    [`${DG}/_index.md`]: "---\nkind: doc-index\nwriter_default: solution-architect\nsections:\n  - file: getting-started.md\n  - file: authentication/README.md\n  - file: multitenancy/request-scope.md\n    writer: backend-developer\n---\n",
+  })
+  try {
+    const ok = (rel, id) => decideWrite(rel, role(id), root).allow
+    assert.equal(ok(`${DG}/authentication/README.md`, "solution-architect"), true, "chính mục")
+    assert.equal(ok(`${DG}/authentication/appsettings.md`, "solution-architect"), true, "file lồng sâu — writer của đầu mục folder")
+    assert.equal(ok(`${DG}/authentication/appsettings.md`, "business-analyst"), false)
+    assert.deepEqual(ownersOf(`${DG}/authentication/current-user.md`, root), ["solution-architect"])
+    // folder không có đầu mục `README.md` → vẫn là "mục chưa khai", không ai ghi
+    assert.deepEqual(ownersOf(`${DG}/multitenancy/helper.md`, root), [])
+    const chua = decideWrite(`${DG}/multitenancy/helper.md`, role("solution-architect"), root)
+    assert.equal(chua.allow, false, chua.why)
+    assert.match(chua.why, /chưa có trong .*_index\.md/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
   }
 })
 

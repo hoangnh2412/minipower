@@ -1,5 +1,9 @@
 # Changelog — minipower-test-strategy
 
+## 3.0.3 · 2026-12-23
+
+- Quy ước tên folder workflow đổi sang `WF-yyyyMMddHHmm-slug` (timestamp UTC lúc tạo) thay cho số tuần tự (#37) — chỉ đổi câu chữ, không đổi output của lá.
+
 ## 3.0.2 · 2026-12-03
 
 - §Tự kiểm thêm bullet: mọi dòng catalog TC có cột `AC` trỏ đúng `{MOD}-AC-…` — dòng thiếu = gap (#25).

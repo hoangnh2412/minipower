@@ -3,7 +3,7 @@ name: minipower-review-devsecops
 description: Review theo vai DevSecOps: bảo mật thiết kế, secret, pipeline, cảnh báo, rollback, script DB, restore; tiêu thụ SAD/NFR, chiến lược DB, migration EF, cấu hình code. Dùng khi security review.
 metadata:
   workflow: github
-  version: 2.0.1
+  version: 2.0.2
 ---
 
 # minipower-review-devsecops
@@ -28,7 +28,7 @@ Nguồn: `rules.json → roles[devsecops].review_owns` / `review_consumes`.
 
 ## Khi nào gọi
 
-- Bước `review` của workflow (`workflows/WF-NNN-slug/NN-review-devsecops.md`) — agent chính giao cho agent vai, kèm artifact và workflow cần chạy.
+- Bước `review` của workflow (`workflows/WF-yyyyMMddHHmm-slug/NN-review-devsecops.md`) — agent chính giao cho agent vai, kèm artifact và workflow cần chạy.
 - **Light** — chỉ vai chủ (`own-*`). **Full** — vai chủ + mọi vai tiêu thụ (`consume-*`). Mức do kế hoạch đã duyệt quyết.
 - Mỗi vai một subagent, context sạch; agent chính gộp góp ý trùng theo `Vị trí`.
 

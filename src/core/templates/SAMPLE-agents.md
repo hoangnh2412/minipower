@@ -28,7 +28,7 @@ Năm nhánh ở gốc theo docgraph. Artifact đã chốt nằm trong `docs/`. F
 | Thư mục | Vai trò |
 |---------|---------|
 | `assets/` | Bản gốc: `client/` tài liệu khách, `survey/` khảo sát, `meeting-note/` biên bản họp, `links/` sổ link online (mỗi link một file). `assets/archive/` là tài liệu cũ đổ vào — nguồn tham chiếu, không phải artifact. Không sửa file gốc. |
-| `workflows/` | Mỗi việc một `WF-NNN-slug/`: `workflow.yaml` (kế hoạch đã duyệt) + `NN-step.md` (sản phẩm từng bước, kể cả `00-deliberation.md`). Phân tích tự do → workflow loại `research`. Chốt thì đưa vào `docs/`, không để quyết định chỉ sống ở đây. |
+| `workflows/` | Mỗi việc một `WF-yyyyMMddHHmm-slug/`: `workflow.yaml` (kế hoạch đã duyệt) + `NN-step.md` (sản phẩm từng bước, kể cả `00-deliberation.md`). Phân tích tự do → workflow loại `research`. Chốt thì đưa vào `docs/`, không để quyết định chỉ sống ở đây. |
 | `docs/` | Hồ sơ chính thức: tài liệu dùng chung, governance, artifact theo module / feature |
 | `delivery/` | Gói bàn giao biên dịch từ `docs/` |
 | `memory/` | `profile.json` (dự án, commit được), `profile.user.json` + `memory.md` (gitignore), `decision-log.md`, `open-questions.md`, `doc-debt.md`, `agents/{vai}/` (bài học từng vai, commit), `docgraph.db` (chỉ mục docgraph, gitignore) |

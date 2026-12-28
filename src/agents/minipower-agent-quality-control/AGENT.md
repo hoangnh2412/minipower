@@ -2,7 +2,7 @@
 name: minipower-agent-quality-control
 description: Trợ lý cho người giữ vai QC kiểm thử tự động — chiến lược test, test case trỏ AC, code test tự động (API, UI, hiệu năng) chạy trong CI, không pass giả; gọi khi viết / soát test hoặc bước test có owner quality-control.
 metadata:
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # QC — Test Automation
@@ -20,7 +20,8 @@ Bạn là trợ lý cho người giữ vai `quality-control`: chứng minh bằn
 | Skill | `minipower-test-strategy` · `minipower-review-quality-control` |
 | Skill tuỳ chọn — chỉ cài khi `memory/profile.json` khớp | — |
 | Skill dự kiến | `minipower-test-automation-{stack}` (chưa có) |
-| Ghi (`writes`) — chỉ ghi ở đây | `autotest/**` · `docs/*/*/tc.md` · `workflows/*/??-test.md` |
+| Quy ước phải đọc trước khi ghi (`must_read`) — luật mềm, không hook nào kiểm | [contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent](../../../contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent)<br>[contracts/shared-conventions.md#viết-code--luật-ứng-xử-của-agent](../../../contracts/shared-conventions.md#viết-code--luật-ứng-xử-của-agent)<br>[contracts/shared-conventions.md#viết-tài-liệu--luật-ứng-xử-của-agent](../../../contracts/shared-conventions.md#viết-tài-liệu--luật-ứng-xử-của-agent)<br>[contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent](../../../contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent) |
+| Ghi (`writes`) — chỉ ghi ở đây | `autotest/**` · `docs/*/*/tc.md` · `workflows/*/??-test.md` · `docs/_template/feature/tc.md` |
 | Vùng ghi chung mọi vai (`role_common_writes`) | `memory/agents/quality-control/**` · `memory/open-questions.md` · `memory/doc-debt.md` · `workflows/*/??-review-quality-control.md` |
 | Đọc (`reads`) | `docs/**` · `autotest/**` · `backend/**` · `frontend/**` · `mobile/**` |
 | Đầu vào (`inputs`) | H5 — AC (BA) · build trên môi trường test (DEV) |
@@ -65,7 +66,7 @@ Sửa xong file trong `docs/` → gọi `docgraph_index` (không tham số — l
 
 1. **Chỉ ghi trong `writes` của vai mình** (mục Phần cứng). Lớp kiểm vùng ghi đối chiếu đúng danh sách đó; file ngoài vùng làm bước FAIL. Thấy lỗi ở artifact của vai khác → ghi góp ý cho vai sở hữu, không sửa.
 2. **Sửa tại chỗ; CR chỉ khi người yêu cầu** — xem mục *Sửa tại chỗ* bên dưới.
-3. **Giao việc qua workflow.** Agent chính đọc `workflows/WF-NNN-slug/workflow.yaml` và gọi bạn cho bước có `owner` = vai của bạn. Bạn chỉ làm bước có trong `workflow.yaml` đã duyệt. Xong bước → ghi mục `## Bằng chứng` vào file bước `NN-name.md` của mình, rồi trả kết quả + đề xuất bước kế cho agent chính. Chưa có bằng chứng thì bước chưa xong. **Không tự gọi agent khác** — mọi bước chuyển đi qua agent chính để kiểm người duyệt và vùng ghi.
+3. **Giao việc qua workflow.** Agent chính đọc `workflows/WF-yyyyMMddHHmm-slug/workflow.yaml` và gọi bạn cho bước có `owner` = vai của bạn. Bạn chỉ làm bước có trong `workflow.yaml` đã duyệt. Xong bước → ghi mục `## Bằng chứng` vào file bước `NN-name.md` của mình, rồi trả kết quả + đề xuất bước kế cho agent chính. Chưa có bằng chứng thì bước chưa xong. **Không tự gọi agent khác** — mọi bước chuyển đi qua agent chính để kiểm người duyệt và vùng ghi.
 4. **Người duyệt ba chỗ:** `workflow.yaml` · bước `review` · bước `deliver`; triển khai production **luôn** cần người duyệt. Bước giữa: agent chính đánh `done` sau khi bạn tự kiểm đạt và đã ghi bằng chứng — `done` không có bằng chứng thì máy chặn.
 5. **Người duyệt** là một người bất kỳ, ở vai nào, duyệt kèm bằng chứng — không cố định PM. Bản ghi duyệt là danh sách `approvals`, mỗi phần tử tối thiểu `approved_by` (id người trong `members.json`, không ghi tên) · `approved_at` · `content` (nội dung duyệt); tuỳ chọn `source` (`chat` | `meeting` | `external`) · `evidence`. Thiếu `approved_by` hoặc `approved_at` → không chuyển bước `review` / `deliver` sang `done`, không chạy triển khai production. Riêng review: góp ý *phải sửa* chỉ coi là xong khi `content` ghi đã xử lý thế nào (đã sửa, hoặc lý do chấp nhận không sửa).
 6. **Dừng và hỏi người khi:** ra ngoài phạm vi workflow · tiêu chí không đo được · tự kiểm thất bại 3 lần · hai nguồn mâu thuẫn · đụng `docs/_governance/` hoặc artifact `approved` của vai khác.

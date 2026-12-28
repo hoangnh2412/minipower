@@ -121,6 +121,11 @@ const textList = (list) => list.map(cell).join(" · ")
 const consumesList = (list) =>
   list.map((c) => `\`${cell(c.id)}\` — ${cell(c.check)} · ${c.artifact.map((g) => `\`${cell(g)}\``).join(", ")}`).join("<br>")
 const excludedFromInstall = (skill) => INSTALL_EXCLUDE_PREFIXES.some((p) => skill.startsWith(p))
+/**
+ * `must_read` → link tương đối từ `src/agents/{name}/AGENT.md` (sâu 3 tầng so với gốc repo).
+ * Mỗi mục là `<đường dẫn tính từ gốc repo>#<anchor>`; `test/rules.test.js` canh cả hai nửa.
+ */
+const mustReadList = (list) => list.map((m) => `[${cell(m)}](../../../${m})`).join("<br>")
 
 /**
  * Bảng phần cứng của một vai — mọi giá trị đọc từ `rules.json → roles[]`. Skill khớp
@@ -146,6 +151,7 @@ function agentHard(role) {
   rows.push(
     `| Skill tuỳ chọn — chỉ cài khi \`memory/profile.json\` khớp | ${optional.length ? optional.join(" · ") : "—"} |`,
     `| Skill dự kiến | ${planned.length ? planned.join(" · ") : "—"} |`,
+    `| Quy ước phải đọc trước khi ghi (\`must_read\`) — luật mềm, không hook nào kiểm | ${mustReadList(role.must_read)} |`,
     `| Ghi (\`writes\`) — chỉ ghi ở đây | ${codeList(role.writes)} |`,
     `| Vùng ghi chung mọi vai (\`role_common_writes\`) | ${codeList(ROLE_COMMON_WRITES.map((p) => p.split("{role}").join(role.id)))} |`,
     `| Đọc (\`reads\`) | ${codeList(role.reads)} |`,

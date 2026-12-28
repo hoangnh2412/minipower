@@ -489,7 +489,10 @@ async function cmdInstall(flags, rest) {
     const { names, errors } = checkAgents(target, checkPathMap)
     const clients = recordedClients(target)
     const opencode = opencodeInstalled(target)
-    if (names.length || clients.length || opencode) errors.push(...checkCoreLink(target))
+    if (names.length || clients.length || opencode) {
+      errors.push(...checkCoreLink(target))
+      errors.push(...checkVersionFile(target))
+    }
     if (clients.includes("claude")) errors.push(...checkClaudeSettings(target))
     errors.push(...checkProfileAgents(target, names))
     const optional = checkOptionalSkills(target, names, clients)
@@ -497,7 +500,7 @@ async function cmdInstall(flags, rest) {
     if (opencode) errors.push(...checkOpencodePlugin(target))
     if (errors.length) die(errors.map((e) => `FAIL ${e}`).join("\n"))
     process.stdout.write(
-      `(--check) ${n} shim có mặt · ${names.length} agent: link .agents/ đúng, file trỏ khớp từng byte${clients.includes("claude") ? " · .claude/settings.json đủ hook" : ""}${optional.checked ? " · skill tuỳ chọn khớp provider" : ""}${opencode ? " · plugin OpenCode khớp từng byte" : ""}. Không ghi.\n`,
+      `(--check) ${n} shim có mặt · ${names.length} agent: link .agents/ đúng, file trỏ khớp từng byte${names.length || clients.length || opencode ? ` · VERSION ${toolkitVersion()}` : ""}${clients.includes("claude") ? " · .claude/settings.json đủ hook" : ""}${optional.checked ? " · skill tuỳ chọn khớp provider" : ""}${opencode ? " · plugin OpenCode khớp từng byte" : ""}. Không ghi.\n`,
     )
     return
   }
@@ -893,6 +896,34 @@ function minipowerDir(target) {
   return join(target, ".minipower")
 }
 
+/** Version của bộ công cụ — `src/.claude-plugin/plugin.json` là nguồn duy nhất. */
+function toolkitVersion() {
+  return JSON.parse(readFileSync(join(REPO, "src", ".claude-plugin", "plugin.json"), "utf8")).version
+}
+
+/**
+ * `.minipower/VERSION` — bản cài tự khai version, để câu hỏi "bản cài cũ hay luật không chạy?" trả lời
+ * được bằng một lệnh `cat` thay vì suy đoán (WRK-005 task #1 đã mất một lượt đo chỉ để loại giả thuyết này).
+ * Cài bằng link `.minipower/core` thì file này luôn khớp; bản chép tay thì đây là chỗ duy nhất lộ ra lệch.
+ */
+function writeVersionFile(target) {
+  const dir = minipowerDir(target)
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(join(dir, "VERSION"), `${toolkitVersion()}\n`)
+}
+
+/** `--check`: VERSION phải có và khớp version đang cài. */
+function checkVersionFile(target) {
+  const p = join(minipowerDir(target), "VERSION")
+  if (!existsSync(p)) return [".minipower/VERSION: thiếu — bản cài không tự khai version; chạy lại minipower install"]
+  const got = readFileSync(p, "utf8").trim()
+  const want = toolkitVersion()
+  if (got !== want) {
+    return [`.minipower/VERSION: ghi ${got || "(rỗng)"}, bản đang cài là ${want} — chạy lại minipower install`]
+  }
+  return []
+}
+
 function writeClientsJson(target, extraClients = []) {
   const dir = minipowerDir(target)
   mkdirSync(dir, { recursive: true })
@@ -904,6 +935,7 @@ function writeClientsJson(target, extraClients = []) {
 
 function writeFactoryLauncher(target) {
   writeClientsJson(target, [])
+  writeVersionFile(target)
   const bin = join(minipowerDir(target), "bin")
   mkdirSync(bin, { recursive: true })
   const dest = join(bin, "minipower")
@@ -1507,7 +1539,14 @@ const GOVERNANCE_FILES = new Set(["lessons.md", "business-glossary.md", "doc-ver
 /** Tài liệu dùng chung có tên file riêng thay `01-<tài liệu>` — DOC-18 là sổ CR. */
 const SHARED_FILE_NAME = { "18": "cr-register" }
 // nhắc tên cũ có chủ đích: lệnh chuyển cây cũ
-const BRAINSTORM_WF = "workflows/WF-000-brainstorm"
+/**
+ * Đích của cây `brainstorm/` cũ, theo quy ước `WF-yyyyMMddHHmm-slug` (#37).
+ * Timestamp **cố định**, không lấy giờ chạy: `migrate` in kế hoạch ở một lần chạy rồi `--apply` ở
+ * lần chạy khác, và lần chạy lại sau khi dừng giữa chừng phải tìm đúng folder đã dời dở — giờ chạy
+ * thật nằm ở `created_at` trong `workflow.yaml`.
+ */
+const BRAINSTORM_WF_ID = "WF-202612230000"
+const BRAINSTORM_WF = `workflows/${BRAINSTORM_WF_ID}-brainstorm`
 /** Flag mỗi lệnh nhận — gõ sai (`--targte`) hay thừa đối số vị trí thì dừng, không đoán. */
 const MIGRATE_FLAGS = { target: "string", apply: "bool", "dev-role": "string" }
 const INIT_FLAGS = { target: "string", answers: "string", check: "bool" }
@@ -1719,7 +1758,7 @@ function migratePlan(target, devRole) {
   }
 
   // nhắc tên cũ có chủ đích: lệnh chuyển cây cũ
-  // brainstorm/ → workflow research đã dừng, ghi nguồn. Điều kiện theo folder WF-000 (có sẵn hoặc sắp có)
+  // brainstorm/ → workflow research đã dừng, ghi nguồn. Điều kiện theo folder nhập (có sẵn hoặc sắp có)
   // mà chưa có workflow.yaml — để lần chạy lại sau khi dời dở vẫn tạo đủ.
   const wf = `${BRAINSTORM_WF}/workflow.yaml`
   const wfDir = lst(target, BRAINSTORM_WF)?.isDirectory() || moves.some((m) => m.to.startsWith(`${BRAINSTORM_WF}/`))
@@ -1808,7 +1847,7 @@ function importWorkflowYaml() {
   return [
     // nhắc tên cũ có chủ đích: lệnh chuyển cây cũ
     "# Nhập từ brainstorm/ của cây cũ (minipower migrate) — ghi chép tự do trước ADR-047, không có kế hoạch.",
-    "id: WF-000",
+    `id: ${BRAINSTORM_WF_ID}`,
     'title: "Brainstorm — nhập từ cây cũ"',
     "type: research",
     "status: stopped",

@@ -36,7 +36,7 @@ Pipeline **không bắt buộc tuần tự tuyệt đối** sau khi đã có sco
 
 ```mermaid
 flowchart LR
-  A["assets/"] --> B["workflows/WF-NNN-slug/"]
+  A["assets/"] --> B["workflows/WF-yyyyMMddHHmm-slug/"]
   B --> C["docs/"]
   C --> D["delivery/"]
   C -.->|CR khi người yêu cầu| E["docs/_shared/changes/CR-NNN.md"]
@@ -45,7 +45,7 @@ flowchart LR
 | Bước | Thư mục | Ai làm | Mô tả |
 |------|---------|--------|--------|
 | 1 | `assets/` | `presales` · `business-analyst` · `project-manager` · `support` | Lưu bản gốc tài liệu khách, khảo sát, biên bản họp, link online — **không sửa** |
-| 2 | `workflows/WF-NNN-slug/` | Vai sở hữu bước | `workflow.yaml` (kế hoạch đã duyệt) + file từng bước, kể cả `00-deliberation.md`; phân tích tự do → workflow loại `research` |
+| 2 | `workflows/WF-yyyyMMddHHmm-slug/` | Vai sở hữu bước | `workflow.yaml` (kế hoạch đã duyệt) + file từng bước, kể cả `00-deliberation.md`; phân tích tự do → workflow loại `research` |
 | 3 | `memory/memory.md` + DEC/open-Q | mọi vai (`memory/agents/{vai}/` riêng từng vai) | Entry cá nhân + sổ đội phẳng |
 | 4 | `docs/` | vai chủ của từng tài liệu / mục (`writes` trong `rules.json → roles`) | Artifact chính thức — distill từ file bước / memory |
 | 5 | `delivery/` | `project-manager` | Gói bàn giao biên dịch từ `docs/` |

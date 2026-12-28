@@ -29,7 +29,7 @@ Router báo PHỨC → `Sẽ chạy minipower-router-plan để lập kế hoạ
 
 | Ở đâu | Kế hoạch ghi vào | Khuôn |
 |---|---|---|
-| Dự án khách (có `memory/profile.json`) | `workflows/WF-NNN-slug/workflow.yaml` | [TPL-workflow.yaml](../../core/templates/TPL-workflow.yaml) |
+| Dự án khách (có `memory/profile.json`) | `workflows/WF-yyyyMMddHHmm-slug/workflow.yaml` | [TPL-workflow.yaml](../../core/templates/TPL-workflow.yaml) |
 | Repo minipower | `staging/plan-{slug}.md` | [TPL-plan.md](../../core/templates/TPL-plan.md) |
 
 Không rõ đang ở đâu → agent hỏi bạn.
@@ -68,17 +68,17 @@ Bảng rút gọn: dòng review ghi lá của vai chủ. Tầng full → mỗi d
 
 ## Ví dụ — workflow.yaml (dự án khách)
 
-Cùng kế hoạch trên, ghi vào `workflows/WF-012-tenants-orgs/workflow.yaml`. Task #1 (deliberation) không thành bước — agent chính cùng bạn ghi `00-deliberation.md`; task #2–#7 thành bước `01`–`06`. Trích bước của task #2 và #4, sau khi bạn duyệt và agent chính đã gọi agent BA cho #2:
+Cùng kế hoạch trên, ghi vào `workflows/WF-202612120930-tenants-orgs/workflow.yaml`. Task #1 (deliberation) không thành bước — agent chính cùng bạn ghi `00-deliberation.md`; task #2–#7 thành bước `01`–`06`. Trích bước của task #2 và #4, sau khi bạn duyệt và agent chính đã gọi agent BA cho #2:
 
 ```yaml
-id: WF-012
+id: WF-202612120930
 type: feature
 title: "Module Tenants (TEN) và Orgs (ORG)"
 status: running
 approvals:
   - approved_by: ou_AAA                       # id của bạn trong memory/tasks-config/members.json
     approved_at: 2026-12-01T09:15:00+07:00
-    content: "Duyệt kế hoạch WF-012 v1: 6 bước, module TEN + ORG"
+    content: "Duyệt kế hoạch WF-202612120930 v1: 6 bước, module TEN + ORG"
     source: chat
 steps:
   - id: 01-requirements-ten
@@ -87,9 +87,11 @@ steps:
     skill: minipower-analyze-srs
     inputs:
       - "00-deliberation: PROCEED, scope TEN chốt trong brd"
-    acceptance:
-      - "mỗi FR có ≥ 1 AC Given/When/Then"
-      - "`docgraph:check` 0 WARN cho TEN"
+    criteria:
+      - text: "mỗi FR có ≥ 1 AC Given/When/Then"
+        verify: node .minipower/core/docgraph/bin/check.js
+        expect: "0 WARN fr-no-ac cho TEN"
+    evidence: 01-requirements-ten.md
     gate: none
     status: doing
   - id: 03-review-business-analyst
@@ -98,8 +100,10 @@ steps:
     skill: minipower-review-business-analyst
     inputs:
       - "01-requirements-ten, 02-requirements-org: fr.md, ac.md"
-    acceptance:
-      - "0 góp ý phải sửa"
+    criteria:
+      - text: "0 góp ý mức phải sửa còn mở"
+        owner: human
+    evidence: 03-review-business-analyst.md
     gate: review
     status: todo
     approvals: []
@@ -112,19 +116,21 @@ runs:
 Trước mỗi lần gọi agent vai, agent chính thêm một dòng `runs` rồi chạy `workflow:check`. Ví dụ ghi nhầm `role: backend-developer` cho bước trên:
 
 ```text
-$ node .minipower/core/hooks/bin/workflow-check.js workflows/WF-012-tenants-orgs/workflow.yaml
-workflows/WF-012-tenants-orgs/workflow.yaml: runs[0]: role "backend-developer" khác owner "business-analyst" của bước "01-requirements-ten"
+$ node .minipower/core/hooks/bin/workflow-check.js workflows/WF-202612120930-tenants-orgs/workflow.yaml
+workflows/WF-202612120930-tenants-orgs/workflow.yaml: runs[0]: role "backend-developer" khác owner "business-analyst" của bước "01-requirements-ten"
 — workflow:check: 1 workflow.yaml · 1 lỗi · 0 cảnh báo
 ```
 
 Lỗi → agent dừng, báo bạn. Máy chặn: chạy bước ngoài kế hoạch, sai `owner`, chạy khi kế hoạch chưa có `approved_by` + `approved_at`, chạy trước lúc duyệt, bước `review` / `deliver` xong hoặc bước `production` chạy mà chưa có người duyệt. Thiếu `content` chỉ cảnh báo.
 
+Máy còn chặn **ngay lúc lập kế hoạch**, không chờ tới lúc đánh `done`: khoá tự nghĩ thêm ngoài khuôn `TPL-workflow.yaml` (cấp workflow và cấp bước) · `questions[]` thiếu `text`, câu `layer: technical` thiếu `recommendation`, câu có `answer` mà thiếu `answered_by`, hai câu `text` trùng tuyệt đối (so sau khi bỏ khoảng trắng thừa + hoa thường — máy **không** đoán "gần giống") · kế hoạch thiếu bước `NN-selfcheck` hoặc `NN-evident` · số file `NN-*.md` cạnh `workflow.yaml` khác số bước (`00-deliberation.md` không tính) · `evidence` của bước khác `<id>.md`, hoặc file khai chưa có trên đĩa / chưa có mục `## Bằng chứng`. Nghĩa là: kế hoạch được duyệt ⇒ tạo sẵn đủ file bước rỗng ngay, `answered_by` lạ so với `memory/tasks-config/members.json` chỉ cảnh báo.
+
 Quanh mỗi lần gọi agent vai, agent chính còn kiểm **vùng ghi** (mọi client — trên Cursor đây là lớp chặn cứng duy nhất): chụp snapshot ngay trước khi gọi, đối chiếu ngay khi agent vai trả về. Ví dụ agent BA sửa nhầm code backend:
 
 ```text
-$ node .minipower/core/hooks/bin/role-write-check.js --snapshot > .minipower/snap-WF-012-01-requirements-ten.json
+$ node .minipower/core/hooks/bin/role-write-check.js --snapshot > .minipower/snap-WF-202612120930-01-requirements-ten.json
   … agent BA chạy bước 01-requirements-ten …
-$ node .minipower/core/hooks/bin/role-write-check.js --role business-analyst --since .minipower/snap-WF-012-01-requirements-ten.json
+$ node .minipower/core/hooks/bin/role-write-check.js --role business-analyst --since .minipower/snap-WF-202612120930-01-requirements-ten.json
 role-write-check: vai business-analyst — 1/3 file đổi sau snapshot nằm ngoài vùng ghi:
   FAIL backend/src/Tenant.cs — ngoài vùng ghi của vai — vai sở hữu: backend-developer
 Bước chưa đạt: không sang bước kế, báo người danh sách trên.

@@ -15,7 +15,7 @@ status: draft                   # draft|confirmed — confirmed = người mới
 ## 1. Bước workflow đang mở (`owner` = vai)
 | Workflow | Bước | Trạng thái | Còn lại | File bước |
 |---|---|---|---|---|
-| WF-007 | requirements | in-progress | {việc còn lại} | `workflows/WF-007-…/02-requirements.md` |
+| WF-202612120930 | requirements | in-progress | {việc còn lại} | `workflows/WF-202612120930-…/02-requirements.md` |
 
 ## 2. Câu hỏi còn mở
 | # | Câu hỏi | Chờ ai | Nguồn |

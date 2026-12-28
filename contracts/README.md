@@ -10,7 +10,7 @@ Tách từ `COORDINATION.md` (draft v0.1) ngày 2026-08-25 — **mỗi chủ đ�
 |---|---|---|---|
 | [trace-spine.md](trace-spine.md) | **Luật** | 🟡 Một phần sống | Xương sống ID; kéo dài xuống `CMP`/`TC`/`DEPLOY`; luật "mọi artifact trace về FR/AC" |
 | [handoff.md](handoff.md) | **Giao thức** | 🟢 Per-module **đã sống** | H0 + 6 boundary H1–H6, producer / consumer theo id vai, input tối thiểu, bàn giao theo module |
-| [shared-conventions.md](shared-conventions.md) | **Quy ước** | 🟡 Sống trong `src/core/` | memory · decision-log · versioning · ownership dùng chung · luật ứng xử của agent (bảo mật artifact, viết code) |
+| [shared-conventions.md](shared-conventions.md) | **Quy ước** | 🟡 Sống trong `src/core/` | memory · decision-log · versioning · ownership dùng chung · luật ứng xử của agent (bảo mật artifact · viết code · viết tài liệu · thông tin có hạn sử dụng) |
 | [cross-repo-bridge.md](cross-repo-bridge.md) | **Cơ chế** | ⚪ Thiết kế | Pin `docs@tag` + back-reference; kích hoạt khi docs tách repo |
 | [pack-manifest.md](pack-manifest.md) | **Schema** | 🟣 Bỏ (ADR-047) | Bản ghi: manifest pack đã bỏ — đầu vào / đầu ra đọc từ lá, đơn vị cài là agent |
 | [doc-mode.md](doc-mode.md) | **Bảng** | 🟢 Sinh từ `rules.json` | DOC × phase × loại việc (tiền tố skill) |

@@ -35,6 +35,12 @@ const LINKS_DIR = "assets/links/"
 /** Tiêu chí 8: trường bắt buộc. `id` thêm vào vì file thiếu id thì không định danh được link. */
 const REQUIRED_FIELDS = ["id", "url", "owner_external", "added_by", "last_checked"]
 
+/**
+ * Nguồn tĩnh — file khách gửi, research, khảo sát (#44 quyết định F9). Không có link online để
+ * mở lại nên `last_checked` không hết hạn ⇒ **miễn tiêu chí 1**. Các tiêu chí khác vẫn áp.
+ */
+const STATIC_PROVIDERS = new Set(["file", "research", "survey"])
+
 /** Nhóm cho cảnh báo không gắn được vào link nào (artifact trỏ LNK không tồn tại). */
 export const NO_ROLE = "(chưa rõ vai)"
 
@@ -117,7 +123,9 @@ export function checkLinks(root, opts = {}) {
     const missing = REQUIRED_FIELDS.filter(f => isBlank(fm[f]))
     if (missing.length) push(8, rec, `thiếu trường bắt buộc: ${missing.join(", ")}`)
 
-    if (fm.status === "active" && !isBlank(fm.last_checked)) {
+    const staticSource = STATIC_PROVIDERS.has(String(fm.provider ?? "").trim())
+
+    if (fm.status === "active" && !isBlank(fm.last_checked) && !staticSource) {
       const checked = dayNumber(String(fm.last_checked))
       if (Number.isNaN(checked)) {
         push(1, rec, `last_checked '${fm.last_checked}' không phải ngày YYYY-MM-DD`)

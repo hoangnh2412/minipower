@@ -37,7 +37,7 @@ Mỗi mục một cặp **H / Đ** — câu hỏi đại diện (user có thể 
 
 ### H: Trong quá trình discovery, phân tích, thiết kế tôi cần tạo file để lưu tạm. Nếu chưa rõ lưu vào đâu thì làm thế nào?
 
-**Đ:** **Mặc định:** ghi vào file bước của workflow đang làm — `workflows/WF-NNN-slug/NN-step-name.md`. Phiên phân tích tự do, chưa gắn việc nào → mở workflow loại `research`.
+**Đ:** **Mặc định:** ghi vào file bước của workflow đang làm — `workflows/WF-yyyyMMddHHmm-slug/NN-step-name.md`. Phiên phân tích tự do, chưa gắn việc nào → mở workflow loại `research`.
 
 ```text
 assets/  →  workflows/  →  docs/
@@ -52,7 +52,7 @@ Có phải file gốc từ khách / họp / link online?
   └─ Không
        ├─ Đã chốt đủ để ghi tài liệu?
        │    ├─ Có → docs/ (_shared/<tài liệu>/ hoặc {module}/{feature}/)
-       │    └─ Chưa → workflows/WF-NNN-slug/ (file bước)
+       │    └─ Chưa → workflows/WF-yyyyMMddHHmm-slug/ (file bước)
        └─ Chỉ tiến độ / nhắc việc của tôi?
             └─ memory/memory.md (+ link DEC / open-questions nếu cần đội)
 ```
@@ -62,8 +62,8 @@ Có phải file gốc từ khách / họp / link online?
 | File **nhận từ ngoài** (email khách, spec, checklist gốc) | `assets/client/` hoặc `assets/survey/` — **không sửa file gốc** |
 | Biên bản họp (với khách hoặc nội bộ) | `assets/meeting-note/` — khuôn `TPL-meeting-note` |
 | Link online của khách (Google Docs, Figma, …) | `assets/links/LNK-NNN-slug.md` — khuôn `TPL-link` |
-| Phân tích, so sánh phương án, draft chưa chốt | file bước trong `workflows/WF-NNN-slug/` |
-| Kết quả cân nhắc "có đáng làm không" | `workflows/WF-NNN-slug/00-deliberation.md` |
+| Phân tích, so sánh phương án, draft chưa chốt | file bước trong `workflows/WF-yyyyMMddHHmm-slug/` |
+| Kết quả cân nhắc "có đáng làm không" | `workflows/WF-yyyyMMddHHmm-slug/00-deliberation.md` |
 | Hiện trạng / tiến độ / nhắc việc **cá nhân** | `memory/memory.md` (gitignore) |
 | Câu hỏi dự án **chưa** trả lời (đội) | `memory/open-questions.md` |
 | Quyết định + phương án bị loại | `memory/decision-log.md` |

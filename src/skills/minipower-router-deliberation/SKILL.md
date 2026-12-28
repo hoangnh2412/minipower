@@ -3,7 +3,7 @@ name: minipower-router-deliberation
 description: Premise check trước khi làm việc Full: PROCEED RESHAPE STOP. Dùng khi có nên làm, nghị luận, deliberation — verdict người, máy không FAIL.
 metadata:
   workflow: github
-  version: 1.1.2
+  version: 1.1.3
 ---
 
 # minipower-router-deliberation
@@ -16,7 +16,7 @@ Chạy **trước** khi vào phase để tránh: viết DOC vô ích, chốt gi�
 
 > **Theo tầng** ([minipower-router](../minipower-router/SKILL.md#phân-tầng-công-việc-micro--light--full)): Premise Check **khuyến nghị ở Full** (module/DOC mới, đổi kiến trúc, discovery). **Bỏ ở micro/light** (typo, sửa 1 FR trong DOC đã có) — trừ khi có bằng chứng mới làm nghi ngờ tiền đề.
 
-**Ghi kết quả vào:** `workflows/WF-NNN-slug/00-deliberation.md` của workflow cho việc đó (chưa có workflow → mở folder `WF-NNN-slug/` mới, số kế tiếp; phân tích tự do chưa gắn việc nào → workflow loại `research`) + assumption/decision → `memory/decision-log.md` / `memory/open-questions.md`. **Không** tự sinh file DOC.
+**Ghi kết quả vào:** `workflows/WF-yyyyMMddHHmm-slug/00-deliberation.md` của workflow cho việc đó (chưa có workflow → mở folder `WF-yyyyMMddHHmm-slug/` mới, `yyyyMMddHHmm` = giờ UTC lúc tạo; phân tích tự do chưa gắn việc nào → workflow loại `research`) + assumption/decision → `memory/decision-log.md` / `memory/open-questions.md`. **Không** tự sinh file DOC.
 
 ---
 

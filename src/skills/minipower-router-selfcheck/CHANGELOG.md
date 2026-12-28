@@ -1,5 +1,9 @@
 # Changelog — minipower-router-selfcheck
 
+## 0.2.1
+
+- Đối chiếu từng dòng `criteria` (tên trường mới của khuôn `TPL-workflow.yaml`, WRK-005 #7) thay cho `acceptance` — luật không đổi.
+
 ## 0.2.0
 
 - Thêm quy tắc đối chiếu từng dòng acceptance, không nhận "gần đúng" (#28, #29)

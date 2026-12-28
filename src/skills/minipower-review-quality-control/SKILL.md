@@ -3,7 +3,7 @@ name: minipower-review-quality-control
 description: Review theo vai QC: TC DOC-16, autotest (AC có test tự động, chạy CI, không pass giả, ca âm/biên); tiêu thụ AC, code testable. Dùng khi review test, QC test case.
 metadata:
   workflow: github
-  version: 3.0.1
+  version: 3.0.2
 ---
 
 # minipower-review-quality-control
@@ -23,7 +23,7 @@ Nguồn: `rules.json → roles[quality-control].review_owns` / `review_consumes`
 
 ## Khi nào gọi
 
-- Bước `review` của workflow (`workflows/WF-NNN-slug/NN-review-quality-control.md`) — agent chính giao cho agent vai, kèm artifact và workflow cần chạy.
+- Bước `review` của workflow (`workflows/WF-yyyyMMddHHmm-slug/NN-review-quality-control.md`) — agent chính giao cho agent vai, kèm artifact và workflow cần chạy.
 - **Light** — chỉ vai chủ (`own-*`). **Full** — vai chủ + mọi vai tiêu thụ (`consume-*`). Mức do kế hoạch đã duyệt quyết.
 - Mỗi vai một subagent, context sạch; agent chính gộp góp ý trùng theo `Vị trí`.
 

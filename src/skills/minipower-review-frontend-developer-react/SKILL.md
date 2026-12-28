@@ -3,7 +3,7 @@ name: minipower-review-frontend-developer-react
 description: Review theo vai frontend React: diff .tsx/.ts (hooks/effect/async, luật kit @platform/core, kit trước); tiêu thụ prototype, API contract. Dùng khi review PR frontend trước merge.
 metadata:
   workflow: github
-  version: 3.1.0
+  version: 3.1.1
 ---
 
 # minipower-review-frontend-developer-react
@@ -24,7 +24,7 @@ Chi tiết dài: [reference/react-checklist.md](reference/react-checklist.md) ·
 
 ## Khi nào gọi
 
-- Bước `review` của workflow (`workflows/WF-NNN-slug/NN-review-frontend-developer.md`) — agent chính giao cho agent vai, kèm artifact / base branch và workflow cần chạy. Ngoài workflow: soát diff trước PR / MR theo `own-frontend-code`.
+- Bước `review` của workflow (`workflows/WF-yyyyMMddHHmm-slug/NN-review-frontend-developer.md`) — agent chính giao cho agent vai, kèm artifact / base branch và workflow cần chạy. Ngoài workflow: soát diff trước PR / MR theo `own-frontend-code`.
 - **Light** — chỉ vai chủ (`own-*`). **Full** — vai chủ + mọi vai tiêu thụ (`consume-*`). Mức do kế hoạch đã duyệt quyết.
 - Mỗi vai một subagent, context sạch; agent chính gộp góp ý trùng theo `Vị trí`.
 

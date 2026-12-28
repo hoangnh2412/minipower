@@ -18,6 +18,7 @@ const FIELDS = [
   "skills",
   "skills_optional",
   "skills_planned",
+  "must_read",
   "writes",
   "reads",
   "inputs",
@@ -55,6 +56,8 @@ function roleProblems(roles, catalog) {
       if (catalog.has(s)) bad(`skill "${s}" đã có lá thật — chuyển từ skills_planned sang skills`)
     }
     for (const h of r.hands_to || []) if (!ids.has(h)) bad(`hands_to "${h}" không phải id vai`)
+    if (!Array.isArray(r.must_read) || !r.must_read.length) bad("must_read phải là danh sách khác rỗng")
+    else for (const m of r.must_read || []) if (!/^[\w./-]+\.md#.+$/.test(m)) bad(`must_read "${m}" phải dạng <đường dẫn .md>#<anchor>`)
     const common = commonOf(r.id)
     for (const w of r.writes || []) {
       if (SHARED_WRITE.test(w) || common.has(w)) continue
@@ -113,6 +116,8 @@ test("roles — luật vai FAIL thật: skill giả, hands_to giả, writes trù
       writes: ["docs/_shared/brd/**", "assets/links/**", "memory/open-questions.md"],
     },
     { ...base, id: "vai-gia-ba", name: "minipower-agent-vai-gia-ba", skills: [], writes: ["memory/open-questions.md", "memory/doc-debt.md"] },
+    { ...base, id: "vai-gia-bon", name: "minipower-agent-vai-gia-bon", skills: [], writes: [], must_read: [] },
+    { ...base, id: "vai-gia-nam", name: "minipower-agent-vai-gia-nam", skills: [], writes: [], must_read: ["contracts/shared-conventions.md"] },
   ]
   const problems = roleProblems([...fake, ...ROLES], catalog)
   const has = (re) => problems.some((p) => re.test(p))
@@ -121,6 +126,8 @@ test("roles — luật vai FAIL thật: skill giả, hands_to giả, writes trù
   assert.ok(has(/^vai-gia-hai: skill "minipower-analyze-srs" đã có lá thật/), "phải bắt planned đã có lá")
   assert.ok(has(/^vai-gia-hai: hands_to "khong-co-vai-nay"/), "phải bắt hands_to giả")
   assert.ok(has(/writes "docs\/_shared\/brd\/\*\*" trùng/), "phải bắt writes trùng")
+  assert.ok(has(/^vai-gia-bon: must_read/), "phải bắt vai không khai must_read")
+  assert.ok(has(/^vai-gia-nam: must_read "contracts\/shared-conventions\.md" phải dạng/), "phải bắt must_read thiếu anchor")
   assert.ok(!has(/assets\/links/), "assets/** được nhiều vai ghi chung — không báo")
   assert.ok(!has(/memory\/(?:open-questions|doc-debt)\.md/), "mẫu role_common_writes dùng chung có chủ đích — không báo trùng")
 })

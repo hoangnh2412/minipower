@@ -155,6 +155,63 @@ test("#13 — contracts/ đủ 5 file chủ đề + README; mỗi file chủ đ�
   }
 })
 
+// ─── #37 — tên workflow là timestamp UTC, không số tuần tự ──────────────────
+
+test("#37 — src/ · cli/ · README.md không còn ký hiệu số tuần tự của tên workflow", () => {
+  // Hai mẫu viết dạng {3} CÓ CHỦ ĐÍCH: để chính test này không phải là một hit của
+  // `grep -rn "WF-N<NN>\|WF-0<00>" src/ cli/ README.md` — tiêu chí đo của #37 là 0 hit.
+  const bad = [/WF-N{3}/, /WF-0{3}\b/]
+  const hits = []
+  const scan = (p, label) => {
+    const t = readFileSync(p, "utf8")
+    for (const re of bad) if (re.test(t)) hits.push(`${label} → ${re}`)
+  }
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.name === "node_modules" || e.name === ".git") continue
+      const p = join(dir, e.name)
+      if (e.isDirectory()) walk(p)
+      else if (/\.(md|ya?ml|json|js|mjs)$/.test(e.name)) scan(p, p.slice(ROOT.length + 1))
+    }
+  }
+  walk(SRC)
+  walk(join(ROOT, "cli"))
+  scan(join(ROOT, "README.md"), "README.md")
+  assert.deepEqual(
+    hits, [],
+    "quy ước là `WF-yyyyMMddHHmm-slug` — timestamp UTC lúc tạo, không đánh số tuần tự (#37): hai người trên hai nhánh cùng nhận một số",
+  )
+})
+
+test("#37 — quy ước timestamp được khai ở convention.md và TPL-workflow.yaml", () => {
+  const conv = readFileSync(join(CORE, "docgraph", "convention.md"), "utf8")
+  assert.match(conv, /WF-yyyyMMddHHmm-slug/, "bảng «Quy ước đặt tên» phải khai khuôn mới")
+  assert.match(conv, /UTC/, "phải nói rõ múi giờ")
+  assert.match(conv, /duplicate-workflow-id/, "luật trùng id workflow phải có tên trong convention")
+  const tpl = readFileSync(join(CORE, "templates", "TPL-workflow.yaml"), "utf8")
+  assert.match(tpl, /^id: WF-yyyyMMddHHmm/m, "khuôn phải khai id dạng timestamp")
+})
+
+// ─── #31 — check của docgraph phải có tên trong convention.md ────────────────
+
+test("#31 — mọi code check trong checker.js có mặt trong docgraph/convention.md", () => {
+  // Danh sách đọc THẲNG từ checker.js, không hardcode: thêm check mà quên ghi vào
+  // bảng của convention.md thì test này đỏ (ca đã xảy ra với `uc-no-fr`).
+  const checker = readFileSync(join(CORE, "docgraph", "lib", "checker.js"), "utf8")
+  const codes = [...new Set([...checker.matchAll(/\bcode:\s*"([a-z][a-z0-9-]*)"/g)].map((m) => m[1]))]
+  assert.ok(
+    codes.length >= 4,
+    `không trích được danh sách code từ checker.js (thấy ${codes.length}) — đổi cách khai code thì sửa regex ở đây`,
+  )
+  const convention = readFileSync(join(CORE, "docgraph", "convention.md"), "utf8")
+  const missing = codes.filter((c) => !convention.includes(c))
+  assert.deepEqual(
+    missing,
+    [],
+    `docgraph/convention.md chưa nêu tên check: ${missing.join(", ")} — mỗi check phải xuất hiện ≥1 lần trong convention`,
+  )
+})
+
 test("#13 — AGENTS.md index đủ 5 link contracts (QĐ-10: thay 3 chỗ đã gỡ)", () => {
   const t = read("AGENTS.md")
   for (const f of ["trace-spine", "handoff", "shared-conventions", "cross-repo-bridge", "pack-manifest"]) {

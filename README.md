@@ -148,7 +148,7 @@ Hai lá cùng lúc → kế hoạch (`minipower-router-plan`), người OK rồi
 
 ### Workflow theo loại việc
 
-Mỗi công việc ở dự án đích là một thư mục `workflows/WF-NNN-slug/` với `workflow.yaml` — loại `feature` · `bugfix` · `refactor` · `research` ([khuôn](src/core/templates/TPL-workflow.yaml) · [hướng dẫn](src/core/project-skeleton/workflows/README.md)).
+Mỗi công việc ở dự án đích là một thư mục `workflows/WF-yyyyMMddHHmm-slug/` với `workflow.yaml` — loại `feature` · `bugfix` · `refactor` · `research` ([khuôn](src/core/templates/TPL-workflow.yaml) · [hướng dẫn](src/core/project-skeleton/workflows/README.md)).
 
 - **Lập kế hoạch:** agent đánh giá ảnh hưởng (`minipower-analyze-impact` · `minipower-architecture-impact`), rồi [minipower-router-plan](src/skills/minipower-router-plan/SKILL.md) ghi kế hoạch: mỗi bước một vai `owner`, đầu vào tối thiểu, tiêu chí nghiệm thu đo được.
 - **Duyệt:** người duyệt `workflow.yaml` một lần; bản ghi duyệt nằm trong `approvals`.

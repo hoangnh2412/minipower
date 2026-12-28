@@ -60,7 +60,7 @@ Trong lúc BA đang elicit từng module, SA có thể **song song** thiết k�
 |----------|-------------|---------|
 | **Core base** | Sớm — sau DOC-03 + vài FR Must đầu tiên | Auth, tenant, logging, error model, pattern API chung |
 | **Shared data model** | Khi có FR Must từ ≥1 module | Entity dùng chung; phần chưa rõ → **TBD** trong `memory/open-questions.md` |
-| **Integration contract** | Khi 2 module cần gọi nhau | DOC-10 / sequence — nháp trong file bước `workflows/WF-NNN-slug/`, chốt vào `docs/_shared/integration/` |
+| **Integration contract** | Khi 2 module cần gọi nhau | DOC-10 / sequence — nháp trong file bước `workflows/WF-yyyyMMddHHmm-slug/`, chốt vào `docs/_shared/integration/` |
 | **API slice theo module** | Khi module có DOC-06 Must | OpenAPI từng phần — không chờ hết 18 DOC |
 
 SA **không ghi đè** requirements trong `docs/{module}/` (`br` · `uc` · `fr` · `ac`) — thiếu FR thì ghi assumption / TBD, yêu cầu BA bổ sung.

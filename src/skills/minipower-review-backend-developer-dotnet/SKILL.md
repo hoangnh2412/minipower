@@ -3,7 +3,7 @@ name: minipower-review-backend-developer-dotnet
 description: Review theo vai backend .NET: diff C# (checklist C#/Jarvis, rủi ro production, layer, Jarvis trước); tiêu thụ SAD, tc.md. Dùng khi review PR, soát diff backend.
 metadata:
   workflow: github
-  version: 3.1.0
+  version: 3.1.1
 ---
 
 # minipower-review-backend-developer-dotnet
@@ -24,7 +24,7 @@ Chi tiết dài: [reference/dotnet-checklist.md](reference/dotnet-checklist.md) 
 
 ## Khi nào gọi
 
-- Bước `review` của workflow (`workflows/WF-NNN-slug/NN-review-backend-developer.md`) — agent chính giao cho agent vai, kèm artifact / base branch và workflow cần chạy. Ngoài workflow: soát diff trước PR theo `own-backend-code`.
+- Bước `review` của workflow (`workflows/WF-yyyyMMddHHmm-slug/NN-review-backend-developer.md`) — agent chính giao cho agent vai, kèm artifact / base branch và workflow cần chạy. Ngoài workflow: soát diff trước PR theo `own-backend-code`.
 - **Light** — chỉ vai chủ (`own-*`). **Full** — vai chủ + mọi vai tiêu thụ (`consume-*`). Mức do kế hoạch đã duyệt quyết.
 - Mỗi vai một subagent, context sạch; agent chính gộp góp ý trùng theo `Vị trí`.
 

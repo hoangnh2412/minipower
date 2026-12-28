@@ -10,6 +10,7 @@ import { join } from "node:path"
 import { DOC_PATHS, DOC_SCOPE } from "../lib/rules.js"
 import { PROFILE_VERSION } from "../lib/profile-guard.js"
 import { CORE } from "../lib/skill-catalog.js"
+import { parseWorkflow } from "../../docgraph/lib/parser.js"
 
 /** Mọi template DOC + TPL ở `src/core/templates/` (ADR-047). */
 const TPL = join(CORE, "templates")
@@ -173,6 +174,116 @@ test("ADR-047 — TPL-handover: bàn giao vai từ docgraph (§0.1), ghi id ngư
   assert.match(fm, /^decision: DEC-/m)
   for (const h of ["Bước workflow đang mở", "Câu hỏi còn mở", "Link", "Bài học `open`"]) {
     assert.match(text, new RegExp(`^## \\d+\\. ${h}`, "m"), `thiếu mục "${h}"`)
+  }
+})
+
+// ─── WRK-005 #7 — TPL-workflow.yaml khai đủ trường (#39 criteria · #43 questions · #48 context/closure) ──
+//
+// Parse file rồi assert CẤU TRÚC — không đếm chuỗi bằng grep: đếm chuỗi pass giả (một dòng comment
+// nhắc tên trường cũng làm `grep -c` xanh trong khi khuôn vẫn không khai trường đó).
+
+const WF_TPL = join(TPL, "TPL-workflow.yaml")
+/** Khoá cấp workflow — thay đổi ở đây là đổi hợp đồng, workflow:check phải đổi theo. */
+const WORKFLOW_KEYS = ["approvals", "closure", "context", "feature", "id", "module", "questions", "runs", "status", "steps", "title", "type"]
+const CLOSURE_KEYS = ["carries_to", "closed_at", "closed_by", "evidence", "note", "verdict"]
+const QUESTION_KEYS = ["answer", "answered_by", "layer", "recommendation", "scope", "text"]
+const CRITERION_KEYS = ["expect", "owner", "text", "verify"]
+const STEP_KEYS = ["approvals", "criteria", "evidence", "gate", "id", "inputs", "name", "owner", "skill", "status"]
+
+const wfTpl = () => parseWorkflow(WF_TPL, WF_TPL).data
+const keysOf = (o) => Object.keys(o).sort()
+const isPlainObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v)
+const isLine = (v) => typeof v === "string" && v.trim() !== "" && !v.includes("\n")
+
+test("#7 — TPL-workflow.yaml: đúng danh sách khoá cấp workflow, không thừa không thiếu", () => {
+  assert.deepEqual(keysOf(wfTpl()), WORKFLOW_KEYS)
+})
+
+test("#7 — context là DANH SÁCH DÒNG (không chuỗi nhiều dòng, không map)", () => {
+  const { context } = wfTpl()
+  assert.ok(Array.isArray(context), "context phải là danh sách")
+  assert.ok(context.length >= 2, `context phải có ≥ 2 dòng mẫu, đang ${context.length}`)
+  for (const [i, line] of context.entries()) assert.ok(isLine(line), `context[${i}] phải là chuỗi một dòng`)
+})
+
+test("#7 — closure là MỘT dạng: map giá trị đơn, không lồng danh sách / object", () => {
+  const { closure } = wfTpl()
+  assert.ok(isPlainObj(closure), "closure phải là map")
+  assert.deepEqual(keysOf(closure), CLOSURE_KEYS)
+  for (const [k, v] of Object.entries(closure)) assert.ok(isLine(v), `closure.${k} phải là giá trị đơn một dòng`)
+  assert.match(closure.evidence, /^\d{2}-[a-z-]+\.md$/, "closure.evidence trỏ file bước")
+})
+
+test("#7 — questions[] đủ 6 trường kể cả recommendation (#43 tiêu chí 5)", () => {
+  const { questions } = wfTpl()
+  assert.ok(Array.isArray(questions) && questions.length >= 1, "questions phải là danh sách không rỗng")
+  for (const [i, q] of questions.entries()) {
+    assert.ok(isPlainObj(q), `questions[${i}] phải là object`)
+    assert.deepEqual(keysOf(q), QUESTION_KEYS, `questions[${i}] lệch danh sách trường`)
+    for (const [k, v] of Object.entries(q)) assert.ok(isLine(v), `questions[${i}].${k} phải là chuỗi một dòng`)
+    assert.ok(["business", "technical"].includes(q.layer), `questions[${i}].layer ngoài business | technical`)
+    assert.ok(["workflow", "step"].includes(q.scope), `questions[${i}].scope ngoài workflow | step`)
+  }
+})
+
+test("#7 — steps[]: criteria dạng object + evidence ≡ <id>.md, không còn acceptance", () => {
+  const { steps } = wfTpl()
+  assert.ok(Array.isArray(steps) && steps.length >= 5)
+  const seen = new Set()
+  for (const s of steps) {
+    assert.ok(isPlainObj(s))
+    for (const k of keysOf(s)) {
+      assert.ok(STEP_KEYS.includes(k), `steps "${s.id}": khoá lạ "${k}" — khuôn là danh sách khoá được phép`)
+      seen.add(k)
+    }
+    assert.equal(s.acceptance, undefined, `steps "${s.id}": acceptance đã thay bằng criteria`)
+    assert.equal(s.evidence, `${s.id}.md`, `steps "${s.id}": evidence phải bằng <id>.md (D5)`)
+    assert.ok(Array.isArray(s.criteria) && s.criteria.length >= 1, `steps "${s.id}": criteria phải là danh sách không rỗng`)
+    for (const [i, c] of s.criteria.entries()) {
+      const at = `steps "${s.id}".criteria[${i}]`
+      assert.ok(isPlainObj(c), `${at} phải là object, không phải chuỗi văn xuôi`)
+      for (const k of keysOf(c)) assert.ok(CRITERION_KEYS.includes(k), `${at}: khoá lạ "${k}"`)
+      for (const [k, v] of Object.entries(c)) assert.ok(isLine(v), `${at}.${k} phải là chuỗi một dòng`)
+      assert.ok(isLine(c.text), `${at} thiếu text`)
+      const measurable = isLine(c.verify) && isLine(c.expect)
+      assert.ok(measurable || c.owner === "human", `${at}: thiếu verify + expect thì BẮT BUỘC owner: human (#39)`)
+    }
+  }
+  assert.deepEqual([...seen].sort(), STEP_KEYS, "khuôn phải khai đủ mọi khoá bước ở ít nhất một bước mẫu")
+  assert.ok(
+    steps.some((s) => s.criteria.some((c) => isLine(c.verify) && isLine(c.expect))),
+    "phải có ≥ 1 criteria mẫu có verify + expect",
+  )
+  assert.ok(steps.some((s) => s.criteria.some((c) => c.owner === "human")), "phải có ≥ 1 criteria mẫu owner: human")
+})
+
+test("#7 — không ký tự | > { } ở vị trí giá trị (C6: không mở rộng parser YAML)", () => {
+  readFileSync(WF_TPL, "utf8")
+    .split(/\r?\n/)
+    .forEach((line, i) => {
+      const t = line.trim()
+      if (!t || t.startsWith("#")) return
+      let v = t.startsWith("- ") ? t.slice(2).trim() : t
+      const kv = /^[A-Za-z_][\w-]*:(?:\s+(.*))?$/.exec(v)
+      if (kv) v = (kv[1] ?? "").trim()
+      const quoted = /^".*"$/.test(v) || /^'.*'$/.test(v)
+      if (!quoted) v = v.replace(/\s+#.*$/, "")
+      if (!v) return
+      const where = `dòng ${i + 1}: ${line.trim()}`
+      assert.doesNotMatch(v, /^[|>][+-]?\d*$/, `${where} — chuỗi nhiều dòng, parser không đọc được`)
+      assert.doesNotMatch(v, /[{}]/, `${where} — khối { } parser không đọc được; placeholder dùng ( )`)
+    })
+})
+
+test("#7 — mỗi trường mới có comment giải thích (cùng dòng hoặc khối # ngay trên)", () => {
+  const lines = readFileSync(WF_TPL, "utf8").split(/\r?\n/)
+  for (const key of [...new Set([...WORKFLOW_KEYS, ...CLOSURE_KEYS, ...QUESTION_KEYS, ...CRITERION_KEYS, ...STEP_KEYS])]) {
+    const re = new RegExp(`^\\s*(?:- )?${key}:`)
+    const at = lines.findIndex((l) => re.test(l))
+    assert.ok(at >= 0, `khuôn không khai trường ${key}`)
+    const sameLine = /\s#\s*\S/.test(lines[at])
+    const above = (lines[at - 1] ?? "").trim().startsWith("#")
+    assert.ok(sameLine || above, `trường ${key} (dòng ${at + 1}) chưa có comment giải thích`)
   }
 })
 

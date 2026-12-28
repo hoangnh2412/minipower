@@ -103,6 +103,34 @@ test("install 1 vai (--client claude): đúng 1 thư mục .agents/ + 2 file tr�
   }
 })
 
+// WRK-005 task #2 — bản cài tự khai version. Task #1 đã mất một lượt đo chỉ để loại giả thuyết
+// "bản cài cũ"; `.minipower/VERSION` biến câu hỏi đó thành một lệnh đọc file.
+test("install ghi .minipower/VERSION khớp plugin.json; sửa tay hoặc xoá → --check FAIL", () => {
+  const dir = project(["business-analyst"])
+  try {
+    run(["install", "--client", "claude", "--target", dir])
+    const p = join(dir, ".minipower", "VERSION")
+    const want = JSON.parse(readFileSync(join(SRC, ".claude-plugin", "plugin.json"), "utf8")).version
+    assert.equal(readFileSync(p, "utf8").trim(), want, "VERSION = version của plugin.json")
+    assert.match(run(["install", "--check", "--target", dir]), new RegExp(`VERSION ${want.replace(/\./g, "\\.")}`))
+
+    writeFileSync(p, "1.0.0\n")
+    assert.throws(
+      () => run(["install", "--check", "--target", dir]),
+      /FAIL \.minipower\/VERSION: ghi 1\.0\.0, bản đang cài là /,
+      "VERSION lệch → FAIL, nêu cả hai số",
+    )
+
+    unlinkSync(p)
+    assert.throws(() => run(["install", "--check", "--target", dir]), /FAIL \.minipower\/VERSION: thiếu/)
+
+    run(["install", "--client", "claude", "--target", dir])
+    assert.equal(readFileSync(p, "utf8").trim(), want, "cài lại thì VERSION về đúng")
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test("file trỏ: dòng trỏ AGENT.md + ghi chú máy sinh, trường riêng từng client, không chép thân AGENT.md", () => {
   const dir = project(["business-analyst"])
   try {

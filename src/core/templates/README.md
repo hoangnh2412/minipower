@@ -32,7 +32,7 @@ Dùng khi vận hành/quản trị, **không** đánh số DOC (N5, ADR 2026-07-
 |----------|------|--------------|
 | Agent profile | [TPL-agent-profile.md](TPL-agent-profile.md) | Schema profile **v3** + khung `AGENTS.md` (mục 0–8). Bản đã điền: [SAMPLE-agents.md](SAMPLE-agents.md) |
 | Kế hoạch nhiều task | [TPL-plan.md](TPL-plan.md) | Yêu cầu PHỨC chạm ≥ 2 skill (ADR-043) **ở repo minipower** (`issues/WRK-NNN-slug/plan.md`): task có tiêu chí đo được, người OK rồi mới chạy |
-| Kế hoạch workflow | [TPL-workflow.yaml](TPL-workflow.yaml) | Cùng việc đó **ở dự án khách**: `workflows/WF-NNN-slug/workflow.yaml` — bước có vai, `approvals`, `runs`; kiểm bằng `workflow:check` (ADR-047) |
+| Kế hoạch workflow | [TPL-workflow.yaml](TPL-workflow.yaml) | Cùng việc đó **ở dự án khách**: `workflows/WF-yyyyMMddHHmm-slug/workflow.yaml` — bước có vai, `approvals`, `runs`; kiểm bằng `workflow:check` (ADR-047) |
 | RFC | [TPL-rfc.md](TPL-rfc.md) | Đề xuất thay đổi cần lấy ý kiến trước khi quyết; chốt → ADR (DOC-09) |
 | Đầu mục tài liệu | [TPL-doc-index.md](TPL-doc-index.md) | `docs/_shared/<tài liệu>/_index.md` — tài liệu có mục nào, ai viết, hạn; PM ghi (ADR-047) |
 | Biên bản họp | [TPL-meeting-note.md](TPL-meeting-note.md) | `assets/meeting-note/` — mục tiêu, quyết định, việc cần làm, câu hỏi mở, link, tài liệu bị ảnh hưởng |

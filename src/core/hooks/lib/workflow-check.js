@@ -1,5 +1,5 @@
 /**
- * Minipower workflow:check — kiểm `workflows/WF-NNN-slug/workflow.yaml` (ADR-047 · nháp 12 vai
+ * Minipower workflow:check — kiểm `workflows/WF-yyyyMMddHHmm-slug/workflow.yaml` (ADR-047 · nháp 12 vai
  * §0.5 điều 5, §15 điểm 3). Logic thuần, không mạng. Parser dùng chung của docgraph (strict).
  *
  * FAIL — mỗi lỗi một mục `{ rule, message }`:
@@ -20,17 +20,28 @@
  *   9  hai `workflow.yaml` cùng `id` (bản chép) — `failDuplicateIds`, kiểm trên cả `workflows/`
  *   10 bước `status: done` mà file bước `NN-name.md` (cạnh `workflow.yaml`) không có, hoặc không có
  *      mục `## Bằng chứng` có nội dung — `checkEvidence`, đọc đĩa nên nằm ngoài `checkWorkflow`
+ *   11 khoá ngoài khuôn `TPL-workflow.yaml` (`WORKFLOW_KEYS` · `STEP_KEYS`) — khoá tự nghĩ thì YAML
+ *      hỏng hoặc máy không đọc, workflow vô hình với index và `workflow-gate` không gác gì cả
+ *   12 `questions[]`: thiếu `text`; `layer` / `scope` ngoài danh sách; `layer: technical` thiếu
+ *      `recommendation`; có `answer` mà thiếu `answered_by`; hai `text` trùng tuyệt đối sau khi
+ *      chuẩn hoá khoảng trắng + hoa thường (không đo "gần giống" — sẽ báo nhầm)
+ *   13 kế hoạch thiếu bước `NN-selfcheck` hoặc `NN-evident` (minipower-router-plan § Lập kế hoạch 8)
+ *   14 số file bước `NN-*.md` cạnh `workflow.yaml` khác số bước — file bằng chứng tạo sẵn ngay khi
+ *      kế hoạch được duyệt (`00-deliberation.md` không phải bước, không tính)
+ *   15 `evidence` của bước khác `<id>.md`, hoặc file khai không có trên đĩa / chưa có mục
+ *      `## Bằng chứng` — luật 14, 15 đọc đĩa, chỉ áp cho file tên đúng `workflow.yaml`
  *   parse  YAML không đọc được — FAIL, không bỏ qua file
  * Cảnh báo (không đổi exit code): phần tử `approvals` thiếu `content`, hoặc thiếu
- * `approved_by` / `approved_at` (phần tử đó không tính là đã duyệt); `approved_by` không có trong
- * `memory/tasks-config/members.json → people[].open_id` (chỉ khi file đó có).
+ * `approved_by` / `approved_at` (phần tử đó không tính là đã duyệt); `approved_by` /
+ * `questions[].answered_by` không có trong `memory/tasks-config/members.json → people[].open_id`
+ * (chỉ khi file đó có).
  *
  * Giới hạn: bước thêm vào sau khi duyệt mà không duyệt lại — máy không tự biết; luật lời ở
  * minipower-router-plan (thêm / đổi bước ⇒ thêm phần tử `approvals` mới).
  */
 
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
-import { dirname, join, relative, isAbsolute } from "node:path"
+import { basename, dirname, join, relative, isAbsolute } from "node:path"
 import { parseWorkflow } from "../../docgraph/lib/parser.js"
 import { RULES } from "./rules.js"
 
@@ -38,6 +49,21 @@ export const WORKFLOW_TYPES = ["feature", "bugfix", "refactor", "research"]
 export const WORKFLOW_STATUSES = ["draft", "approved", "running", "done", "stopped"]
 export const STEP_STATUSES = ["todo", "doing", "done", "skipped"]
 export const STEP_GATES = ["none", "review", "deliver", "production"]
+/**
+ * Khoá được phép — khuôn [TPL-workflow.yaml](../../templates/TPL-workflow.yaml) là hợp đồng (WRK-005
+ * task #7). `stop_reason` / `skip_reason` khai bằng dòng comment trong khuôn vì chỉ có khi `stopped` /
+ * `skipped`, nhưng luật 7 đòi chúng nên luật 11 phải cho phép.
+ */
+export const WORKFLOW_KEYS = [
+  "approvals", "closure", "context", "feature", "id", "module", "questions", "runs", "status", "steps", "stop_reason", "title", "type",
+]
+export const STEP_KEYS = [
+  "approvals", "criteria", "evidence", "gate", "id", "inputs", "name", "owner", "skill", "skip_reason", "status",
+]
+/** Hai bước kiểm cuối mọi kế hoạch (minipower-router-plan § Lập kế hoạch mục 8). */
+export const REQUIRED_STEP_SUFFIXES = ["selfcheck", "evident"]
+export const QUESTION_LAYERS = ["business", "technical"]
+export const QUESTION_SCOPES = ["workflow", "step"]
 /** Bước cần người duyệt trước khi `done`. */
 const HUMAN_GATES = new Set(["review", "deliver", "production"])
 /** `status` workflow coi như đã duyệt kế hoạch. */
@@ -154,6 +180,45 @@ export function checkWorkflow(data, roleIds = ROLE_IDS, { now = Date.now(), memb
   if (data.status === "stopped" && !present(data.stop_reason)) fail(7, "status stopped thiếu stop_reason")
   const wf = approvalsOf(data.approvals, "approvals")
 
+  // 11 — khoá cấp workflow ngoài khuôn
+  for (const k of Object.keys(isObj(data) ? data : {})) {
+    if (!WORKFLOW_KEYS.includes(k)) {
+      fail(11, `khoá "${k}" không có trong khuôn TPL-workflow.yaml (cấp workflow: ${WORKFLOW_KEYS.join(" · ")}) — thiếu chỗ ghi thì hỏi người, không tự thêm khoá`)
+    }
+  }
+
+  // 12 — sổ câu hỏi: trường bắt buộc, giá trị trong danh sách, không hỏi lại câu đã hỏi
+  /** text đã chuẩn hoá → vị trí câu đầu tiên. */
+  const asked = new Map()
+  list(data.questions, "questions").forEach((q, i) => {
+    const at = `questions[${i}]`
+    if (!isObj(q)) {
+      fail(12, `${at} phải là object { text, layer, scope, answer, answered_by, recommendation }`)
+      return
+    }
+    if (!present(q.text)) fail(12, `${at} thiếu text — câu hỏi ở tầng người quyết đọc được`)
+    if (present(q.layer) && !QUESTION_LAYERS.includes(q.layer)) {
+      fail(12, `${at}: layer "${q.layer}" không thuộc ${QUESTION_LAYERS.join(" | ")}`)
+    }
+    if (present(q.scope) && !QUESTION_SCOPES.includes(q.scope)) {
+      fail(12, `${at}: scope "${q.scope}" không thuộc ${QUESTION_SCOPES.join(" | ")}`)
+    }
+    if (q.layer === "technical" && !present(q.recommendation)) {
+      fail(12, `${at}: layer technical thiếu recommendation — câu kỹ thuật phải kèm khuyến nghị mặc định để người chỉ cần "ừ"`)
+    }
+    if (present(q.answer) && !present(q.answered_by)) {
+      fail(12, `${at}: có answer nhưng thiếu answered_by — câu trả lời phải mang id người đã chốt`)
+    }
+    if (present(q.answered_by) && members && "ids" in members && !members.ids.has(String(q.answered_by))) {
+      warn(`${at}.answered_by "${q.answered_by}" không có trong memory/tasks-config/members.json (people[].open_id)`)
+    }
+    if (present(q.text)) {
+      const key = String(q.text).trim().toLowerCase().replace(/\s+/g, " ")
+      if (asked.has(key)) fail(12, `${at}: text trùng tuyệt đối với ${asked.get(key)} — tra sổ trước khi hỏi, trùng ý thì dùng answer đã có`)
+      else asked.set(key, at)
+    }
+  })
+
   // ── steps ──
   const steps = list(data.steps, "steps")
   /** @type {Map<string, {owner: any, gate: any, label: string, approvals: {full: number, earliest: number|null}}>} */
@@ -168,6 +233,12 @@ export function checkWorkflow(data, roleIds = ROLE_IDS, { now = Date.now(), memb
     else {
       label = `${label} "${s.id}"`
       if (byId.has(String(s.id))) fail(7, `${label}: id bước trùng`)
+    }
+    // 11 — khoá cấp bước ngoài khuôn
+    for (const k of Object.keys(s)) {
+      if (!STEP_KEYS.includes(k)) {
+        fail(11, `${label}: khoá "${k}" không có trong khuôn TPL-workflow.yaml (cấp bước: ${STEP_KEYS.join(" · ")})`)
+      }
     }
     if (!present(s.owner)) fail(7, `${label} thiếu owner`)
     else if (typeof s.owner !== "string" || !roles.has(s.owner)) {
@@ -187,6 +258,13 @@ export function checkWorkflow(data, roleIds = ROLE_IDS, { now = Date.now(), memb
       byId.set(String(s.id), { owner: s.owner, gate: s.gate, label, approvals })
     }
   })
+
+  // 13 — hai bước kiểm cuối, máy kiểm thay vì chỉ là lời trong lá plan
+  for (const suffix of REQUIRED_STEP_SUFFIXES) {
+    if (![...byId.keys()].some((id) => new RegExp(`^\\d{2}-${suffix}$`).test(id))) {
+      fail(13, `kế hoạch thiếu bước NN-${suffix} — mọi workflow phải có NN-selfcheck (đối chiếu từng dòng criteria) và NN-evident (soát file bằng chứng) sau mọi bước nghiệp vụ`)
+    }
+  }
 
   // ── runs ──
   const runs = list(data.runs, "runs")
@@ -249,11 +327,23 @@ export function checkWorkflow(data, roleIds = ROLE_IDS, { now = Date.now(), memb
 
 /** Heading mục bằng chứng trong file bước. */
 const EVIDENCE_HEADING = /^##\s+Bằng chứng\b.*$/m
+/** File bước cạnh `workflow.yaml` — `NN-name.md`, chịu cả hậu tố chữ (`02a-`, `02b-`: bước tách đôi). */
+const STEP_FILE_RE = /^\d{2}[a-z]?-.+\.md$/
+/**
+ * Premise check không thành bước (minipower-router-plan § Lập kế hoạch) — file duy nhất mang số mà
+ * không tính. Bước đánh số `00-` (vd `00-prototype`) VẪN là bước và file của nó vẫn tính.
+ */
+const NOT_A_STEP = new Set(["00-deliberation.md"])
 
 /**
- * Luật 10 — bước `status: done` phải có file bước `<id>.md` cạnh `workflow.yaml`, trong đó mục
- * `## Bằng chứng` có ít nhất một dòng nội dung. Máy chỉ kiểm CÓ bằng chứng; đủ hay đúng là việc của
- * người duyệt và vai review.
+ * Luật đọc đĩa — nằm ngoài `checkWorkflow` vì cần thư mục của `workflow.yaml`:
+ *   10 bước `status: done` phải có file bước `<id>.md`, trong đó mục `## Bằng chứng` có ít nhất một
+ *      dòng nội dung. Máy chỉ kiểm CÓ bằng chứng; đủ hay đúng là việc của người duyệt và vai review.
+ *   14 số file bước `NN-*.md` cạnh `workflow.yaml` = số bước (file bằng chứng tạo sẵn ngay khi kế
+ *      hoạch được duyệt: đảo "nhớ tạo file" thành "nhớ xoá file").
+ *   15 `evidence` phải bằng `<id>.md` (D5), và file đó phải có sẵn mục `## Bằng chứng`.
+ * Luật 14, 15 nói về bố cục thư mục workflow nên chỉ áp cho file tên đúng `workflow.yaml` — khuôn
+ * `TPL-workflow.yaml` không sống trong thư mục workflow nào.
  * @param {string} workflowFile đường dẫn workflow.yaml
  * @param {Record<string, any>} data
  * @returns {{rule: number, message: string}[]}
@@ -261,20 +351,51 @@ const EVIDENCE_HEADING = /^##\s+Bằng chứng\b.*$/m
 export function checkEvidence(workflowFile, data) {
   const fails = []
   const dir = dirname(workflowFile)
-  for (const s of Array.isArray(data?.steps) ? data.steps : []) {
-    if (!isObj(s) || s.status !== "done" || !present(s.id)) continue
+  const inWorkflowDir = basename(workflowFile) === "workflow.yaml"
+  const steps = Array.isArray(data?.steps) ? data.steps : []
+  for (const s of steps) {
+    if (!isObj(s) || !present(s.id)) continue
     const name = `${s.id}.md`
     const p = join(dir, name)
-    if (!existsSync(p)) {
-      fails.push({ rule: 10, message: `bước "${s.id}": status done nhưng chưa có file bước ${name} — bước xong phải để lại bằng chứng` })
+    const text = existsSync(p) ? readFileSync(p, "utf8") : null
+    const m = text === null ? null : EVIDENCE_HEADING.exec(text)
+    // 10 — bước done phải có bằng chứng có nội dung
+    if (s.status === "done") {
+      const body = m ? text.slice(m.index + m[0].length).split(/^##\s/m)[0] : ""
+      if (text === null) {
+        fails.push({ rule: 10, message: `bước "${s.id}": status done nhưng chưa có file bước ${name} — bước xong phải để lại bằng chứng` })
+      } else if (!body.trim()) {
+        fails.push({ rule: 10, message: `bước "${s.id}": status done nhưng ${name} chưa có mục "## Bằng chứng" có nội dung` })
+      }
+    }
+    // 15 — evidence ≡ <id>.md; file khai phải có sẵn mục Bằng chứng (bước done do luật 10 soát)
+    if (!inWorkflowDir || !present(s.evidence)) continue
+    if (String(s.evidence) !== name) {
+      fails.push({ rule: 15, message: `bước "${s.id}": evidence "${s.evidence}" phải bằng ${name} — lệch một ký tự là lỗi` })
       continue
     }
-    const text = readFileSync(p, "utf8")
-    const m = EVIDENCE_HEADING.exec(text)
-    const body = m ? text.slice(m.index + m[0].length).split(/^##\s/m)[0] : ""
-    if (!body.trim()) {
-      fails.push({ rule: 10, message: `bước "${s.id}": status done nhưng ${name} chưa có mục "## Bằng chứng" có nội dung` })
+    if (s.status === "done") continue
+    if (text === null) {
+      fails.push({ rule: 15, message: `bước "${s.id}": evidence ${name} chưa có trên đĩa — tạo sẵn file bằng chứng (ít nhất mục "## Bằng chứng") ngay khi kế hoạch được duyệt` })
+    } else if (!m) {
+      fails.push({ rule: 15, message: `bước "${s.id}": ${name} chưa có mục "## Bằng chứng" — bước xong ghi bằng chứng vào đúng mục này` })
     }
+  }
+  if (!inWorkflowDir) return fails
+  // 14 — số file bước = số bước
+  const found = readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isFile() && STEP_FILE_RE.test(e.name) && !NOT_A_STEP.has(e.name))
+    .map((e) => e.name)
+  if (found.length !== steps.length) {
+    // bước thiếu `id` thì luật 7 đã nói — ở đây chỉ gọi tên được những file suy ra từ bước có id
+    const want = steps.filter((s) => isObj(s) && present(s.id)).map((s) => `${s.id}.md`)
+    const missing = want.filter((n) => !found.includes(n))
+    const extra = found.filter((n) => !want.includes(n))
+    const why = [missing.length ? `thiếu ${missing.join(", ")}` : "", extra.length ? `thừa ${extra.join(", ")}` : ""].filter(Boolean).join(" · ")
+    fails.push({
+      rule: 14,
+      message: `${found.length} file bước NN-*.md cạnh workflow.yaml nhưng kế hoạch có ${steps.length} bước${why ? ` — ${why}` : ""} — mỗi bước một file bằng chứng, tạo sẵn khi kế hoạch được duyệt, bỏ bước thì xoá file`,
+    })
   }
   return fails
 }

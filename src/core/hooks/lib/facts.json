@@ -29,8 +29,8 @@
     "longest": 406
   },
   "issues": {
-    "wrk_total": 4,
-    "next_code": "WRK-005",
+    "wrk_total": 5,
+    "next_code": "WRK-006",
     "adr_archived": 48
   },
   "checks": {

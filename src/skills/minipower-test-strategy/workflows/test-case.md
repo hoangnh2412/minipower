@@ -1,6 +1,6 @@
 # test-case — AC → test case → test tự động → kết quả CI
 
-Ghi `docs/{module}/{feature}/tc.md` §2 · code test dưới `autotest/` · file bước `workflows/WF-NNN-slug/NN-test.md`. Luật và khuôn catalog: [SKILL.md](../SKILL.md).
+Ghi `docs/{module}/{feature}/tc.md` §2 · code test dưới `autotest/` · file bước `workflows/WF-yyyyMMddHHmm-slug/NN-test.md`. Luật và khuôn catalog: [SKILL.md](../SKILL.md).
 
 ## 1. Lấy AC cần phủ
 

@@ -8,7 +8,7 @@ duration_min: 60
 teams: [team-a, khach-phong-nghiep-vu]
 visibility: client              # internal|client — bàn giao bỏ qua biên bản internal
 module: HSO                     # tuỳ chọn
-workflow: WF-003                # tuỳ chọn
+workflow: WF-202612120930       # tuỳ chọn
 status: draft                   # draft|sent|confirmed — confirmed = bên dự đã xác nhận nội dung
 ---
 

@@ -1,5 +1,9 @@
 # Changelog — minipower-router-deliberation
 
+## 1.1.3 · 2026-12-23
+
+- Folder workflow mở cho phiên deliberation đặt tên `WF-yyyyMMddHHmm-slug` — timestamp UTC lúc tạo, không còn đánh số tuần tự (#37).
+
 ## 1.1.2 · 2026-11-30
 
 - Đổi tên "doc-graph" thành "docgraph" trong văn bản (lệnh `doc:*` → `docgraph:*`, tool MCP `doc_graph_*` → `docgraph_*`, đường dẫn `src/core/doc-graph/` → `src/core/docgraph/`) — không đổi hành vi hay output của lá.
@@ -11,7 +15,7 @@
 
 ## 1.1.0 · 2026-11-30
 
-- Kết quả ghi vào `workflows/WF-NNN-slug/00-deliberation.md` thay cho thư mục nháp theo ngày (ADR-047 đợt 3 — cây dự án theo docgraph). Verdict STOP → `workflow.yaml` của workflow đó `status: stopped` + `stop_reason`, giữ bản ghi. Assumption / decision vẫn ghi `memory/decision-log.md` / `memory/open-questions.md`.
+- Kết quả ghi vào `workflows/WF-yyyyMMddHHmm-slug/00-deliberation.md` thay cho thư mục nháp theo ngày (ADR-047 đợt 3 — cây dự án theo docgraph). Verdict STOP → `workflow.yaml` của workflow đó `status: stopped` + `stop_reason`, giữ bản ghi. Assumption / decision vẫn ghi `memory/decision-log.md` / `memory/open-questions.md`.
 
 ## 1.0.5 · 2026-11-30
 

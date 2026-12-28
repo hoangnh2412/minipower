@@ -1,5 +1,23 @@
 # Changelog — minipower-router-plan
 
+## 2.7.2 · 2026-12-23
+
+- **Luật đặt tên workflow đổi** (#37): folder `WF-yyyyMMddHHmm-slug`, `yyyyMMddHHmm` = giờ **UTC** lúc tạo (`node -e "new Date().toISOString()"`), `id` trong file ≡ tiền tố folder. Bỏ luật cũ "số kế tiếp số lớn nhất trong `workflows/`" — hai người trên hai nhánh cùng nhận một số, và index docgraph khoá theo `id` nên file sau ghi đè im lặng file trước.
+
+## 2.7.1
+
+- **5 luật mới của `workflow:check` thành FAIL máy kiểm được** (WRK-005 #8, luật 11–15): khoá ngoài khuôn `TPL-workflow.yaml` · `questions[]` thiếu trường bắt buộc / `layer: technical` thiếu `recommendation` / hai `text` trùng tuyệt đối · kế hoạch thiếu bước `NN-selfcheck` hoặc `NN-evident` (trước đây chỉ là lời trong SKILL, grep trong `lib/*.js` = 0 hit) · số file bước `NN-*.md` ≠ số bước · `evidence` khác `<id>.md` hoặc file khai chưa có mục `## Bằng chứng`. § Tự kiểm + README liệt kê đúng danh sách FAIL; điểm chặn nằm ở **lúc lập / duyệt kế hoạch**, không chờ `status → done`.
+
+- **`TPL-workflow.yaml` khai đủ trường** (WRK-005 #7 · #39 · #43 · #48). Khuôn giờ là **danh sách khoá được phép** — trước đây agent tự nghĩ cấu trúc nên 2 `workflow.yaml` của dự án đích hỏng YAML và vô hình với index:
+  - `context` — **danh sách dòng**, không `|` / `>` (C6: không mở rộng parser YAML tự viết).
+  - `closure` — chốt **một** dạng: map giá trị đơn (`closed_by` · `closed_at` · `verdict` · `evidence` · `note` · `carries_to`), không lồng danh sách object bên dưới.
+  - `questions[]` — sổ hỏi → đáp cấp workflow: `text` · `layer` · `scope` · `answer` · `answered_by` · `recommendation` (trường thứ sáu để câu `layer: technical` có chỗ ghi khuyến nghị mặc định — #43 tiêu chí 5).
+  - `steps[].criteria[]` — **thay `acceptance` dạng chuỗi**: `text` · `verify` · `expect` · `owner`; dòng không viết được `verify` bắt buộc `owner: human` (#39).
+  - `steps[].evidence` — tên file bằng chứng, phải **bằng** `<id>.md` (D5).
+  - **Không** thêm bước `00-draft`, **không** thêm trạng thái mới (E5): `status: draft` + `approvals: []` đã biểu diễn "đang nháp, chưa duyệt".
+- SKILL.md khớp khuôn mới: § Lập kế hoạch mục 5 + bảng task → bước nói `criteria` / `verify` / `expect` / `owner: human`, thêm dòng `evidence`, thêm khối "Khoá cấp workflow" (`context` · `questions[]` · `closure` + luật tra sổ trước khi hỏi người).
+- Test canh: `hooks/test/templates.test.js` parse khuôn rồi assert danh sách trường + kiểu (không đếm chuỗi bằng `grep -c` — đếm chuỗi pass giả).
+
 ## 2.6.0
 
 - Thêm 2 bước bắt buộc cuối workflow: selfcheck + evident (#29)
@@ -45,7 +63,7 @@
 
 ## 2.0.0 · 2026-11-30
 
-- **Đổi output** (ADR-047 đợt 4, task 4.4): kế hoạch không còn chỉ nằm trong hội thoại mà ghi ra file. Dự án khách (có `memory/profile.json`) → `workflows/WF-NNN-slug/workflow.yaml` theo khuôn mới `TPL-workflow.yaml`: mỗi task một bước (`id` ≡ file bước, `owner` = id vai, `inputs`, `acceptance`, `gate` none / review / deliver / production), `approvals` dạng danh sách (`approved_by` · `approved_at` · `content`), nhật ký `runs`. Repo minipower → `staging/plan-{slug}.md` theo `TPL-plan.md`. Không rõ trường hợp nào → hỏi người.
+- **Đổi output** (ADR-047 đợt 4, task 4.4): kế hoạch không còn chỉ nằm trong hội thoại mà ghi ra file. Dự án khách (có `memory/profile.json`) → `workflows/WF-yyyyMMddHHmm-slug/workflow.yaml` theo khuôn mới `TPL-workflow.yaml`: mỗi task một bước (`id` ≡ file bước, `owner` = id vai, `inputs`, `acceptance`, `gate` none / review / deliver / production), `approvals` dạng danh sách (`approved_by` · `approved_at` · `content`), nhật ký `runs`. Repo minipower → `staging/plan-{slug}.md` theo `TPL-plan.md`. Không rõ trường hợp nào → hỏi người.
 - Chỉ agent chính ghi `workflow.yaml`; agent vai ghi file bước của mình. Chưa có `approvals` thì không chạy bước nào; trước mỗi lần gọi agent vai: thêm dòng `runs`, chạy `workflow:check`, FAIL → dừng báo người.
 - Ghi rõ giới hạn: bước thêm sau khi duyệt mà không duyệt lại — máy không tự biết; luật lời: thêm / đổi bước ⇒ thêm phần tử `approvals` mới.
 - Kiểm vùng ghi quanh mỗi lần gọi agent vai (task 4.3): trước khi gọi → `role-write-check --snapshot` ra file tạm; agent vai trả về → `role-write-check --role {owner} --since <file>`; exit ≠ 0 ⇒ bước chưa đạt, không sang bước kế, báo người.

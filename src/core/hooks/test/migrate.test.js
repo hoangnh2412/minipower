@@ -20,7 +20,7 @@ const CLI = join(HOOKS, "..", "..", "..", "cli", "minipower.mjs")
 // nhắc tên cũ có chủ đích: lệnh chuyển cây cũ — fixture dựng đúng cây cũ để canh lệnh chuyển
 const [GOV, PRJ, BASE, MODS, PLAT, TRACE, CHG] = ["00-governance", "01-project", "02-baseline", "03-modules", "04-platform", "05-traceability", "06-changes"].map((b) => `docs/${b}`)
 // nhắc tên cũ có chủ đích: lệnh chuyển cây cũ
-const [BRAIN, PUB, INT, WF] = ["brainstorm", "assets/public", "assets/internal", "workflows/WF-000-brainstorm"]
+const [BRAIN, PUB, INT, WF] = ["brainstorm", "assets/public", "assets/internal", "workflows/WF-202612230000-brainstorm"]
 const OLD_ROOTS = [GOV, PRJ, BASE, MODS, PLAT, TRACE, CHG, BRAIN, PUB, INT]
 
 /** File cây cũ → đích mong đợi (nháp §16 + chỉnh của điều phối: nhánh không có đích rõ → assets/archive/<tên bỏ số>/). */
@@ -471,7 +471,7 @@ test("lỗi đĩa giữa chừng (file đang mở) → dừng, in đã / còn / 
 
     const again = cli(["migrate", "--target", dir, "--apply"])
     assert.equal(again.code, 0, again.err)
-    assert.ok(existsSync(p(dir, `${WF}/workflow.yaml`)), "folder WF-000 có mà thiếu workflow.yaml → lần chạy lại tạo")
+    assert.ok(existsSync(p(dir, `${WF}/workflow.yaml`)), "folder nhập có mà thiếu workflow.yaml → lần chạy lại tạo")
     assert.equal(readFileSync(p(dir, "assets/client/bang-gia.xlsx"), "utf8"), "xlsx\n")
     assert.deepEqual(readJson(dir, "memory/profile.user.json").roles, ["business-analyst"])
     assert.equal(cli(["init", "--check", "--target", dir]).code, 0)

@@ -9,7 +9,8 @@
  *     project-manager); mẫu `…/**` của vai viết nội dung không cho ghi đầu mục.
  *  3. File nằm trong tài liệu dùng chung có `_index.md` (folder gần nhất dưới `docs/_shared/`) →
  *     đầu mục quyết: mục có trong `sections` và `writer` (mục không có `writer` → `writer_default`)
- *     là vai này. Mục chưa có trong `sections` → không ai ghi: vai không phải `writer_default` →
+ *     là vai này. Mục khai `X/README.md` là đầu mục của folder `X/` — file khác trong folder đó
+ *     thuộc cùng mục. Mục chưa có trong `sections` → không ai ghi: vai không phải `writer_default` →
  *     "ngoài vùng ghi, tài liệu do `writer_default` viết"; `writer_default` → "nhắc PM thêm mục".
  *     `_index.md` hỏng → chặn mọi file của tài liệu đó, báo rõ — không rơi về `writes`.
  *  4. Còn lại → khớp `roles[].writes` hoặc `role_common_writes` (`{role}` = id vai).
@@ -34,6 +35,12 @@ const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---/
 
 /** Tên agent vai: `minipower-agent-{id vai}`. */
 export const AGENT_PREFIX = "minipower-agent-"
+
+/**
+ * @returns {string[]} Vùng khoá với MỌI caller — `rules.json → protected_paths`. Đọc trong hàm,
+ * không phải hằng mức module: `rules.js` nạp vòng ngược lại file này (`reviewPlan`).
+ */
+export const protectedPaths = () => RULES.protected_paths
 
 /** FS mặc định không phân biệt hoa thường (Windows, macOS) → so vùng ghi, tìm `_index.md` không phân biệt. */
 export const CASE_FOLD = process.platform === "win32" || process.platform === "darwin"
@@ -83,6 +90,32 @@ function reservedDocsSegmentOk(glob, path, ci) {
 /** `path` (tương đối, dấu `/`) khớp `glob` không. `ci` mặc định theo FS của máy (`CASE_FOLD`). */
 export function matchGlob(glob, path, ci = CASE_FOLD) {
   return reservedDocsSegmentOk(glob, path, ci) && globToRegExp(glob, ci).test(path)
+}
+
+/**
+ * `path` có rơi vào vùng khoá cứng (`protected_paths`) không — kiểm **trước** khi phân biệt caller,
+ * nên áp cả agent chính, subagent ngoài minipower lẫn agent vai. Lý do vùng này tồn tại: ở dự án
+ * đích `.minipower/core` là symlink / junction trỏ thẳng vào repo nguồn minipower, nên một lần ghi
+ * ở đó là sửa chính bộ công cụ đang cưỡng chế dự án — không phải sửa dự án.
+ * Giới hạn đã biết: chỉ bắt được đường dẫn quy về được gốc dự án; ai ghi thẳng đường dẫn tuyệt đối
+ * của repo nguồn thì đó là lần ghi vào repo khác, lớp này không thấy.
+ * @param {string} path đường dẫn tool định ghi (tuyệt đối hoặc tương đối gốc dự án)
+ * @param {string} root gốc dự án
+ * @returns {string|null} mẫu khớp; null = ngoài vùng khoá
+ */
+export function protectedHit(path, root) {
+  const rel = projectRelative(path, root)
+  if (!rel) return null
+  return protectedPaths().find((g) => matchGlob(g, rel)) ?? null
+}
+
+/** Thông điệp chặn của vùng khoá cứng — nơi DUY NHẤT luật "không sửa chéo hai repo" được nói ra. */
+export function protectedMessage(path, hit) {
+  return [
+    `[role-write-guard] CHẶN ghi ${path} — khớp vùng khoá \`${hit}\` (rules.json → protected_paths).`,
+    "`.minipower/core` là bản cài của minipower (symlink / junction trỏ vào repo nguồn): ghi ở đây là sửa thẳng bộ công cụ đang cưỡng chế dự án này, không phải sửa dự án.",
+    "Cách làm đúng: mở issue ở repo minipower (hoặc sửa trong chính repo đó rồi cài lại) — dừng, báo người.",
+  ].join("\n")
 }
 
 /** Vai theo id; không có → null. */
@@ -153,6 +186,23 @@ export function readDocIndex(root, doc) {
   return { writer_default: wd == null || String(wd).trim() === "" ? null : String(wd), sections }
 }
 
+/**
+ * Mục khai `X/README.md` là **đầu mục của folder `X/`** — mọi file khác trong folder đó thuộc cùng
+ * mục, cùng `writer`. Không có luật này thì file lồng sâu (`guide/dev-guide/authentication/*.md`,
+ * đo thật: 3 file trên dự án đích) không vai nào ghi được, kể cả vai được `_index.md` giao.
+ * @returns {{file:string, writer:string|null}|null} mục của folder gần nhất
+ */
+function folderSection(idx, file, ci) {
+  let dir = posix.dirname(file)
+  while (dir !== "." && dir !== "/" && dir !== "") {
+    const readme = `${dir}/README.md`
+    const hit = idx.sections.find((s) => fold(s.file, ci) === fold(readme, ci))
+    if (hit) return hit
+    dir = posix.dirname(dir)
+  }
+  return null
+}
+
 /** Folder tài liệu dùng chung gần nhất chứa `_index.md` của `rel` (không tính chính `docs/_shared/`). */
 function governingDoc(rel, root, ci) {
   let dir = posix.dirname(rel)
@@ -189,7 +239,7 @@ export function decideWrite(rel, role, root, cache = new Map(), ci = CASE_FOLD, 
     const idx = cache.get(doc)
     if ("error" in idx) return { allow: false, why: `${doc}/${INDEX} hỏng (${idx.error}) — chặn mọi file của tài liệu này tới khi project-manager sửa đầu mục` }
     const file = rel.slice(doc.length + 1)
-    const sec = idx.sections.find((s) => fold(s.file, ci) === fold(file, ci))
+    const sec = idx.sections.find((s) => fold(s.file, ci) === fold(file, ci)) ?? folderSection(idx, file, ci)
     if (!sec) {
       const wd = idx.writer_default
       if (patterns.some((p) => isIndex(p) && matchGlob(p, `${doc}/${INDEX}`, ci))) {

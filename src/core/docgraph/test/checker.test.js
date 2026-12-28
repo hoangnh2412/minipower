@@ -6,12 +6,18 @@ import { dirname, join } from "node:path"
 import { tmpdir } from "node:os"
 import { fileURLToPath } from "node:url"
 
-import { check, formatReport } from "../lib/checker.js"
+import {
+  check, formatReport, frameFindings, baselineKey, toBaseline, diffBaseline, parseBaseline,
+} from "../lib/checker.js"
 import { indexRebuild } from "../lib/indexer.js"
 import { orphans } from "../lib/traverser.js"
+import { RULES, stripDiacritics } from "../../hooks/lib/rules.js"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const CHECK_BIN = join(HERE, "..", "bin", "check.js")
+const CORE = join(HERE, "..", "..")
+/** Khung SAD — SSOT `rules.json → document_frames` (WRK-005 F4). */
+const SAD_FRAME = RULES.document_frames.documents.sad
 /** Khuôn feature thật của skeleton — test đọc thẳng, không chép. */
 const FEATURE_TEMPLATE = join(HERE, "..", "..", "docs-skeleton", "_template", "feature")
 
@@ -261,8 +267,24 @@ test("formatReport — with fails", () => {
 
 // ── docgraph:check tự index (không đọc DB cũ / rỗng) ─────────────────────────────
 
+/**
+ * SAD đúng khung 10 mục, sinh THẲNG từ `rules.json` — fixture không chép khung, nên đổi khung ở
+ * rules.json là test theo ngay.
+ */
+function frameSad(extra = []) {
+  const out = ["# SAD module demo", ""]
+  for (const s of SAD_FRAME.sections) {
+    out.push(`## ${s.n}. ${s.title}`, "", "_(điền)_", "")
+    for (const sub of s.subsections || []) out.push(`### ${sub.n} ${sub.title}`, "", "_(điền)_", "")
+  }
+  return [...out, ...extra].join("\n")
+}
+
 /** Dự án mẫu: FR → AC, tc.md khai 2 TC ở dòng bảng, mỗi dòng nhắc AC (cột `AC` catalog DOC-16). */
 function demoProject(root) {
+  // C1: module có tài liệu phải có README.md + sad.md — dự án mẫu theo đúng khung, 0 lệch khung
+  write(root, "docs/demo/README.md", ["# Module demo", "", "## Sổ feature", "", "| Feature | Trạng thái |", "|---|---|", "| hello | đang làm |"].join("\n"))
+  write(root, "docs/demo/sad.md", frameSad())
   write(root, "docs/demo/hello/fr.md", fm("DEM-FR-001", "FR", "DEM", { satisfies: ["DEM-AC-001"] }))
   write(root, "docs/demo/hello/ac.md", fm("DEM-AC-001", "AC", "DEM", { satisfies: ["DEM-FR-001"] }))
   write(root, "docs/demo/hello/tc.md", [
@@ -281,11 +303,12 @@ test("check — không chạy docgraph:index trước vẫn index rồi kiểm: 
   try {
     demoProject(root)
     const r = check(root)
-    assert.equal(r.stats.indexed, 3)
-    assert.equal(r.stats.indexTotal, 3)
-    assert.equal(r.stats.artifacts, 4)   // FR · AC · 2 TC
+    assert.equal(r.stats.indexed, 5)
+    assert.equal(r.stats.indexTotal, 5)
+    assert.equal(r.stats.artifacts, 4)   // FR · AC · 2 TC (README + sad.md không khai ID)
     assert.equal(r.findings.length, 0)
-    assert.match(formatReport(r), /^\[docgraph:check\] OK — index 3\/3 file · 4 artifact/)
+    assert.deepEqual(r.frame, [], formatReport(r))
+    assert.match(formatReport(r), /^\[docgraph:check\] OK — index 5\/5 file · 4 artifact/)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -297,7 +320,7 @@ test("check — tc.md 2 dòng TC nhắc AC: cạnh tests TC → AC, 0 TC mồ c�
     demoProject(root)
     const r = check(root)
     assert.equal(r.findings.filter(f => f.code === "ac-no-test").length, 0)
-    assert.deepEqual(orphans(root).filter(a => a.type === "tc"), [])
+    assert.deepEqual(orphans(root).items.filter(a => a.type === "tc"), [])
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -313,8 +336,8 @@ test("check — kết quả không phụ thuộc lịch sử DB: DB cũ còn b�
 
     const r = check(root)
     assert.equal(r.findings.length, 0, formatReport(r))
-    assert.equal(r.stats.indexTotal, 3)
-    assert.deepEqual(orphans(root).filter(a => a.type === "tc"), [])
+    assert.equal(r.stats.indexTotal, 5)
+    assert.deepEqual(orphans(root).items.filter(a => a.type === "tc"), [])
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -465,8 +488,50 @@ test("FAIL index-error: file không index được thì không được kiểm �
     const fail = r.findings.find(f => f.code === "index-error")
     assert.ok(fail)
     assert.match(fail.message, /^workflows\/WF-009\/workflow\.yaml: YAML không đọc được ở dòng 5/)
-    assert.equal(r.stats.indexed, 3)
-    assert.equal(r.stats.indexTotal, 4)
+    assert.equal(r.stats.indexed, 5)
+    assert.equal(r.stats.indexTotal, 6)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── FAIL duplicate-workflow-id (#37 F13) ─────────────────────────────────────
+
+/** `workflow.yaml` tối thiểu đọc được — chỉ cần `id` để thử luật trùng id. */
+const wfYaml = (id, title) => [`id: ${id}`, "type: feature", `title: "${title}"`, "status: draft"].join("\n")
+
+test("FAIL duplicate-workflow-id: hai workflow.yaml khác folder cùng id → đúng một finding", () => {
+  const root = tmp()
+  try {
+    demoProject(root)
+    write(root, "workflows/WF-202612120930-mot/workflow.yaml", wfYaml("WF-202612120930", "việc một"))
+    write(root, "workflows/WF-202612120930-hai/workflow.yaml", wfYaml("WF-202612120930", "việc hai"))
+    const r = check(root)
+    const dups = r.findings.filter(f => f.code === "duplicate-workflow-id")
+    assert.equal(dups.length, 1, JSON.stringify(r.findings))
+    assert.equal(dups[0].level, "fail")
+    assert.equal(r.stats.fails, 1)
+    assert.deepEqual(dups[0].locations.map(l => l.file), [
+      "workflows/WF-202612120930-hai/workflow.yaml",
+      "workflows/WF-202612120930-mot/workflow.yaml",
+    ], "phải nêu CẢ HAI file — một trong hai đã bị ghi đè im lặng trong DB")
+    // Bằng chứng vì sao DB không trả lời được: index khoá theo id, chỉ còn một hàng workflow.
+    const index = indexRebuild(root)
+    assert.equal(index.errors.length, 0, "hai file đều index được — không có cảnh báo nào từ index")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("không FAIL: hai workflow khác id (timestamp UTC khác phút)", () => {
+  const root = tmp()
+  try {
+    demoProject(root)
+    write(root, "workflows/WF-202612120930-mot/workflow.yaml", wfYaml("WF-202612120930", "việc một"))
+    write(root, "workflows/WF-202612120931-hai/workflow.yaml", wfYaml("WF-202612120931", "việc hai"))
+    const r = check(root)
+    assert.deepEqual(r.findings.filter(f => f.code === "duplicate-workflow-id"), [])
+    assert.equal(r.stats.fails, 0)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -480,7 +545,7 @@ test("bin/check.js — exit 0 khi sạch (tự index); exit 1 khi khai trùng", 
     demoProject(root)
     const ok = spawnSync(process.execPath, [CHECK_BIN, root], { encoding: "utf8" })
     assert.equal(ok.status, 0, ok.stdout + ok.stderr)
-    assert.match(ok.stdout, /OK — index 3\/3 file · 4 artifact/)
+    assert.match(ok.stdout, /OK — index 5\/5 file · 4 artifact/)
 
     write(root, "docs/demo/hello/fr-copy.md", fm("DEM-FR-001", "FR", "DEM"))
     const dup = spawnSync(process.execPath, [CHECK_BIN, root], { encoding: "utf8" })
@@ -488,5 +553,412 @@ test("bin/check.js — exit 0 khi sạch (tự index); exit 1 khi khai trùng", 
     assert.match(dup.stdout, /\[duplicate-id\] DEM-FR-001 khai ở 2 file/)
   } finally {
     rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ════════════════════════════════════════════════════════════════════════════
+// Luật khung tài liệu — C1–C8 (#45 · WRK-005 task #14)
+// Mỗi luật ≥ 1 ca FAIL + 1 ca PASS. Khung đọc từ `rules.json`, fixture không chép lại khung.
+// ════════════════════════════════════════════════════════════════════════════
+
+/** Mục khung của một code, rút gọn thành `file|anchor` để so bằng mắt được. */
+const framesOf = (root, code) =>
+  frameFindings(root).filter((f) => f.code === code).map((f) => `${f.file}|${f.anchor}`)
+
+/** Mọi mục khung phải là FAIL + có anchor — baseline khoá theo anchor, thiếu anchor là nợ không gọi tên được. */
+function assertShape(root) {
+  for (const f of frameFindings(root)) {
+    assert.equal(f.level, "fail", `${f.code}: luật khung phải FAIL (F6 — không chọn WARN)`)
+    assert.equal(typeof f.anchor, "string", `${f.code}: thiếu anchor`)
+    assert.ok(f.file, `${f.code}: thiếu file`)
+  }
+}
+
+// ── C1 — doc-missing-file ───────────────────────────────────────────────────
+
+test("C1 FAIL doc-missing-file: module có tài liệu feature mà thiếu README.md + sad.md", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/ord/tao-don/fr.md", fm("ORD-FR-001", "FR", "ORD"))
+    assert.deepEqual(framesOf(root, "doc-missing-file"), [
+      "docs/ord/README.md|README.md",
+      "docs/ord/sad.md|sad.md",
+    ])
+    assertShape(root)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("C1 PASS: module đủ README.md + sad.md → 0 doc-missing-file (`_shared` không phải module)", () => {
+  const root = tmp()
+  try {
+    demoProject(root)
+    write(root, "docs/_shared/brd.md", "# BRD")
+    assert.deepEqual(framesOf(root, "doc-missing-file"), [])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── C2 — doc-section-missing ────────────────────────────────────────────────
+
+test("C2 FAIL doc-section-missing: SAD 8 mục kiểu cũ — thiếu mục, sai tên mục, thiếu tiểu mục", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/ord/README.md", "# Module ord")
+    write(root, "docs/ord/sad.md", [
+      "# SAD ord", "",
+      "## 1. Giới thiệu", "## 2. Mục tiêu & Ràng buộc kiến trúc", "## 3. Stakeholder & Mối quan tâm",
+      "## 4. Các góc nhìn kiến trúc", "## 5. Mối quan tâm xuyên suốt", "## 6. Tóm tắt quyết định kiến trúc",
+      "## 7. Rủi ro & Nợ kỹ thuật", "## 8. Phê duyệt",
+    ].join("\n"))
+    const got = framesOf(root, "doc-section-missing")
+    assert.ok(got.includes("docs/ord/sad.md|mục 9"), got.join("\n"))
+    assert.ok(got.includes("docs/ord/sad.md|mục 10"))
+    assert.ok(got.includes("docs/ord/sad.md|mục 1"))
+    for (const sub of SAD_FRAME.sections.find((s) => s.n === "8").subsections) {
+      assert.ok(got.includes(`docs/ord/sad.md|mục ${sub.n}`), `thiếu kiểm tiểu mục ${sub.n}`)
+    }
+    // 9 mục + 6 tiểu mục: mục 2 cũ («Mục tiêu & Ràng buộc kiến trúc») CHỨA tên khung
+    // («Ràng buộc kiến trúc») nên không bị phạt — so tên theo kiểu "chứa", không đòi trùng khít
+    assert.equal(got.length, 9 + 6, got.join("\n"))
+    assert.ok(!got.includes("docs/ord/sad.md|mục 2"))
+    assertShape(root)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("C2 FAIL: đủ 10 mục nhưng mục 8 thiếu tiểu mục 8.4 (giao dịch & nhất quán)", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/ord/README.md", "# Module ord")
+    write(root, "docs/ord/sad.md", frameSad().split("\n").filter((l) => !l.startsWith("### 8.4")).join("\n"))
+    assert.deepEqual(framesOf(root, "doc-section-missing"), ["docs/ord/sad.md|mục 8.4"])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("C2 PASS: SAD đúng khung 10 mục + 6 tiểu mục → 0 doc-section-missing", () => {
+  const root = tmp()
+  try {
+    demoProject(root)
+    assert.deepEqual(framesOf(root, "doc-section-missing"), [])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── C3 — doc-forbidden-section ──────────────────────────────────────────────
+
+test("C3 FAIL doc-forbidden-section: mục kế hoạch chuyển đổi / migration / việc còn mở trong SAD", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/ord/README.md", "# Module ord")
+    write(root, "docs/ord/sad.md", frameSad([
+      "## 11. Kế hoạch chuyển đổi", "", "## 12. Migration Plan", "", "## 13. Việc còn mở", "",
+    ]))
+    assert.deepEqual(framesOf(root, "doc-forbidden-section"), [
+      "docs/ord/sad.md|11. Kế hoạch chuyển đổi",
+      "docs/ord/sad.md|12. Migration Plan",
+      "docs/ord/sad.md|13. Việc còn mở",
+    ])
+    assertShape(root)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("C3 PASS: SAD đúng khung → 0 doc-forbidden-section", () => {
+  const root = tmp()
+  try {
+    demoProject(root)
+    assert.deepEqual(framesOf(root, "doc-forbidden-section"), [])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── C4 — doc-expiring-info ──────────────────────────────────────────────────
+
+test("C4 FAIL doc-expiring-info: ngày trong thân bài, ô đánh dấu tiến độ, câu 'tạm thời'", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/ord/README.md", "# Module ord")
+    write(root, "docs/ord/sad.md", frameSad([
+      "Chốt ngày 2026-12-01.", "- [ ] còn phải làm", "Hiện tạm thời fix cứng trong mã.",
+    ]))
+    assert.deepEqual(framesOf(root, "doc-expiring-info"), [
+      "docs/ord/sad.md|2026-12-01",
+      "docs/ord/sad.md|ô đánh dấu tiến độ",
+      "docs/ord/sad.md|tạm thời",
+    ])
+    assertShape(root)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("C4 PASS: ngày ở frontmatter, ở mục lịch sử thay đổi, dòng có nhãn `shortcut:` → không phạt", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/ord/README.md", "# Module ord")
+    write(root, "docs/ord/sad.md", [
+      "---", "id: ORD-CMP-001", "kind: CMP", "module: ORD", "updated: 2026-12-01", "---",
+      frameSad([
+        "## Lịch sử thay đổi", "", "| 0.2 | 2026-12-01 | SA |", "",
+        "## Giới hạn đã biết", "", "shortcut: chỉ một vùng, nâng khi có vùng thứ hai — 2026-12-01",
+      ]),
+    ].join("\n"))
+    assert.deepEqual(framesOf(root, "doc-expiring-info"), [])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── C5 — doc-no-owner ───────────────────────────────────────────────────────
+
+test("C5 FAIL doc-no-owner: file trong docs/ không khớp `writes` của vai nào", () => {
+  const root = tmp()
+  try {
+    demoProject(root)
+    write(root, "docs/demo/ghi-chu.md", "# Ghi chú ngoài khuôn")
+    write(root, "docs/demo/hello/ghi-chu.md", "# Ghi chú feature ngoài khuôn")
+    assert.deepEqual(framesOf(root, "doc-no-owner"), [
+      "docs/demo/ghi-chu.md|",
+      "docs/demo/hello/ghi-chu.md|",
+    ])
+    assertShape(root)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("C5 PASS: mọi file dự án mẫu khớp ĐÚNG một vai (#3 đã khai owner cho 40 đường dẫn)", () => {
+  const root = tmp()
+  try {
+    demoProject(root)
+    write(root, "docs/README.md", "# docs")
+    write(root, "docs/_governance/docs-convention.md", "# Quy ước")
+    write(root, "docs/_shared/brd.md", "# BRD")
+    write(root, "docs/demo/db.md", "# DB demo")
+    write(root, "docs/demo/api.md", "# API demo")
+    write(root, "docs/demo/nfr.md", "# NFR demo")
+    assert.deepEqual(framesOf(root, "doc-no-owner"), [])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── C6 — doc-readme-copy ────────────────────────────────────────────────────
+
+test("C6 FAIL doc-readme-copy: heading README trùng heading sad.md cùng module", () => {
+  const root = tmp()
+  try {
+    demoProject(root)
+    write(root, "docs/demo/README.md", [
+      "# Module demo", "", "## 4. Mô hình dữ liệu", "", "## Sổ feature",
+    ].join("\n"))
+    assert.deepEqual(framesOf(root, "doc-readme-copy"), ["docs/demo/README.md|4. Mô hình dữ liệu"])
+    assertShape(root)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("C6 PASS: README chỉ có mục riêng của nó → 0 doc-readme-copy", () => {
+  const root = tmp()
+  try {
+    demoProject(root)
+    assert.deepEqual(framesOf(root, "doc-readme-copy"), [])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── C7 — doc-summary-too-long ───────────────────────────────────────────────
+
+/** BRD một file (dạng dự án đích đang dùng) — chỉ dựng mục cần cho C7. */
+function brdWithRuleCell(cell, extra = []) {
+  return [
+    "# BRD", "",
+    "## 8. Quy tắc nghiệp vụ (tham chiếu)", "",
+    "| BR ID | Tóm tắt |", "|---|---|", `| ORD-BR-001 | ${cell} |`, "",
+    "## 9. Ràng buộc", "", "_(điền)_", ...extra,
+  ].join("\n")
+}
+
+test("C7 FAIL doc-summary-too-long: ô bảng mục 8 của BRD dài quá ngưỡng", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/_shared/brd.md", brdWithRuleCell("x".repeat(300)))
+    assert.deepEqual(framesOf(root, "doc-summary-too-long"), ["docs/_shared/brd.md|ORD-BR-001"])
+    assertShape(root)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("C7 PASS: ô mục 8 chỉ tóm tắt; ô dài ở mục KHÁC không bị phạt", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/_shared/brd.md", brdWithRuleCell("Đơn phải có ít nhất một dòng hàng.", [
+      "", "## 7. Yêu cầu nghiệp vụ", "", `| ORD-BRQ-001 | ${"y".repeat(300)} |`,
+    ]))
+    assert.deepEqual(framesOf(root, "doc-summary-too-long"), [])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── C8 — doc-business-tech-mix ──────────────────────────────────────────────
+
+test("C8 FAIL doc-business-tech-mix: fr.md lẫn tên class, đường dẫn API, mã lỗi", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/ord/tao-don/fr.md", [
+      "---", "id: ORD-FR-001", "kind: FR", "module: ORD", "---",
+      "# ORD-FR-001 — Tạo đơn",
+      "`OrderService` gọi khi người dùng bấm tạo đơn.",
+      "GET /api/v1/orders/{id} trả danh sách.",
+      "Lỗi ORDER_NOT_FOUND khi đơn không tồn tại.",
+    ].join("\n"))
+    assert.deepEqual(framesOf(root, "doc-business-tech-mix"), [
+      "docs/ord/tao-don/fr.md|OrderService",
+      "docs/ord/tao-don/fr.md|GET /api/v1/orders/{id}",
+      "docs/ord/tao-don/fr.md|ORDER_NOT_FOUND",
+    ])
+    assertShape(root)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("C8 PASS: tài liệu nghiệp vụ theo use case → 0 doc-business-tech-mix; sad.md / tc.md không bị soi", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/ord/tao-don/fr.md", [
+      "---", "id: ORD-FR-001", "kind: FR", "module: ORD", "---",
+      "# ORD-FR-001 — Tạo đơn",
+      "Hệ thống shall cho người bán tạo đơn hàng cho khách đã có hồ sơ.",
+    ].join("\n"))
+    write(root, "docs/ord/sad.md", frameSad(["`OrderService` giữ luồng tạo đơn; GET /api/v1/orders."]))
+    write(root, "docs/ord/tao-don/tc.md", "# TC\n`OrderService` test ORDER_NOT_FOUND.")
+    assert.deepEqual(framesOf(root, "doc-business-tech-mix"), [])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── Baseline (F6) ───────────────────────────────────────────────────────────
+
+test("baseline — khoá theo anchor, KHÔNG theo số dòng: thêm dòng ở đầu file không sinh lệch mới", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/ord/README.md", "# Module ord")
+    write(root, "docs/ord/sad.md", frameSad(["## 11. Việc còn mở"]))
+    const set = parseBaseline(toBaseline(check(root)))
+    assert.ok(set.has("docs/ord/sad.md → [doc-forbidden-section] 11. Việc còn mở"), [...set].join("\n"))
+
+    write(root, "docs/ord/sad.md", ["Một đoạn mở đầu mới.", "", frameSad(["## 11. Việc còn mở"])].join("\n"))
+    assert.deepEqual(diffBaseline(check(root), set).fresh, [], "đổi số dòng không được thành lệch mới")
+
+    write(root, "docs/ord/sad.md", frameSad(["## 11. Việc còn mở", "## 12. Lộ trình"]))
+    const grown = diffBaseline(check(root), set)
+    assert.deepEqual(grown.fresh.map(baselineKey), ["docs/ord/sad.md → [doc-forbidden-section] 12. Lộ trình"])
+    assert.deepEqual(grown.resolved, [])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("baseline — nợ đã lành lộ ra ở `resolved` để người cập nhật baseline", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/ord/README.md", "# Module ord")
+    write(root, "docs/ord/sad.md", frameSad(["## 11. Việc còn mở"]))
+    const set = parseBaseline(toBaseline(check(root)))
+    write(root, "docs/ord/sad.md", frameSad())
+    const d = diffBaseline(check(root), set)
+    assert.deepEqual(d.fresh, [])
+    assert.deepEqual(d.resolved, ["docs/ord/sad.md → [doc-forbidden-section] 11. Việc còn mở"])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("bin/check.js — lệch khung: đỏ khi chưa có baseline, xanh sau --update-baseline, đỏ lại khi có lệch MỚI", () => {
+  const root = tmp()
+  const baseline = join(root, "docgraph-frame.baseline.txt")
+  try {
+    demoProject(root)
+    write(root, "docs/demo/sad.md", frameSad(["## 11. Việc còn mở"]))
+
+    const bare = spawnSync(process.execPath, [CHECK_BIN, root], { encoding: "utf8" })
+    assert.equal(bare.status, 1, bare.stdout + bare.stderr)
+    assert.match(bare.stdout, /KHUNG TÀI LIỆU \(1\)/)
+    assert.match(bare.stdout, /\[doc-forbidden-section\]/)
+
+    const upd = spawnSync(process.execPath, [CHECK_BIN, root, "--update-baseline"], { encoding: "utf8" })
+    assert.equal(upd.status, 0, upd.stdout + upd.stderr)
+    assert.match(readFileSync(baseline, "utf8"), /docs\/demo\/sad\.md → \[doc-forbidden-section\] 11\. Việc còn mở/)
+
+    const green = spawnSync(process.execPath, [CHECK_BIN, root], { encoding: "utf8" })
+    assert.equal(green.status, 0, green.stdout + green.stderr)
+    assert.match(green.stdout, /1 nợ khung trong baseline/)
+
+    write(root, "docs/demo/sad.md", frameSad(["## 11. Việc còn mở", "## 12. Migration Plan"]))
+    const red = spawnSync(process.execPath, [CHECK_BIN, root], { encoding: "utf8" })
+    assert.equal(red.status, 1, red.stdout + red.stderr)
+    assert.match(red.stdout, /1 LỆCH KHUNG MỚI/)
+    assert.match(red.stdout, /12\. Migration Plan/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("bin/check.js — baseline KHÔNG che FAIL trace: khai trùng vẫn exit 1", () => {
+  const root = tmp()
+  try {
+    demoProject(root)
+    write(root, "docs/demo/sad.md", frameSad(["## 11. Việc còn mở"]))
+    spawnSync(process.execPath, [CHECK_BIN, root, "--update-baseline"], { encoding: "utf8" })
+    write(root, "docs/demo/hello/fr-copy.md", fm("DEM-FR-001", "FR", "DEM"))
+    const r = spawnSync(process.execPath, [CHECK_BIN, root], { encoding: "utf8" })
+    assert.equal(r.status, 1, r.stdout + r.stderr)
+    assert.match(r.stdout, /\[duplicate-id\]/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── Khung ↔ khuôn: một nguồn chân lý, ba chỗ khớp nhau ──────────────────────
+
+test("khung SAD: `rules.json` ↔ `DOC-08-sad.md` ↔ `_shared/sad/_index.md` khai cùng 10 mục", () => {
+  const tpl = readFileSync(join(CORE, "templates", "DOC-08-sad.md"), "utf8")
+  const h2 = [...tpl.matchAll(/^## (\d+)\.\s+(.+?)\s*$/gm)].map((m) => [m[1], m[2].trim()])
+  assert.deepEqual(h2, SAD_FRAME.sections.map((s) => [s.n, s.title]), "DOC-08-sad.md lệch khung rules.json")
+
+  const subs = [...tpl.matchAll(/^### (8\.\d)\s+(.+?)\s*$/gm)].map((m) => [m[1], m[2].trim()])
+  const want = SAD_FRAME.sections.find((s) => s.n === "8").subsections.map((s) => [s.n, s.title])
+  assert.deepEqual(subs, want, "DOC-08-sad.md thiếu / lệch 6 tiểu mục cố định của mục 8")
+
+  const idx = readFileSync(join(CORE, "docs-skeleton", "_shared", "sad", "_index.md"), "utf8")
+  const titles = [...idx.matchAll(/^\s+title: (.+)$/gm)].map((m) => m[1].trim())
+  assert.deepEqual(titles, SAD_FRAME.sections.map((s) => s.title), "_shared/sad/_index.md lệch khung")
+})
+
+test("khung BRD: `rules.json` phủ đúng 15 mục của `DOC-03-brd.md` (kể cả 5a · 6a)", () => {
+  const frame = RULES.document_frames.documents.brd
+  assert.equal(frame.sections.length, 15)
+  const tpl = readFileSync(join(CORE, "templates", "DOC-03-brd.md"), "utf8")
+  const h2 = new Map([...tpl.matchAll(/^## (\d+[a-z]?)\.\s+(.+?)\s*$/gm)].map((m) => [m[1], m[2].trim()]))
+  for (const s of frame.sections) {
+    const title = h2.get(s.n)
+    assert.ok(title, `DOC-03-brd.md thiếu mục ${s.n}`)
+    const plain = (x) => stripDiacritics(x).toLowerCase()
+    assert.ok(plain(title).includes(plain(s.title)), `mục ${s.n}: khuôn «${title}» không chứa tên khung «${s.title}»`)
   }
 })

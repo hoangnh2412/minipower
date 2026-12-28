@@ -1,5 +1,10 @@
 # Changelog — minipower-agent-designer
 
+
+## 1.2.0 · 2026-12-23
+
+- Phần cứng sinh lại: thêm dòng `must_read` — quy ước phải đọc trước khi ghi (WRK-005 · #50). Quy ước thư mục workflow đổi sang `WF-yyyyMMddHHmm-slug` (giờ UTC), `id` ≡ tiền tố folder (WRK-005 · #37).
+
 ## 1.1.0 · 2026-12-01
 
 - Skill chuyên môn đầu tiên (ADR-048, mở loại việc `design`): [minipower-design-prototype-react](../../skills/minipower-design-prototype-react/README.md). Đổi mô tả vai từ "prototype HTML/CSS/JS" sang "prototype React" — `@platform/core` thực chất là React + PrimeReact, không có CSS độc lập dùng ngoài React; prototype dùng component thật mới giống 100% frontend thật. Đầu ra thêm cấp `{variant}/` (nhiều phương án song song). Không còn là agent khung.

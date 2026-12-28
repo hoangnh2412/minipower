@@ -32,7 +32,7 @@ const call = (subagent_type) =>
 
 const APPROVAL = ["approvals:", "  - approved_by: ou_AAA", '    approved_at: "2026-11-29T10:00:00+07:00"', '    content: "Duyệt kế hoạch: 2 bước"']
 
-/** workflow.yaml theo khuôn TPL-workflow: 01-requirements (BA) · 02-design (SA). */
+/** workflow.yaml theo khuôn TPL-workflow: 01-requirements (BA) · 02-design (SA) + hai bước kiểm cuối (luật 13). */
 function workflowYaml({ status = "approved", approvals = APPROVAL, runs = [] } = {}) {
   const lines = [
     "id: WF-001",
@@ -49,6 +49,14 @@ function workflowYaml({ status = "approved", approvals = APPROVAL, runs = [] } =
     "    owner: solution-architect",
     "    gate: none",
     "    status: todo",
+    "  - id: 03-selfcheck",
+    "    owner: project-manager",
+    "    gate: none",
+    "    status: todo",
+    "  - id: 04-evident",
+    "    owner: project-manager",
+    "    gate: none",
+    "    status: todo",
   ]
   if (!runs.length) lines.push("runs: []")
   else {
@@ -58,12 +66,20 @@ function workflowYaml({ status = "approved", approvals = APPROVAL, runs = [] } =
   return lines.join("\n") + "\n"
 }
 
+/** Một file bước cho MỖI bước, có sẵn mục Bằng chứng — luật 14 + 15 đòi (tạo sẵn khi duyệt kế hoạch). */
+function writeStepFiles(dir, text) {
+  for (const m of text.matchAll(/^ {2}- id: (\S+)/gm)) {
+    writeFileSync(join(dir, `${m[1]}.md`), `# ${m[1]}\n\n## Bằng chứng\n\n- npm test: 0 failed\n`)
+  }
+}
+
 function project(files = {}) {
   const root = mkdtempSync(join(tmpdir(), "mp-wfgate-"))
   for (const [rel, text] of Object.entries(files)) {
     const p = join(root, ...rel.split("/"))
     mkdirSync(dirname(p), { recursive: true })
     writeFileSync(p, text)
+    if (p.endsWith("workflow.yaml")) writeStepFiles(dirname(p), text)
   }
   return root
 }
@@ -340,6 +356,53 @@ test("hai workflow trùng id (bản chép kèm approvals chép) → chặn qua w
     const r = gate(root, call("minipower-agent-solution-architect"))
     assert.equal(r.code, 2)
     assert.match(r.stderr, /id "WF-001" trùng với workflows\/WF-001-dat-hang\/workflow\.yaml/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── WRK-005 task #8 — bằng chứng là điều kiện của lần gọi kế, không chỉ của lệnh workflow:check ──
+
+test("bước done thiếu bằng chứng (luật 10) → chặn lần gọi agent vai KẾ; thiếu file bước (luật 14/15) → cũng chặn", () => {
+  const text = workflowYaml({ status: "running", runs: [BA_RUN, SA_RUN] }).replace(
+    "  - id: 01-requirements\n    owner: business-analyst\n    gate: none\n    status: todo",
+    "  - id: 01-requirements\n    owner: business-analyst\n    gate: none\n    status: done",
+  )
+  const dir = "workflows/WF-001-dat-hang"
+  const empty = project({ [WF]: text })
+  try {
+    // tiền đề: đủ bằng chứng thì vai của dòng runs mới nhất (SA) được gọi
+    assert.equal(gate(empty, call("minipower-agent-solution-architect")).code, 0)
+    writeFileSync(join(empty, ...`${dir}/01-requirements.md`.split("/")), "# 01\n\n## Bằng chứng\n")
+    const r = gate(empty, call("minipower-agent-solution-architect"))
+    assert.equal(r.code, 2)
+    assert.match(r.stderr, /workflow:check 1 lỗi .*01-requirements.*"## Bằng chứng" có nội dung/)
+  } finally {
+    rmSync(empty, { recursive: true, force: true })
+  }
+
+  const noFile = project({ [WF]: workflowYaml({ status: "running", runs: [BA_RUN] }) })
+  try {
+    assert.equal(gate(noFile, call("minipower-agent-business-analyst")).code, 0, "tiền đề: đủ file bước thì cho")
+    rmSync(join(noFile, ...`${dir}/03-selfcheck.md`.split("/")))
+    const r = gate(noFile, call("minipower-agent-business-analyst"))
+    assert.equal(r.code, 2)
+    assert.match(r.stderr, /3 file bước NN-\*\.md .* có 4 bước — thiếu 03-selfcheck\.md/)
+  } finally {
+    rmSync(noFile, { recursive: true, force: true })
+  }
+})
+
+test("kế hoạch thiếu bước NN-selfcheck / NN-evident (luật 13) → chặn ngay lần gọi agent vai đầu tiên", () => {
+  const text = workflowYaml({ status: "running", runs: [BA_RUN] })
+    .replace("  - id: 03-selfcheck\n    owner: project-manager\n    gate: none\n    status: todo\n", "")
+    .replace("  - id: 04-evident\n    owner: project-manager\n    gate: none\n    status: todo\n", "")
+  const root = project({ [WF]: text })
+  try {
+    const r = gate(root, call("minipower-agent-business-analyst"))
+    assert.equal(r.code, 2)
+    assert.match(r.stderr, /thiếu bước NN-selfcheck/)
+    assert.match(r.stderr, /thiếu bước NN-evident/)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

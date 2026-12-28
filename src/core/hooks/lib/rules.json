@@ -156,6 +156,11 @@
         }
       ],
       "skills_planned": [],
+      "must_read": [
+        "contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#viết-tài-liệu--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent"
+      ],
       "writes": [
         "assets/client/**",
         "assets/survey/**",
@@ -212,6 +217,11 @@
         }
       ],
       "skills_planned": [],
+      "must_read": [
+        "contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#viết-tài-liệu--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent"
+      ],
       "writes": [
         "assets/survey/**",
         "assets/meeting-note/**",
@@ -228,7 +238,18 @@
         "docs/_shared/changes/CR-*.md",
         "docs/_shared/changes/CR-*/**",
         "workflows/*/??-discovery.md",
-        "workflows/*/??-requirements.md"
+        "workflows/*/??-requirements.md",
+        "docs/*/nfr.md",
+        "docs/_shared/vision.md",
+        "docs/_shared/stakeholder.md",
+        "docs/_shared/brd.md",
+        "docs/_template/feature/br.md",
+        "docs/_template/feature/uc.md",
+        "docs/_template/feature/fr.md",
+        "docs/_template/feature/ac.md",
+        "docs/_template/feature/nfr.md",
+        "docs/_template/module/nfr.md",
+        "docs/_template/project/section.md"
       ],
       "reads": [
         "assets/**",
@@ -289,6 +310,11 @@
       ],
       "skills_optional": [],
       "skills_planned": [],
+      "must_read": [
+        "contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#viết-code--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent"
+      ],
       "writes": [
         "design/**",
         "assets/links/**",
@@ -374,6 +400,11 @@
         }
       ],
       "skills_planned": [],
+      "must_read": [
+        "contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#viết-tài-liệu--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent"
+      ],
       "writes": [
         "docs/_shared/project-plan/**",
         "docs/_shared/wbs/**",
@@ -386,7 +417,13 @@
         "workflows/*/??-plan.md",
         "workflows/*/??-deliver-docs.md",
         "memory/tasks-config/**",
-        "memory/decision-log.md"
+        "memory/decision-log.md",
+        "docs/README.md",
+        "docs/_governance/**",
+        "docs/_shared/changes/README.md",
+        "docs/_shared/project-plan.md",
+        "docs/*/README.md",
+        "docs/_template/module/README.md"
       ],
       "reads": [
         "docs/**",
@@ -468,6 +505,11 @@
       "skills_planned": [
         "minipower-architecture-db-scale"
       ],
+      "must_read": [
+        "contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#viết-tài-liệu--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent"
+      ],
       "writes": [
         "docs/_shared/adr/**",
         "docs/_shared/sad/**",
@@ -479,7 +521,15 @@
         "assets/meeting-note/**",
         "assets/links/**",
         "workflows/*/??-design.md",
-        "workflows/*/??-design-db.md"
+        "workflows/*/??-design-db.md",
+        "docs/*/sad.md",
+        "docs/*/db.md",
+        "docs/*/api.md",
+        "docs/*/*-catalog.md",
+        "docs/_template/feature/sad.md",
+        "docs/_template/module/sad.md",
+        "docs/_template/module/db.md",
+        "docs/_template/module/api.md"
       ],
       "reads": [
         "docs/**",
@@ -580,6 +630,11 @@
         }
       ],
       "skills_planned": [],
+      "must_read": [
+        "contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#viết-code--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent"
+      ],
       "writes": [
         "backend/**",
         "workflows/*/??-develop-backend.md",
@@ -652,6 +707,11 @@
         }
       ],
       "skills_planned": [],
+      "must_read": [
+        "contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#viết-code--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent"
+      ],
       "writes": [
         "frontend/**",
         "workflows/*/??-develop-frontend.md",
@@ -710,6 +770,11 @@
         "minipower-mobile-plan-{stack}",
         "minipower-review-mobile-developer-{stack}"
       ],
+      "must_read": [
+        "contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#viết-code--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent"
+      ],
       "writes": [
         "mobile/**",
         "workflows/*/??-develop-mobile.md",
@@ -757,6 +822,11 @@
         "minipower-data-pipeline-{stack}",
         "minipower-data-model",
         "minipower-review-data-engineer"
+      ],
+      "must_read": [
+        "contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#viết-code--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent"
       ],
       "writes": [
         "data/**",
@@ -809,10 +879,17 @@
       "skills_planned": [
         "minipower-test-automation-{stack}"
       ],
+      "must_read": [
+        "contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#viết-code--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#viết-tài-liệu--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent"
+      ],
       "writes": [
         "autotest/**",
         "docs/*/*/tc.md",
-        "workflows/*/??-test.md"
+        "workflows/*/??-test.md",
+        "docs/_template/feature/tc.md"
       ],
       "reads": [
         "docs/**",
@@ -880,6 +957,12 @@
       ],
       "skills_planned": [
         "minipower-ops-db"
+      ],
+      "must_read": [
+        "contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#viết-code--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#viết-tài-liệu--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent"
       ],
       "writes": [
         "ops/**",
@@ -1000,6 +1083,10 @@
         }
       ],
       "skills_planned": [],
+      "must_read": [
+        "contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent",
+        "contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent"
+      ],
       "writes": [
         "assets/client/**",
         "assets/meeting-note/**",
@@ -1298,6 +1385,9 @@
     "memory/doc-debt.md",
     "workflows/*/??-review-{role}.md"
   ],
+  "protected_paths": [
+    ".minipower/core/**"
+  ],
   "hard_conditions": [
     {
       "id": "profile-guard",
@@ -1355,5 +1445,124 @@
   "description_budget": {
     "per_leaf_max": 377,
     "total_max": 16296
+  },
+  "document_frames": {
+    "common": {
+      "module_required_files": ["README.md", "sad.md"],
+      "expiring_patterns": [
+        "sẽ làm sau",
+        "sẽ bổ sung sau",
+        "tạm thời",
+        "chưa enforce",
+        "trước đây",
+        "trước kia",
+        "đổi so với",
+        "so với bản trước",
+        "đang làm dở"
+      ],
+      "date_allow_sections": [
+        "kiểm soát tài liệu",
+        "lịch sử thay đổi",
+        "change log",
+        "phê duyệt"
+      ],
+      "business_doc_paths": [
+        "docs/*/*/br.md",
+        "docs/*/*/uc.md",
+        "docs/*/*/fr.md",
+        "docs/*/*/ac.md"
+      ],
+      "tech_patterns": [
+        {
+          "id": "class",
+          "re": "\\b[A-Z][A-Za-z0-9]*(?:Service|Repository|Controller|Handler|Dto|Entity|Manager|Factory|Middleware)\\b"
+        },
+        {
+          "id": "api-path",
+          "re": "(?:GET|POST|PUT|PATCH|DELETE)\\s+/[A-Za-z0-9{}/_.-]+"
+        },
+        {
+          "id": "error-code",
+          "re": "\\b[A-Z][A-Z0-9]*_[A-Z0-9_]{2,}\\b"
+        }
+      ],
+      "summary_cell_max": 240
+    },
+    "documents": {
+      "sad": {
+        "label": "SAD — kiến trúc giải pháp",
+        "doc": "08",
+        "owner": "solution-architect",
+        "paths": ["docs/*/sad.md", "docs/_shared/sad.md"],
+        "sections": [
+          { "n": "1", "title": "Phạm vi & ranh giới" },
+          { "n": "2", "title": "Ràng buộc kiến trúc" },
+          { "n": "3", "title": "Bối cảnh & phụ thuộc" },
+          { "n": "4", "title": "Mô hình dữ liệu" },
+          { "n": "5", "title": "Thành phần & trách nhiệm" },
+          { "n": "6", "title": "Luồng chạy chính" },
+          { "n": "7", "title": "Giao diện lập trình" },
+          {
+            "n": "8",
+            "title": "Mối quan tâm xuyên suốt",
+            "subsections": [
+              { "n": "8.1", "title": "Bảo mật & phân quyền" },
+              { "n": "8.2", "title": "Đa tenant & phạm vi" },
+              { "n": "8.3", "title": "Cache" },
+              { "n": "8.4", "title": "Giao dịch & nhất quán" },
+              { "n": "8.5", "title": "Cấu hình quản lý được" },
+              { "n": "8.6", "title": "Observability" }
+            ]
+          },
+          { "n": "9", "title": "Đáp ứng yêu cầu chất lượng" },
+          { "n": "10", "title": "Quyết định & rủi ro" }
+        ],
+        "forbidden_heading_patterns": [
+          "kế hoạch",
+          "migration",
+          "việc còn mở",
+          "lộ trình",
+          "roadmap",
+          "todo"
+        ]
+      },
+      "brd": {
+        "label": "BRD — yêu cầu nghiệp vụ",
+        "doc": "03",
+        "owner": "business-analyst",
+        "paths": ["docs/_shared/brd.md"],
+        "sections": [
+          { "n": "1", "title": "Kiểm soát tài liệu" },
+          { "n": "2", "title": "Tóm tắt điều hành" },
+          { "n": "3", "title": "Mục tiêu nghiệp vụ" },
+          { "n": "4", "title": "Phạm vi" },
+          { "n": "5", "title": "Hiện trạng (AS-IS)" },
+          { "n": "5a", "title": "Luồng nghiệp vụ hiện tại (AS-IS)" },
+          { "n": "6", "title": "Tương lai (TO-BE)" },
+          { "n": "6a", "title": "Luồng nghiệp vụ mới (TO-BE)" },
+          { "n": "7", "title": "Yêu cầu nghiệp vụ" },
+          { "n": "8", "title": "Quy tắc nghiệp vụ (tham chiếu)" },
+          { "n": "9", "title": "Ràng buộc" },
+          { "n": "10", "title": "Giả định" },
+          { "n": "11", "title": "Phụ thuộc" },
+          { "n": "12", "title": "Thuật ngữ" },
+          { "n": "13", "title": "Phê duyệt" }
+        ],
+        "forbidden_heading_patterns": [
+          "migration",
+          "việc còn mở",
+          "lộ trình",
+          "roadmap",
+          "todo"
+        ],
+        "summary_sections": { "8": 240 }
+      },
+      "readme-module": {
+        "label": "README module",
+        "owner": "project-manager",
+        "paths": ["docs/*/README.md"],
+        "no_duplicate_headings_with": ["sad.md", "db.md", "api.md", "br.md", "fr.md"]
+      }
+    }
   }
 }

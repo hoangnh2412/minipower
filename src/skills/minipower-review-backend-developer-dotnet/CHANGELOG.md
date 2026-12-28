@@ -1,5 +1,9 @@
 # Changelog — minipower-review-backend-developer-dotnet
 
+## 3.1.1 · 2026-12-23
+
+- Quy ước tên folder workflow đổi sang `WF-yyyyMMddHHmm-slug` (timestamp UTC lúc tạo) thay cho số tuần tự (#37) — chỉ đổi câu chữ, không đổi output của lá.
+
 ## 3.1.0 · 2026-12-03
 
 - Bảng finding §Output thêm cột `AC` (`{MOD}-AC-…` bị vi phạm; thiếu AC phủ → `gap AC`) (#25). Ví dụ bảng cập nhật.

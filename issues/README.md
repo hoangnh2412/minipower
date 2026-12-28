@@ -12,8 +12,9 @@ GitHub Issue = ticket ngắn, trạng thái, nhãn, bình luận. Thư mục WRK
 | [WRK-002](WRK-002-enforce-workflow/issue.md) | [#23](https://github.com/hoangnh2412/minipower/issues/23) (closed) | Bắt buộc impact/planning/workflow cho việc nhiều bước |
 | [WRK-003](WRK-003-fix-workflow-gaps/issue.md) | [#25](https://github.com/hoangnh2412/minipower/issues/25) [#26](https://github.com/hoangnh2412/minipower/issues/26) [#27](https://github.com/hoangnh2412/minipower/issues/27) | Sửa 3 lỗ hổng workflow: triage-gate · AC→TC trace · audit trail review |
 | [WRK-004](WRK-004-docgraph-index-trust/issue.md) | [#38](https://github.com/hoangnh2412/minipower/issues/38) | Docgraph — số liệu index phải tự khai độ tin cậy |
+| [WRK-005](WRK-005-doc-framework-enforcement/issue.md) | [#53](https://github.com/hoangnh2412/minipower/issues/53) | Khung tài liệu và cơ chế ép khuôn — quyết định cho epic 3 đợt |
 
-*Mã kế tiếp: **<!--f:issues.next_code-->WRK-005<!--/f-->***
+*Mã kế tiếp: **<!--f:issues.next_code-->WRK-006<!--/f-->***
 
 ## Quy ước
 

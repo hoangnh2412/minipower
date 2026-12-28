@@ -2,10 +2,12 @@
  * ADR-047 task 4.4 — `workflow:check`: mỗi luật 1–9 ra đúng một FAIL đúng loại trên fixture,
  * fixture sạch exit 0, thiếu `content` chỉ cảnh báo, YAML hỏng FAIL rõ. Kèm canh lá router-plan
  * ghi kế hoạch ra `workflow.yaml` (không còn "sống trên chat").
+ * WRK-005 task #8 — luật 11–15 (khoá ngoài khuôn · `questions[]` · thiếu bước selfcheck / evident ·
+ * số file bước · `evidence` ≡ `<id>.md`), mỗi luật ≥ 1 ca FAIL + 1 ca PASS.
  */
 import test from "node:test"
 import assert from "node:assert/strict"
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs"
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, renameSync, rmSync } from "node:fs"
 import { join } from "node:path"
 import { tmpdir } from "node:os"
 import { spawnSync } from "node:child_process"
@@ -29,19 +31,29 @@ approvals:
     content: "Duyệt kế hoạch WF-007 v1.0: 4 bước"
     source: chat
     evidence: MTG-2026-10-29-01
+questions:
+  - text: "Hồ sơ nhóm nào phải duyệt 2 cấp"
+    layer: business
+    scope: workflow
+    answer: "Chỉ nhóm A"
+    answered_by: ou_AAA
+    recommendation: "mặc định nhóm A"
 steps:
   - id: 01-requirements
     name: requirements
     owner: business-analyst
     inputs: ["docs/_shared/brd/ mục HSO"]
-    acceptance:
-      - "mỗi FR có ≥ 1 AC Given/When/Then"
-      - docgraph:check 0 WARN cho HSO
+    criteria:
+      - text: "mỗi FR có ≥ 1 AC Given/When/Then"
+        verify: node .minipower/core/docgraph/bin/check.js
+        expect: "0 WARN fr-no-ac cho HSO"
+    evidence: 01-requirements.md
     gate: none
     status: done
   - id: 02-review
     name: review
     owner: business-analyst
+    evidence: 02-review.md
     gate: review
     status: done
     approvals:
@@ -57,12 +69,25 @@ steps:
   - id: 04-deliver-deploy
     name: deliver-deploy
     owner: devsecops
+    evidence: 04-deliver-deploy.md
     gate: production
     status: doing
     approvals:
       - approved_by: ou_PPP
         approved_at: 2026-11-04T09:00:00+07:00
         content: "Cho triển khai production"
+  - id: 05-selfcheck
+    name: selfcheck
+    owner: project-manager
+    evidence: 05-selfcheck.md
+    gate: none
+    status: todo
+  - id: 06-evident
+    name: evident
+    owner: project-manager
+    evidence: 06-evident.md
+    gate: none
+    status: todo
 runs:
   - step: 01-requirements
     role: business-analyst
@@ -81,12 +106,16 @@ function mutate(from, to) {
   return CLEAN.replace(from, to)
 }
 
+/** Mọi bước của CLEAN — `03-design` cố tình KHÔNG khai `evidence` (khoá tuỳ chọn, giữ ca "id bước trùng" đúng 1 FAIL). */
+const STEP_IDS = ["01-requirements", "02-review", "03-design", "04-deliver-deploy", "05-selfcheck", "06-evident"]
 const DONE_STEPS = ["01-requirements", "02-review"]
 const EVIDENCE = "# Bước\n\n## Bằng chứng\n\n- docs/ord/fr.md: thêm ORD-FR-001..003\n"
+/** File bằng chứng tạo sẵn lúc duyệt kế hoạch: có mục, chưa có nội dung (luật 15 đủ, luật 10 chưa đòi). */
+const EVIDENCE_EMPTY = "# Bước\n\n## Bằng chứng\n"
 
-/** File bước kèm bằng chứng cho hai bước `done` của CLEAN (luật 10). */
+/** Một file bước cho MỖI bước của CLEAN (luật 14 + 15); hai bước `done` kèm nội dung (luật 10). */
 function writeEvidence(dir) {
-  for (const id of DONE_STEPS) writeFileSync(join(dir, `${id}.md`), EVIDENCE, "utf8")
+  for (const id of STEP_IDS) writeFileSync(join(dir, `${id}.md`), DONE_STEPS.includes(id) ? EVIDENCE : EVIDENCE_EMPTY, "utf8")
 }
 
 function withFile(text, fn, name = "workflow.yaml") {
@@ -224,7 +253,7 @@ test("TPL-workflow.yaml — khuôn đọc được, 0 lỗi, 0 cảnh báo", () 
 
 test("router-plan ghi kế hoạch vào workflow.yaml, chạy workflow:check trước mỗi lần gọi agent vai", () => {
   const skill = readFileSync(join(SKILLS_DIR, "minipower-router-plan", "SKILL.md"), "utf8")
-  for (const r of [/workflows\/WF-NNN-slug\/workflow\.yaml/, /TPL-workflow\.yaml/, /workflow:check/, /approved_by/, /approved_at/, /runs/, /memory\/profile\.json/]) {
+  for (const r of [/workflows\/WF-yyyyMMddHHmm-slug\/workflow\.yaml/, /TPL-workflow\.yaml/, /workflow:check/, /approved_by/, /approved_at/, /runs/, /memory\/profile\.json/]) {
     assert.match(skill, r)
   }
   assert.doesNotMatch(skill, /sống trên chat/)
@@ -260,6 +289,7 @@ test("luật 9 — hai workflow trùng id → FAIL ở cả hai; CLI kiểm mộ
     for (const d of ["WF-007-a", "WF-007-chep"]) {
       mkdirSync(join(dir, "workflows", d), { recursive: true })
       writeFileSync(join(dir, "workflows", d, "workflow.yaml"), CLEAN)
+      writeEvidence(join(dir, "workflows", d))
     }
     const all = run([], dir)
     assert.equal(all.status, 1)
@@ -328,4 +358,141 @@ test("luật 10 — bước chưa done hoặc skipped không đòi bằng chứn
     return checkFile(p).fails.filter((f) => f.rule === 10)
   })
   assert.equal(r.length, DONE_STEPS.length, "chỉ hai bước done bị đòi, bước todo / doing thì không")
+})
+
+// ── WRK-005 task #8 — luật 11–15: biến 4 luật đang là LỜI thành FAIL máy kiểm được ───────────────
+
+/** FAIL của một luật trên fixture đã sửa một chỗ. */
+const failsOf = (rule, text) => check(text).fails.filter((f) => f.rule === rule)
+/** FAIL của một luật sau khi can thiệp vào thư mục workflow. */
+const onDisk = (rule, prepare) =>
+  withFile(CLEAN, (p, dir) => {
+    prepare(dir)
+    return checkFile(p).fails.filter((f) => f.rule === rule)
+  })
+
+test("luật 11 — khoá ngoài khuôn TPL-workflow.yaml (cấp workflow + cấp bước) → FAIL", () => {
+  // `done_when` + `result`: khoá dự án đích đang tự nghĩ thêm (đo 2026-12-23 trên 17 workflow)
+  const wf = failsOf(11, mutate("module: HSO\n", "module: HSO\ndone_when: xong hết\n"))
+  assert.equal(wf.length, 1, JSON.stringify(wf))
+  assert.match(wf[0].message, /khoá "done_when" không có trong khuôn TPL-workflow\.yaml \(cấp workflow: approvals · closure/)
+  const step = failsOf(11, mutate("    name: design\n", "    name: design\n    result: xong\n"))
+  assert.equal(step.length, 1, JSON.stringify(step))
+  assert.match(step[0].message, /"03-design": khoá "result" không có trong khuôn .*cấp bước: approvals · criteria/)
+  // PASS — fixture sạch; `stop_reason` / `skip_reason` khuôn khai bằng comment vẫn hợp lệ (luật 7 đòi)
+  assert.deepEqual(check(CLEAN).fails, [])
+  assert.deepEqual(check(mutate("status: running", 'status: stopped\nstop_reason: "người dừng giữa chừng"')).fails, [])
+})
+
+test("luật 12 — questions[]: thiếu text · layer/scope lạ · technical thiếu recommendation · answer không có người chốt · text trùng tuyệt đối", () => {
+  const Q = 'questions:\n  - text: "Hồ sơ nhóm nào phải duyệt 2 cấp"\n    layer: business\n    scope: workflow\n    answer: "Chỉ nhóm A"\n    answered_by: ou_AAA\n    recommendation: "mặc định nhóm A"\n'
+  const q = (body) => mutate(Q, `questions:\n${body}`)
+  const one = (rule, body, re) => {
+    const f = failsOf(rule, q(body))
+    assert.equal(f.length, 1, `${body}: ${JSON.stringify(f)}`)
+    assert.match(f[0].message, re)
+  }
+  one(12, '  - layer: business\n    scope: workflow\n', /questions\[0\] thiếu text/)
+  one(12, '  - text: "Hỏi gì đó"\n    layer: ky-thuat\n', /layer "ky-thuat" không thuộc business \| technical/)
+  one(12, '  - text: "Hỏi gì đó"\n    scope: forever\n', /scope "forever" không thuộc workflow \| step/)
+  one(12, '  - text: "Dùng Redis hay Postgres cho hàng đợi"\n    layer: technical\n', /layer technical thiếu recommendation/)
+  one(12, '  - text: "Hỏi gì đó"\n    answer: "ừ"\n', /có answer nhưng thiếu answered_by/)
+  one(
+    12,
+    '  - text: "Hồ sơ nhóm nào phải duyệt 2 cấp"\n  - text: "  hồ sơ   NHÓM nào phải duyệt 2 CẤP  "\n',
+    /questions\[1\]: text trùng tuyệt đối với questions\[0\]/,
+  )
+  // PASS — technical có recommendation; hai câu khác nghĩa nhưng giống nhiều chữ (KHÔNG đo "gần giống")
+  assert.deepEqual(check(q('  - text: "Dùng Redis hay Postgres cho hàng đợi"\n    layer: technical\n    recommendation: "Postgres — đã có sẵn"\n')).fails, [])
+  assert.deepEqual(
+    check(q('  - text: "Hồ sơ nhóm A có phải duyệt 2 cấp"\n  - text: "Hồ sơ nhóm B có phải duyệt 2 cấp"\n')).fails,
+    [],
+    "trùng ≥ 80% ký tự nhưng khác câu hỏi → không báo (heuristic sẽ báo nhầm)",
+  )
+})
+
+const STEP_SELFCHECK = "  - id: 05-selfcheck\n    name: selfcheck\n    owner: project-manager\n    evidence: 05-selfcheck.md\n    gate: none\n    status: todo\n"
+const STEP_EVIDENT = "  - id: 06-evident\n    name: evident\n    owner: project-manager\n    evidence: 06-evident.md\n    gate: none\n    status: todo\n"
+
+test("luật 13 — kế hoạch thiếu bước NN-selfcheck hoặc NN-evident → FAIL; có đủ hai bước → không", () => {
+  const noSelf = failsOf(13, mutate(STEP_SELFCHECK, ""))
+  assert.equal(noSelf.length, 1, JSON.stringify(noSelf))
+  assert.match(noSelf[0].message, /thiếu bước NN-selfcheck/)
+  const noEvident = failsOf(13, mutate(STEP_EVIDENT, ""))
+  assert.equal(noEvident.length, 1, JSON.stringify(noEvident))
+  assert.match(noEvident[0].message, /thiếu bước NN-evident/)
+  assert.equal(failsOf(13, mutate(STEP_SELFCHECK + STEP_EVIDENT, "")).length, 2, "thiếu cả hai → hai lỗi")
+  // PASS — fixture sạch có 05-selfcheck + 06-evident
+  assert.deepEqual(failsOf(13, CLEAN), [])
+})
+
+test("luật 14 — số file bước NN-*.md ≠ số bước → FAIL, nêu thiếu / thừa; 00-deliberation.md không tính là bước", () => {
+  const missing = onDisk(14, (dir) => rmSync(join(dir, "05-selfcheck.md")))
+  assert.equal(missing.length, 1, JSON.stringify(missing))
+  assert.match(missing[0].message, /5 file bước NN-\*\.md cạnh workflow\.yaml nhưng kế hoạch có 6 bước — thiếu 05-selfcheck\.md/)
+  const extra = onDisk(14, (dir) => writeFileSync(join(dir, "07-thua.md"), EVIDENCE_EMPTY, "utf8"))
+  assert.equal(extra.length, 1, JSON.stringify(extra))
+  assert.match(extra[0].message, /7 file bước .* có 6 bước — thừa 07-thua\.md/)
+  // PASS — đủ file; 00-deliberation.md (premise check, không phải bước) không bị tính
+  assert.deepEqual(onDisk(14, () => {}), [])
+  assert.deepEqual(
+    withFile(CLEAN, (p, dir) => {
+      writeFileSync(join(dir, "00-deliberation.md"), "# Premise\n", "utf8")
+      return checkFile(p).fails
+    }),
+    [],
+  )
+  // ... nhưng BƯỚC đánh số 00 (vd 00-prototype — dự án đích đang dùng) vẫn là bước, file của nó vẫn tính
+  assert.deepEqual(
+    withFile(mutate("id: 03-design", "id: 00-prototype"), (p, dir) => {
+      renameSync(join(dir, "03-design.md"), join(dir, "00-prototype.md"))
+      return checkFile(p).fails
+    }),
+    [],
+    "bước 00-prototype có file 00-prototype.md → không được báo thiếu",
+  )
+  // bước tách đôi 02a / 02b (dự án đích đang dùng) cũng là file bước hợp lệ
+  assert.deepEqual(
+    withFile(mutate("id: 03-design", "id: 03a-design"), (p, dir) => {
+      renameSync(join(dir, "03-design.md"), join(dir, "03a-design.md"))
+      return checkFile(p).fails
+    }),
+    [],
+  )
+})
+
+test("luật 15 — evidence khác <id>.md, hoặc file khai không có / thiếu mục Bằng chứng → FAIL", () => {
+  const mismatch = failsOf(15, mutate("    evidence: 05-selfcheck.md\n", "    evidence: 05-self-check.md\n"))
+  assert.equal(mismatch.length, 1, JSON.stringify(mismatch))
+  assert.match(mismatch[0].message, /"05-selfcheck": evidence "05-self-check\.md" phải bằng 05-selfcheck\.md/)
+
+  const gone = onDisk(15, (dir) => rmSync(join(dir, "06-evident.md")))
+  assert.equal(gone.length, 1, JSON.stringify(gone))
+  assert.match(gone[0].message, /evidence 06-evident\.md chưa có trên đĩa — tạo sẵn file bằng chứng/)
+
+  const noHeading = onDisk(15, (dir) => writeFileSync(join(dir, "06-evident.md"), "# Bước\n\nchưa ghi gì\n", "utf8"))
+  assert.equal(noHeading.length, 1, JSON.stringify(noHeading))
+  assert.match(noHeading[0].message, /06-evident\.md chưa có mục "## Bằng chứng"/)
+
+  // bước done thiếu file: luật 10 đã nói, luật 15 không nói lại (một lỗi, không hai dòng)
+  const done = withFile(CLEAN, (p, dir) => {
+    rmSync(join(dir, "01-requirements.md"))
+    return checkFile(p).fails.map((f) => f.rule).sort()
+  })
+  assert.deepEqual(done, [10, 14], "bước done mất file: luật 10 + luật 14, không có 15")
+
+  // PASS — evidence ≡ <id>.md và file có sẵn mục Bằng chứng
+  assert.deepEqual(onDisk(15, () => {}), [])
+})
+
+test("luật 14 + 15 là luật bố cục thư mục — chỉ áp cho file tên workflow.yaml (khuôn TPL-* không bị đòi)", () => {
+  const r = withFile(
+    CLEAN,
+    (p, dir) => {
+      for (const id of STEP_IDS) rmSync(join(dir, `${id}.md`))
+      return checkFile(p)
+    },
+    "TPL-workflow.yaml",
+  )
+  assert.deepEqual(r.fails.filter((f) => f.rule === 14 || f.rule === 15), [], "file khuôn: không đòi bố cục thư mục")
 })

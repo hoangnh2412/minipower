@@ -9,6 +9,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
+import { existsSync, readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { dirname, join } from "node:path"
 import {
@@ -40,7 +41,7 @@ import {
   gateLevel,
   requiresForIntent,
 } from "../lib/rules.js"
-import { listLeafSkills } from "../lib/skill-catalog.js"
+import { ROOT, listLeafSkills } from "../lib/skill-catalog.js"
 
 const HOOKS = dirname(dirname(fileURLToPath(import.meta.url)))
 
@@ -209,6 +210,51 @@ test("roles.writes — sổ CR: BA viết CR-*.md, PM giữ cr-register.md (ADR-
   assert.ok(writes("business-analyst").includes("docs/_shared/changes/CR-*.md"))
   assert.ok(writes("business-analyst").includes("docs/_shared/changes/CR-*/**"), "CR dạng folder (migrate giữ nguyên)")
   assert.ok(writes("project-manager").includes("docs/_shared/changes/cr-register.md"))
+})
+
+test("protected_paths (#49) — vùng khoá mọi caller: không rỗng, hẹp hơn `.minipower/` trần", () => {
+  const paths = RULES.protected_paths
+  assert.ok(Array.isArray(paths) && paths.length > 0, "protected_paths phải là danh sách khác rỗng")
+  for (const p of paths) {
+    assert.equal(typeof p, "string", `${p}`)
+    assert.equal(p.trim(), p, `"${p}" có khoảng trắng thừa`)
+    assert.ok(!p.startsWith("/") && !p.includes("..") && !p.includes("\\"), `"${p}": mẫu tương đối gốc dự án, dấu /`)
+    assert.ok(
+      !/^\.minipower\/?(\*\*)?$/.test(p),
+      `"${p}": khoá cả .minipower/ sẽ chặn oan file dự án ghi hợp lệ (clients.json, snap-*.json, minipower.sqlite, VERSION)`,
+    )
+  }
+  // khoá có chủ đích: `.minipower/core` ở dự án đích là junction trỏ vào repo nguồn minipower
+  assert.ok(paths.includes(".minipower/core/**"), "thiếu mẫu .minipower/core/**")
+})
+
+test("roles[].must_read (#50) — mọi vai khai, file có thật trên đĩa, anchor khớp heading thật", () => {
+  /** Slug kiểu GitHub: thường hoá, bỏ ký tự không phải chữ / số / `-` / `_` / khoảng trắng, khoảng trắng → `-`. */
+  const slug = (h) => h.toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, "").trim().replace(/ /g, "-")
+  const slugsOf = new Map()
+  const headings = (file) => {
+    if (!slugsOf.has(file)) {
+      const text = readFileSync(join(ROOT, ...file.split("/")), "utf8")
+      slugsOf.set(
+        file,
+        new Set(text.split(/\r?\n/).filter((l) => /^#{1,6} \S/.test(l)).map((l) => slug(l.replace(/^#+ /, "")))),
+      )
+    }
+    return slugsOf.get(file)
+  }
+  for (const r of ROLES) {
+    assert.ok(r.must_read.length >= 1, `${r.id}: thiếu must_read`)
+    for (const entry of r.must_read) {
+      const i = entry.indexOf("#")
+      assert.ok(i > 0, `${r.id}: "${entry}" thiếu anchor`)
+      const [file, anchor] = [entry.slice(0, i), entry.slice(i + 1)]
+      assert.ok(existsSync(join(ROOT, ...file.split("/"))), `${r.id}: "${file}" không có trên đĩa`)
+      assert.ok(headings(file).has(anchor), `${r.id}: "${file}" không có heading nào ra anchor "${anchor}" — đổi tên mục thì sửa rules.json`)
+    }
+    assert.equal(new Set(r.must_read).size, r.must_read.length, `${r.id}: must_read trùng dòng`)
+  }
+  // tiền đề của chính test này: hàm slug dựng lại đúng anchor của § đang dùng
+  assert.ok(headings("contracts/shared-conventions.md").has("viết-code--luật-ứng-xử-của-agent"))
 })
 
 test("gate_levels — số khai, chỉ nhận mức máy hiểu", () => {

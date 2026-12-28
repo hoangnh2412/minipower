@@ -1,42 +1,79 @@
-# Khuôn workflows/WF-NNN-slug/workflow.yaml — kế hoạch một việc ở dự án khách (ADR-047).
+# Khuôn workflows/WF-yyyyMMddHHmm-slug/workflow.yaml — kế hoạch một việc ở dự án khách (ADR-047).
 # minipower-router-plan điền khuôn này; chỉ agent chính ghi file này (cả approvals và runs).
 # Agent vai chỉ ghi file bước NN-name.md của bước mình.
-# Kiểm: node .minipower/core/hooks/bin/workflow-check.js workflows/WF-NNN-slug/workflow.yaml
+# Kiểm: node .minipower/core/hooks/bin/workflow-check.js workflows/WF-yyyyMMddHHmm-slug/workflow.yaml
 #
 # YAML một dòng mỗi giá trị. Chuỗi có ": " hoặc " #" → đặt trong ngoặc kép.
-# Không dùng | > { } — workflow:check báo lỗi.
+# Không dùng | > { } — workflow:check báo lỗi. Văn bản dài → danh sách dòng, xem context.
+# KHUÔN NÀY LÀ DANH SÁCH KHOÁ ĐƯỢC PHÉP: khoá tự nghĩ thêm làm YAML hỏng hoặc máy không đọc,
+# workflow.yaml hỏng thì không vào index và workflow-gate không gác gì cả. Thiếu chỗ ghi → hỏi người.
 # Bước theo loại (gợi ý, kế hoạch quyết bước thật): docgraph/convention.md § Workflow types.
 
-id: WF-NNN                    # ≡ tiền tố tên folder WF-NNN-slug
+id: WF-yyyyMMddHHmm           # ≡ tiền tố tên folder; yyyyMMddHHmm = giờ UTC lúc tạo (không đánh số tuần tự)
 type: feature                 # feature | bugfix | refactor | research
-title: "{việc, một câu}"
+title: "(việc, một câu)"       # một câu — dòng này là thứ người thấy khi liệt kê workflows/
 module: MOD                   # tuỳ chọn
 feature: slug                 # tuỳ chọn
 status: draft                 # draft | approved | running | done | stopped
 # stop_reason: "…"            # có khi status: stopped
+
+# Bối cảnh — DANH SÁCH DÒNG, mỗi phần tử một chuỗi MỘT dòng; không dùng | và không dùng >
+# (chuỗi nhiều dòng làm parser hỏng ⇒ workflow vô hình). Dài thì thêm phần tử, không nối dòng.
+# Đủ để người đọc lại sau một tháng hiểu vì sao workflow này tồn tại.
+context:
+  - "Hiện trạng: … (số đo thật, không ước lượng)"
+  - "Đã chốt: DEC-… — … (quyết định ràng buộc kế hoạch này)"
+  - "Không làm trong workflow này: …"
+
+# Đóng workflow — MỘT dạng duy nhất: map giá trị đơn, KHÔNG lồng danh sách object bên dưới.
+# (`closure:` vừa có giá trị vừa có danh sách con ⇒ YAML không đọc được — lỗi thật đã gặp.)
+# Verdict từng dòng criteria ghi ở file bước NN-selfcheck.md, KHÔNG ghi ở đây.
+# Chỉ có nghĩa khi status: done | stopped — workflow đang mở thì xoá cả khối, đóng thì điền lại.
+closure:
+  closed_by: ou_AAA           # id người trong memory/tasks-config/members.json — người ký kết luận
+  closed_at: 2026-11-29T18:00:00+07:00   # ISO 8601 có múi giờ
+  verdict: pass               # pass | fail — kết luận của NGƯỜI, agent không tự điền
+  evidence: 06-selfcheck.md   # file bước chứa verdict từng dòng criteria
+  note: "một câu vì sao đạt / chưa đạt"   # một dòng; dài hơn thì viết trong file bước
+  carries_to: WF-yyyyMMddHHmm  # tuỳ chọn: workflow nhận phần việc còn lại
 
 # Duyệt kế hoạch — danh sách. Người nói duyệt → agent chính thêm một phần tử, rồi status: approved.
 # Thêm / đổi bước sau khi duyệt → thêm phần tử mới (duyệt lại); máy không tự biết bước nào thêm sau.
 approvals: []
 #  - approved_by: ou_AAA                      # id người trong memory/tasks-config/members.json — máy chặn khi thiếu
 #    approved_at: 2026-11-29T10:30:00+07:00   # ISO 8601 có múi giờ — máy chặn khi thiếu
-#    content: "Duyệt kế hoạch WF-NNN v1: 6 bước, phạm vi MOD-FR-001..005"   # nên ghi — máy cảnh báo, không chặn
+#    content: "Duyệt kế hoạch WF-yyyyMMddHHmm v1: 6 bước, phạm vi MOD-FR-001..005"   # nên ghi — máy cảnh báo, không chặn
 #    source: chat                             # tuỳ chọn: chat | meeting | external
 #    evidence: MTG-2026-11-29-01              # tuỳ chọn: id biên bản họp, link tin nhắn
+
+# Sổ câu hỏi cấp workflow — nơi duy nhất giữ cặp hỏi → đáp. TRA SỔ TRƯỚC KHI HỎI NGƯỜI:
+# trùng ý thì dùng answer đã có ("theo câu đã chốt …"), không hỏi lại; hỏi lại chỉ khi
+# scope: step hoặc tiền đề của câu trả lời đã đổi — và phải nói rõ tiền đề nào đổi.
+questions:
+  - text: "câu hỏi ở tầng người quyết đọc được"   # phạm vi, ưu tiên, rủi ro — không tên hàm, không tên tham số
+    layer: business           # business | technical — mặc định business
+    scope: workflow           # workflow | step — câu trả lời còn hiệu lực tới đâu
+    answer: "điều người đã chốt, một dòng"   # chưa trả lời thì chưa chạy bước phụ thuộc câu này
+    answered_by: ou_AAA       # id người trong memory/tasks-config/members.json — không ghi tên
+    recommendation: "khuyến nghị mặc định của agent để người chỉ cần ừ"   # BẮT BUỘC khi layer: technical
 
 # Mỗi task của kế hoạch = một bước. done = file bước NN-name.md đã có mục "## Bằng chứng" (workflow:check chặn khi thiếu).
 # gate: none — agent chính đánh done sau khi agent vai tự kiểm đạt;
 # review | deliver — người duyệt trước khi done; production — người duyệt trước khi chạy.
 steps:
   - id: 01-requirements       # NN-name ≡ tên file bước 01-requirements.md
-    name: requirements
+    name: requirements        # phần sau "NN-" của id
     owner: business-analyst   # id vai (rules.json → roles[].id); một bước một vai
     skill: minipower-analyze-srs   # tuỳ chọn: lá dự kiến, đúng name trong catalog
     inputs:                   # đầu vào tối thiểu — đủ thì bước bắt đầu, không chờ cả bước trước
       - "docs/_shared/brd/ mục MOD"
-    acceptance:               # tiêu chí đo được: số, lệnh, đường dẫn
-      - "mỗi FR có ≥ 1 AC Given/When/Then"
-      - "`docgraph:check` 0 WARN cho MOD"
+    criteria:                 # tiêu chí đo được — mỗi dòng một object, KHÔNG phải chuỗi văn xuôi
+      - text: "mỗi FR có ≥ 1 AC Given/When/Then"   # mô tả cho người đọc, một dòng
+        verify: node .minipower/core/docgraph/bin/check.js   # lệnh chạy được, in ra số — nên đi qua một entry point duy nhất của workflow
+        expect: "0 WARN fr-no-ac cho MOD"          # ngưỡng so với output của verify: số, == baseline, >= N
+      - text: "phạm vi FR khớp điều người đã chốt ở questions"
+        owner: human          # dòng không viết được verify thì BẮT BUỘC owner: human — agent không được tự chấm
+    evidence: 01-requirements.md   # tên file bằng chứng, PHẢI bằng <id>.md — lệch một ký tự là FAIL
     gate: none                # none | review | deliver | production
     status: todo              # todo | doing | done | skipped
     # skip_reason: "…"        # có khi status: skipped
@@ -46,8 +83,11 @@ steps:
     skill: minipower-architecture-sad
     inputs:
       - "01-requirements: MOD-FR-* có priority"
-    acceptance:
-      - "mỗi MOD-FR Must có ≥ 1 component trong docs/_shared/sad/"
+    criteria:
+      - text: "mỗi MOD-FR Must có ≥ 1 component trong docs/_shared/sad/"
+        verify: node .minipower/core/docgraph/bin/query.js coverage
+        expect: "0 FR Must không có component"
+    evidence: 02-design.md
     gate: none
     status: todo
   - id: 03-develop-backend
@@ -56,8 +96,11 @@ steps:
     skill: minipower-backend-scaffold-dotnet
     inputs:
       - "02-design: API contract + ERD"
-    acceptance:
-      - "build + lint của backend/ xanh"
+    criteria:
+      - text: "build + lint của backend/ xanh"
+        verify: dotnet build backend/
+        expect: "0 error, 0 warning mới"
+    evidence: 03-develop-backend.md
     gate: none
     status: todo
   - id: 04-test-backend          # unit test — cùng owner với bước code
@@ -65,9 +108,14 @@ steps:
     owner: backend-developer
     inputs:
       - "03-develop-backend: build xanh"
-    acceptance:
-      - "mọi unit test pass, 0 fail"
-      - "coverage ≥ ngưỡng repo (nếu có)"
+    criteria:
+      - text: "mỗi AC trong scope có ≥ 1 test ở layer phù hợp, mọi unit test pass"
+        verify: dotnet test backend/
+        expect: "0 failed"
+      - text: "coverage ≥ ngưỡng repo"
+        verify: dotnet test backend/ --collect:"XPlat Code Coverage"
+        expect: ">= ngưỡng repo"
+    evidence: 04-test-backend.md
     gate: none
     status: todo
   - id: 05-autotest              # e2e / integration — sau khi unit test xanh
@@ -75,9 +123,11 @@ steps:
     owner: backend-developer
     inputs:
       - "04-test-backend: unit test xanh"
-    acceptance:
-      - "mọi e2e scenario pass, 0 fail"
-      - "log / screenshot cho scenario fail (nếu có)"
+    criteria:
+      - text: "mọi e2e scenario pass"
+        verify: npm run test:e2e
+        expect: "0 failed"
+    evidence: 05-autotest.md
     gate: none
     status: todo
   - id: 06-selfcheck
@@ -85,8 +135,13 @@ steps:
     owner: project-manager
     inputs:
       - "mọi bước nghiệp vụ done"
-    acceptance:
-      - "mỗi dòng acceptance của mỗi bước có verdict đạt/chưa + bằng chứng"
+    criteria:
+      - text: "mọi verify của mọi bước đã chạy, output nguyên văn trong file bước"
+        verify: node .minipower/core/hooks/bin/workflow-check.js workflows/WF-yyyyMMddHHmm-slug/workflow.yaml
+        expect: "0 lỗi"
+      - text: "mỗi dòng criteria owner: human có verdict đạt / chưa của người"
+        owner: human
+    evidence: 06-selfcheck.md
     gate: none
     status: todo
   - id: 07-evident
@@ -94,8 +149,11 @@ steps:
     owner: project-manager
     inputs:
       - "06-selfcheck: đạt"
-    acceptance:
-      - "mỗi bước done có file NN-name.md + mục Bằng chứng có nội dung đúng loại"
+    criteria:
+      - text: "mỗi bước done có file NN-name.md với mục Bằng chứng đúng loại bước"
+        verify: node .minipower/core/hooks/bin/workflow-check.js workflows/WF-yyyyMMddHHmm-slug/workflow.yaml
+        expect: "0 lỗi luật 10"
+    evidence: 07-evident.md
     gate: none
     status: todo
   - id: 08-review-business-analyst
@@ -104,8 +162,10 @@ steps:
     skill: minipower-review-business-analyst
     inputs:
       - "01-requirements: fr.md, ac.md"
-    acceptance:
-      - "0 góp ý phải sửa"
+    criteria:
+      - text: "0 góp ý mức phải sửa còn mở"
+        owner: human
+    evidence: 08-review-business-analyst.md
     gate: review
     status: todo
     approvals: []             # người duyệt bước — cùng khuôn approvals ở trên; review / deliver thiếu thì không done
@@ -114,8 +174,11 @@ steps:
     owner: project-manager
     inputs:
       - "08-review-business-analyst: đạt"
-    acceptance:
-      - "delivery/ có gói bàn giao của MOD"
+    criteria:
+      - text: "delivery/ có gói bàn giao của MOD"
+        verify: ls delivery/MOD
+        expect: "gói bàn giao có mặt"
+    evidence: 09-deliver-docs.md
     gate: deliver
     status: todo
     approvals: []
@@ -126,8 +189,11 @@ steps:
     inputs:
       - "09-deliver-docs: done"
       - "05-autotest: mọi scenario pass"
-    acceptance:
-      - "smoke test production xanh"
+    criteria:
+      - text: "smoke test production xanh"
+        verify: npm run smoke:prod
+        expect: "0 failed"
+    evidence: 10-deliver-deploy.md
     gate: production
     status: todo
     approvals: []             # production: phải có trước dòng runs đầu tiên của bước này

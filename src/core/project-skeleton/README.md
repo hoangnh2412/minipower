@@ -11,7 +11,7 @@ Dự án quản lý theo **Minipower** — mỗi vai một agent trợ lý, con 
 | Thư mục | Vai trò |
 |---------|---------|
 | [`assets/`](assets/) | INPUT — bản gốc tài liệu khách, khảo sát, biên bản họp, sổ link online, tài liệu cũ — không sửa file gốc |
-| [`workflows/`](workflows/) | PROCESS — mỗi công việc một `WF-NNN-slug/`: kế hoạch đã duyệt + sản phẩm từng bước |
+| [`workflows/`](workflows/) | PROCESS — mỗi công việc một `WF-yyyyMMddHHmm-slug/`: kế hoạch đã duyệt + sản phẩm từng bước |
 | [`docs/`](docs/) | TRUTH — tài liệu chính thức: `_shared/` dùng chung, `{module}/{feature}/` theo feature, `_governance/` quy tắc dự án |
 | [`delivery/`](delivery/) | OUTPUT — gói bàn giao biên dịch từ `docs/` |
 | [`memory/`](memory/) | Entry agent cá nhân (`memory.md`) + DEC / open-questions / doc-debt (đội) + `agents/` memory từng vai |

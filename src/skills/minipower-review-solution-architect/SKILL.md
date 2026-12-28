@@ -3,7 +3,7 @@ name: minipower-review-solution-architect
 description: Review theo vai SA: vai chủ soát SAD, ADR, ERD DOC-11, API DOC-12, chiến lược DB; vai tiêu thụ soát FR/NFR, code, migration EF, ops/db. Dùng khi review SAD, soi ADR.
 metadata:
   workflow: github
-  version: 3.0.1
+  version: 3.0.2
 ---
 
 # minipower-review-solution-architect
@@ -28,7 +28,7 @@ Nguồn: `rules.json → roles[solution-architect].review_owns` / `review_consum
 
 ## Khi nào gọi
 
-- Bước `review` của workflow (`workflows/WF-NNN-slug/NN-review-solution-architect.md`) — agent chính giao cho agent vai, kèm artifact và workflow cần chạy.
+- Bước `review` của workflow (`workflows/WF-yyyyMMddHHmm-slug/NN-review-solution-architect.md`) — agent chính giao cho agent vai, kèm artifact và workflow cần chạy.
 - **Light** — chỉ vai chủ (`own-*`). **Full** — vai chủ + mọi vai tiêu thụ (`consume-*`). Mức do kế hoạch đã duyệt quyết.
 - Mỗi vai một subagent, context sạch; agent chính gộp góp ý trùng theo `Vị trí`.
 

@@ -15,6 +15,8 @@ traces:
 # {MOD}-FR-NNN — {Tên yêu cầu}
 
 > Khung feature theo DOC-06 (`DOC-06-srs.md` trong thư mục templates của minipower). Vai viết: `business-analyst`. Heading `▸ full` điền khi tiến trình cần tới; chưa cần thì ghi nợ `memory/doc-debt.md`, không xoá heading. Nhiều FR trong cùng feature → thêm mục `### {MOD}-FR-NNN` ở §3.
+>
+> **Frontmatter phải điền, không để nguyên placeholder:** `id` là FR **chính** của file — FR đầu tiên ở §3; các FR còn lại khai bằng mục `### {MOD}-FR-NNN` trong thân. `traces.refines` liệt kê **mọi** UC mà các FR trong file này làm rõ, mỗi UC một dòng (không chỉ UC của FR chính) — cạnh FR → UC **chỉ** sinh từ frontmatter, ID nhắc trong thân không sinh cạnh, nên UC bị bỏ sót sẽ bị `docgraph:check` báo `uc-no-fr`. `traces.satisfies` cũng vậy với AC (`fr-no-ac`).
 
 ## 1. Giới thiệu ▸ full
 

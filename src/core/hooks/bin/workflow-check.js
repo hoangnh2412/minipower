@@ -3,7 +3,7 @@
  * Minipower workflow:check — kiểm kế hoạch `workflow.yaml` (ADR-047). Luật: ../lib/workflow-check.js.
  *   node bin/workflow-check.js [đường dẫn workflow.yaml | thư mục]
  * Không đối số: thư mục `workflows/` ở thư mục hiện tại.
- * Dự án khách: node .minipower/core/hooks/bin/workflow-check.js workflows/WF-NNN-slug/workflow.yaml
+ * Dự án khách: node .minipower/core/hooks/bin/workflow-check.js workflows/WF-yyyyMMddHHmm-slug/workflow.yaml
  * exit 1 khi có lỗi (mỗi lỗi một dòng `file: lỗi`) · cảnh báo không đổi exit code · exit 2 sai cách gọi.
  * Trùng `id` (luật 9) so với mọi `workflow.yaml` dưới `workflows/` của thư mục hiện tại, kể cả khi chỉ
  * kiểm một file. `approved_by` so với `memory/tasks-config/members.json` nếu có (cảnh báo).

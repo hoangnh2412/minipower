@@ -1,14 +1,18 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from "node:fs"
-import { join } from "node:path"
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync, readFileSync, readdirSync } from "node:fs"
+import { dirname, join } from "node:path"
 import { tmpdir } from "node:os"
+import { fileURLToPath } from "node:url"
 
 import {
   extractFrontmatter, parseSimpleYaml, parseMarkdown, parseWorkflow,
   sha256, isDeclaration, guessTypeFromId, guessModuleFromId,
   isLinkId, parseDocIndex,
 } from "../lib/parser.js"
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+const TEMPLATES = join(HERE, "..", "..", "templates")
 
 function tmp() { return mkdtempSync(join(tmpdir(), "dg-parser-")) }
 
@@ -106,7 +110,25 @@ test("isDeclaration — reference in prose = false", () => {
   assert.equal(isDeclaration("See TEN-FR-001 for details", "TEN-FR-001"), false)
 })
 
+test("isDeclaration — ô đầu bọc backtick / nghiêng vẫn là khai; link markdown KHÔNG (#42)", () => {
+  assert.ok(isDeclaration("| `ORD-BR-032` | Đơn hàng phải có khách |", "ORD-BR-032"))
+  assert.ok(isDeclaration("| _ORD-BR-033_ | Không huỷ đơn đã giao |", "ORD-BR-033"))
+  assert.ok(isDeclaration("| **`ORD-BR-034`** | Bọc cả hai |", "ORD-BR-034"))
+  // Bảng tham chiếu trỏ file khác — tính là khai thì sinh `duplicate-id` giả
+  assert.equal(isDeclaration("| [ORD-BR-035](../ord/br.md) | Nhắc |", "ORD-BR-035"), false)
+  assert.equal(isDeclaration("| [ORD-BR-036](#orq) | Nhắc |", "ORD-BR-036"), false)
+})
+
 // ── guessTypeFromId ──────────────────────────────────────────────────────────
+
+test("guessTypeFromId — BRQ / BPM không rơi về doc (#44)", () => {
+  // Rơi về "doc" là lọt `duplicate-id`: DOC-NN được miễn xét trùng
+  assert.equal(guessTypeFromId("BRQ-001"), "brq")
+  assert.equal(guessTypeFromId("BRQ-0012"), "brq")
+  assert.equal(guessTypeFromId("BPM-101"), "bpm")
+  assert.equal(guessModuleFromId("BRQ-001"), null, "ID cấp dự án, không mang mã module")
+  assert.equal(guessModuleFromId("BPM-001"), null)
+})
 
 test("guessTypeFromId", () => {
   assert.equal(guessTypeFromId("TEN-FR-001"), "fr")
@@ -420,7 +442,6 @@ test("parseSimpleYaml — mảng object lồng trong mục (steps[].approvals[])
 test("parseSimpleYaml strict — YAML hỏng ném lỗi kèm số dòng; chế độ thường không ném", () => {
   for (const [bad, line] of [
     ["id: A\n\ttype: b", 2],
-    ['id: A\ntitle: "x', 2],
     ["id: A\nid: B", 2],
     ["id: A\nmô tả tự do", 2],
     ["id: A\nnote: |\n  dòng", 2],
@@ -430,6 +451,72 @@ test("parseSimpleYaml strict — YAML hỏng ném lỗi kèm số dòng; chế �
   ]) {
     assert.throws(() => parseSimpleYaml(bad, { strict: true }), new RegExp(`dòng ${line}:`), JSON.stringify(bad))
     assert.doesNotThrow(() => parseSimpleYaml(bad))
+  }
+})
+
+// ── #47 — comment cuối dòng cắt SAU khi tách khoá/giá trị ────────────────────
+
+/** Ca 5.1–5.5 của issue #47, gom vào một khối YAML. */
+const YAML_HASH = [
+  "criteria:",
+  '  - text: "Nhắc issue #45 giữa câu"',                       // 5.1
+  '  - text: "Nhắc url#fragment không khoảng trắng"',          // 5.2
+  '  - text: "Dấu thăng cuối câu #"',                          // 5.3
+  "  - id: 01   # ghi chú thật",                                // 5.4
+  "used_by:",
+  "  - HSO-BR-001   # ghi chú",                                 // 5.5
+].join("\n")
+
+test("parseSimpleYaml — `#` giữa chuỗi có nháy giữ nguyên văn, comment cuối dòng vẫn cắt — CẢ HAI chế độ (#47)", () => {
+  for (const strict of [false, true]) {                         // 5.6 = 5.1 ở chế độ thường
+    const r = parseSimpleYaml(YAML_HASH, { strict })
+    const why = `strict=${strict}`
+    assert.equal(r.criteria[0].text, "Nhắc issue #45 giữa câu", why)
+    assert.equal(r.criteria[1].text, "Nhắc url#fragment không khoảng trắng", why)
+    assert.equal(r.criteria[2].text, "Dấu thăng cuối câu #", why)
+    assert.equal(r.criteria[3].id, 1, `${why}: comment cuối dòng vẫn bị cắt (01 → số 1 như cũ)`)
+    assert.deepEqual(r.used_by, ["HSO-BR-001"], why)
+  }
+})
+
+test("parseSimpleYaml — nháy hở ném lỗi có số dòng ở CẢ HAI chế độ, không trả giá trị cắt cụt (#47 C3)", () => {
+  for (const strict of [false, true]) {
+    const why = `strict=${strict}`
+    for (const bad of [
+      'id: A\ntitle: "thiếu nháy',
+      'criteria:\n  - text: "Nhắc issue #45',       // mảnh sau khi tách khoá vẫn hở
+      'used_by:\n  - "HSO-BR-001',                  // mục danh sách không khoá
+    ]) {
+      assert.throws(
+        () => parseSimpleYaml(bad, { strict }),
+        /YAML không đọc được ở dòng 2: thiếu dấu " đóng/,
+        `${why}: ${JSON.stringify(bad)}`,
+      )
+    }
+  }
+})
+
+test("parseWorkflow — criteria[].text giữ nguyên `#45` giữa câu (#47)", () => {
+  const root = tmp()
+  try {
+    const abs = writeFile(root, "workflows/WF-009/workflow.yaml", [
+      "id: WF-009",
+      "title: Sửa parser",
+      "type: bugfix",
+      "criteria:",
+      '  - text: "Đóng issue #45 sau khi merge"',
+      "    verify: npm test",
+      '  - text: "Không còn hồi quy #47"',
+      "    verify: node --test test/parser.test.js",
+    ].join("\n"))
+    const r = parseWorkflow(abs, "workflows/WF-009/workflow.yaml")
+    assert.deepEqual(r.data.criteria.map((c) => c.text), [
+      "Đóng issue #45 sau khi merge",
+      "Không còn hồi quy #47",
+    ])
+    assert.equal(r.data.criteria[0].verify, "npm test")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
   }
 })
 
@@ -610,6 +697,155 @@ test("parseMarkdown — declarations ghi MỌI chỗ khai (kể cả khai lại)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+// ── #42 end-to-end: bảng bọc backtick trong file đã khai `id` ────────────────
+
+test("parseMarkdown — br.md kind BR, bảng ID bọc backtick ⇒ artifacts có ID loại br (#42)", () => {
+  const root = tmp()
+  try {
+    const rel = "docs/ord/br.md"
+    const abs = writeFile(root, rel, [
+      "---", "id: ORD-BR-001", "kind: BR", "module: ORD", "---",
+      "# ORD-BR-001 — Luật đơn hàng",
+      "| ID | Luật |",
+      "|----|------|",
+      "| `ORD-BR-032` | Đơn phải có khách |",
+      "| _ORD-BR-033_ | Không huỷ đơn đã giao |",
+      "| `ORD-AC-010` | Khác loại — vẫn chỉ là nhắc (cửa fileType) |",
+      "| [ORD-BR-040](../ord2/br.md) | Bảng tham chiếu — không khai lại |",
+    ].join("\n"))
+    const r = parseMarkdown(abs, rel)
+    assert.deepEqual(
+      r.artifacts.map((a) => [a.id, a.type]),
+      [["ORD-BR-001", "br"], ["ORD-BR-032", "br"], ["ORD-BR-033", "br"]],
+    )
+    assert.ok(r.references.includes("ORD-AC-010"), "ID khác loại trong file đã khai id = nhắc")
+    assert.ok(r.references.includes("ORD-BR-040"), "ô đầu là link markdown = nhắc, không phải khai")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── #44 — BRQ / BPM: khai trong mục BRD, 4 cạnh trace mới ────────────────────
+
+test("parseMarkdown — bảng BRQ / sơ đồ BPM trong mục BRD (mục KHÔNG khai id) ⇒ artifact brq / bpm (#44 F7)", () => {
+  const root = tmp()
+  try {
+    const rel = "docs/_shared/brd/07-yeu-cau-nghiep-vu.md"
+    const abs = writeFile(root, rel, [
+      "# 7. Yêu cầu nghiệp vụ",
+      "| ID | Yêu cầu | Nguồn |",
+      "|----|---------|-------|",
+      "| BRQ-001 | Gộp hai bước duyệt | MTG-2026-12-17-01 |",
+      "| `BRQ-002` | Cảnh báo tồn kho | LNK-012 |",
+      "| BRQ-1 | Dãy số 1 chữ số — không phải ID |  |",
+      "### BPM-001 — Luồng bán hàng hiện tại",
+    ].join("\n"))
+    const r = parseMarkdown(abs, rel)
+    assert.deepEqual(r.artifacts.map((a) => [a.id, a.type]), [
+      ["BRQ-001", "brq"], ["BRQ-002", "brq"], ["BPM-001", "bpm"],
+    ])
+    assert.equal(r.artifacts[0].module, null, "BRQ là ID cấp dự án")
+
+    // Cửa thứ hai (parser.js fileType): mục khai `id` thì bảng BRQ KHÔNG còn là khai
+    const rel2 = "docs/_shared/brd/07-khai-id.md"
+    const abs2 = writeFile(root, rel2, ["---", "id: DOC-03", "---", "| BRQ-001 | x | y |"].join("\n"))
+    const r2 = parseMarkdown(abs2, rel2)
+    assert.deepEqual(r2.artifacts.map((a) => a.id), ["DOC-03"])
+    assert.ok(r2.references.includes("BRQ-001"), "vì sao F7 chốt: mục NN-slug.md không khai `id`")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("parseMarkdown — 4 cạnh trace mới của #44 parse được (traces: nhận mọi tên rel)", () => {
+  const root = tmp()
+  try {
+    // 1) BRQ → MTG/LNK derived_from · 4) BRQ → BPM refines
+    const brq = writeFile(root, "docs/_shared/brd/brq-001.md", [
+      "---", "id: BRQ-001", "kind: BRQ", "traces:",
+      "  derived_from: [MTG-2026-12-17-01, LNK-012]", "  refines: [BPM-001]",
+      "---", "# BRQ-001",
+    ].join("\n"))
+    assert.deepEqual(
+      parseMarkdown(brq, "docs/_shared/brd/brq-001.md").links.map((l) => [l.from_id, l.to_id, l.rel]),
+      [
+        ["BRQ-001", "MTG-2026-12-17-01", "derived_from"],
+        ["BRQ-001", "LNK-012", "derived_from"],
+        ["BRQ-001", "BPM-001", "refines"],
+      ],
+    )
+
+    // 3) BPM → MTG/LNK derived_from
+    const bpm = writeFile(root, "docs/_shared/brd/bpm-001.md", [
+      "---", "id: BPM-001", "kind: BPM", "traces:", "  derived_from: [MTG-2026-12-17-01]",
+      "---", "# BPM-001",
+    ].join("\n"))
+    const rb = parseMarkdown(bpm, "docs/_shared/brd/bpm-001.md")
+    assert.equal(rb.artifacts[0].type, "bpm")
+    assert.deepEqual(rb.links.map((l) => [l.from_id, l.to_id, l.rel]),
+      [["BPM-001", "MTG-2026-12-17-01", "derived_from"]])
+
+    // 2) BR/UC → BRQ derived_from
+    for (const [id, kind] of [["ORD-BR-001", "BR"], ["ORD-UC-001", "UC"]]) {
+      const p = writeFile(root, `docs/ord/${kind.toLowerCase()}.md`, [
+        "---", `id: ${id}`, `kind: ${kind}`, "traces:", "  derived_from: [BRQ-001]",
+        "---", `# ${id}`,
+      ].join("\n"))
+      assert.deepEqual(
+        parseMarkdown(p, `docs/ord/${kind.toLowerCase()}.md`).links.map((l) => [l.from_id, l.to_id, l.rel]),
+        [[id, "BRQ-001", "derived_from"]],
+      )
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── Canh khuôn: ID trong templates/ phải thuộc một họ parser nhận ────────────
+
+/**
+ * Token dạng ID trong khuôn: `[{MOD}|MOD-]KIND-NNN`. `KIND` ≥ 2 chữ hoa — ID một chữ
+ * (`A-001` giả định, `G-001` mục tiêu) là nhãn trong một bảng, không phải họ ID.
+ */
+const TPL_ID_RE = /(?<![A-Za-z0-9-])(?:(?:\{MOD\}|[A-Z][A-Z0-9]{1,5})-)?([A-Z][A-Z0-9]{1,5})-(\d{2,4})(?![0-9-])/g
+
+/**
+ * Họ ID cố ý **không** đưa vào parser — thêm một dòng ở đây là một quyết định, không phải
+ * cách lách test. Thêm họ mới vào khuôn mà không thuộc hai nhóm này ⇒ test đỏ.
+ */
+const LOCAL_ONLY = {
+  // Nhãn cục bộ trong MỘT tài liệu, không truy vết qua tài liệu khác
+  BO: "DOC-03 mục tiêu nghiệp vụ", SH: "DOC-02 stakeholder", ACT: "DOC-05 actor",
+  AG: "DOC-08 aggregate", INT: "DOC-10 điểm tích hợp", US: "DOC-14 user story",
+  EP: "DOC-14 epic", FE: "DOC-14 feature", RK: "DOC-15 rủi ro",
+  CR: "DOC-18 change request", SCR: "DOC-19 màn hình",
+  // Họ ID của repo minipower / sổ riêng — docgraph dự án đích không index
+  LSN: "TPL-lesson — bài học", PG: "TPL-platform-gap — thiếu sót platform",
+  WF: "workflow khoá theo workflow.id, không qua bảng artifact",
+  REQ: "đoạn giữa của DEC-{PHASE}-NNN", PLN: "đoạn giữa của DEC-{PHASE}-NNN",
+  // Không phải ID
+  AES: "AES-256 — tên thuật toán",
+}
+
+test("khuôn templates/*.md — mọi ID thuộc một họ parser nhận (hoặc khai là nhãn cục bộ)", () => {
+  const unknown = new Map()
+  for (const f of readdirSync(TEMPLATES).filter((x) => x.endsWith(".md"))) {
+    for (const m of readFileSync(join(TEMPLATES, f), "utf8").matchAll(TPL_ID_RE)) {
+      const kind = m[1]
+      // `guessTypeFromId` rơi về "doc" khi KIND_MAP không có họ đó — đúng cái bẫy
+      // làm `BRQ-001` lọt `duplicate-id` (DOC-NN được miễn xét trùng).
+      if (kind === "DOC" || guessTypeFromId(`${kind}-001`) !== "doc") continue
+      if (Object.hasOwn(LOCAL_ONLY, kind)) continue
+      if (!unknown.has(kind)) unknown.set(kind, `${f}: ${m[0]}`)
+    }
+  }
+  assert.deepEqual(
+    [...unknown.keys()], [],
+    `khuôn trace tới họ ID parser không đọc được (${[...unknown.values()].join(" · ")})`
+      + " — thêm vào KIND_MAP + regex quét, hoặc khai LOCAL_ONLY kèm lý do",
+  )
 })
 
 test("parseMarkdown — ID test case một tên {MOD}-TC-NNN: loại TEST cũ không còn nhận", () => {

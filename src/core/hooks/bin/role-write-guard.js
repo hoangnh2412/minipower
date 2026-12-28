@@ -12,6 +12,8 @@
  * subagent, vd `minipower-agent-quality-control`) và `agent_id` chỉ khi SUBAGENT gọi tool; agent chính
  * gọi thì không có hai trường đó. Hook khai trong frontmatter file trỏ agent (`.claude/agents/*.md`)
  * KHÔNG chạy (cùng lượt chạy thật) — nên hook nằm ở settings, không ở file trỏ.
+ *  - vùng khoá `rules.json → protected_paths` (`.minipower/core/**` — bản cài, junction vào repo
+ *    nguồn) kiểm TRƯỚC nhánh thoát sớm nên chặn MỌI caller, kể cả agent chính;
  *  - không có `agent_type` (agent chính ghi `workflow.yaml`, `runs`…) · subagent không phải
  *    `minipower-agent-*` → exit 0 ngay, KHÔNG đọc file nào của dự án;
  *  - `minipower-agent-{id}`: id không có trong rules.json → roles → chặn; có → luật vùng ghi.
@@ -23,7 +25,7 @@
  * Luật: ../lib/role-write-guard.js.
  */
 import { readStdin } from "./_io.js"
-import { AGENT_PREFIX, checkRoleWrite, denyMessage, findRole, hookAgentType } from "../lib/role-write-guard.js"
+import { AGENT_PREFIX, checkRoleWrite, denyMessage, findRole, hookAgentType, protectedHit, protectedMessage } from "../lib/role-write-guard.js"
 import { projectRoot, readPathMap } from "../lib/profile-guard.js"
 import { ROLES } from "../lib/rules.js"
 
@@ -41,18 +43,24 @@ function decide(args, raw) {
   if (!data || typeof data !== "object" || Array.isArray(data)) return "[role-write-guard] stdin không phải object JSON của hook PreToolUse — chặn"
   const caller = hookAgentType(data)
   if ("error" in caller) return `[role-write-guard] ${caller.error} — chặn`
+  const input = data.tool_input
+  const paths = input && typeof input === "object" ? [input.file_path, input.notebook_path].filter((p) => p !== undefined) : []
+  const root = projectRoot()
+  // vùng khoá cứng: trước nhánh thoát sớm, nên áp mọi caller (agent chính · subagent lạ · agent vai)
+  for (const path of paths) {
+    if (typeof path !== "string" || !path) continue
+    const hit = protectedHit(path, root)
+    if (hit) return protectedMessage(path, hit)
+  }
   if (caller.agent === undefined || !caller.agent.startsWith(AGENT_PREFIX)) return null
   const id = caller.agent.slice(AGENT_PREFIX.length)
   const role = findRole(id)
   if (!role) {
     return `[role-write-guard] agent ${caller.agent}: vai "${id}" không có trong rules.json → roles (${ROLES.map((r) => r.id).join(", ")}) — chặn`
   }
-  const input = data.tool_input
-  const paths = input && typeof input === "object" ? [input.file_path, input.notebook_path].filter((p) => p !== undefined) : []
   if (!paths.length || paths.some((p) => typeof p !== "string" || !p)) {
     return `[role-write-guard] không thấy tool_input.file_path / notebook_path hợp lệ (tool ${data.tool_name ?? "?"}) — chặn`
   }
-  const root = projectRoot()
   const pathMap = readPathMap(root)
   for (const path of paths) {
     const r = checkRoleWrite(path, role, root, pathMap)

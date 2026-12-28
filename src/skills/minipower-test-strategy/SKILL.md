@@ -3,7 +3,7 @@ name: minipower-test-strategy
 description: Chiến lược test tự động, test case DOC-16 trỏ AC, test chạy CI. Dùng khi QA, QC, kiểm thử, test strategy — không pass giả, không viết FR.
 metadata:
   workflow: github
-  version: 3.0.2
+  version: 3.0.3
 ---
 
 # minipower-test-strategy
@@ -53,7 +53,7 @@ Chiến lược test và test case DOC-16 của vai `quality-control` — **ch�
 ```
 
 2. **`autotest/…`** — code test của TC, chạy bằng lệnh ở §5.
-3. **File bước `workflows/WF-NNN-slug/NN-test.md`** — lần chạy CI (job, commit, số test chạy / đạt / đỏ) · TC đỏ và vai nhận · ca không tự động được chờ người duyệt quyết.
+3. **File bước `workflows/WF-yyyyMMddHHmm-slug/NN-test.md`** — lần chạy CI (job, commit, số test chạy / đạt / đỏ) · TC đỏ và vai nhận · ca không tự động được chờ người duyệt quyết.
 
 ## Tự kiểm rồi review
 

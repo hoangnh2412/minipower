@@ -74,6 +74,21 @@ function indexFreshness(db) {
   }
 }
 
+/**
+ * Khuôn `{ _index, items }` (WRK-005 QĐ-C4) — **một** khuôn cho mọi đường đọc trả danh sách:
+ * `_index` = `indexFreshness(db)`, `items` = dữ liệu. Trả thẳng hàng DB thì người đọc thấy
+ * "13 workflow" và tin là đủ, trong khi 2 file trượt index nên vô hình.
+ * `items` **luôn** là mảng, kể cả nhánh tra theo `id` (0 hoặc 1 phần tử) — consumer không phải
+ * phân nhánh kiểu. `coverage()` bọc cùng kiểu nhưng khoá cấp 1 là kiểu artifact nên không có
+ * `items`; `stats()` cố ý phẳng, lý do ghi ở chỗ gọi.
+ * @param {object} db
+ * @param {object[]} items
+ * @returns {{ _index: ReturnType<typeof indexFreshness>, items: object[] }}
+ */
+function listed(db, items) {
+  return { _index: indexFreshness(db), items }
+}
+
 // ── Artifact queries ─────────────────────────────────────────────────────────
 
 /**
@@ -219,16 +234,14 @@ export function coverage(root, module) {
 /**
  * Orphan artifacts (no edges in or out).
  * @param {string} root
- * @returns {object[]}
+ * @returns {{ _index: object, items: object[] }} xem `listed()`
  */
 export function orphans(root) {
-  return withDb(root, db => {
-    return db.prepare(
-      `SELECT * FROM artifact a
-       WHERE NOT EXISTS (SELECT 1 FROM link WHERE from_id = a.id)
-         AND NOT EXISTS (SELECT 1 FROM link WHERE to_id = a.id)`,
-    ).all()
-  })
+  return withDb(root, db => listed(db, db.prepare(
+    `SELECT * FROM artifact a
+     WHERE NOT EXISTS (SELECT 1 FROM link WHERE from_id = a.id)
+       AND NOT EXISTS (SELECT 1 FROM link WHERE to_id = a.id)`,
+  ).all()))
 }
 
 /**
@@ -291,18 +304,18 @@ export function search(root, query, type, module) {
  * Get workflow status + steps.
  * @param {string} root
  * @param {string} [id] - specific workflow, or all if omitted
- * @returns {object|object[]}
+ * @returns {{ _index: object, items: object[] }} xem `listed()`; tra theo `id` ⇒ `items` 0 hoặc 1 phần tử
  */
 export function workflowStatus(root, id) {
   return withDb(root, db => {
     if (id) {
       const w = db.prepare("SELECT * FROM workflow WHERE id = ?").get(id)
-      if (!w) return null
+      if (!w) return listed(db, [])
       w.steps = db.prepare("SELECT * FROM workflow_step WHERE workflow_id = ? ORDER BY seq").all(id)
       w.impacts = db.prepare("SELECT * FROM workflow_impact WHERE workflow_id = ?").all(id)
-      return w
+      return listed(db, [w])
     }
-    return db.prepare("SELECT * FROM workflow ORDER BY updated_at DESC").all()
+    return listed(db, db.prepare("SELECT * FROM workflow ORDER BY updated_at DESC").all())
   })
 }
 
@@ -311,14 +324,14 @@ export function workflowStatus(root, id) {
  * @param {string} root
  * @param {string} module
  * @param {string} [status]
- * @returns {object[]}
+ * @returns {{ _index: object, items: object[] }} xem `listed()`
  */
 export function workflowsByModule(root, module, status) {
   return withDb(root, db => {
     let q = "SELECT * FROM workflow WHERE module = ?"
     const params = [module]
     if (status) { q += " AND status = ?"; params.push(status) }
-    return db.prepare(q + " ORDER BY updated_at DESC").all(...params)
+    return listed(db, db.prepare(q + " ORDER BY updated_at DESC").all(...params))
   })
 }
 
@@ -344,12 +357,13 @@ export function artifactWorkflows(root, artifactId) {
 /**
  * List governance docs.
  * @param {string} root
- * @returns {object[]}
+ * @returns {{ _index: object, items: object[] }} xem `listed()`
  */
 export function governanceList(root) {
-  return withDb(root, db => {
-    return db.prepare("SELECT * FROM artifact WHERE type = 'governance' ORDER BY id").all()
-  })
+  return withDb(root, db => listed(
+    db,
+    db.prepare("SELECT * FROM artifact WHERE type = 'governance' ORDER BY id").all(),
+  ))
 }
 
 // ── Doc index queries ────────────────────────────────────────────────────────

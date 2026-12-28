@@ -82,7 +82,7 @@ export function checkCaller(caller, subagent) {
 function howTo(role) {
   return [
     "Cách làm đúng (minipower-router-plan § Thực thi): agent vai chỉ chạy trong workflow người đã duyệt —",
-    "  workflows/WF-NNN-slug/workflow.yaml có status approved | running và approvals (approved_by + approved_at);",
+    "  workflows/WF-yyyyMMddHHmm-slug/workflow.yaml có status approved | running và approvals (approved_by + approved_at);",
     `  thêm dòng runs { step, role: ${role}, at: giờ hiện tại } của bước sắp giao → node .minipower/core/hooks/bin/workflow-check.js <workflow.yaml> 0 lỗi`,
     "  → role-write-check --snapshot → rồi mới gọi agent. Chưa có workflow → lập bằng minipower-router-plan, chờ người duyệt.",
   ].join("\n")

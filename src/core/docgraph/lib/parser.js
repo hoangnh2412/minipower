@@ -17,11 +17,19 @@ import { readFileSync } from "node:fs"
 /**
  * Match artifact IDs: ORD-FR-001, TEN-AC-029, SYS-NFR-001, ADR-001, DOC-03...
  * Bỏ qua placeholder {MOD}-FR-001. Test case một tên: `{MOD}-TC-NNN` (khuôn DOC-16).
+ *
+ * Biên viết bằng lookaround thay `\b`: `_` là ký tự word nên `\b` chặn luôn ID in nghiêng
+ * `_ORD-BR-033_` — `isDeclaration` không bao giờ nhìn thấy nó (#42).
  */
-const ID_RE = /(?<!\{)\b([A-Z][A-Z0-9]{1,5})-(UC|FR|BR|AC|NFR|TC|CMP|DEPLOY)-(\d{2,4})\b/g
+const ID_RE = /(?<![A-Za-z0-9{])([A-Z][A-Z0-9]{1,5})-(UC|FR|BR|AC|NFR|TC|CMP|DEPLOY)-(\d{2,4})(?![0-9A-Za-z])/g
 
-/** Standalone IDs: ADR-NNN, DOC-NN, WF-NNN */
-const STANDALONE_RE = /\b(ADR)-(\d{3})\b|\b(DOC)-(\d{2})\b/g
+/**
+ * Standalone IDs — không mang mã module, quét cả thân bài: ADR-NNN, DOC-NN,
+ * BRQ-NNN (yêu cầu nghiệp vụ cấp dự án, BRD mục 7), BPM-NNN (luồng nghiệp vụ, BRD mục 5a / 6a).
+ * BRQ / BPM cố ý **không** vào `ID_RE`: ID cấp dự án, mã module giả (`PRJ-BRQ-001`) làm sai
+ * ngữ nghĩa và nhầm với `{MOD}-BR-*` (#44).
+ */
+const STANDALONE_RE = /(?<![A-Za-z0-9{])(?:(ADR)-(\d{3})|(DOC)-(\d{2})|(BRQ|BPM)-(\d{2,4}))(?![0-9A-Za-z])/g
 
 /**
  * ID không mang mã module, chỉ khai ở frontmatter file của chính nó (không quét thân bài):
@@ -34,7 +42,7 @@ const MTG_ID_RE = /^MTG-\d{4}-\d{2}-\d{2}-\d{2}$/
 const KIND_MAP = {
   UC: "uc", FR: "fr", BR: "br", AC: "ac", NFR: "nfr",
   TC: "tc", CMP: "cmp", DEPLOY: "deploy",
-  ADR: "adr", DOC: "doc",
+  ADR: "adr", DOC: "doc", BRQ: "brq", BPM: "bpm",
 }
 
 /** File đầu mục của một tài liệu dùng chung (`docs/_shared/<tài liệu>/_index.md`, `kind: doc-index`). */
@@ -110,7 +118,14 @@ export function parseSimpleYaml(yaml, opts = {}) {
   const fail = (n, msg) => { throw new Error(`YAML không đọc được ở dòng ${n}: ${msg}`) }
   const value = (val, n) => {
     if (strict) checkStrictScalar(val, n, fail)
+    else checkOpenQuote(val, n, fail)
     return parseInlineValue(val, strict)
+  }
+  /** Mục danh sách không khoá (`- giá trị`): chế độ thường giữ nguyên kiểu chuỗi, chỉ bỏ nháy. */
+  const scalar = (val, n) => {
+    if (strict) return value(val, n)
+    checkOpenQuote(val, n, fail)
+    return unquote(val)
   }
   const setOnce = (obj, key, val, n) => {
     if (strict && Object.prototype.hasOwnProperty.call(obj, key)) fail(n, `khoá \`${key}\` khai hai lần`)
@@ -137,12 +152,15 @@ export function parseSimpleYaml(yaml, opts = {}) {
 
     // ── Array item ──
     if (trimmed.startsWith("- ")) {
-      const afterDash = stripYamlComment(trimmed.slice(2).trim())
+      // Comment cuối dòng cắt SAU khi tách khoá/giá trị — cắt trước làm mất nửa câu của
+      // `- text: "nhắc issue #45 giữa câu"` (#47).
+      const afterDash = trimmed.slice(2).trim()
+      const plain = stripYamlComment(afterDash)
       const kvMatch = afterDash.match(strict ? KV_ITEM_STRICT : KV_ITEM)
       if (strict && !topKey) fail(n, "mục danh sách không thuộc khoá nào")
 
       if (kvMatch && topKey) {
-        const itemVal = value((kvMatch[2] ?? "").trim(), n)
+        const itemVal = value(stripYamlComment((kvMatch[2] ?? "").trim()), n)
         if (inArrayOfObjects && currentArrayObj && indent > itemIndent && subKey) {
           // `- k: v` sâu hơn mục cấp 1, dưới khoá rỗng của mục → mục của mảng object lồng
           // (steps[].approvals[]). Đang trong mảng lồng thì subKey chính là khoá của nó.
@@ -181,7 +199,7 @@ export function parseSimpleYaml(yaml, opts = {}) {
       } else if (subKey && topKey) {
         // `- value` under subkey
         if (strict && nested && nested.key === subKey) fail(n, `danh sách \`${subKey}\` trộn object với giá trị đơn`)
-        const item = strict ? value(afterDash, n) : unquote(afterDash)
+        const item = scalar(plain, n)
         if (inArrayOfObjects && currentArrayObj) {
           if (!Array.isArray(currentArrayObj[subKey])) {
             if (strict && currentArrayObj[subKey] != null) fail(n, `khoá \`${subKey}\` vừa có giá trị vừa có danh sách`)
@@ -199,7 +217,7 @@ export function parseSimpleYaml(yaml, opts = {}) {
           fail(n, `danh sách \`${topKey}\` trộn object với giá trị đơn`)
         }
         if (!Array.isArray(result[topKey])) result[topKey] = []
-        result[topKey].push(strict ? value(afterDash, n) : unquote(afterDash))
+        result[topKey].push(scalar(plain, n))
       }
       continue
     }
@@ -284,14 +302,25 @@ const KV_LINE_STRICT = /^(\s*)([A-Za-z_][\w-]*):(?:\s+(.*))?$/
 const KV_ITEM = /^([A-Za-z_][\w-]*):\s*(.*)$/
 const KV_ITEM_STRICT = /^([A-Za-z_][\w-]*):(?:\s+(.*))?$/
 
+/**
+ * Mở nháy mà không đóng — lỗi ở CẢ HAI chế độ (#47 quyết định C3): chế độ thường trước đây
+ * trả giá trị cắt cụt im lặng (`{"text":"\"Nhắc issue"}`) rồi ghi thẳng vào index.
+ * Chế độ thường chỉ kiểm nháy, không kiểm `|` `>` `{ }` `[ ]` — frontmatter vẫn bỏ qua
+ * dòng không đọc được như cũ.
+ */
+function checkOpenQuote(val, n, fail) {
+  if (!val) return
+  for (const q of ['"', "'"]) {
+    if (val.startsWith(q) && (val.length < 2 || !val.endsWith(q))) fail(n, `thiếu dấu ${q} đóng`)
+  }
+}
+
 /** Strict: giá trị một dòng phải đóng nháy / ngoặc; chuỗi nhiều dòng và `{ }` chưa hỗ trợ. */
 function checkStrictScalar(val, n, fail) {
   if (!val) return
   if (/^[|>][+-]?\d*$/.test(val)) fail(n, "chuỗi nhiều dòng (`|` `>`) chưa hỗ trợ — viết một dòng trong ngoặc kép")
   if (val.startsWith("{")) fail(n, "khối `{ }` chưa hỗ trợ — viết dạng nhiều dòng `khoá: giá trị`")
-  for (const q of ['"', "'"]) {
-    if (val.startsWith(q) && (val.length < 2 || !val.endsWith(q))) fail(n, `thiếu dấu ${q} đóng`)
-  }
+  checkOpenQuote(val, n, fail)
   if (val.startsWith("[")) {
     if (!val.endsWith("]")) fail(n, "thiếu dấu `]` đóng")
     for (const item of splitInlineArray(val.slice(1, -1))) {
@@ -668,12 +697,16 @@ function sha256(text) {
 /**
  * ID khai ở heading hoặc ô đầu bảng = declaration.
  * Nhắc giữa câu = reference.
+ *
+ * Ô đầu bảng bỏ dấu nhấn mạnh markdown — `**ID**`, `` `ID` ``, `_ID_` vẫn là khai (#42).
+ * **Không** bỏ link markdown: `[ID](../x.md)` ở ô đầu là bảng tham chiếu trỏ file khác,
+ * tính là khai thì sinh `duplicate-id` giả.
  */
 function isDeclaration(line, id) {
   const t = line.trim()
   if (/^#{1,6}\s/.test(t) && t.includes(id)) return true
   if (t.startsWith("|")) {
-    const first = t.slice(1).split("|")[0].trim().replace(/\*\*/g, "")
+    const first = t.slice(1).split("|")[0].trim().replace(/[`*_]/g, "")
     return first === id
   }
   return false
@@ -687,7 +720,7 @@ function isLinkId(id) {
 function guessTypeFromId(id) {
   if (isLinkId(id)) return "link"
   if (MTG_ID_RE.test(id)) return "meeting"
-  const m = id.match(/^(?:[A-Z][A-Z0-9]{1,5}-)?(UC|FR|BR|AC|NFR|TC|CMP|DEPLOY|ADR|DOC)-/)
+  const m = id.match(/^(?:[A-Z][A-Z0-9]{1,5}-)?(UC|FR|BRQ|BR|AC|NFR|TC|CMP|DEPLOY|ADR|DOC|BPM)-/)
   return m ? KIND_MAP[m[1]] || "doc" : "doc"
 }
 

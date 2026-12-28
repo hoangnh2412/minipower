@@ -324,6 +324,54 @@ test("MCP tools/call — docgraph_impact(LNK-…) trả artifact derived_from", 
   }
 })
 
+// ── Khuôn `{_index, items}` qua MCP (WRK-005 QĐ-C4) ─────────────────────────
+
+test("MCP — workflow_status/workflow_list/orphans/governance trả kèm `_index`; workflow hỏng lộ ra ở `skipped`", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/t/fr.md", ["---", "id: T-FR-001", "kind: FR", "module: T", "---", "# FR"].join("\n"))
+    write(root, "docs/_governance/dev-rules.md",
+      ["---", "id: GOV-DEV-001", "kind: governance", "title: Dev Rules", "---", "# Rules"].join("\n"))
+    write(root, "workflows/WF-001-ok/workflow.yaml",
+      ["id: WF-001", "type: feature", "title: OK", "status: draft", "module: T"].join("\n"))
+    // `closure` vừa có giá trị vừa có dòng con ⇒ file trượt index (ca thật WF-011).
+    write(root, "workflows/WF-902-broken/workflow.yaml",
+      ["id: WF-902", "type: feature", "title: \"hỏng\"", "module: T", "closure: xong", "  - note: lẫn kiểu"].join("\n"))
+
+    const call = (id, name, args = {}) => ({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } })
+    const responses = mcpCall(root, [
+      { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
+      call(2, "docgraph_index"),
+      call(3, "docgraph_workflow_status"),
+      call(4, "docgraph_workflow_list", { module: "T" }),
+      call(5, "docgraph_orphans"),
+      call(6, "docgraph_governance"),
+      call(7, "docgraph_workflow_status", { id: "WF-001" }),
+    ])
+    const data = (id) => JSON.parse(responses.find(r => r.id === id).result.content[0].text)
+
+    for (const id of [3, 4, 5, 6, 7]) {
+      const d = data(id)
+      assert.ok(Array.isArray(d.items), `tool #${id}: \`items\` phải là mảng`)
+      for (const k of ["indexed_at", "age_days", "skipped", "warning"]) {
+        assert.ok(k in d._index, `tool #${id}: \`_index\` thiếu \`${k}\``)
+      }
+    }
+    // Hai tool workflow phải nói được "có file trượt" — không im lặng trả danh sách thiếu.
+    for (const id of [3, 4]) {
+      assert.equal(data(id)._index.skipped.length, 1, `tool #${id}: phải nêu file trượt`)
+      assert.match(data(id)._index.skipped[0].file, /WF-902-broken/)
+      assert.notEqual(data(id)._index.warning, null, `tool #${id}: phải có cảnh báo`)
+      assert.deepEqual(data(id).items.map(w => w.id), ["WF-001"], `tool #${id}: WF-902 vô hình trong items`)
+    }
+    assert.deepEqual(data(6).items.map(a => a.id), ["GOV-DEV-001"])
+    assert.equal(data(7).items.length, 1, "tra theo id ⇒ đúng 1 phần tử")
+    assert.equal(data(7).items[0].id, "WF-001")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 test("MCP tools/call — docgraph_links + docgraph_doc_index", () => {
   const root = tmp()
   try {
