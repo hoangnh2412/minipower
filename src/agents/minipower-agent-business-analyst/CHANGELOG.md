@@ -1,6 +1,10 @@
 # Changelog — minipower-agent-business-analyst
 
 
+## 1.3.0 · 2026-12-29
+
+- Phần cứng sinh lại: vùng ghi (`writes`) thêm `docs/*/brd.md` · `docs/*/brq.md` (BRD tầng module, 11 mục) và hai khuôn `docs/_template/module/brd.md` · `docs/_template/module/brq.md` — tầng BRD module giữa BRD dự án và tài liệu tầng feature (#61).
+
 ## 1.2.0 · 2026-12-23
 
 - Phần cứng sinh lại: thêm dòng `must_read` — quy ước phải đọc trước khi ghi (WRK-005 · #50). Quy ước thư mục workflow đổi sang `WF-yyyyMMddHHmm-slug` (giờ UTC), `id` ≡ tiền tố folder (WRK-005 · #37).

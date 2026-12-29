@@ -31,6 +31,9 @@ sections:
   - file: 07-yeu-cau-nghiep-vu.md
     title: Yêu cầu nghiệp vụ
     status: todo
+  - file: 07a-danh-muc-brq.md
+    title: 7a. Danh mục yêu cầu nghiệp vụ (BRQ)
+    status: todo
   - file: 08-quy-tac-nghiep-vu-tham-chieu.md
     title: Quy tắc nghiệp vụ (tham chiếu)
     status: todo

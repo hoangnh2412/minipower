@@ -113,6 +113,8 @@ Bảng duy nhất cho tên quan hệ trong `traces` — khuôn `docs/_template/f
 | BR/UC → BRQ `derived_from` | `br.md` · `uc.md` | như trên — luật / use case chi tiết hoá BRQ nào; đủ hai cạnh này thì `docgraph_impact` của một cuộc họp trả về mọi BRQ · BR · UC · FR · AC sinh ra từ nó |
 | BPM → MTG/LNK `derived_from` | mục 5a / 6a của BRD | sơ đồ luồng vẽ từ nguồn nào |
 | BRQ → BPM `refines` (tuỳ chọn) | mục 7 của BRD | yêu cầu sinh ra từ luồng nào |
+| `{MOD}-BRQ → MTG/LNK` `derived_from` | `{module}/brq.md` (#61) | `docgraph_impact(MTG-…)` — yêu cầu nghiệp vụ của MỘT module bóc tách từ nguồn nào; cùng cạnh, cùng tên rel với `BRQ → MTG/LNK` trần, chỉ khác phạm vi (xuyên module / một module) |
+| `BR/UC → {MOD}-BRQ` `derived_from` | `br.md` · `uc.md` (#61) | quy tắc / use case chi tiết hoá yêu cầu module nào; đủ cạnh này thì `docgraph_impact` của một cuộc họp trả về mọi `{MOD}-BRQ` · BR · UC · FR · AC sinh ra từ nó |
 | artifact → artifact `cascades` · `impacted_by` | `docgraph_impact_apply`, sau khi người duyệt phân tích ảnh hưởng | `docgraph_impact_context` |
 
 File không có frontmatter `id` (vd `srs.md` gộp nhiều mục): ID cùng file sinh cạnh *cofile* (độ tin 0.8) theo đúng bảng — FR → AC `satisfies`, TC → AC `tests`.

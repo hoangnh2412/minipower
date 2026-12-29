@@ -17,17 +17,22 @@ import { readFileSync } from "node:fs"
 /**
  * Match artifact IDs: ORD-FR-001, TEN-AC-029, SYS-NFR-001, ADR-001, DOC-03...
  * Bỏ qua placeholder {MOD}-FR-001. Test case một tên: `{MOD}-TC-NNN` (khuôn DOC-16).
+ * `BRQ` thêm ở #61: yêu cầu nghiệp vụ PHẠM VI MỘT MODULE (`{MOD}-BRQ-NNN`, khai ở
+ * `{module}/brq.md`) — khác `BRQ-NNN` trần của `STANDALONE_RE` (phạm vi xuyên module).
+ * Không ràng buộc thứ tự với `BR` trong nhóm: hết tên loại regex luôn đòi `-(\d{2,4})`, nên
+ * `ORD-BRQ-001` thử nhánh `BR` gặp chữ `Q` thay vì `-` là backtrack sang `BRQ` (đã chạy thử xác nhận).
  *
  * Biên viết bằng lookaround thay `\b`: `_` là ký tự word nên `\b` chặn luôn ID in nghiêng
  * `_ORD-BR-033_` — `isDeclaration` không bao giờ nhìn thấy nó (#42).
  */
-const ID_RE = /(?<![A-Za-z0-9{])([A-Z][A-Z0-9]{1,5})-(UC|FR|BR|AC|NFR|TC|CMP|DEPLOY)-(\d{2,4})(?![0-9A-Za-z])/g
+const ID_RE = /(?<![A-Za-z0-9{])([A-Z][A-Z0-9]{1,5})-(UC|FR|BR|BRQ|AC|NFR|TC|CMP|DEPLOY)-(\d{2,4})(?![0-9A-Za-z])/g
 
 /**
  * Standalone IDs — không mang mã module, quét cả thân bài: ADR-NNN, DOC-NN,
- * BRQ-NNN (yêu cầu nghiệp vụ cấp dự án, BRD mục 7), BPM-NNN (luồng nghiệp vụ, BRD mục 5a / 6a).
- * BRQ / BPM cố ý **không** vào `ID_RE`: ID cấp dự án, mã module giả (`PRJ-BRQ-001`) làm sai
- * ngữ nghĩa và nhầm với `{MOD}-BR-*` (#44).
+ * BRQ-NNN (yêu cầu nghiệp vụ XUYÊN MODULE, BRD mục 7 / 07a), BPM-NNN (luồng nghiệp vụ, BRD mục 5a / 6a).
+ * BPM cố ý **không** vào `ID_RE`: luôn cấp dự án, không có phạm vi module. `BRQ` có CẢ HAI dạng
+ * từ #61 — trần ở đây cho phạm vi xuyên module, có mã module (`ID_RE`) cho phạm vi một module; mã
+ * module GIẢ kiểu `PRJ-BRQ-001` vẫn bị cấm (#44) vì đó không phải mã module thật.
  */
 const STANDALONE_RE = /(?<![A-Za-z0-9{])(?:(ADR)-(\d{3})|(DOC)-(\d{2})|(BRQ|BPM)-(\d{2,4}))(?![0-9A-Za-z])/g
 
@@ -476,12 +481,18 @@ export function parseMarkdown(filePath, relPath, opts = {}) {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]
     const via = i >= bodyStart ? declarationVia(line) : null // dòng YAML frontmatter không khai
-    const idsOnLine = []
+    const idMatches = []
     for (const re of [ID_RE, STANDALONE_RE]) {
       re.lastIndex = 0
       let m
-      while ((m = re.exec(line))) idsOnLine.push(m[0])
+      while ((m = re.exec(line))) idMatches.push({ id: m[0], start: m.index, end: m.index + m[0].length })
     }
+    // Bỏ match bị một match KHÁC (dài hơn) chứa trọn — `ORD-BRQ-001` (ID_RE) chứa `BRQ-001`
+    // (STANDALONE_RE, #61): lookbehind của STANDALONE_RE không chặn `-` đứng trước nên vẫn khớp
+    // phần đuôi của ID có mã module. Không giữ hai ID trùng chỗ cho cùng một token trong văn bản.
+    const idsOnLine = idMatches
+      .filter((a) => !idMatches.some((b) => b !== a && b.start <= a.start && b.end >= a.end))
+      .map((m) => m.id)
 
     let rowHead = null
     for (const id of idsOnLine) {

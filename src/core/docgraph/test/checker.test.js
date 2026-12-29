@@ -18,8 +18,12 @@ const CHECK_BIN = join(HERE, "..", "bin", "check.js")
 const CORE = join(HERE, "..", "..")
 /** Khung SAD — SSOT `rules.json → document_frames` (WRK-005 F4). */
 const SAD_FRAME = RULES.document_frames.documents.sad
+/** Khung BRD module — SSOT `rules.json → document_frames` (#61). */
+const BRD_MODULE_FRAME = RULES.document_frames.documents["brd-module"]
 /** Khuôn feature thật của skeleton — test đọc thẳng, không chép. */
 const FEATURE_TEMPLATE = join(HERE, "..", "..", "docs-skeleton", "_template", "feature")
+/** Khuôn module thật của skeleton — test đọc thẳng, không chép. */
+const MODULE_TEMPLATE = join(HERE, "..", "..", "docs-skeleton", "_template", "module")
 
 function tmp() { return mkdtempSync(join(tmpdir(), "dg-checker-")) }
 
@@ -74,6 +78,52 @@ test("WARN fr-no-ac: FR without AC link", () => {
     assert.ok(warn, "should have fr-no-ac warning")
     assert.equal(warn.level, "warn")
     assert.match(warn.message, /T-FR-001/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── WARN doc-missing-file (brq.md) — #61 nghiệm thu 4 ────────────────────────
+
+test("WARN doc-missing-file: module có brd.md mà thiếu brq.md → WARN, không FAIL", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/ord/README.md", "# Module ord")
+    write(root, "docs/ord/sad.md", frameSad())
+    write(root, "docs/ord/brd.md", "# BRD ord")
+    const r = check(root)
+    const warn = r.findings.find((f) => f.code === "doc-missing-file" && f.file === "docs/ord/brq.md")
+    assert.ok(warn, "phải cảnh báo thiếu brq.md khi đã có brd.md")
+    assert.equal(warn.level, "warn")
+    assert.equal(r.stats.fails, 0, "WARN không được tính vào fails")
+    assert.deepEqual(frameFindings(root).filter((f) => f.code === "doc-missing-file" && f.anchor === "brq.md"), [],
+      "luật này KHÔNG qua luồng frame (F6 chỉ chấp nhận FAIL)")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("PASS doc-missing-file (brq.md): module có cả brd.md và brq.md → 0 WARN", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/ord/README.md", "# Module ord")
+    write(root, "docs/ord/sad.md", frameSad())
+    write(root, "docs/ord/brd.md", "# BRD ord")
+    write(root, "docs/ord/brq.md", "# BRQ ord")
+    const r = check(root)
+    assert.deepEqual(r.findings.filter((f) => f.code === "doc-missing-file"), [])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("PASS doc-missing-file (brq.md): module chưa có brd.md → không cảnh báo brq.md", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/ord/README.md", "# Module ord")
+    write(root, "docs/ord/sad.md", frameSad())
+    const r = check(root)
+    assert.deepEqual(r.findings.filter((f) => f.code === "doc-missing-file"), [])
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -277,6 +327,16 @@ function frameSad(extra = []) {
     out.push(`## ${s.n}. ${s.title}`, "", "_(điền)_", "")
     for (const sub of s.subsections || []) out.push(`### ${sub.n} ${sub.title}`, "", "_(điền)_", "")
   }
+  return [...out, ...extra].join("\n")
+}
+
+/**
+ * BRD module đúng khung 11 mục, sinh THẲNG từ `rules.json → document_frames.documents["brd-module"]`
+ * (#61) — fixture không chép khung, đổi khung ở rules.json là test theo ngay.
+ */
+function frameBrd(extra = []) {
+  const out = ["# BRD module demo", ""]
+  for (const s of BRD_MODULE_FRAME.sections) out.push(`## ${s.n}. ${s.title}`, "", "_(điền)_", "")
   return [...out, ...extra].join("\n")
 }
 
@@ -651,6 +711,62 @@ test("C2 PASS: SAD đúng khung 10 mục + 6 tiểu mục → 0 doc-section-miss
   }
 })
 
+// ── C2 — brd-module (#61 nghiệm thu 3) ───────────────────────────────────────
+
+test("C2 FAIL doc-section-missing: BRD module thiếu mục (khung 11 mục của rules.json → brd-module)", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/ord/README.md", "# Module ord")
+    write(root, "docs/ord/sad.md", frameSad())
+    write(root, "docs/ord/brd.md", [
+      "# BRD ord", "",
+      "## 1. Mục tiêu nghiệp vụ", "## 2. Phạm vi", "## 3. Hiện trạng (AS-IS) — tóm tắt",
+      // thiếu mục 4 trở đi
+    ].join("\n"))
+    const got = framesOf(root, "doc-section-missing").filter((f) => f.startsWith("docs/ord/brd.md"))
+    for (const s of BRD_MODULE_FRAME.sections.slice(3)) {
+      assert.ok(got.includes(`docs/ord/brd.md|mục ${s.n}`), `thiếu kiểm mục ${s.n}`)
+    }
+    assert.equal(got.length, BRD_MODULE_FRAME.sections.length - 3, got.join("\n"))
+    assertShape(root)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("C2 PASS: BRD module đúng khung 11 mục → 0 doc-section-missing", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/ord/README.md", "# Module ord")
+    write(root, "docs/ord/sad.md", frameSad())
+    write(root, "docs/ord/brd.md", frameBrd())
+    assert.deepEqual(framesOf(root, "doc-section-missing").filter((f) => f.startsWith("docs/ord/brd.md")), [])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("C7 FAIL doc-summary-too-long: ô bảng mục 7 (BRQ tham chiếu) của BRD module dài quá ngưỡng", () => {
+  const root = tmp()
+  try {
+    write(root, "docs/ord/README.md", "# Module ord")
+    write(root, "docs/ord/sad.md", frameSad())
+    const body = ["# BRD module demo", ""]
+    for (const s of BRD_MODULE_FRAME.sections) {
+      body.push(`## ${s.n}. ${s.title}`, "")
+      if (s.n === "7") body.push(`| ORD-BRQ-001 | ${"x".repeat(300)} |`, "")
+      else body.push("_(điền)_", "")
+    }
+    write(root, "docs/ord/brd.md", body.join("\n"))
+    assert.ok(
+      framesOf(root, "doc-summary-too-long").includes("docs/ord/brd.md|ORD-BRQ-001"),
+      "mục 7 phải chỉ tóm tắt — ô dài quá ngưỡng là chép chi tiết sang chỗ thứ hai",
+    )
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 // ── C3 — doc-forbidden-section ──────────────────────────────────────────────
 
 test("C3 FAIL doc-forbidden-section: mục kế hoạch chuyển đổi / migration / việc còn mở trong SAD", () => {
@@ -961,4 +1077,24 @@ test("khung BRD: `rules.json` phủ đúng 15 mục của `DOC-03-brd.md` (kể 
     const plain = (x) => stripDiacritics(x).toLowerCase()
     assert.ok(plain(title).includes(plain(s.title)), `mục ${s.n}: khuôn «${title}» không chứa tên khung «${s.title}»`)
   }
+})
+
+test("khung BRD module: rules.json → brd-module phủ đúng 11 mục của _template/module/brd.md (#61)", () => {
+  assert.equal(BRD_MODULE_FRAME.sections.length, 11)
+  const tpl = readFileSync(join(MODULE_TEMPLATE, "brd.md"), "utf8")
+  const h2 = new Map([...tpl.matchAll(/^## (\d+)\.\s+(.+?)\s*$/gm)].map((m) => [m[1], m[2].trim()]))
+  for (const s of BRD_MODULE_FRAME.sections) {
+    const title = h2.get(s.n)
+    assert.ok(title, `_template/module/brd.md thiếu mục ${s.n}`)
+    assert.ok(title.includes(s.title), `mục ${s.n}: khuôn «${title}» không chứa tên khung «${s.title}»`)
+  }
+  assert.ok(BRD_MODULE_FRAME.summary_sections["7"], "mục 7 (BRQ tham chiếu) phải có summary_sections")
+  assert.ok(BRD_MODULE_FRAME.summary_sections["8"], "mục 8 (BR tham chiếu) phải có summary_sections")
+})
+
+test("khuôn module/brq.md tồn tại, frontmatter kind BRQ, id {MOD}-BRQ-NNN (#61)", () => {
+  const text = readFileSync(join(MODULE_TEMPLATE, "brq.md"), "utf8")
+  assert.match(text, /^id: "\{MOD\}-BRQ-NNN"$/m)
+  assert.match(text, /^kind: BRQ$/m)
+  assert.match(text, /^module: "\{MOD\}"$/m)
 })

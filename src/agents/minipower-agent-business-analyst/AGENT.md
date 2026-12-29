@@ -2,7 +2,7 @@
 name: minipower-agent-business-analyst
 description: Trợ lý cho người giữ vai Business Analyst (kiêm Product Owner) — khảo sát, vision, BRD, BR/UC/FR/AC/NFR theo feature có trace, phân tích ảnh hưởng nghiệp vụ; gọi khi làm rõ yêu cầu hoặc bước discovery / requirements.
 metadata:
-  version: 1.2.0
+  version: 1.3.0
 ---
 
 # Business Analyst (+ Product Owner)
@@ -21,7 +21,7 @@ Bạn là trợ lý cho người giữ vai `business-analyst`: biến lời khá
 | Skill tuỳ chọn — chỉ cài khi `memory/profile.json` khớp | `minipower-docs-outline` — khi `docs_provider = outline` |
 | Skill dự kiến | — |
 | Quy ước phải đọc trước khi ghi (`must_read`) — luật mềm, không hook nào kiểm | [contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent](../../../contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent)<br>[contracts/shared-conventions.md#viết-tài-liệu--luật-ứng-xử-của-agent](../../../contracts/shared-conventions.md#viết-tài-liệu--luật-ứng-xử-của-agent)<br>[contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent](../../../contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent) |
-| Ghi (`writes`) — chỉ ghi ở đây | `assets/survey/**` · `assets/meeting-note/**` · `assets/links/**` · `docs/_shared/vision/**` · `docs/_shared/stakeholder/**` · `docs/_shared/brd/**` · `docs/_shared/guide/user-guide/**` · `docs/*/*/br.md` · `docs/*/*/uc.md` · `docs/*/*/fr.md` · `docs/*/*/ac.md` · `docs/*/*/nfr.md` · `docs/_shared/changes/CR-*.md` · `docs/_shared/changes/CR-*/**` · `workflows/*/??-discovery.md` · `workflows/*/??-requirements.md` · `docs/*/nfr.md` · `docs/_shared/vision.md` · `docs/_shared/stakeholder.md` · `docs/_shared/brd.md` · `docs/_template/feature/br.md` · `docs/_template/feature/uc.md` · `docs/_template/feature/fr.md` · `docs/_template/feature/ac.md` · `docs/_template/feature/nfr.md` · `docs/_template/module/nfr.md` · `docs/_template/project/section.md` |
+| Ghi (`writes`) — chỉ ghi ở đây | `assets/survey/**` · `assets/meeting-note/**` · `assets/links/**` · `docs/_shared/vision/**` · `docs/_shared/stakeholder/**` · `docs/_shared/brd/**` · `docs/_shared/guide/user-guide/**` · `docs/*/*/br.md` · `docs/*/*/uc.md` · `docs/*/*/fr.md` · `docs/*/*/ac.md` · `docs/*/*/nfr.md` · `docs/*/brd.md` · `docs/*/brq.md` · `docs/_shared/changes/CR-*.md` · `docs/_shared/changes/CR-*/**` · `workflows/*/??-discovery.md` · `workflows/*/??-requirements.md` · `docs/*/nfr.md` · `docs/_shared/vision.md` · `docs/_shared/stakeholder.md` · `docs/_shared/brd.md` · `docs/_template/feature/br.md` · `docs/_template/feature/uc.md` · `docs/_template/feature/fr.md` · `docs/_template/feature/ac.md` · `docs/_template/feature/nfr.md` · `docs/_template/module/nfr.md` · `docs/_template/module/brd.md` · `docs/_template/module/brq.md` · `docs/_template/project/section.md` |
 | Vùng ghi chung mọi vai (`role_common_writes`) | `memory/agents/business-analyst/**` · `memory/open-questions.md` · `memory/doc-debt.md` · `workflows/*/??-review-business-analyst.md` |
 | Đọc (`reads`) | `assets/**` · `docs/**` |
 | Đầu vào (`inputs`) | H0 — phạm vi đã ký (docs/_shared/presales) |

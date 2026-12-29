@@ -112,8 +112,11 @@ flowchart LR
 
 ## 7. Yêu cầu nghiệp vụ
 
-Nguồn ghi bằng ID (`MTG-*` biên bản họp · `LNK-*` file / link khách gửi · `BPM-*` luồng).
-Chi tiết hoá tiếp thành `BR` / `UC` / `FR` / `AC` — các file đó khai `traces.derived_from: [BRQ-NNN]`.
+Lời dẫn + khung văn bản — **không chứa bảng** (#61). Nguồn ghi bằng ID (`MTG-*` biên bản họp ·
+`LNK-*` file / link khách gửi · `BPM-*` luồng). Chi tiết hoá tiếp thành `BR` / `UC` / `FR` / `AC` —
+các file đó khai `traces.derived_from: [BRQ-NNN]`. Danh mục đầy đủ → **Mục 7a**.
+
+## 7a. Danh mục yêu cầu nghiệp vụ (BRQ)
 
 | ID | Requirement | Rationale | Stakeholder | Priority | Nguồn |
 |----|-------------|-----------|-------------|----------|-------|

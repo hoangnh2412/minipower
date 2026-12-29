@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url"
 import {
   extractFrontmatter, parseSimpleYaml, parseMarkdown, parseWorkflow,
   sha256, isDeclaration, guessTypeFromId, guessModuleFromId,
-  isLinkId, parseDocIndex,
+  isLinkId, parseDocIndex, ID_RE,
 } from "../lib/parser.js"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -801,6 +801,54 @@ test("parseMarkdown — 4 cạnh trace mới của #44 parse được (traces: n
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+// ── #61 — BRQ phạm vi MỘT module: `{MOD}-BRQ-NNN` vào ID_RE ──────────────────
+
+test("parseMarkdown — ORD-BRQ-001 khai trong {module}/brq.md ⇒ artifact loại brq (#61 nghiệm thu 1)", () => {
+  const root = tmp()
+  try {
+    const rel = "docs/ord/brq.md"
+    const abs = writeFile(root, rel, [
+      "---", "id: ORD-BRQ-001", "kind: BRQ", "module: ORD", "---",
+      "# ORD-BRQ-001 — Khách tự tra cứu đơn",
+      "",
+      "| ID | Yêu cầu | Nguồn |",
+      "|----|---------|-------|",
+      "| ORD-BRQ-001 | Khách tự tra cứu đơn | MTG-2026-12-20-01 |",
+      "| ORD-BRQ-002 | Thông báo trạng thái | MTG-2026-12-20-01 |",
+    ].join("\n"))
+    const r = parseMarkdown(abs, rel)
+    assert.deepEqual(r.artifacts.map((a) => [a.id, a.type]), [
+      ["ORD-BRQ-001", "brq"], ["ORD-BRQ-002", "brq"],
+    ])
+    assert.equal(r.artifacts[0].module, "ORD", "frontmatter khai module tường minh")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("parseMarkdown — BRQ-001 trần vẫn sinh artifact loại brq, không hồi quy #44 (#61 nghiệm thu 2)", () => {
+  const root = tmp()
+  try {
+    const rel = "docs/_shared/brd/07a-danh-muc-brq.md"
+    const abs = writeFile(root, rel, [
+      "# 07a — Danh mục yêu cầu nghiệp vụ (BRQ)",
+      "| ID | Yêu cầu | Nguồn |",
+      "|----|---------|-------|",
+      "| BRQ-001 | Gộp hai bước duyệt | MTG-2026-12-17-01 |",
+    ].join("\n"))
+    const r = parseMarkdown(abs, rel)
+    assert.deepEqual(r.artifacts.map((a) => [a.id, a.type]), [["BRQ-001", "brq"]])
+    assert.equal(r.artifacts[0].module, null, "BRQ trần vẫn là ID xuyên module, không mang mã module")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("ID_RE — không ràng buộc thứ tự BR / BRQ trong nhóm loại (#61 §5.2)", () => {
+  assert.deepEqual([..."ORD-BRQ-001 ORD-BR-012".matchAll(ID_RE)].map((m) => m[0]),
+    ["ORD-BRQ-001", "ORD-BR-012"])
 })
 
 // ── Canh khuôn: ID trong templates/ phải thuộc một họ parser nhận ────────────

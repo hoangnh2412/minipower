@@ -30,6 +30,8 @@ _(2–3 câu, ngôn ngữ nghiệp vụ, đủ cho người lần đầu mở mo
 | `db.md` | mô hình dữ liệu xuyên feature | `solution-architect` |
 | `api.md` | đặc tả API xuyên feature | `solution-architect` |
 | `nfr.md` | yêu cầu phi chức năng xuyên feature | `business-analyst` |
+| `brd.md` | yêu cầu nghiệp vụ module — khung 11 mục của DOC-03 (#61) | `business-analyst` |
+| `brq.md` | danh mục `{MOD}-BRQ-NNN` — yêu cầu nghiệp vụ module (#61) | `business-analyst` |
 | `{feature}/` | artifact theo feature: `br` · `uc` · `fr` · `ac` · `nfr` · `sad` · `tc` | theo `kind`: BA (br/uc/fr/ac/nfr) · SA (sad) · QC (tc) |
 
 Module chưa cần file nào thì **không tạo file rỗng** — `README.md` và `sad.md` là hai file bắt buộc của mọi module (luật `doc-missing-file`), phần còn lại tạo khi có nội dung.

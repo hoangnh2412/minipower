@@ -47,7 +47,7 @@ export function check(root) {
     const indexFails = index.errors.map(e => ({
       level: "fail", code: "index-error", message: `${e} — file này không được kiểm`,
     }))
-    const findings = [...indexFails, ...duplicateWorkflowFindings(root), ...r.findings]
+    const findings = [...indexFails, ...duplicateWorkflowFindings(root), ...r.findings, ...brqMissingWarnings(root)]
     const fails = findings.filter(f => f.level === "fail").length
     const frame = frameFindings(root)
     return {
@@ -376,6 +376,34 @@ function c1MissingFiles(files) {
         `module \`${mod}\` đã có tài liệu nhưng thiếu \`${need}\` — file bắt buộc của mọi module`,
       ))
     }
+  }
+  return out
+}
+
+/**
+ * WARN (#61 mục 9 — không qua baseline, KHÔNG phải luật khung C1–C8): module đã có `brd.md` mà
+ * thiếu `brq.md` — khác `module_required_files` (README.md + sad.md, mức FAIL, F6): `brq.md` mới,
+ * module cần làm dần nên chỉ nhắc, không chặn. Đi vào `findings` của `check()`, không vào `frame`
+ * — `frameFindings()`/`assertShape` chỉ chấp nhận FAIL (F6).
+ * @param {string} root gốc dự án
+ * @returns {Finding[]}
+ */
+function brqMissingWarnings(root) {
+  const mods = new Map()
+  for (const rel of docsFiles(root)) {
+    const seg = rel.split("/")
+    if (seg.length !== 3 || seg[0] !== "docs" || seg[1].startsWith("_")) continue
+    if (!mods.has(seg[1])) mods.set(seg[1], new Set())
+    mods.get(seg[1]).add(seg[2])
+  }
+  const out = []
+  for (const [mod, own] of [...mods].sort()) {
+    if (!own.has("brd.md") || own.has("brq.md")) continue
+    out.push({
+      level: "warn", code: "doc-missing-file",
+      message: `module \`${mod}\` đã có \`brd.md\` nhưng thiếu \`brq.md\` — danh mục yêu cầu nghiệp vụ module`,
+      file: `docs/${mod}/brq.md`,
+    })
   }
   return out
 }

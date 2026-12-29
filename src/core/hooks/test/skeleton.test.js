@@ -49,8 +49,8 @@ const SHARED_WITH_INDEX = [
 /** Mỗi mục một file — không cần `_index.md`, chỉ README ngắn. */
 const SHARED_NO_INDEX = ["adr", "incidents", "changes", "presales"]
 const FEATURE_FILES = ["br.md", "uc.md", "fr.md", "ac.md", "nfr.md", "sad.md", "tc.md"]
-/** Khuôn file tầng module (`docs/{module}/`) — README + 4 file module-level (WRK-005 #46-B). */
-const MODULE_FILES = ["README.md", "api.md", "db.md", "nfr.md", "sad.md"]
+/** Khuôn file tầng module (`docs/{module}/`) — README + 6 file module-level (WRK-005 #46-B · #61). */
+const MODULE_FILES = ["README.md", "api.md", "brd.md", "brq.md", "db.md", "nfr.md", "sad.md"]
 
 /** Frontmatter thô giữa hai dòng `---`. */
 const fmOf = (text) => (/^---\r?\n([\s\S]*?)\r?\n---/.exec(text) || [])[1] || ""
