@@ -235,6 +235,8 @@
         "docs/*/*/fr.md",
         "docs/*/*/ac.md",
         "docs/*/*/nfr.md",
+        "docs/*/brd.md",
+        "docs/*/brq.md",
         "docs/_shared/changes/CR-*.md",
         "docs/_shared/changes/CR-*/**",
         "workflows/*/??-discovery.md",
@@ -249,6 +251,8 @@
         "docs/_template/feature/ac.md",
         "docs/_template/feature/nfr.md",
         "docs/_template/module/nfr.md",
+        "docs/_template/module/brd.md",
+        "docs/_template/module/brq.md",
         "docs/_template/project/section.md"
       ],
       "reads": [
@@ -1556,6 +1560,26 @@
           "todo"
         ],
         "summary_sections": { "8": 240 }
+      },
+      "brd-module": {
+        "label": "BRD module — yêu cầu nghiệp vụ module",
+        "doc": "03",
+        "owner": "business-analyst",
+        "paths": ["docs/*/brd.md"],
+        "sections": [
+          { "n": "1", "title": "Mục tiêu nghiệp vụ" },
+          { "n": "2", "title": "Phạm vi" },
+          { "n": "3", "title": "Hiện trạng (AS-IS) — tóm tắt" },
+          { "n": "4", "title": "Luồng nghiệp vụ hiện tại (AS-IS)" },
+          { "n": "5", "title": "Tương lai (TO-BE) — tóm tắt" },
+          { "n": "6", "title": "Luồng nghiệp vụ mới (TO-BE)" },
+          { "n": "7", "title": "Yêu cầu nghiệp vụ (tham chiếu)" },
+          { "n": "8", "title": "Quy tắc nghiệp vụ (tham chiếu)" },
+          { "n": "9", "title": "Ràng buộc" },
+          { "n": "10", "title": "Giả định" },
+          { "n": "11", "title": "Phụ thuộc" }
+        ],
+        "summary_sections": { "7": 240, "8": 240 }
       },
       "readme-module": {
         "label": "README module",
