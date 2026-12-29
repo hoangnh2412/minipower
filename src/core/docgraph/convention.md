@@ -102,7 +102,7 @@ Bảng duy nhất cho tên quan hệ trong `traces` — khuôn `docs/_template/f
 
 | Cạnh | Khai ở | Máy đọc |
 |---|---|---|
-| FR → UC `refines` | `fr.md` — frontmatter gom **mọi** UC mà các FR trong file làm rõ | `uc-no-fr`: UC có FR khi có **bất kỳ** cạnh nào giữa UC và một artifact loại `fr` · `docgraph_chain` · `docgraph_impact` |
+| FR → UC `refines` | `fr.md` — frontmatter gom **mọi** UC mà các FR trong file làm rõ | `uc-no-fr`: UC có FR khi có **bất kỳ** cạnh nào giữa UC và một artifact loại `fr` · `fr-no-uc`: FR có UC khi có **bất kỳ** cạnh nào giữa FR và một artifact loại `uc` · `docgraph_chain` · `docgraph_impact` |
 | UC → BR `refines` | `uc.md` | như trên |
 | FR ↔ AC `satisfies` | `fr.md` (FR → AC) · `ac.md` (AC → FR) — khai một phía là đủ | `fr-no-ac`: FR có AC khi có **bất kỳ** cạnh nào giữa FR và một artifact loại `ac` — chiều nào, tên rel nào cũng được |
 | TC → AC `tests` | `tc.md`: `traces`, hoặc ô `AC` của dòng bảng khai TC (provenance `row`) | `ac-no-test` |

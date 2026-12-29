@@ -78,6 +78,27 @@ export function checkOnDb(db) {
   // ── FAIL: duplicate-id ──────────────────────────────────────────────────
   findings.push(...duplicateFindings(db))
 
+  // ── WARN: fr-no-uc ──────────────────────────────────────────────────────
+  // FR chưa có UC. Chỉ cảnh báo khi UC TỒN TẠI trong corpus.
+  const hasUc = db.prepare("SELECT COUNT(*) as n FROM artifact WHERE type='uc'").get().n > 0
+  if (hasUc) {
+    const rows = db.prepare(
+      `SELECT a.id, a.file_path, a.start_line FROM artifact a
+       WHERE a.type = 'fr'
+         AND NOT EXISTS (
+           SELECT 1 FROM link l JOIN artifact b ON b.type = 'uc'
+           WHERE (l.from_id = a.id AND l.to_id = b.id) OR (l.to_id = a.id AND l.from_id = b.id)
+         )`,
+    ).all()
+    for (const r of rows) {
+      findings.push({
+        level: "warn", code: "fr-no-uc",
+        message: `${r.id} chưa thấy UC nào nối vào — việc chạy nền cũng phải có use case với actor loại System`,
+        file: r.file_path, line: r.start_line,
+      })
+    }
+  }
+
   // ── WARN: fr-no-ac ──────────────────────────────────────────────────────
   // FR chưa có AC. Chỉ cảnh báo khi AC TỒN TẠI trong corpus.
   // FR có AC = có bất kỳ cạnh nào giữa FR và một artifact loại `ac`, chiều nào cũng được, tên rel nào

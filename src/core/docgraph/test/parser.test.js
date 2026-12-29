@@ -149,6 +149,21 @@ test("guessModuleFromId", () => {
   assert.equal(guessModuleFromId("DOC-03"), null)
 })
 
+test("guessModuleFromId — ORD-BRQ-001 trả ORD (#64, BRQ phạm vi module thiếu khi thi hành #61)", () => {
+  assert.equal(guessModuleFromId("ORD-BRQ-001"), "ORD")
+})
+
+test("guessModuleFromId — không hồi quy các loại khác sau khi thêm BRQ (#64)", () => {
+  assert.equal(guessModuleFromId("TEN-UC-001"), "TEN")
+  assert.equal(guessModuleFromId("TEN-FR-001"), "TEN")
+  assert.equal(guessModuleFromId("TEN-BR-001"), "TEN")
+  assert.equal(guessModuleFromId("TEN-AC-001"), "TEN")
+  assert.equal(guessModuleFromId("TEN-NFR-001"), "TEN")
+  assert.equal(guessModuleFromId("TEN-TC-001"), "TEN")
+  assert.equal(guessModuleFromId("TEN-CMP-001"), "TEN")
+  assert.equal(guessModuleFromId("TEN-DEPLOY-001"), "TEN")
+})
+
 // ── sha256 ───────────────────────────────────────────────────────────────────
 
 test("sha256 deterministic", () => {
@@ -823,6 +838,29 @@ test("parseMarkdown — ORD-BRQ-001 khai trong {module}/brq.md ⇒ artifact lo�
       ["ORD-BRQ-001", "brq"], ["ORD-BRQ-002", "brq"],
     ])
     assert.equal(r.artifacts[0].module, "ORD", "frontmatter khai module tường minh")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("parseMarkdown — brq.md có 3 BRQ (1 frontmatter + 2 heading) → cả 3 artifact có module đúng (#64 nghiệm thu 9)", () => {
+  const root = tmp()
+  try {
+    const rel = "docs/ord/brq.md"
+    const abs = writeFile(root, rel, [
+      "---", "id: ORD-BRQ-001", "kind: BRQ", "module: ORD", "---",
+      "# ORD-BRQ-001 — Khách tự tra cứu đơn",
+      "",
+      "### ORD-BRQ-002 — Thông báo trạng thái",
+      "",
+      "### ORD-BRQ-003 — Khách huỷ đơn",
+    ].join("\n"))
+    const r = parseMarkdown(abs, rel)
+    assert.deepEqual(r.artifacts.map((a) => [a.id, a.type, a.module]), [
+      ["ORD-BRQ-001", "brq", "ORD"],
+      ["ORD-BRQ-002", "brq", "ORD"],
+      ["ORD-BRQ-003", "brq", "ORD"],
+    ])
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

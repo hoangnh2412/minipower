@@ -736,7 +736,7 @@ function guessTypeFromId(id) {
 }
 
 function guessModuleFromId(id) {
-  const m = id.match(/^([A-Z][A-Z0-9]{1,5})-(UC|FR|BR|AC|NFR|TC|CMP|DEPLOY)-/)
+  const m = id.match(/^([A-Z][A-Z0-9]{1,5})-(UC|FR|BR|BRQ|AC|NFR|TC|CMP|DEPLOY)-/)
   return m ? m[1] : null
 }
 
