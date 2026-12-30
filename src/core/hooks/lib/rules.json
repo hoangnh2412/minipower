@@ -1394,7 +1394,16 @@
     "workflows/*/??-review-{role}.md"
   ],
   "protected_paths": [
-    ".minipower/core/**"
+    ".minipower/core/**",
+    ".claude/settings.json",
+    ".claude/settings.local.json"
+  ],
+  "main_agent_writes": [
+    "workflows/*/workflow.yaml",
+    "tools/**",
+    "memory/*.json",
+    "memory/*.md",
+    ".minipower/*.json"
   ],
   "hard_conditions": [
     {

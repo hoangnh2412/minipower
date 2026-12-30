@@ -528,3 +528,96 @@ test("_index.md có BOM UTF-8 → đọc được như không có BOM", () => {
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+// ─── #54 hình (a) nhịp 1 — vùng ghi của agent chính: CẢNH BÁO, chưa chặn ──────
+//
+// Nhịp 1 cố ý exit 0 (#54 mục 5.3): đo được 195/688 file (28%) agent chính ghi không thuộc `writes`
+// của vai nào, bật thẳng exit 2 là chặn oan ngay lần ghi đầu. Nên các ca dưới đây canh STDERR, không
+// canh exit code — đúng chỗ dễ hỏng nhất khi sang nhịp 2 (chỉ đổi exit, thông điệp phải giữ).
+//
+// `mpProject()` thêm `memory/memory.md` + `docs/` để thoả `isMinipowerProject` — `project()` trần
+// KHÔNG thoả, và đó chính là ca canh điều kiện phạm vi (#54 rủi ro 5.1).
+const mpProject = (files = {}) => project({ "memory/memory.md": "# memory\n", "docs/README.md": "# docs\n", ...files })
+
+test("#54 nhịp 1 — agent chính ghi TRONG main_agent_writes → 0, KHÔNG cảnh báo", () => {
+  const root = mpProject()
+  try {
+    for (const rel of ["workflows/WF-202601011200-x/workflow.yaml", "tools/verify.mjs", "memory/profile.json", "memory/decision-log.md", ".minipower/clients.json"]) {
+      const r = guard(root, write(root, rel, undefined))
+      assert.equal(r.code, 0, `${rel} → 0`)
+      assert.doesNotMatch(r.err, /main_agent_writes/, `${rel}: trong vùng thì không cảnh báo`)
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("#54 nhịp 1 — ngoài vùng mà CÓ vai sở hữu → cảnh báo gọi tên vai, vẫn exit 0", () => {
+  const root = mpProject()
+  try {
+    const r = guard(root, write(root, "docs/ord/dat-hang/fr.md", undefined))
+    assert.equal(r.code, 0, "nhịp 1 không chặn")
+    assert.match(r.err, /\[WARN\]/)
+    assert.match(r.err, /ngoài `main_agent_writes`/)
+    assert.match(r.err, /thuộc vùng ghi của vai: `business-analyst`/)
+    assert.match(r.err, /phải giao cho vai đó/, "nói việc cần làm: giao bước cho vai")
+    assert.match(r.err, /chỉ cảnh báo, không chặn/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("#54 nhịp 1 — ngoài vùng và KHÔNG vai nào sở hữu → cảnh báo chỉ đúng hai chỗ khai được", () => {
+  const root = mpProject()
+  try {
+    const r = guard(root, write(root, "Platform.sln", undefined))
+    assert.equal(r.code, 0)
+    assert.match(r.err, /Chưa vùng nào khai/)
+    assert.match(r.err, /rules\.json → main_agent_writes/, "vùng chung mọi dự án")
+    assert.match(r.err, /main_agent_writes_extra/, "đồ nghề riêng dự án")
+    assert.doesNotMatch(r.err, /thuộc vùng ghi của vai/, "không vai nào thì đừng nói có vai")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("#54 rủi ro 5.1 — dự án KHÔNG dùng minipower (cài kiểu plugin): agent chính ghi gì cũng không cảnh báo", () => {
+  const root = project()
+  try {
+    for (const rel of ["docs/ord/dat-hang/fr.md", "Platform.sln", "src/whatever.ts"]) {
+      const r = guard(root, write(root, rel, undefined))
+      assert.equal(r.code, 0, `${rel} → 0`)
+      assert.doesNotMatch(r.err, /main_agent_writes/, `${rel}: hook không phán ở dự án ngoài minipower`)
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("#54 QĐ 6.4 — main_agent_writes_extra của dự án nối thêm được vùng riêng", () => {
+  const root = mpProject({ "memory/profile.json": JSON.stringify({ main_agent_writes_extra: ["*.sln", "scripts/**"] }) })
+  try {
+    for (const rel of ["Platform.sln", "scripts/build.ps1"]) {
+      const r = guard(root, write(root, rel, undefined))
+      assert.equal(r.code, 0)
+      assert.doesNotMatch(r.err, /main_agent_writes/, `${rel}: dự án đã khai thì không cảnh báo`)
+    }
+    const still = guard(root, write(root, "docs/ord/dat-hang/fr.md", undefined))
+    assert.match(still.err, /thuộc vùng ghi của vai/, "nối thêm vùng riêng không làm mất luật vai")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("#54 nhịp 1 — vùng khoá cứng vẫn thắng cảnh báo: agent chính ghi .claude/settings.json → CHẶN (QĐ 6.3)", () => {
+  const root = mpProject()
+  try {
+    for (const rel of [".claude/settings.json", ".claude/settings.local.json"]) {
+      const r = guard(root, write(root, rel, undefined))
+      assert.equal(r.code, 2, `${rel}: tự gỡ hook của chính mình → chặn, không phải cảnh báo`)
+      assert.match(r.err, /CHẶN ghi/)
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

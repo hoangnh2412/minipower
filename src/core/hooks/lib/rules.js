@@ -39,6 +39,7 @@ import { matchGlob, ownersOf } from "./role-write-guard.js"
  *   install_exclude_prefixes: string[],
  *   agent_shared_prefixes: string[],
  *   role_common_writes: string[],
+ *   main_agent_writes: string[],
  *   feedback: {repo:string,labels:{name:string,description:string}[]}
  * }} Rules */
 
@@ -419,6 +420,15 @@ export function agentForSkill(name) {
  * `{role}` = id vai (memory riêng vai, câu hỏi mở / nợ tài liệu, file bước review của chính vai).
  */
 export const ROLE_COMMON_WRITES = RULES.role_common_writes
+
+/**
+ * @type {string[]} Vùng ghi của **agent chính** (phiên không có `agent_type`) — sổ điều phối và đồ
+ * nghề của dự án, không thuộc `writes` của vai nào có chủ đích. Danh sách gieo mầm sinh từ phép đo
+ * 111 phiên / 6.600 lần ghi của #54 mục 3, không nghĩ ra. Dự án nối thêm vùng riêng qua
+ * `memory/profile.json → main_agent_writes_extra` (#54 QĐ 6.4): `tools/`, `*.sln`… khác nhau mỗi dự án.
+ * Nhịp 1 (#54 mục 5.3) chỉ **cảnh báo**, chưa chặn — bật thẳng exit 2 là chặn oan 28% số lần ghi đo được.
+ */
+export const MAIN_AGENT_WRITES = RULES.main_agent_writes
 
 // ─── Review theo vai (ADR-047 QĐ-6) ─────────────────────────────────────────
 

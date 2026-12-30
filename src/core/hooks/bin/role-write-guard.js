@@ -25,8 +25,8 @@
  * Luật: ../lib/role-write-guard.js.
  */
 import { readStdin } from "./_io.js"
-import { AGENT_PREFIX, checkRoleWrite, denyMessage, findRole, hookAgentType, protectedHit, protectedMessage } from "../lib/role-write-guard.js"
-import { projectRoot, readPathMap } from "../lib/profile-guard.js"
+import { AGENT_PREFIX, checkRoleWrite, decideMainAgentWrite, denyMessage, findRole, hookAgentType, mainAgentWarnMessage, protectedHit, protectedMessage } from "../lib/role-write-guard.js"
+import { isMinipowerProject, projectRoot, readMainAgentExtra, readPathMap } from "../lib/profile-guard.js"
 import { ROLES } from "../lib/rules.js"
 
 /** @returns {string|null} thông điệp chặn; null = cho ghi */
@@ -52,7 +52,22 @@ function decide(args, raw) {
     const hit = protectedHit(path, root)
     if (hit) return protectedMessage(path, hit)
   }
-  if (caller.agent === undefined || !caller.agent.startsWith(AGENT_PREFIX)) return null
+  // Agent chính (không có `agent_type`) — NHỊP 1 của #54 hình (a): chỉ cảnh báo, exit 0.
+  // Điều kiện phạm vi bắt buộc (#54 rủi ro 5.1): hook này cài được ở mức plugin nên chạy cả ở dự án
+  // KHÔNG dùng minipower — thiếu điều kiện thì mọi lần ghi ở mọi dự án trên máy đều bị phán.
+  // Chỉ đọc file của dự án SAU khi qua điều kiện này, giữ nhánh thoát sớm vẫn rẻ.
+  if (caller.agent === undefined) {
+    if (!isMinipowerProject(root)) return null
+    const extra = readMainAgentExtra(root)
+    const pathMap = readPathMap(root)
+    for (const path of paths) {
+      if (typeof path !== "string" || !path) continue
+      const d = decideMainAgentWrite(path, root, extra, pathMap)
+      if (!d.inZone && d.rel) process.stderr.write(mainAgentWarnMessage(path, d.rel, d.owners) + "\n")
+    }
+    return null
+  }
+  if (!caller.agent.startsWith(AGENT_PREFIX)) return null
   const id = caller.agent.slice(AGENT_PREFIX.length)
   const role = findRole(id)
   if (!role) {

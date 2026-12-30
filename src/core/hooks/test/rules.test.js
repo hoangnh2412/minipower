@@ -226,6 +226,26 @@ test("protected_paths (#49) — vùng khoá mọi caller: không rỗng, hẹp h
   }
   // khoá có chủ đích: `.minipower/core` ở dự án đích là junction trỏ vào repo nguồn minipower
   assert.ok(paths.includes(".minipower/core/**"), "thiếu mẫu .minipower/core/**")
+  // #54 QĐ 6.3 — cho agent chính sửa settings là cho nó TỰ GỠ HOOK của chính mình
+  assert.ok(paths.includes(".claude/settings.json"), "thiếu .claude/settings.json")
+  assert.ok(paths.includes(".claude/settings.local.json"), "thiếu .claude/settings.local.json")
+})
+
+test("main_agent_writes (#54 hình a) — vùng ghi agent chính: không rỗng, không trùng role_common_writes, workflow.yaml không vai nào giữ", () => {
+  const paths = RULES.main_agent_writes
+  assert.ok(Array.isArray(paths) && paths.length > 0, "main_agent_writes phải là danh sách khác rỗng")
+  for (const p of paths) {
+    assert.equal(typeof p, "string", `${p}`)
+    assert.equal(p.trim(), p, `"${p}" có khoảng trắng thừa`)
+    assert.ok(!p.startsWith("/") && !p.includes("..") && !p.includes("\\"), `"${p}": mẫu tương đối gốc dự án, dấu /`)
+    assert.ok(!RULES.role_common_writes.includes(p), `"${p}" đã nằm trong role_common_writes — bỏ dòng thừa`)
+  }
+  // `workflow.yaml` là SỔ PHÁN XỬ các vai: vai nào ghi được nó thì tự đánh done cho bước của mình và
+  // tự thêm approvals ⇒ vô hiệu toàn bộ gate. Bất biến này canh cả hai chiều, không chỉ một.
+  assert.ok(paths.includes("workflows/*/workflow.yaml"), "thiếu workflows/*/workflow.yaml")
+  for (const r of ROLES) {
+    assert.ok(!r.writes.includes("workflows/*/workflow.yaml"), `vai ${r.id} không được giữ workflow.yaml`)
+  }
 })
 
 test("roles[].must_read (#50) — mọi vai khai, file có thật trên đĩa, anchor khớp heading thật", () => {

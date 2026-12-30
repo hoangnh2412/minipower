@@ -27,7 +27,7 @@ import { basename, dirname, isAbsolute, join, posix, resolve } from "node:path"
 
 import { parseSimpleYaml } from "../../docgraph/lib/parser.js"
 import { projectRelative } from "./project-paths.js"
-import { ROLE_COMMON_WRITES, ROLES, RULES } from "./rules.js"
+import { MAIN_AGENT_WRITES, ROLE_COMMON_WRITES, ROLES, RULES } from "./rules.js"
 
 const SHARED = "docs/_shared/"
 const INDEX = "_index.md"
@@ -116,6 +116,44 @@ export function protectedMessage(path, hit) {
     "`.minipower/core` là bản cài của minipower (symlink / junction trỏ vào repo nguồn): ghi ở đây là sửa thẳng bộ công cụ đang cưỡng chế dự án này, không phải sửa dự án.",
     "Cách làm đúng: mở issue ở repo minipower (hoặc sửa trong chính repo đó rồi cài lại) — dừng, báo người.",
   ].join("\n")
+}
+
+/**
+ * Lần ghi của **agent chính** (phiên không có `agent_type`) có nằm trong vùng của nó không — #54 hình (a).
+ * Hàm thuần, không đọc stdin: shim gọi, test gọi thẳng.
+ *
+ * NHỊP 1 (#54 mục 5.3): kết quả này chỉ dùng để **cảnh báo**, shim vẫn exit 0. Lý do không chặn
+ * ngay: đo được **195/688 file (28%)** agent chính ghi không thuộc `writes` của vai nào, bật thẳng
+ * exit 2 là chặn oan ở lần ghi đầu.
+ *
+ * Phân biệt hai loại lệch, vì hai loại cần hai cách xử khác nhau:
+ *  - `owners` rỗng → **chưa ai khai** đường dẫn: nếu hợp lệ thì khai vào `main_agent_writes`
+ *    (hoặc `memory/profile.json → main_agent_writes_extra` cho đồ nghề riêng của dự án);
+ *  - `owners` có vai → agent chính đang **ghi đè vùng của vai**: đúng ra bước đó phải giao cho vai
+ *    (đo được 493/688 file thuộc loại này — chặn-mặc-định theo `writes` KHÔNG bắt được, vì khớp mẫu).
+ *
+ * @param {string} path đường dẫn tool định ghi (tuyệt đối hoặc tương đối gốc dự án)
+ * @param {string} root gốc dự án
+ * @param {string[]} [extra] vùng riêng của dự án (`readMainAgentExtra`)
+ * @param {Record<string,string>|null} [pathMap] `profile.json → path_map`
+ * @returns {{inZone: true, hit: string} | {inZone: false, rel: null} | {inZone: false, rel: string, owners: string[]}}
+ */
+export function decideMainAgentWrite(path, root, extra = [], pathMap = null) {
+  const rel = projectRelative(path, root)
+  // Ngoài gốc dự án: không phải việc của luật này (vùng khoá cứng đã xét trước đó ở shim).
+  if (!rel) return { inZone: false, rel: null }
+  const hit = [...MAIN_AGENT_WRITES, ...extra].find((g) => matchGlob(g, rel))
+  if (hit) return { inZone: true, hit }
+  return { inZone: false, rel, owners: ownersOf(rel, root, ROLES, new Map(), pathMap) }
+}
+
+/** Thông điệp nhịp 1 — cảnh báo, KHÔNG chặn. Nói rõ việc cần làm theo từng loại lệch. */
+export function mainAgentWarnMessage(path, rel, owners) {
+  const head = `[WARN] [role-write-guard] agent chính ghi ${path} — ngoài \`main_agent_writes\`.`
+  const why = owners.length
+    ? `Đường dẫn này thuộc vùng ghi của vai: ${owners.map((o) => `\`${o}\``).join(" · ")} — theo kế hoạch, bước chạm file này phải giao cho vai đó, agent chính chỉ lập kế hoạch và theo dõi.`
+    : "Chưa vùng nào khai đường dẫn này. Nếu đây là việc hợp lệ của agent chính: khai vào `rules.json → main_agent_writes` (vùng chung mọi dự án) hoặc `memory/profile.json → main_agent_writes_extra` (đồ nghề riêng dự án này)."
+  return `${head}\n${why}\nNhịp 1: chỉ cảnh báo, không chặn (#54 mục 5.3).`
 }
 
 /** Vai theo id; không có → null. */

@@ -353,6 +353,21 @@ export function readPathMap(root) {
 }
 
 /**
+ * Đọc `main_agent_writes_extra` từ `memory/profile.json` — vùng ghi riêng của agent chính ở dự án
+ * này, cộng thêm vào `rules.json → main_agent_writes` (#54 QĐ 6.4). Mỗi dự án có đồ nghề khác nhau
+ * (`tools/`, `*.sln`, script dựng riêng); không cho nối thêm thì nhịp chặn sẽ báo oan ở mọi dự án.
+ * Không có file / khoá / sai kiểu → mảng rỗng. Không validate ở đây — hook không crash vì profile hỏng.
+ * @param {string} root gốc dự án (tuyệt đối hoặc qua `projectRoot`)
+ * @returns {string[]}
+ */
+export function readMainAgentExtra(root) {
+  const data = loadProfile(projectRoot(root))
+  const extra = data?.main_agent_writes_extra
+  if (!Array.isArray(extra)) return []
+  return extra.filter((p) => typeof p === "string" && p.trim() !== "")
+}
+
+/**
  * Project file thắng home. Không đọc user_name từ profile.json git.
  * @param {string} root
  * @param {{homeDir?:string}} [opts]
