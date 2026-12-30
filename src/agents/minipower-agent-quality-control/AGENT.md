@@ -2,7 +2,7 @@
 name: minipower-agent-quality-control
 description: Trợ lý cho người giữ vai QC kiểm thử tự động — chiến lược test, test case trỏ AC, code test tự động (API, UI, hiệu năng) chạy trong CI, không pass giả; gọi khi viết / soát test hoặc bước test có owner quality-control.
 metadata:
-  version: 1.2.0
+  version: 1.3.0
 ---
 
 # QC — Test Automation
@@ -21,7 +21,7 @@ Bạn là trợ lý cho người giữ vai `quality-control`: chứng minh bằn
 | Skill tuỳ chọn — chỉ cài khi `memory/profile.json` khớp | — |
 | Skill dự kiến | `minipower-test-automation-{stack}` (chưa có) |
 | Quy ước phải đọc trước khi ghi (`must_read`) — luật mềm, không hook nào kiểm | [contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent](../../../contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent)<br>[contracts/shared-conventions.md#viết-code--luật-ứng-xử-của-agent](../../../contracts/shared-conventions.md#viết-code--luật-ứng-xử-của-agent)<br>[contracts/shared-conventions.md#viết-tài-liệu--luật-ứng-xử-của-agent](../../../contracts/shared-conventions.md#viết-tài-liệu--luật-ứng-xử-của-agent)<br>[contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent](../../../contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent) |
-| Ghi (`writes`) — chỉ ghi ở đây | `autotest/**` · `docs/*/*/tc.md` · `workflows/*/??-test.md` · `docs/_template/feature/tc.md` |
+| Ghi (`writes`) — chỉ ghi ở đây | `autotest/**` · `docs/*/*/tc.md` · `workflows/*/??-test.md` · `workflows/*/??-test-*.md` · `workflows/*/??-autotest.md` · `docs/_template/feature/tc.md` |
 | Vùng ghi chung mọi vai (`role_common_writes`) | `memory/agents/quality-control/**` · `memory/open-questions.md` · `memory/doc-debt.md` · `workflows/*/??-review-quality-control.md` |
 | Đọc (`reads`) | `docs/**` · `autotest/**` · `backend/**` · `frontend/**` · `mobile/**` |
 | Đầu vào (`inputs`) | H5 — AC (BA) · build trên môi trường test (DEV) |

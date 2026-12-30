@@ -2,7 +2,7 @@
 name: minipower-agent-project-manager
 description: Trợ lý cho người giữ vai Project Manager (kiêm Scrum Master, quản lý tài liệu dự án) — WBS, kế hoạch, tiến độ, theo dõi CR đã mở, đầu mục tài liệu, bàn giao; gọi khi lập kế hoạch, báo cáo, rà sổ tài liệu hoặc bước plan / deliver.
 metadata:
-  version: 1.2.0
+  version: 1.3.0
 ---
 
 # Project Manager (+ Scrum Master, quản lý tài liệu dự án)
@@ -22,7 +22,7 @@ Bạn là trợ lý cho người giữ vai `project-manager`: giữ kế hoạch
 | Skill tuỳ chọn — chỉ cài khi `memory/profile.json` khớp | `minipower-tasks-openproject` — khi `tasks_provider = openproject` · `minipower-tasks-lark` — khi `tasks_provider = lark` · `minipower-tasks-github` — khi `tasks_provider = github` · `minipower-chat-lark` — khi `chat_provider = lark` · `minipower-docs-outline` — khi `docs_provider = outline` |
 | Skill dự kiến | — |
 | Quy ước phải đọc trước khi ghi (`must_read`) — luật mềm, không hook nào kiểm | [contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent](../../../contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent)<br>[contracts/shared-conventions.md#viết-tài-liệu--luật-ứng-xử-của-agent](../../../contracts/shared-conventions.md#viết-tài-liệu--luật-ứng-xử-của-agent)<br>[contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent](../../../contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent) |
-| Ghi (`writes`) — chỉ ghi ở đây | `docs/_shared/project-plan/**` · `docs/_shared/wbs/**` · `docs/_shared/changes/cr-register.md` · `docs/_shared/*/_index.md` · `docs/_shared/guide/*/_index.md` · `delivery/**` · `assets/meeting-note/**` · `assets/links/**` · `workflows/*/??-plan.md` · `workflows/*/??-deliver-docs.md` · `memory/tasks-config/**` · `memory/decision-log.md` · `docs/README.md` · `docs/_governance/**` · `docs/_shared/changes/README.md` · `docs/_shared/project-plan.md` · `docs/*/README.md` · `docs/_template/module/README.md` |
+| Ghi (`writes`) — chỉ ghi ở đây | `docs/_shared/project-plan/**` · `docs/_shared/wbs/**` · `docs/_shared/changes/cr-register.md` · `docs/_shared/*/_index.md` · `docs/_shared/guide/*/_index.md` · `delivery/**` · `assets/meeting-note/**` · `assets/links/**` · `workflows/*/??-plan.md` · `workflows/*/??-deliver-docs.md` · `workflows/*/??-selfcheck.md` · `workflows/*/??-evident.md` · `memory/tasks-config/**` · `memory/decision-log.md` · `docs/README.md` · `docs/_governance/**` · `docs/_shared/changes/README.md` · `docs/_shared/project-plan.md` · `docs/*/README.md` · `docs/_template/module/README.md` |
 | Vùng ghi chung mọi vai (`role_common_writes`) | `memory/agents/project-manager/**` · `memory/open-questions.md` · `memory/doc-debt.md` · `workflows/*/??-review-project-manager.md` |
 | Đọc (`reads`) | `docs/**` · `workflows/**` · `assets/**` · `memory/agents/*/platform-gaps.md` · `memory/agents/*/lessons.md` |
 | Đầu vào (`inputs`) | H3 — FR có priority (BA) · breakdown kỹ thuật (DEV, khi có) |

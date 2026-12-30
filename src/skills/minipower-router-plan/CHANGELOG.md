@@ -1,5 +1,11 @@
 # Changelog — minipower-router-plan
 
+## 2.7.3 · 2026-12-31
+
+- **Sửa chủ sở hữu hai bước kiểm** (#52): mục 8 ghi `owner: agent chính` cho `NN-selfcheck` / `NN-evident` — sai, vì luật 7 của `workflow:check` FAIL khi `owner` không phải id vai trong `rules.json → roles[].id`, và `agent chính` không phải id vai. Khuôn `TPL-workflow.yaml` vốn đã khai `project-manager`; nay văn bản khớp khuôn. Nói thêm điều kiện `owner` phải là id vai, để lần sau không ai ghi lại tên không có thật.
+- `TPL-workflow.yaml`: **mọi bước test đổi owner sang `quality-control`** (trước là `backend-developer`) — chủ dự án chốt 2026-12-31.
+- `TPL-workflow.yaml`: **tách bước thiết kế làm hai bước độc lập** — `02-design` (giải pháp, `solution-architect`) và `03-design-ui` (UI/UX, `designer`, lá `minipower-design-prototype-react`). Hai bước **cùng chờ `01-requirements`, không chờ nhau**: thiết kế giải pháp và dựng prototype UI chạy song song được. Đánh lại số thứ tự `04`–`11`; `closure.evidence` theo sang `07-selfcheck.md`. Tiêu chí bước `03-design-ui` khoá luật cứng của lá: **không file HTML thuần trong `design/src/`** (màn hình phải dựng bằng component `@platform/core` thật, không CSS bắt chước).
+
 ## 2.7.2 · 2026-12-23
 
 - **Luật đặt tên workflow đổi** (#37): folder `WF-yyyyMMddHHmm-slug`, `yyyyMMddHHmm` = giờ **UTC** lúc tạo (`node -e "new Date().toISOString()"`), `id` trong file ≡ tiền tố folder. Bỏ luật cũ "số kế tiếp số lớn nhất trong `workflows/`" — hai người trên hai nhánh cùng nhận một số, và index docgraph khoá theo `id` nên file sau ghi đè im lặng file trước.

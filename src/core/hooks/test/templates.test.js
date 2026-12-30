@@ -10,6 +10,7 @@ import { join } from "node:path"
 import { DOC_PATHS, DOC_SCOPE } from "../lib/rules.js"
 import { PROFILE_VERSION } from "../lib/profile-guard.js"
 import { CORE } from "../lib/skill-catalog.js"
+import { ownersOf } from "../lib/role-write-guard.js"
 import { parseWorkflow } from "../../docgraph/lib/parser.js"
 
 /** Mọi template DOC + TPL ở `src/core/templates/` (ADR-047). */
@@ -344,4 +345,25 @@ test("#8 — khuôn AGENTS.md là khung; mẫu đã điền tách file; file ren
     assert.ok(body.includes(h), `khuôn thiếu ${h}`)
     assert.ok(sample.includes(h), `mẫu thiếu ${h}`)
   }
+})
+
+// ─── #52 — khuôn giao bước cho vai nào thì vai đó phải GHI ĐƯỢC file bằng chứng của bước ──
+//
+// Lớp lỗi bắt được: `TPL-workflow.yaml` khai `owner: project-manager` cho `06-selfcheck` /
+// `07-evident`, nhưng `roles[project-manager].writes` không có mẫu nào khớp hai file đó ⇒ giao bước
+// cho vai thật thì `role-write-guard` chặn ghi chính file bằng chứng của bước (vai là chặn-mặc-định).
+// Lối thoát duy nhất còn chạy được là agent chính tự ghi — đúng vùng mù gốc của #52.
+// Test này canh MỌI bước của khuôn, nên bước thêm sau này cũng không lọt lại lớp lỗi đó.
+
+test("#52 — mọi bước của TPL-workflow.yaml: owner ghi được file bằng chứng `<id>.md` của chính bước", () => {
+  const steps = wfTpl().steps
+  assert.ok(Array.isArray(steps) && steps.length >= 5, `khuôn phải có ≥ 5 bước, đang ${steps?.length}`)
+  const sai = []
+  for (const s of steps) {
+    const owners = ownersOf(`workflows/WF-202601011200-x/${s.id}.md`)
+    if (!owners.includes(s.owner)) {
+      sai.push(`${s.id}.md: khuôn giao "${s.owner}" nhưng vùng ghi cho [${owners.join(", ") || "KHÔNG VAI NÀO"}]`)
+    }
+  }
+  assert.deepEqual(sai, [], `khuôn giao bước cho vai không ghi nổi file bằng chứng của bước:\n  ${sai.join("\n  ")}`)
 })

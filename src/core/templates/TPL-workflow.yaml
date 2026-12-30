@@ -33,7 +33,7 @@ closure:
   closed_by: ou_AAA           # id người trong memory/tasks-config/members.json — người ký kết luận
   closed_at: 2026-11-29T18:00:00+07:00   # ISO 8601 có múi giờ
   verdict: pass               # pass | fail — kết luận của NGƯỜI, agent không tự điền
-  evidence: 06-selfcheck.md   # file bước chứa verdict từng dòng criteria
+  evidence: 07-selfcheck.md   # file bước chứa verdict từng dòng criteria
   note: "một câu vì sao đạt / chưa đạt"   # một dòng; dài hơn thì viết trong file bước
   carries_to: WF-yyyyMMddHHmm  # tuỳ chọn: workflow nhận phần việc còn lại
 
@@ -42,7 +42,7 @@ closure:
 approvals: []
 #  - approved_by: ou_AAA                      # id người trong memory/tasks-config/members.json — máy chặn khi thiếu
 #    approved_at: 2026-11-29T10:30:00+07:00   # ISO 8601 có múi giờ — máy chặn khi thiếu
-#    content: "Duyệt kế hoạch WF-yyyyMMddHHmm v1: 6 bước, phạm vi MOD-FR-001..005"   # nên ghi — máy cảnh báo, không chặn
+#    content: "Duyệt kế hoạch WF-yyyyMMddHHmm v1: 11 bước, phạm vi MOD-FR-001..005"   # nên ghi — máy cảnh báo, không chặn
 #    source: chat                             # tuỳ chọn: chat | meeting | external
 #    evidence: MTG-2026-11-29-01              # tuỳ chọn: id biên bản họp, link tin nhắn
 
@@ -90,7 +90,25 @@ steps:
     evidence: 02-design.md
     gate: none
     status: todo
-  - id: 03-develop-backend
+  - id: 03-design-ui             # UI/UX — ĐỘC LẬP với 02-design: cùng chờ 01-requirements, không chờ nhau
+    name: design-ui
+    owner: designer
+    skill: minipower-design-prototype-react
+    inputs:
+      - "01-requirements: UC trong scope"
+    criteria:
+      - text: "mỗi UC trong scope có ≥ 1 variant prototype dưới design/MOD/FEATURE/"
+        verify: ls design/MOD/FEATURE/
+        expect: "≥ 1 variant mỗi UC"
+      - text: "màn hình dựng bằng component @platform/core thật — không HTML thuần trong design/src/"
+        verify: find design/src -name "*.html"
+        expect: "0 dòng"
+      - text: "đủ trạng thái màn hình: rỗng / tải / lỗi / không quyền"
+        owner: human
+    evidence: 03-design-ui.md
+    gate: none
+    status: todo
+  - id: 04-develop-backend
     name: develop-backend
     owner: backend-developer
     skill: minipower-backend-scaffold-dotnet
@@ -100,14 +118,14 @@ steps:
       - text: "build + lint của backend/ xanh"
         verify: dotnet build backend/
         expect: "0 error, 0 warning mới"
-    evidence: 03-develop-backend.md
+    evidence: 04-develop-backend.md
     gate: none
     status: todo
-  - id: 04-test-backend          # unit test — cùng owner với bước code
+  - id: 05-test-backend          # unit test — mọi bước test thuộc quality-control
     name: test-backend
-    owner: backend-developer
+    owner: quality-control
     inputs:
-      - "03-develop-backend: build xanh"
+      - "04-develop-backend: build xanh"
     criteria:
       - text: "mỗi AC trong scope có ≥ 1 test ở layer phù hợp, mọi unit test pass"
         verify: dotnet test backend/
@@ -115,22 +133,22 @@ steps:
       - text: "coverage ≥ ngưỡng repo"
         verify: dotnet test backend/ --collect:"XPlat Code Coverage"
         expect: ">= ngưỡng repo"
-    evidence: 04-test-backend.md
+    evidence: 05-test-backend.md
     gate: none
     status: todo
-  - id: 05-autotest              # e2e / integration — sau khi unit test xanh
+  - id: 06-autotest              # e2e / integration — sau khi unit test xanh
     name: autotest
-    owner: backend-developer
+    owner: quality-control
     inputs:
-      - "04-test-backend: unit test xanh"
+      - "05-test-backend: unit test xanh"
     criteria:
       - text: "mọi e2e scenario pass"
         verify: npm run test:e2e
         expect: "0 failed"
-    evidence: 05-autotest.md
+    evidence: 06-autotest.md
     gate: none
     status: todo
-  - id: 06-selfcheck
+  - id: 07-selfcheck
     name: selfcheck
     owner: project-manager
     inputs:
@@ -141,22 +159,22 @@ steps:
         expect: "0 lỗi"
       - text: "mỗi dòng criteria owner: human có verdict đạt / chưa của người"
         owner: human
-    evidence: 06-selfcheck.md
+    evidence: 07-selfcheck.md
     gate: none
     status: todo
-  - id: 07-evident
+  - id: 08-evident
     name: evident
     owner: project-manager
     inputs:
-      - "06-selfcheck: đạt"
+      - "07-selfcheck: đạt"
     criteria:
       - text: "mỗi bước done có file NN-name.md với mục Bằng chứng đúng loại bước"
         verify: node .minipower/core/hooks/bin/workflow-check.js workflows/WF-yyyyMMddHHmm-slug/workflow.yaml
         expect: "0 lỗi luật 10"
-    evidence: 07-evident.md
+    evidence: 08-evident.md
     gate: none
     status: todo
-  - id: 08-review-business-analyst
+  - id: 09-review-business-analyst
     name: review-business-analyst
     owner: business-analyst
     skill: minipower-review-business-analyst
@@ -165,35 +183,35 @@ steps:
     criteria:
       - text: "0 góp ý mức phải sửa còn mở"
         owner: human
-    evidence: 08-review-business-analyst.md
+    evidence: 09-review-business-analyst.md
     gate: review
     status: todo
     approvals: []             # người duyệt bước — cùng khuôn approvals ở trên; review / deliver thiếu thì không done
-  - id: 09-deliver-docs
+  - id: 10-deliver-docs
     name: deliver-docs
     owner: project-manager
     inputs:
-      - "08-review-business-analyst: đạt"
+      - "09-review-business-analyst: đạt"
     criteria:
       - text: "delivery/ có gói bàn giao của MOD"
         verify: ls delivery/MOD
         expect: "gói bàn giao có mặt"
-    evidence: 09-deliver-docs.md
+    evidence: 10-deliver-docs.md
     gate: deliver
     status: todo
     approvals: []
-  - id: 10-deliver-deploy
+  - id: 11-deliver-deploy
     name: deliver-deploy
     owner: devsecops
     skill: minipower-ops-deploy
     inputs:
-      - "09-deliver-docs: done"
-      - "05-autotest: mọi scenario pass"
+      - "10-deliver-docs: done"
+      - "06-autotest: mọi scenario pass"
     criteria:
       - text: "smoke test production xanh"
         verify: npm run smoke:prod
         expect: "0 failed"
-    evidence: 10-deliver-deploy.md
+    evidence: 11-deliver-deploy.md
     gate: production
     status: todo
     approvals: []             # production: phải có trước dòng runs đầu tiên của bước này

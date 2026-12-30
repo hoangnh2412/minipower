@@ -1,5 +1,8 @@
 # Changelog — minipower-agent-project-manager
 
+## 1.3.0 · 2026-12-31
+
+- Phần cứng sinh lại: thêm vùng ghi `workflows/*/??-selfcheck.md` và `workflows/*/??-evident.md` (#52). Khuôn `TPL-workflow.yaml` vốn đã giao hai bước kiểm này cho PM, nhưng không mẫu `writes` nào khớp ⇒ giao bước cho agent PM thật thì `role-write-guard` chặn ghi chính file bằng chứng của bước (vai là chặn-mặc-định). Chủ dự án chốt 2026-12-31: hai bước kiểm thuộc PM vì cùng làn quản trị tiến trình với `??-plan.md` / `??-deliver-docs.md`; `quality-control` giữ phạm trù chất lượng sản phẩm.
 
 ## 1.2.0 · 2026-12-23
 

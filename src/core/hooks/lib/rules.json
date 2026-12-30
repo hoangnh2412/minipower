@@ -420,6 +420,8 @@
         "assets/links/**",
         "workflows/*/??-plan.md",
         "workflows/*/??-deliver-docs.md",
+        "workflows/*/??-selfcheck.md",
+        "workflows/*/??-evident.md",
         "memory/tasks-config/**",
         "memory/decision-log.md",
         "docs/README.md",
@@ -893,6 +895,8 @@
         "autotest/**",
         "docs/*/*/tc.md",
         "workflows/*/??-test.md",
+        "workflows/*/??-test-*.md",
+        "workflows/*/??-autotest.md",
         "docs/_template/feature/tc.md"
       ],
       "reads": [
