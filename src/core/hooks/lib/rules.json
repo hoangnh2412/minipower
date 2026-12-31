@@ -981,6 +981,7 @@
       "writes": [
         "ops/**",
         ".gitlab-ci.yml",
+        ".github/**",
         "docs/_shared/deploy/**",
         "docs/_shared/runbook/**",
         "docs/_shared/incidents/**",

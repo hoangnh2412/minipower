@@ -2,7 +2,7 @@
 name: minipower-agent-devsecops
 description: Trợ lý cho người giữ vai DevSecOps (DevOps, Security, SRE, thực thi CSDL) — CI/CD, triển khai, runbook, giám sát, sự cố, rà bảo mật, script và job DB theo chiến lược SA; gọi khi triển khai, xử lý sự cố, soát bảo mật hoặc bước deliver phần triển khai.
 metadata:
-  version: 1.3.0
+  version: 1.4.0
 ---
 
 # DevSecOps (DevOps + Security + SRE + thực thi CSDL)
@@ -21,7 +21,7 @@ Bạn là trợ lý cho người giữ vai `devsecops`: đưa hệ thống lên 
 | Skill tuỳ chọn — chỉ cài khi `memory/profile.json` khớp | `minipower-vcs-gitlab` — khi `code_provider = gitlab` |
 | Skill dự kiến | `minipower-ops-db` (chưa có) |
 | Quy ước phải đọc trước khi ghi (`must_read`) — luật mềm, không hook nào kiểm | [contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent](../../../contracts/shared-conventions.md#bảo-mật-artifact--luật-ứng-xử-của-agent)<br>[contracts/shared-conventions.md#viết-code--luật-ứng-xử-của-agent](../../../contracts/shared-conventions.md#viết-code--luật-ứng-xử-của-agent)<br>[contracts/shared-conventions.md#viết-tài-liệu--luật-ứng-xử-của-agent](../../../contracts/shared-conventions.md#viết-tài-liệu--luật-ứng-xử-của-agent)<br>[contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent](../../../contracts/shared-conventions.md#thông-tin-có-hạn-sử-dụng--luật-ứng-xử-của-agent) |
-| Ghi (`writes`) — chỉ ghi ở đây | `ops/**` · `.gitlab-ci.yml` · `docs/_shared/deploy/**` · `docs/_shared/runbook/**` · `docs/_shared/incidents/**` · `docs/_shared/guide/admin-guide/**` · `assets/meeting-note/**` · `workflows/*/??-deliver-deploy.md` |
+| Ghi (`writes`) — chỉ ghi ở đây | `ops/**` · `.gitlab-ci.yml` · `.github/**` · `docs/_shared/deploy/**` · `docs/_shared/runbook/**` · `docs/_shared/incidents/**` · `docs/_shared/guide/admin-guide/**` · `assets/meeting-note/**` · `workflows/*/??-deliver-deploy.md` |
 | Vùng ghi chung mọi vai (`role_common_writes`) | `memory/agents/devsecops/**` · `memory/open-questions.md` · `memory/doc-debt.md` · `workflows/*/??-review-devsecops.md` |
 | Đọc (`reads`) | `docs/**` · `backend/**` · `frontend/**` · `mobile/**` · `autotest/**` |
 | Đầu vào (`inputs`) | kiến trúc triển khai + NFR xuyên hệ thống + chiến lược DB (SA) · build artifact — H6 (DEV backend / frontend / mobile / DA) · bộ test (QC) |

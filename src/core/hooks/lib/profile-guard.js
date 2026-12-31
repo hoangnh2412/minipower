@@ -368,6 +368,35 @@ export function readMainAgentExtra(root) {
 }
 
 /**
+ * Client đã cài theo `.minipower/clients.json → clients` (install ghi, id theo `cli/clients.json`:
+ * `claude` · `cursor` · `opencode`). Thiếu file / khoá / sai kiểu → `[]`.
+ * @param {string} root gốc dự án
+ * @returns {string[]}
+ */
+export function installedClients(root) {
+  const data = readJson(join(projectRoot(root), ".minipower", "clients.json"))
+  const list = data?.clients
+  if (!Array.isArray(list)) return []
+  return list.filter((id) => typeof id === "string" && id.trim() !== "")
+}
+
+/**
+ * Luật agent chính (#54 QĐ 3.4 · 3.3) có được **cưỡng chế** ở dự án này không — QĐ 4.1 phương án A.
+ *
+ * Cơ sở kỹ thuật: chỉ Claude Code gửi `agent_type`, tức chỉ ở đó mới phân biệt được agent chính với
+ * agent vai. Cursor và OpenCode không gửi ⇒ MỌI lần ghi trông như của agent chính ⇒ bật chặn ở đó sẽ
+ * chặn oan chính agent vai khi nó ghi tài liệu của mình (hỏng hẳn hai client).
+ *
+ * Danh sách rỗng (chưa cài / không đọc được) → **không** cưỡng chế: rỗng không phải bằng chứng
+ * "chỉ có Claude Code", và cổng im lặng cho qua còn đỡ hơn cổng chặn oan mà không ai hiểu vì sao.
+ * @param {string} root gốc dự án
+ */
+export function mainAgentEnforced(root) {
+  const clients = installedClients(root)
+  return clients.length > 0 && clients.every((id) => id === "claude")
+}
+
+/**
  * Project file thắng home. Không đọc user_name từ profile.json git.
  * @param {string} root
  * @param {{homeDir?:string}} [opts]

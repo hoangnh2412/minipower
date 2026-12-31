@@ -119,41 +119,90 @@ export function protectedMessage(path, hit) {
 }
 
 /**
- * Lần ghi của **agent chính** (phiên không có `agent_type`) có nằm trong vùng của nó không — #54 hình (a).
- * Hàm thuần, không đọc stdin: shim gọi, test gọi thẳng.
+ * Đoạn **thư mục** bắt đầu bằng dấu chấm, ở BẤT KỲ độ sâu nào (#54 QĐ 3.1) — `.claude/`, `.cursor/`,
+ * `src/.claude-plugin/`, `web/.next/`. File dấu chấm KHÔNG tính (QĐ 3.2): `.gitignore`, `.env`,
+ * `.gitlab-ci.yml` là file cấu hình bình thường của dự án, không phải vùng điều khiển công cụ.
+ * Vì sao lọc theo thư mục: folder dấu chấm là nơi client và công cụ giữ cấu hình của CHÍNH NÓ —
+ * ghi vào đó là đổi luật chơi, không phải làm việc của dự án.
+ * @param {string} rel đường dẫn tương đối gốc dự án (dấu `/`)
+ * @returns {string|null} đoạn thư mục dấu chấm đầu tiên; null = không đi qua folder dấu chấm nào
+ */
+export function dotDirHit(rel) {
+  const seg = rel.split("/")
+  seg.pop() // basename = tên file, không phải thư mục
+  return seg.find((s) => s.startsWith(".")) ?? null
+}
+
+/**
+ * Lần ghi của **agent chính** (phiên không có `agent_type`) — #54 QĐ mục 3, thang bốn bậc:
  *
- * NHỊP 1 (#54 mục 5.3): kết quả này chỉ dùng để **cảnh báo**, shim vẫn exit 0. Lý do không chặn
- * ngay: đo được **195/688 file (28%)** agent chính ghi không thuộc `writes` của vai nào, bật thẳng
- * exit 2 là chặn oan ở lần ghi đầu.
+ *   1. `main_agent_writes` (+ `main_agent_writes_extra`) → `allow`. Đứng TRƯỚC bậc chủ sở hữu là cố ý:
+ *      `README.md` · `FAQ.md` · `INIT.md` vừa trong vùng agent chính vừa thuộc project-manager (#56)
+ *      — hai tầng độc lập, khai tường minh thì thắng. Đây cũng là danh sách cho phép của bậc 3.
+ *   2. Có vai sở hữu → `deny`. QĐ 3.4: đo được trước khi giao việc, nên là luật cứng, không phải nhắc.
+ *   3. Đi qua folder dấu chấm → `ask`: hỏi người ngay trong phiên (QĐ 3.3 "ưu tiên file đã khai,
+ *      ngoài ra luôn hỏi lại"). Không chặn thẳng vì việc hợp lệ ở đây có thật và không đoán trước được.
+ *   4. Còn lại → `allow`, im lặng. QĐ điều 2: agent chính ghi mọi thứ không ai nhận.
  *
- * Phân biệt hai loại lệch, vì hai loại cần hai cách xử khác nhau:
- *  - `owners` rỗng → **chưa ai khai** đường dẫn: nếu hợp lệ thì khai vào `main_agent_writes`
- *    (hoặc `memory/profile.json → main_agent_writes_extra` cho đồ nghề riêng của dự án);
- *  - `owners` có vai → agent chính đang **ghi đè vùng của vai**: đúng ra bước đó phải giao cho vai
- *    (đo được 493/688 file thuộc loại này — chặn-mặc-định theo `writes` KHÔNG bắt được, vì khớp mẫu).
+ * Bậc 4 xoá hẳn khái niệm "chưa ai khai" của nhịp 1 (195/688 file đo được) — nay là chuyện bình thường,
+ * không còn cảnh báo. Vùng khoá cứng `protected_paths` đã chặn TRƯỚC hàm này ở shim, nên không xét lại.
  *
  * @param {string} path đường dẫn tool định ghi (tuyệt đối hoặc tương đối gốc dự án)
  * @param {string} root gốc dự án
  * @param {string[]} [extra] vùng riêng của dự án (`readMainAgentExtra`)
  * @param {Record<string,string>|null} [pathMap] `profile.json → path_map`
- * @returns {{inZone: true, hit: string} | {inZone: false, rel: null} | {inZone: false, rel: string, owners: string[]}}
+ * @returns {{verdict:"skip"} | {verdict:"allow", rel:string, hit:string|null}
+ *   | {verdict:"deny", rel:string, owners:string[]} | {verdict:"ask", rel:string, dir:string}}
  */
 export function decideMainAgentWrite(path, root, extra = [], pathMap = null) {
   const rel = projectRelative(path, root)
   // Ngoài gốc dự án: không phải việc của luật này (vùng khoá cứng đã xét trước đó ở shim).
-  if (!rel) return { inZone: false, rel: null }
+  if (!rel) return { verdict: "skip" }
   const hit = [...MAIN_AGENT_WRITES, ...extra].find((g) => matchGlob(g, rel))
-  if (hit) return { inZone: true, hit }
-  return { inZone: false, rel, owners: ownersOf(rel, root, ROLES, new Map(), pathMap) }
+  if (hit) return { verdict: "allow", rel, hit }
+  const owners = ownersOf(rel, root, ROLES, new Map(), pathMap)
+  if (owners.length) return { verdict: "deny", rel, owners }
+  const dir = dotDirHit(rel)
+  if (dir) return { verdict: "ask", rel, dir }
+  return { verdict: "allow", rel, hit: null }
 }
 
-/** Thông điệp nhịp 1 — cảnh báo, KHÔNG chặn. Nói rõ việc cần làm theo từng loại lệch. */
-export function mainAgentWarnMessage(path, rel, owners) {
-  const head = `[WARN] [role-write-guard] agent chính ghi ${path} — ngoài \`main_agent_writes\`.`
-  const why = owners.length
-    ? `Đường dẫn này thuộc vùng ghi của vai: ${owners.map((o) => `\`${o}\``).join(" · ")} — theo kế hoạch, bước chạm file này phải giao cho vai đó, agent chính chỉ lập kế hoạch và theo dõi.`
-    : "Chưa vùng nào khai đường dẫn này. Nếu đây là việc hợp lệ của agent chính: khai vào `rules.json → main_agent_writes` (vùng chung mọi dự án) hoặc `memory/profile.json → main_agent_writes_extra` (đồ nghề riêng dự án này)."
-  return `${head}\n${why}\nNhịp 1: chỉ cảnh báo, không chặn (#54 mục 5.3).`
+/**
+ * Lý do của một phán quyết `deny` / `ask` — nói MỘT chỗ, ba nơi dùng (chặn · hỏi · cảnh báo), để ba
+ * chế độ không trôi lệch câu chữ. Chế độ cảnh báo của QĐ 4.1 chỉ khác ở vỏ ngoài, không khác lý do.
+ * @param {{verdict:string, owners?:string[], dir?:string}} d kết quả `decideMainAgentWrite`
+ */
+export function mainAgentReason(d) {
+  if (d.verdict === "deny") {
+    return `ngoài \`main_agent_writes\`, và đường dẫn này thuộc vùng ghi của vai: ${d.owners.map((o) => `\`${o}\``).join(" · ")} — theo kế hoạch, bước chạm file này phải giao cho vai đó, agent chính chỉ lập kế hoạch và theo dõi.`
+  }
+  return `đường dẫn đi qua thư mục dấu chấm \`${d.dir}/\` — vùng cấu hình của công cụ, không phải tài liệu dự án; chỉ đường dẫn đã khai trong \`main_agent_writes\` mới vào thẳng.`
+}
+
+/** Chặn (exit 2) — bậc 2: có vai sở hữu. */
+export function mainAgentDenyMessage(path, d) {
+  return [
+    `[role-write-guard] CHẶN ghi ${path} — agent chính: ${mainAgentReason(d)}`,
+    `Cách làm đúng: giao bước này cho vai sở hữu (${d.owners.join(", ")}); cần góp ý thì ghi vào file bước của mình hoặc memory/open-questions.md.`,
+  ].join("\n")
+}
+
+/** Lý do gửi kèm lời xin phép (`permissionDecision: "ask"`) — bậc 3: folder dấu chấm. */
+export function mainAgentAskReason(path, d) {
+  return `[role-write-guard] agent chính xin ghi ${path} — ${mainAgentReason(d)} Đồng ý thì lần ghi này được thực hiện; từ chối thì dừng và tìm cách khác.`
+}
+
+/**
+ * Chế độ cảnh báo (#54 QĐ 4.1 phương án A): bản cài KHÔNG chỉ có Claude Code thì không phân biệt được
+ * agent chính với agent vai — mọi lần ghi trông như của agent chính. Siết ở đó sẽ chặn oan chính
+ * agent vai khi nó ghi tài liệu của mình, nên chỉ in ra, exit 0.
+ */
+export function mainAgentWarnMessage(path, d) {
+  const act = d.verdict === "deny" ? "sẽ bị CHẶN" : "sẽ phải HỎI NGƯỜI"
+  return [
+    `[WARN] [role-write-guard] agent chính ghi ${path} — ${mainAgentReason(d)}`,
+    `Trên bản cài chỉ-Claude-Code lần ghi này ${act}; ở đây chỉ cảnh báo, không chặn — client đang dùng không báo ai gọi tool (#54 QĐ 4.1).`,
+  ].join("\n")
 }
 
 /** Vai theo id; không có → null. */

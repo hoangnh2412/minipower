@@ -14,8 +14,11 @@
  * KHÔNG chạy (cùng lượt chạy thật) — nên hook nằm ở settings, không ở file trỏ.
  *  - vùng khoá `rules.json → protected_paths` (`.minipower/core/**` — bản cài, junction vào repo
  *    nguồn) kiểm TRƯỚC nhánh thoát sớm nên chặn MỌI caller, kể cả agent chính;
- *  - không có `agent_type` (agent chính ghi `workflow.yaml`, `runs`…) · subagent không phải
- *    `minipower-agent-*` → exit 0 ngay, KHÔNG đọc file nào của dự án;
+ *  - không có `agent_type` = agent chính → thang bốn bậc `decideMainAgentWrite` (#54 QĐ mục 3):
+ *    trong `main_agent_writes` → cho · có vai sở hữu → CHẶN · qua folder dấu chấm → HỎI NGƯỜI
+ *    (`permissionDecision: "ask"`, exit 0) · còn lại → cho, im lặng. Chỉ cưỡng chế khi bản cài chỉ
+ *    có Claude Code (`mainAgentEnforced`, QĐ 4.1) — client khác không báo ai gọi tool nên chỉ cảnh báo;
+ *  - subagent không phải `minipower-agent-*` → exit 0 ngay, KHÔNG đọc file nào của dự án;
  *  - `minipower-agent-{id}`: id không có trong rules.json → roles → chặn; có → luật vùng ghi.
  * Client không gửi `agent_type` thì không phân biệt được agent chính / subagent → guard cho qua; lớp
  * kiểm sau bước `role-write-check` của agent chính vẫn bắt. Không nhận `--role`: vai chỉ đến từ
@@ -25,24 +28,29 @@
  * Luật: ../lib/role-write-guard.js.
  */
 import { readStdin } from "./_io.js"
-import { AGENT_PREFIX, checkRoleWrite, decideMainAgentWrite, denyMessage, findRole, hookAgentType, mainAgentWarnMessage, protectedHit, protectedMessage } from "../lib/role-write-guard.js"
-import { isMinipowerProject, projectRoot, readMainAgentExtra, readPathMap } from "../lib/profile-guard.js"
+import { AGENT_PREFIX, checkRoleWrite, decideMainAgentWrite, denyMessage, findRole, hookAgentType, mainAgentAskReason, mainAgentDenyMessage, mainAgentWarnMessage, protectedHit, protectedMessage } from "../lib/role-write-guard.js"
+import { isMinipowerProject, mainAgentEnforced, projectRoot, readMainAgentExtra, readPathMap } from "../lib/profile-guard.js"
 import { ROLES } from "../lib/rules.js"
 
-/** @returns {string|null} thông điệp chặn; null = cho ghi */
+const block = (m) => ({ block: m, warn: [] })
+
+/**
+ * @returns {{block?:string, ask?:string, warn:string[]}} `block` → exit 2 · `ask` → xin phép người,
+ * exit 0 · `warn` → in stderr, exit 0. Chặn thắng hỏi, hỏi thắng cảnh báo.
+ */
 function decide(args, raw) {
   if (args.length) {
-    return `[role-write-guard] gọi sai: không nhận đối số (gặp: ${args.join(" ")}) — vai lấy từ agent_type của stdin; chạy lại minipower install để sinh lại lệnh hook`
+    return block(`[role-write-guard] gọi sai: không nhận đối số (gặp: ${args.join(" ")}) — vai lấy từ agent_type của stdin; chạy lại minipower install để sinh lại lệnh hook`)
   }
   let data
   try {
     data = JSON.parse(raw)
   } catch (e) {
-    return `[role-write-guard] stdin không phải JSON của hook PreToolUse (${e.message}) — chặn`
+    return block(`[role-write-guard] stdin không phải JSON của hook PreToolUse (${e.message}) — chặn`)
   }
-  if (!data || typeof data !== "object" || Array.isArray(data)) return "[role-write-guard] stdin không phải object JSON của hook PreToolUse — chặn"
+  if (!data || typeof data !== "object" || Array.isArray(data)) return block("[role-write-guard] stdin không phải object JSON của hook PreToolUse — chặn")
   const caller = hookAgentType(data)
-  if ("error" in caller) return `[role-write-guard] ${caller.error} — chặn`
+  if ("error" in caller) return block(`[role-write-guard] ${caller.error} — chặn`)
   const input = data.tool_input
   const paths = input && typeof input === "object" ? [input.file_path, input.notebook_path].filter((p) => p !== undefined) : []
   const root = projectRoot()
@@ -50,40 +58,51 @@ function decide(args, raw) {
   for (const path of paths) {
     if (typeof path !== "string" || !path) continue
     const hit = protectedHit(path, root)
-    if (hit) return protectedMessage(path, hit)
+    if (hit) return block(protectedMessage(path, hit))
   }
-  // Agent chính (không có `agent_type`) — NHỊP 1 của #54 hình (a): chỉ cảnh báo, exit 0.
+  // Agent chính (không có `agent_type`) — #54 QĐ mục 3: thang bốn bậc trong `decideMainAgentWrite`.
   // Điều kiện phạm vi bắt buộc (#54 rủi ro 5.1): hook này cài được ở mức plugin nên chạy cả ở dự án
   // KHÔNG dùng minipower — thiếu điều kiện thì mọi lần ghi ở mọi dự án trên máy đều bị phán.
   // Chỉ đọc file của dự án SAU khi qua điều kiện này, giữ nhánh thoát sớm vẫn rẻ.
   if (caller.agent === undefined) {
-    if (!isMinipowerProject(root)) return null
+    if (!isMinipowerProject(root)) return { warn: [] }
     const extra = readMainAgentExtra(root)
     const pathMap = readPathMap(root)
+    const enforced = mainAgentEnforced(root) // QĐ 4.1 phương án A
+    const out = { warn: [] }
     for (const path of paths) {
       if (typeof path !== "string" || !path) continue
       const d = decideMainAgentWrite(path, root, extra, pathMap)
-      if (!d.inZone && d.rel) process.stderr.write(mainAgentWarnMessage(path, d.rel, d.owners) + "\n")
+      if (d.verdict === "allow" || d.verdict === "skip") continue
+      if (!enforced) out.warn.push(mainAgentWarnMessage(path, d))
+      else if (d.verdict === "deny") return block(mainAgentDenyMessage(path, d))
+      else if (!out.ask) out.ask = mainAgentAskReason(path, d)
     }
-    return null
+    return out
   }
-  if (!caller.agent.startsWith(AGENT_PREFIX)) return null
+  if (!caller.agent.startsWith(AGENT_PREFIX)) return { warn: [] }
   const id = caller.agent.slice(AGENT_PREFIX.length)
   const role = findRole(id)
   if (!role) {
-    return `[role-write-guard] agent ${caller.agent}: vai "${id}" không có trong rules.json → roles (${ROLES.map((r) => r.id).join(", ")}) — chặn`
+    return block(`[role-write-guard] agent ${caller.agent}: vai "${id}" không có trong rules.json → roles (${ROLES.map((r) => r.id).join(", ")}) — chặn`)
   }
   if (!paths.length || paths.some((p) => typeof p !== "string" || !p)) {
-    return `[role-write-guard] không thấy tool_input.file_path / notebook_path hợp lệ (tool ${data.tool_name ?? "?"}) — chặn`
+    return block(`[role-write-guard] không thấy tool_input.file_path / notebook_path hợp lệ (tool ${data.tool_name ?? "?"}) — chặn`)
   }
   const pathMap = readPathMap(root)
   for (const path of paths) {
     const r = checkRoleWrite(path, role, root, pathMap)
-    if (!r.allow) return denyMessage(path, role, r, pathMap)
+    if (!r.allow) return block(denyMessage(path, role, r, pathMap))
   }
-  return null
+  return { warn: [] }
 }
 
-const msg = decide(process.argv.slice(2), (await readStdin()).trim())
-if (msg) process.stderr.write(msg + "\n")
-process.exitCode = msg ? 2 : 0
+const r = decide(process.argv.slice(2), (await readStdin()).trim())
+for (const w of r.warn) process.stderr.write(w + "\n")
+if (r.block) process.stderr.write(r.block + "\n")
+// `permissionDecision: "ask"` — Claude Code hiện lần ghi này cho người bấm đồng ý / từ chối rồi mới
+// chạy tiếp. Phải exit 0: exit 2 là chặn thẳng, quyền quyết không về tay người nữa.
+else if (r.ask) {
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: r.ask } }) + "\n")
+}
+process.exitCode = r.block ? 2 : 0

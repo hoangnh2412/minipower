@@ -11,7 +11,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
-import { CASE_FOLD, checkRoleWrite, decideWrite, denyMessage, findRole, globToRegExp, matchGlob, ownersOf, protectedHit, readDocIndex, rolePatterns } from "../lib/role-write-guard.js"
+import { CASE_FOLD, checkRoleWrite, decideMainAgentWrite, decideWrite, denyMessage, dotDirHit, findRole, globToRegExp, matchGlob, ownersOf, protectedHit, readDocIndex, rolePatterns } from "../lib/role-write-guard.js"
 import { ROLE_COMMON_WRITES, ROLES } from "../lib/rules.js"
 
 const BIN = fileURLToPath(new URL("../bin/role-write-guard.js", import.meta.url))
@@ -210,7 +210,9 @@ function guard(root, input, args = []) {
     encoding: "utf8",
     env: { ...process.env, MP_PROJECT_ROOT: "" },
   })
-  return { code: r.status, err: r.stderr }
+  // `out` cần cho #54 QĐ 3.3: lời xin phép đi bằng JSON ở STDOUT kèm exit 0 — exit code một mình
+  // không phân biệt được "cho qua" với "hỏi người", mà đó đúng là hai kết cục khác nhau.
+  return { code: r.status, err: r.stderr, out: r.stdout }
 }
 const write = (root, rel, agent, tool = "Write") => ({
   session_id: "s",
@@ -298,10 +300,11 @@ test("#56 — năm file gốc dự án nằm trong main_agent_writes → agent c
       assert.equal(r.code, 0, `${rel} → 0`)
       assert.doesNotMatch(r.err, /main_agent_writes/, `${rel}: trong vùng thì không cảnh báo`)
     }
-    // Không nới sang file cùng tên ở thư mục con, cũng không sang tên khác ở gốc.
+    // Không nới sang file cùng tên ở thư mục con, cũng không sang tên khác ở gốc. Canh ở hàm thuần:
+    // từ #54 QĐ điều 2, "ngoài main_agent_writes" không còn tự nó sinh ra phản ứng nào — đường dẫn
+    // không ai sở hữu thì agent chính ghi im lặng, nên exit code / stderr không nói lên điều này nữa.
     for (const rel of ["docs/AGENTS.md", "backend/CLAUDE.md", "FAQ-khac.md"]) {
-      const r = guard(root, write(root, rel, undefined))
-      assert.match(r.err, /main_agent_writes/, `${rel}: ngoài vùng thì phải cảnh báo`)
+      assert.ok(!decideMainAgentWrite(rel, root).hit, `${rel}: không được khớp mẫu nào của main_agent_writes`)
     }
   } finally {
     rmSync(root, { recursive: true, force: true })
@@ -591,17 +594,23 @@ test("_index.md có BOM UTF-8 → đọc được như không có BOM", () => {
   }
 })
 
-// ─── #54 hình (a) nhịp 1 — vùng ghi của agent chính: CẢNH BÁO, chưa chặn ──────
+// ─── #54 — vùng ghi của agent chính: thang bốn bậc (QĐ mục 3) ──────────────────
 //
-// Nhịp 1 cố ý exit 0 (#54 mục 5.3): đo được 195/688 file (28%) agent chính ghi không thuộc `writes`
-// của vai nào, bật thẳng exit 2 là chặn oan ngay lần ghi đầu. Nên các ca dưới đây canh STDERR, không
-// canh exit code — đúng chỗ dễ hỏng nhất khi sang nhịp 2 (chỉ đổi exit, thông điệp phải giữ).
+//   1. trong `main_agent_writes` → cho, im lặng          2. có vai sở hữu  → CHẶN   (QĐ 3.4)
+//   3. qua folder dấu chấm       → HỎI NGƯỜI (QĐ 3.1/3.3) 4. còn lại        → cho, im lặng (điều 2)
+//
+// Hai kết cục khác nhau cùng mang exit 0 ("cho qua" và "hỏi người"), nên các ca dưới đây canh
+// STDERR / STDOUT chứ không chỉ canh exit code.
+//
+// Cưỡng chế hay chỉ cảnh báo do `.minipower/clients.json` quyết (QĐ 4.1 phương án A): chỉ-Claude-Code
+// thì chặn / hỏi thật, có client khác thì chỉ in cảnh báo. `mpProject()` KHÔNG tạo file đó ⇒ mặc định
+// là chế độ cảnh báo; ca nào cần cưỡng chế thì tự khai `clients: ["claude"]`.
 //
 // `mpProject()` thêm `memory/memory.md` + `docs/` để thoả `isMinipowerProject` — `project()` trần
 // KHÔNG thoả, và đó chính là ca canh điều kiện phạm vi (#54 rủi ro 5.1).
 const mpProject = (files = {}) => project({ "memory/memory.md": "# memory\n", "docs/README.md": "# docs\n", ...files })
 
-test("#54 nhịp 1 — agent chính ghi TRONG main_agent_writes → 0, KHÔNG cảnh báo", () => {
+test("#54 bậc 1 — agent chính ghi TRONG main_agent_writes → 0, KHÔNG cảnh báo", () => {
   const root = mpProject()
   try {
     for (const rel of ["workflows/WF-202601011200-x/workflow.yaml", "tools/verify.mjs", "memory/profile.json", "memory/decision-log.md", ".minipower/clients.json"]) {
@@ -614,11 +623,11 @@ test("#54 nhịp 1 — agent chính ghi TRONG main_agent_writes → 0, KHÔNG c�
   }
 })
 
-test("#54 nhịp 1 — ngoài vùng mà CÓ vai sở hữu → cảnh báo gọi tên vai, vẫn exit 0", () => {
-  const root = mpProject()
+test("#54 QĐ 4.1 — bản cài CHƯA khai client nào: có vai sở hữu → cảnh báo gọi tên vai, vẫn exit 0", () => {
+  const root = mpProject() // không có .minipower/clients.json
   try {
     const r = guard(root, write(root, "docs/ord/dat-hang/fr.md", undefined))
-    assert.equal(r.code, 0, "nhịp 1 không chặn")
+    assert.equal(r.code, 0, "danh sách rỗng không phải bằng chứng chỉ-có-Claude-Code ⇒ không cưỡng chế")
     assert.match(r.err, /\[WARN\]/)
     assert.match(r.err, /ngoài `main_agent_writes`/)
     assert.match(r.err, /thuộc vùng ghi của vai: `business-analyst`/)
@@ -629,17 +638,95 @@ test("#54 nhịp 1 — ngoài vùng mà CÓ vai sở hữu → cảnh báo gọi
   }
 })
 
-test("#54 nhịp 1 — ngoài vùng và KHÔNG vai nào sở hữu → cảnh báo chỉ đúng hai chỗ khai được", () => {
-  const root = mpProject()
+test("#54 QĐ điều 2 — KHÔNG vai nào sở hữu, không folder dấu chấm → agent chính ghi, IM LẶNG", () => {
+  const root = mpProject({ ".minipower/clients.json": JSON.stringify({ clients: ["claude"] }) })
   try {
-    const r = guard(root, write(root, "Platform.sln", undefined))
-    assert.equal(r.code, 0)
-    assert.match(r.err, /Chưa vùng nào khai/)
-    assert.match(r.err, /rules\.json → main_agent_writes/, "vùng chung mọi dự án")
-    assert.match(r.err, /main_agent_writes_extra/, "đồ nghề riêng dự án")
-    assert.doesNotMatch(r.err, /thuộc vùng ghi của vai/, "không vai nào thì đừng nói có vai")
+    // Nhịp 1 từng cảnh báo "Chưa vùng nào khai → khai vào main_agent_writes". QĐ điều 2 xoá hẳn khái
+    // niệm đó: agent chính ghi mọi thứ không ai nhận. Đo được 195/688 file thuộc nhóm này — giữ cảnh
+    // báo thì cổng nào cũng kêu, mà chẳng có việc gì để làm với tiếng kêu ấy.
+    for (const rel of ["Platform.sln", "src/whatever.ts", "notes/ghi-chu.md"]) {
+      const r = guard(root, write(root, rel, undefined))
+      assert.equal(r.code, 0, `${rel} → 0`)
+      assert.equal(r.err, "", `${rel}: không ai sở hữu thì đừng nói gì`)
+      assert.equal(r.out, "", `${rel}: cũng không xin phép`)
+    }
   } finally {
     rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("#54 QĐ 3.4 — bản cài chỉ-Claude-Code: đường dẫn CÓ vai sở hữu → CHẶN, nêu vai phải giao", () => {
+  const root = mpProject({ ".minipower/clients.json": JSON.stringify({ clients: ["claude"] }) })
+  try {
+    const r = guard(root, write(root, "docs/ord/dat-hang/fr.md", undefined))
+    assert.equal(r.code, 2, "QĐ 3.4: đo được trước khi giao việc ⇒ luật cứng, không phải nhắc")
+    assert.match(r.err, /CHẶN ghi/)
+    assert.match(r.err, /thuộc vùng ghi của vai: `business-analyst`/)
+    assert.match(r.err, /giao bước này cho vai sở hữu \(business-analyst\)/)
+    // QĐ 4.2: .github/** nay là của devsecops ⇒ agent chính không sửa CI, phải giao vai.
+    const ci = guard(root, write(root, ".github/workflows/ci.yml", undefined))
+    assert.equal(ci.code, 2, ".github/** của devsecops")
+    assert.match(ci.err, /`devsecops`/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("#54 QĐ 3.1+3.3 — folder dấu chấm mọi độ sâu, ngoài vùng đã khai → HỎI NGƯỜI (exit 0, không chặn)", () => {
+  const root = mpProject({ ".minipower/clients.json": JSON.stringify({ clients: ["claude"] }) })
+  try {
+    for (const rel of [".minipower/VERSION", ".cursor/rules/x.mdc", "src/.claude-plugin/plugin.json", "web/.next/build.json"]) {
+      const r = guard(root, write(root, rel, undefined))
+      assert.equal(r.code, 0, `${rel}: hỏi chứ không chặn — ${r.err}`)
+      const out = JSON.parse(r.out)
+      assert.equal(out.hookSpecificOutput.hookEventName, "PreToolUse", rel)
+      assert.equal(out.hookSpecificOutput.permissionDecision, "ask", rel)
+      assert.match(out.hookSpecificOutput.permissionDecisionReason, /thư mục dấu chấm/, rel)
+    }
+    // QĐ 3.3 "ưu tiên các file đã khai": `.minipower/*.json` trong main_agent_writes → vào thẳng.
+    const declared = guard(root, write(root, ".minipower/clients.json", undefined))
+    assert.equal(declared.out, "", "đã khai thì không hỏi")
+    assert.equal(declared.err, "")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("#54 QĐ 3.2 — FILE dấu chấm ở ngoài folder dấu chấm vẫn ghi bình thường, không hỏi", () => {
+  const root = mpProject({ ".minipower/clients.json": JSON.stringify({ clients: ["claude"] }) })
+  try {
+    for (const rel of [".gitignore", ".env", ".editorconfig", "notes/.gitkeep"]) {
+      const r = guard(root, write(root, rel, undefined))
+      assert.equal(r.code, 0, `${rel} → 0`)
+      assert.equal(r.out, "", `${rel}: file dấu chấm không phải vùng cấu hình công cụ`)
+      assert.equal(r.err, "", rel)
+    }
+    assert.equal(dotDirHit(".gitignore"), null, "basename không tính là thư mục")
+    assert.equal(dotDirHit("notes/.gitkeep"), null, "file dấu chấm ở thư mục con cũng vậy")
+    assert.equal(dotDirHit(".github/workflows/ci.yml"), ".github")
+    assert.equal(dotDirHit("src/.claude-plugin/plugin.json"), ".claude-plugin", "mọi độ sâu")
+    assert.equal(dotDirHit("docs/ord/fr.md"), null)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("#54 QĐ 4.1 phương án A — bản cài có client không báo ai gọi tool → CẢNH BÁO, không chặn/hỏi", () => {
+  // Cursor và OpenCode không gửi `agent_type` ⇒ lần ghi của agent VAI cũng trông như của agent chính.
+  // Siết ở đó = chặn oan chính vai khi nó ghi tài liệu của mình ⇒ hỏng hẳn hai client.
+  for (const clients of [["claude", "cursor"], ["opencode"], []]) {
+    const root = mpProject({ ".minipower/clients.json": JSON.stringify({ clients }) })
+    try {
+      const owned = guard(root, write(root, "docs/ord/dat-hang/fr.md", undefined))
+      assert.equal(owned.code, 0, `${clients}: không chặn`)
+      assert.match(owned.err, /\[WARN\]/, `${clients}`)
+      assert.match(owned.err, /sẽ bị CHẶN/, `${clients}: nói trước điều sẽ xảy ra khi chỉ có Claude Code`)
+      const dot = guard(root, write(root, ".cursor/rules/x.mdc", undefined))
+      assert.equal(dot.out, "", `${clients}: không có đường hỏi thì đừng giả vờ hỏi`)
+      assert.match(dot.err, /sẽ phải HỎI NGƯỜI/, `${clients}`)
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
   }
 })
 
@@ -671,13 +758,16 @@ test("#54 QĐ 6.4 — main_agent_writes_extra của dự án nối thêm đượ
   }
 })
 
-test("#54 nhịp 1 — vùng khoá cứng vẫn thắng cảnh báo: agent chính ghi .claude/settings.json → CHẶN (QĐ 6.3)", () => {
-  const root = mpProject()
+test("#54 — vùng khoá cứng thắng cả bậc 3: agent chính ghi .claude/settings.json → CHẶN THẲNG, không hỏi (QĐ 6.3)", () => {
+  // Khai `clients: ["claude"]` để bậc 3 THẬT SỰ bật — `.claude/` là folder dấu chấm, nếu vùng khoá
+  // không thắng thì hai file này sẽ chỉ xin phép (và người bấm nhầm một lần là hook tự gỡ được).
+  const root = mpProject({ ".minipower/clients.json": JSON.stringify({ clients: ["claude"] }) })
   try {
     for (const rel of [".claude/settings.json", ".claude/settings.local.json"]) {
       const r = guard(root, write(root, rel, undefined))
       assert.equal(r.code, 2, `${rel}: tự gỡ hook của chính mình → chặn, không phải cảnh báo`)
       assert.match(r.err, /CHẶN ghi/)
+      assert.equal(r.out, "", `${rel}: không được hạ xuống thành lời xin phép`)
     }
   } finally {
     rmSync(root, { recursive: true, force: true })

@@ -1,5 +1,9 @@
 # Changelog — minipower-agent-devsecops
 
+## 1.4.0 · 2026-12-31
+
+- Vùng ghi thêm `.github/**` (#54 QĐ 4.2). Trước đó không vai nào nhận thư mục này, nên nó rơi vào diện "folder dấu chấm chưa ai khai" của luật mới — mỗi lần sửa CI là một lần xin phép người. Nay CI của GitHub cùng chủ với `.gitlab-ci.yml`: **agent chính không sửa CI nữa, phải giao vai này**.
+
 ## 1.3.0 · 2026-12-31
 
 - Luật chung sinh lại: thêm *"Sửa file bằng tool sửa file, KHÔNG bằng lệnh shell"* (#69). Cổng phân quyền chỉ gác tool sửa file; ghi bằng `>` · `sed -i` · `cp` · `mv` · `Set-Content` · `git checkout --` lọt qua cổng, nên vai ghi đâu cũng được mà không ai thấy. **Luật mềm, chưa máy nào chặn** — chủ repo chốt 2026-12-31 dùng luật mềm trước, cổng máy để sau.
