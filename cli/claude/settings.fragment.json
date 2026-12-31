@@ -48,6 +48,25 @@
             "command": "cd \"$CLAUDE_PROJECT_DIR\" && node .minipower/core/hooks/bin/role-write-guard.js; s=$?; [ $s -eq 0 ] || [ $s -eq 2 ] || { echo \"minipower: không chạy được hook role-write-guard (mã $s) — chạy \\`minipower install\\` trong dự án\" >&2; s=2; }; exit $s"
           }
         ]
+      },
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && node .minipower/core/hooks/bin/role-write-step.js --pre; s=$?; [ $s -eq 0 ] || [ $s -eq 2 ] || { echo \"minipower: không chạy được hook role-write-step (mã $s) — chạy \\`minipower install\\` trong dự án\" >&2; s=2; }; exit $s"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && node .minipower/core/hooks/bin/role-write-step.js --post; s=$?; [ $s -eq 0 ] || [ $s -eq 2 ] || { echo \"minipower: không chạy được hook role-write-step (mã $s) — chạy \\`minipower install\\` trong dự án\" >&2; s=2; }; exit $s"
+          }
+        ]
       }
     ]
   }

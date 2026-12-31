@@ -413,3 +413,79 @@ test("--since: QC ghi vào BRD (mục chưa có trong _index.md) → nói thẳn
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+// ── #56 mục 6.2 — lớp kiểm chạy bằng MÁY, không bằng chỉ dẫn cho LLM ─────────
+// Trước đây việc chạy `role-write-check` phụ thuộc agent chính đọc chỉ dẫn của `workflow-gate`.
+// `role-write-step.js` gắn nó vào hook: `--pre` ở PreToolUse(Agent|Task), `--post` ở SubagentStop.
+
+const STEP_BIN = fileURLToPath(new URL("../bin/role-write-step.js", import.meta.url))
+
+function step(root, args, input) {
+  const r = spawnSync(process.execPath, [STEP_BIN, ...args], {
+    cwd: root,
+    input: JSON.stringify(input),
+    encoding: "utf8",
+    env: { ...process.env, MP_PROJECT_ROOT: "" },
+  })
+  return { code: r.status, err: r.stderr }
+}
+const preIn = (name) => ({ hook_event_name: "PreToolUse", tool_name: "Agent", tool_input: { subagent_type: name, prompt: "x" } })
+const postIn = (name) => ({ hook_event_name: "SubagentStop", agent_type: name, agent_id: "a1" })
+/** Dự án đã cài minipower: `--pre`/`--post` chỉ làm việc khi có `.minipower/`. */
+const installed = (root) => mkdirSync(join(root, ".minipower"), { recursive: true })
+
+test("role-write-step --pre → --post: vai ghi TRONG vùng của mình → exit 0, snapshot bị dọn", () => {
+  const root = repo()
+  try {
+    installed(root)
+    assert.equal(step(root, ["--pre"], preIn("minipower-agent-business-analyst")).code, 0)
+    put(root, "docs/ord/dat-hang/fr.md", "# FR v2\n")
+    const r = step(root, ["--post"], postIn("minipower-agent-business-analyst"))
+    assert.equal(r.code, 0, r.err)
+    // Snapshot đã xoá → lần --post thứ hai không còn gì để so, phải CHẶN chứ không cho qua im lặng.
+    assert.equal(step(root, ["--post"], postIn("minipower-agent-business-analyst")).code, 2)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("role-write-step --post: vai ghi NGOÀI vùng → exit 2, stderr gọi tên file và vai sở hữu", () => {
+  const root = repo()
+  try {
+    installed(root)
+    assert.equal(step(root, ["--pre"], preIn("minipower-agent-quality-control")).code, 0)
+    put(root, "docs/ord/dat-hang/fr.md", "# QC sửa FR của BA\n")
+    const r = step(root, ["--post"], postIn("minipower-agent-quality-control"))
+    assert.equal(r.code, 2)
+    assert.match(r.err, /ngoài vùng ghi của mình/)
+    assert.match(r.err, /docs\/ord\/dat-hang\/fr\.md/)
+    assert.match(r.err, /vai sở hữu: business-analyst/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("role-write-step: subagent không phải minipower-agent-* → exit 0, không chụp snapshot", () => {
+  const root = repo()
+  try {
+    installed(root)
+    for (const name of ["Explore", "general-purpose", "minipower-agent-khong-co-that", undefined]) {
+      assert.equal(step(root, ["--pre"], preIn(name)).code, 0, `pre ${name}`)
+      assert.equal(step(root, ["--post"], postIn(name)).code, 0, `post ${name}`)
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("role-write-step: dự án chưa cài minipower → exit 0; gọi sai đối số → exit 2", () => {
+  const root = repo()
+  try {
+    assert.equal(step(root, ["--pre"], preIn("minipower-agent-business-analyst")).code, 0, "chưa có .minipower/")
+    installed(root)
+    assert.equal(step(root, [], preIn("minipower-agent-business-analyst")).code, 2, "thiếu đối số")
+    assert.equal(step(root, ["--la"], preIn("minipower-agent-business-analyst")).code, 2, "đối số lạ")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

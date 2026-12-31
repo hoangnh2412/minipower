@@ -58,9 +58,16 @@ test("parity — Claude cưỡng chế đủ bộ guard; Cursor đủ bộ slot 
  * cho biết agent nào gọi tool (không có tương đương `agent_type` của Claude Code).
  */
 const OPENCODE_BY_PERMISSION = new Set(["role-write-guard"])
+/**
+ * Shim không có tương đương ở OpenCode. `role-write-step` móc vào `SubagentStop` của Claude Code —
+ * sự kiện "một subagent vừa kết thúc", mà exit 2 chặn được. OpenCode không có event nào như vậy
+ * (`tool.execute.after` nói về tool, không nói về vòng đời subagent), nên hai client đó dựa lớp kiểm
+ * chạy tay `role-write-check`. Gỡ tên khỏi đây khi OpenCode có event tương đương.
+ */
+const NO_OPENCODE_EQUIVALENT = new Set(["role-write-step"])
 
 test("parity — OpenCode plugin dùng cùng bộ lib (trừ hook OpenCode cưỡng chế bằng permission)", () => {
-  for (const name of EXPECTED.filter((n) => !OPENCODE_BY_PERMISSION.has(n))) {
+  for (const name of EXPECTED.filter((n) => !OPENCODE_BY_PERMISSION.has(n) && !NO_OPENCODE_EQUIVALENT.has(n))) {
     assert.match(
       opencodeSrc,
       new RegExp(`hooks/lib/${name}\\.js`),
@@ -115,5 +122,5 @@ test("install.mjs --print — in đúng fragment đã commit: lệnh hook tươn
     .flatMap((g) => g.hooks || [])
     .map((h) => h.command)
   assert.equal(cmds.length, INSTALL_HOOKS.length)
-  for (const c of cmds) assert.match(c, /^cd "\$CLAUDE_PROJECT_DIR" && node \.minipower\/core\/hooks\/bin\/[\w-]+\.js(;|$)/, c)
+  for (const c of cmds) assert.match(c, /^cd "\$CLAUDE_PROJECT_DIR" && node \.minipower\/core\/hooks\/bin\/[\w-]+\.js( --[\w-]+)*(;|$)/, c)
 })

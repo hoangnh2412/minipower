@@ -27,14 +27,31 @@ test("install_hooks: đúng shim, đúng thứ tự, đúng slot", () => {
     "decision-staleness@prompt",
     "workflow-gate@pre_tool",
     "role-write-guard@pre_tool",
+    "role-write-step@pre_tool",
+    "role-write-step@subagent_stop",
   ])
-  assert.ok(INSTALL_HOOKS.every((h) => h.slot === "prompt" || h.slot === "pre_tool"), "chỉ hai slot: prompt · pre_tool")
+  assert.ok(
+    INSTALL_HOOKS.every((h) => h.slot === "prompt" || h.slot === "pre_tool" || h.slot === "subagent_stop"),
+    "ba slot: prompt · pre_tool · subagent_stop",
+  )
   assert.ok(INSTALL_HOOKS.filter((h) => h.slot === "pre_tool").every((h) => h.matcher), "hook pre_tool phải có matcher tool")
+  // `subagent_stop` KHÔNG có matcher: shim tự lọc theo `agent_type`, không phụ thuộc cú pháp matcher.
+  assert.ok(INSTALL_HOOKS.filter((h) => h.slot === "subagent_stop").every((h) => !h.matcher), "hook subagent_stop không khai matcher")
+  // Một shim dùng ở hai slot thì phải phân biệt được bằng `args` — nếu không, hai hook chạy cùng chế độ.
+  const byShim = new Map()
+  for (const h of INSTALL_HOOKS) byShim.set(h.shim, (byShim.get(h.shim) ?? 0) + 1)
+  for (const [shim, n] of byShim) {
+    if (n > 1) {
+      const argv = INSTALL_HOOKS.filter((h) => h.shim === shim).map((h) => (h.args ?? []).join(" "))
+      assert.equal(new Set(argv).size, n, `${shim} dùng ${n} lần — mỗi lần phải có args riêng`)
+      assert.ok(argv.every(Boolean), `${shim} dùng nhiều lần — mọi lần đều phải khai args`)
+    }
+  }
 })
 
 /** Lệnh mong đợi: prompt → `cd … && node <shim>`; pre_tool (cổng) → chỉ 0 / 2 hợp lệ, mã khác → exit 2 kèm lý do. */
-const gateCmd = (shim, script, fix) =>
-  `cd "$CLAUDE_PROJECT_DIR" && node ${script}; s=$?; [ $s -eq 0 ] || [ $s -eq 2 ] || { echo "minipower: không chạy được hook ${shim} (mã $s) — ${fix}" >&2; s=2; }; exit $s`
+const gateCmd = (shim, script, fix, args = "") =>
+  `cd "$CLAUDE_PROJECT_DIR" && node ${script}${args ? ` ${args}` : ""}; s=$?; [ $s -eq 0 ] || [ $s -eq 2 ] || { echo "minipower: không chạy được hook ${shim} (mã $s) — ${fix}" >&2; s=2; }; exit $s`
 
 test("fragment Claude/Cursor cùng thứ tự shim với install_hooks; pre_tool chỉ Claude PreToolUse", () => {
   const frag = claudeSettingsFragment()
@@ -48,7 +65,7 @@ test("fragment Claude/Cursor cùng thứ tự shim với install_hooks; pre_tool
   const pre = INSTALL_HOOKS.filter((x) => x.slot === "pre_tool")
   assert.deepEqual(
     frag.hooks.PreToolUse.map((g) => [g.matcher, g.hooks.map((h) => h.command)]),
-    pre.map((h) => [h.matcher, [gateCmd(h.shim, `${PROJECT_HOOK_BIN}/${h.shim}.js`, "chạy \\`minipower install\\` trong dự án")]]),
+    pre.map((h) => [h.matcher, [gateCmd(h.shim, `${PROJECT_HOOK_BIN}/${h.shim}.js`, "chạy \\`minipower install\\` trong dự án", (h.args ?? []).join(" "))]]),
   )
   assert.equal(PROJECT_HOOK_FIX, "chạy \\`minipower install\\` trong dự án", "backtick thoát — trong \"…\" của shell backtick là thay lệnh")
   assert.deepEqual(frag.hooks.PreToolUse[0].matcher, "Agent|Task", "workflow-gate bắt tool Agent (tên cũ Task)")
@@ -61,10 +78,14 @@ test("lệnh hook Claude (settings) tương đối gốc dự án qua .minipower
   const settings = cmds(claudeSettingsFragment().hooks)
   assert.equal(settings.length, INSTALL_HOOKS.length)
   for (const c of settings) {
-    assert.match(c, /^cd "\$CLAUDE_PROJECT_DIR" && node \.minipower\/core\/hooks\/bin\/[\w-]+\.js(;|$)/, c)
+    assert.match(c, /^cd "\$CLAUDE_PROJECT_DIR" && node \.minipower\/core\/hooks\/bin\/[\w-]+\.js( --[\w-]+)*(;|$)/, c)
     assert.doesNotMatch(c, /[A-Za-z]:[\\/]|node "?\//, `không đường dẫn tuyệt đối: ${c}`)
   }
-  const order = [...INSTALL_HOOKS.filter((h) => h.slot === "prompt"), ...INSTALL_HOOKS.filter((h) => h.slot === "pre_tool")]
+  const order = [
+    ...INSTALL_HOOKS.filter((h) => h.slot === "prompt"),
+    ...INSTALL_HOOKS.filter((h) => h.slot === "pre_tool"),
+    ...INSTALL_HOOKS.filter((h) => h.slot === "subagent_stop"),
+  ]
   assert.deepEqual(
     cmds(pluginHooksJson().hooks),
     order.map((h) => claudeCommand(h, `"\${CLAUDE_PLUGIN_ROOT}/core/hooks/bin/${h.shim}.js"`, PLUGIN_HOOK_FIX)),

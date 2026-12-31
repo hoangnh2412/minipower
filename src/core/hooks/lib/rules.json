@@ -1377,6 +1377,17 @@
       "shim": "role-write-guard",
       "slot": "pre_tool",
       "matcher": "Write|Edit|MultiEdit|NotebookEdit"
+    },
+    {
+      "shim": "role-write-step",
+      "slot": "pre_tool",
+      "matcher": "Agent|Task",
+      "args": ["--pre"]
+    },
+    {
+      "shim": "role-write-step",
+      "slot": "subagent_stop",
+      "args": ["--post"]
     }
   ],
   "install_exclude_prefixes": [

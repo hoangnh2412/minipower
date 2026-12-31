@@ -25,6 +25,19 @@ function promptHooks() {
 function preToolHooks() {
   return INSTALL_HOOKS.filter((h) => h.slot === "pre_tool")
 }
+/**
+ * Slot `subagent_stop` — Claude `SubagentStop`, chạy khi một subagent kết thúc. Không có `matcher`:
+ * shim tự lọc theo `agent_type` (cùng cách `workflow-gate` tự lọc `subagent_type`), nên không phụ
+ * thuộc cú pháp matcher của client. Cursor / OpenCode không có event tương đương → bỏ qua, hai client
+ * đó dựa lớp kiểm chạy tay.
+ * Dùng `SubagentStop` chứ KHÔNG dùng `PostToolUse`: `PostToolUse` không chặn được, nên gắn cổng vào
+ * đó thì cổng chỉ in ra chứ không cưỡng chế.
+ */
+function subagentStopHooks() {
+  return INSTALL_HOOKS.filter((h) => h.slot === "subagent_stop")
+}
+/** Slot là CỔNG — shim chỉ được trả 0 (cho) hoặc 2 (chặn); mã khác bị quy về 2. */
+const GATE_SLOTS = new Set(["pre_tool", "subagent_stop"])
 
 /** Cách sửa in ra khi hook cổng không chạy được — bản cài dự án / bản plugin. */
 export const PROJECT_HOOK_FIX = "chạy \\`minipower install\\` trong dự án"
@@ -41,8 +54,8 @@ export const PLUGIN_HOOK_FIX = "cài lại plugin minipower"
  * @param {string} fix cách sửa khi shim không chạy được
  */
 export function claudeCommand(h, script, fix) {
-  const run = `cd "$CLAUDE_PROJECT_DIR" && node ${script}`
-  if (h.slot !== "pre_tool") return run
+  const run = `cd "$CLAUDE_PROJECT_DIR" && node ${script}${h.args?.length ? ` ${h.args.join(" ")}` : ""}`
+  if (!GATE_SLOTS.has(h.slot)) return run
   const say = `echo "minipower: không chạy được hook ${h.shim} (mã $s) — ${fix}" >&2`
   return `${run}; s=$?; [ $s -eq 0 ] || [ $s -eq 2 ] || { ${say}; s=2; }; exit $s`
 }
@@ -53,6 +66,8 @@ function claudeHooks(command) {
   const hooks = { UserPromptSubmit: [{ hooks: promptHooks().map(entry) }] }
   const pre = preToolHooks()
   if (pre.length) hooks.PreToolUse = pre.map((h) => ({ matcher: h.matcher, hooks: [entry(h)] }))
+  const stop = subagentStopHooks()
+  if (stop.length) hooks.SubagentStop = [{ hooks: stop.map(entry) }]
   return hooks
 }
 

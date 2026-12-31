@@ -692,8 +692,11 @@ test("install chạy lại dọn hook của minipower ở sự kiện fragment k
       [["Bash", mine], ...pre.map((g) => [g.matcher, g.hooks[0].command])],
       "hook của người dùng giữ nguyên; hook cũ của minipower bị dọn; workflow-gate + role-write-guard (slot pre_tool) được thêm",
     )
-    assert.deepEqual(pre.map((g) => g.matcher), ["Agent|Task", "Write|Edit|MultiEdit|NotebookEdit"])
+    // Hai hook cùng matcher `Agent|Task`: workflow-gate (chặn gọi sai vai) và role-write-step --pre
+    // (chụp snapshot vùng ghi). Claude Code chạy cả hai nhóm, nên để riêng cho mỗi shim một nhóm.
+    assert.deepEqual(pre.map((g) => g.matcher), ["Agent|Task", "Write|Edit|MultiEdit|NotebookEdit", "Agent|Task"])
     assert.equal(claude.hooks.Stop, undefined, "sự kiện chỉ còn hook cũ của minipower → bỏ hẳn")
+    assert.equal(claude.hooks.SubagentStop?.length, 1, "role-write-step --post được thêm ở SubagentStop")
     assert.ok(claude.hooks.UserPromptSubmit.length >= 1, "hook mới vẫn được thêm")
     const fresh = claude.hooks.UserPromptSubmit.flatMap((g) => g.hooks || []).map((h) => h.command)
     for (const c of fresh) {
@@ -745,9 +748,15 @@ test("Claude settings: lệnh hook tương đối .minipower/core — không đ�
     const cmds = Object.values(JSON.parse(text).hooks).flat().flatMap((g) => g.hooks).map((h) => h.command)
     const fresh = Object.values(claudeSettingsFragment().hooks).flat().flatMap((g) => g.hooks).map((h) => h.command)
     for (const h of INSTALL_HOOKS) {
-      const want = fresh.find((c) => c.includes(`/${h.shim}.js`))
-      assert.equal(cmds.filter((c) => c.includes(`${h.shim}.js`)).length, 1, `${h.shim}: đúng một bản`)
-      assert.ok(cmds.includes(want), `${h.shim}: lệnh mới ${want}`)
+      // Một shim có thể dùng ở nhiều slot (role-write-step: --pre ở PreToolUse, --post ở SubagentStop),
+      // nên "đúng một bản" tính theo shim + args, không theo tên shim.
+      const argv = (h.args ?? []).join(" ")
+      const want = fresh.find((c) =>
+        argv ? c.includes(`/${h.shim}.js ${argv}`) : new RegExp(`/${h.shim}\\.js(;|$)`).test(c),
+      )
+      const times = INSTALL_HOOKS.filter((x) => x.shim === h.shim).length
+      assert.equal(cmds.filter((c) => c.includes(`${h.shim}.js`)).length, times, `${h.shim}: đúng ${times} bản`)
+      assert.ok(cmds.includes(want), `${h.shim}${argv ? ` ${argv}` : ""}: lệnh mới ${want}`)
       assert.ok(existsSync(join(dir, ".minipower", "core", "hooks", "bin", `${h.shim}.js`)), `${h.shim}: lệnh chạy được từ gốc dự án`)
     }
     assert.ok(cmds.includes(mine), "hook của người dùng giữ nguyên")
