@@ -1,5 +1,9 @@
 # Changelog — minipower-agent-business-analyst
 
+## 1.4.0 · 2026-12-31
+
+- Luật chung sinh lại: thêm *"Sửa file bằng tool sửa file, KHÔNG bằng lệnh shell"* (#69) — **luật mềm**, cổng máy để sau.
+- Phần cứng sinh lại: nhận `docs/_governance/business-glossary.md` (#56). Từ điển thuật ngữ nghiệp vụ là tài sản của BA — BA là vai định nghĩa khái niệm — trước đó nằm trong `docs/_governance/**` của `project-manager`. Chủ dự án chốt 2026-12-31: *"PM chịu trách nhiệm quản lý chung, các quy ước đặc thù của kỹ thuật hoặc BA, QC thì phân bổ cho từng vai"*.
 
 ## 1.3.0 · 2026-12-29
 

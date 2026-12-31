@@ -81,7 +81,7 @@ test("thiếu root, file ngoài dự án, không vai chủ → ReviewPlanError",
   try {
     assert.throws(() => reviewPlan("docs/ord/dat-hang/fr.md", "light"), (e) => e instanceof ReviewPlanError && /thiếu gốc dự án/.test(e.message))
     assert.throws(() => reviewPlan("../ngoai/fr.md", "light", root), (e) => e instanceof ReviewPlanError && /không phải file trong dự án/.test(e.message))
-    assert.throws(() => reviewPlan("README.md", "full", root), (e) => e instanceof ReviewPlanError && /không vai nào được ghi `README\.md`/.test(e.message))
+    assert.throws(() => reviewPlan("docs/_governance/quy-uoc-moi.md", "full", root), (e) => e instanceof ReviewPlanError && /không vai nào được ghi `docs\/_governance\/quy-uoc-moi\.md`/.test(e.message))
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -140,7 +140,9 @@ test("bin/review-plan.js: in JSON đúng reviewPlan · gọi sai → exit 2, nê
       "--level không giá trị": [["docs/ord/dat-hang/fr.md", "--level"], /--level cần đúng một giá trị/],
       "hai đường dẫn": [["a.md", "b.md", "--level", "light"], /đối số không nhận: b\.md/],
       "thiếu đường dẫn": [["--level", "light"], /thiếu đường dẫn artifact/],
-      "không vai chủ": [["README.md", "--level", "light"], /không vai nào được ghi/],
+      // `README.md` gốc nay thuộc project-manager (#56) — ví dụ "không vai chủ" đổi sang file
+      // governance chưa khai chủ, đúng hành vi mới khi `_governance/**` tách thành khai tường minh.
+      "không vai chủ": [["docs/_governance/quy-uoc-moi.md", "--level", "light"], /không vai nào được ghi/],
     }
     for (const [name, [args, re]] of Object.entries(bad)) {
       const r = run(...args)

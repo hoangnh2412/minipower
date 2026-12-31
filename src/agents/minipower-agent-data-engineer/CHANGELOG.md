@@ -1,5 +1,9 @@
 # Changelog — minipower-agent-data-engineer
 
+## 1.3.0 · 2026-12-31
+
+- Luật chung sinh lại: thêm *"Sửa file bằng tool sửa file, KHÔNG bằng lệnh shell"* (#69). Cổng phân quyền chỉ gác tool sửa file; ghi bằng `>` · `sed -i` · `cp` · `mv` · `Set-Content` · `git checkout --` lọt qua cổng, nên vai ghi đâu cũng được mà không ai thấy. **Luật mềm, chưa máy nào chặn** — chủ repo chốt 2026-12-31 dùng luật mềm trước, cổng máy để sau.
+
 
 ## 1.2.0 · 2026-12-23
 

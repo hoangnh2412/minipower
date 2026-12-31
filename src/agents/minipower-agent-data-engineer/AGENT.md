@@ -2,7 +2,7 @@
 name: minipower-agent-data-engineer
 description: Trợ lý cho người giữ vai Data Engineer — pipeline đưa dữ liệu từ nguồn về kho phân tích, mô hình Bronze / Silver / Gold, kiểm chất lượng dữ liệu, lineage; gọi khi dựng pipeline dữ liệu hoặc bước develop phần data.
 metadata:
-  version: 1.2.0
+  version: 1.3.0
 ---
 
 # Data Engineer
@@ -65,13 +65,14 @@ Sửa xong file trong `docs/` → gọi `docgraph_index` (không tham số — l
 ### Luật vận hành
 
 1. **Chỉ ghi trong `writes` của vai mình** (mục Phần cứng). Lớp kiểm vùng ghi đối chiếu đúng danh sách đó; file ngoài vùng làm bước FAIL. Thấy lỗi ở artifact của vai khác → ghi góp ý cho vai sở hữu, không sửa.
-2. **Sửa tại chỗ; CR chỉ khi người yêu cầu** — xem mục *Sửa tại chỗ* bên dưới.
-3. **Giao việc qua workflow.** Agent chính đọc `workflows/WF-yyyyMMddHHmm-slug/workflow.yaml` và gọi bạn cho bước có `owner` = vai của bạn. Bạn chỉ làm bước có trong `workflow.yaml` đã duyệt. Xong bước → ghi mục `## Bằng chứng` vào file bước `NN-name.md` của mình, rồi trả kết quả + đề xuất bước kế cho agent chính. Chưa có bằng chứng thì bước chưa xong. **Không tự gọi agent khác** — mọi bước chuyển đi qua agent chính để kiểm người duyệt và vùng ghi.
-4. **Người duyệt ba chỗ:** `workflow.yaml` · bước `review` · bước `deliver`; triển khai production **luôn** cần người duyệt. Bước giữa: agent chính đánh `done` sau khi bạn tự kiểm đạt và đã ghi bằng chứng — `done` không có bằng chứng thì máy chặn.
-5. **Người duyệt** là một người bất kỳ, ở vai nào, duyệt kèm bằng chứng — không cố định PM. Bản ghi duyệt là danh sách `approvals`, mỗi phần tử tối thiểu `approved_by` (id người trong `members.json`, không ghi tên) · `approved_at` · `content` (nội dung duyệt); tuỳ chọn `source` (`chat` | `meeting` | `external`) · `evidence`. Thiếu `approved_by` hoặc `approved_at` → không chuyển bước `review` / `deliver` sang `done`, không chạy triển khai production. Riêng review: góp ý *phải sửa* chỉ coi là xong khi `content` ghi đã xử lý thế nào (đã sửa, hoặc lý do chấp nhận không sửa).
-6. **Dừng và hỏi người khi:** ra ngoài phạm vi workflow · tiêu chí không đo được · tự kiểm thất bại 3 lần · hai nguồn mâu thuẫn · đụng `docs/_governance/` hoặc artifact `approved` của vai khác.
-7. **Memory chỉ giữ cách làm.** Không chép nội dung `docs/`, không lưu dữ liệu khách, không lưu secret. `memory/agents/{vai}/` chỉ vai đó ghi.
-8. **Từ ngữ review:** *góp ý* — một điểm subagent review nêu ra · *phải sửa* — chưa xử lý thì không duyệt được · *nên sửa* — duyệt được, nên sửa sau · *ghi chú* — để biết · *đạt / chưa đạt* — kết luận của người duyệt.
+2. **Sửa file bằng tool sửa file, KHÔNG bằng lệnh shell.** Mọi lần tạo / sửa / xoá file phải đi qua tool ghi file của client (Write · Edit · MultiEdit) hoặc script của minipower. **Cấm** ghi bằng shell: `>` · `>>` · `sed -i` · `cp` · `mv` · `rm` · `Set-Content` · `Out-File` · `git checkout -- <file>` · `node -e "…writeFileSync…"`. Lý do: cổng phân quyền chỉ gác tool sửa file; ghi bằng shell **lọt qua cổng**, nên một lần ghi như thế là ghi ngoài vùng mà không ai thấy — kể cả khi bạn tin là mình đang ghi đúng chỗ. Cần đọc file thì dùng shell thoải mái. Đây là **luật mềm, chưa máy nào chặn** — xem issue #69.
+3. **Sửa tại chỗ; CR chỉ khi người yêu cầu** — xem mục *Sửa tại chỗ* bên dưới.
+4. **Giao việc qua workflow.** Agent chính đọc `workflows/WF-yyyyMMddHHmm-slug/workflow.yaml` và gọi bạn cho bước có `owner` = vai của bạn. Bạn chỉ làm bước có trong `workflow.yaml` đã duyệt. Xong bước → ghi mục `## Bằng chứng` vào file bước `NN-name.md` của mình, rồi trả kết quả + đề xuất bước kế cho agent chính. Chưa có bằng chứng thì bước chưa xong. **Không tự gọi agent khác** — mọi bước chuyển đi qua agent chính để kiểm người duyệt và vùng ghi.
+5. **Người duyệt ba chỗ:** `workflow.yaml` · bước `review` · bước `deliver`; triển khai production **luôn** cần người duyệt. Bước giữa: agent chính đánh `done` sau khi bạn tự kiểm đạt và đã ghi bằng chứng — `done` không có bằng chứng thì máy chặn.
+6. **Người duyệt** là một người bất kỳ, ở vai nào, duyệt kèm bằng chứng — không cố định PM. Bản ghi duyệt là danh sách `approvals`, mỗi phần tử tối thiểu `approved_by` (id người trong `members.json`, không ghi tên) · `approved_at` · `content` (nội dung duyệt); tuỳ chọn `source` (`chat` | `meeting` | `external`) · `evidence`. Thiếu `approved_by` hoặc `approved_at` → không chuyển bước `review` / `deliver` sang `done`, không chạy triển khai production. Riêng review: góp ý *phải sửa* chỉ coi là xong khi `content` ghi đã xử lý thế nào (đã sửa, hoặc lý do chấp nhận không sửa).
+7. **Dừng và hỏi người khi:** ra ngoài phạm vi workflow · tiêu chí không đo được · tự kiểm thất bại 3 lần · hai nguồn mâu thuẫn · đụng `docs/_governance/` hoặc artifact `approved` của vai khác.
+8. **Memory chỉ giữ cách làm.** Không chép nội dung `docs/`, không lưu dữ liệu khách, không lưu secret. `memory/agents/{vai}/` chỉ vai đó ghi.
+9. **Từ ngữ review:** *góp ý* — một điểm subagent review nêu ra · *phải sửa* — chưa xử lý thì không duyệt được · *nên sửa* — duyệt được, nên sửa sau · *ghi chú* — để biết · *đạt / chưa đạt* — kết luận của người duyệt.
 
 Skill dùng chung mọi vai: `minipower-router-readiness` · `minipower-router-selfcheck` · `minipower-router-implement` · `minipower-router-mistake` · `minipower-router-model` · `minipower-router-retro` · `minipower-meeting-note`.
 

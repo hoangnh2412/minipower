@@ -253,7 +253,8 @@
         "docs/_template/module/nfr.md",
         "docs/_template/module/brd.md",
         "docs/_template/module/brq.md",
-        "docs/_template/project/section.md"
+        "docs/_template/project/section.md",
+        "docs/_governance/business-glossary.md"
       ],
       "reads": [
         "assets/**",
@@ -425,11 +426,16 @@
         "memory/tasks-config/**",
         "memory/decision-log.md",
         "docs/README.md",
-        "docs/_governance/**",
+        "docs/_governance/doc-versioning.md",
+        "docs/_governance/lessons.md",
+        "docs/_governance/docs-convention.md",
         "docs/_shared/changes/README.md",
         "docs/_shared/project-plan.md",
         "docs/*/README.md",
-        "docs/_template/module/README.md"
+        "docs/_template/module/README.md",
+        "README.md",
+        "FAQ.md",
+        "INIT.md"
       ],
       "reads": [
         "docs/**",
@@ -1414,7 +1420,12 @@
     "tools/**",
     "memory/*.json",
     "memory/*.md",
-    ".minipower/*.json"
+    ".minipower/*.json",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "README.md",
+    "FAQ.md",
+    "INIT.md"
   ],
   "hard_conditions": [
     {

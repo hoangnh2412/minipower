@@ -1,5 +1,9 @@
 # Changelog — minipower-agent-quality-control
 
+## 1.4.0 · 2026-12-31
+
+- Luật chung sinh lại: thêm *"Sửa file bằng tool sửa file, KHÔNG bằng lệnh shell"* (#69). Cổng phân quyền chỉ gác tool sửa file; ghi bằng `>` · `sed -i` · `cp` · `mv` · `Set-Content` · `git checkout --` lọt qua cổng, nên vai ghi đâu cũng được mà không ai thấy. **Luật mềm, chưa máy nào chặn** — chủ repo chốt 2026-12-31 dùng luật mềm trước, cổng máy để sau.
+
 ## 1.3.0 · 2026-12-31
 
 - Phần cứng sinh lại: thêm vùng ghi `workflows/*/??-test-*.md` và `workflows/*/??-autotest.md` (#52). Chủ dự án chốt 2026-12-31: **mọi bước test thuộc quality-control**. Khuôn `TPL-workflow.yaml` trước đây giao `04-test-backend` và `05-autotest` cho `backend-developer`, nay đổi sang `quality-control`; mẫu `??-test-*.md` phủ luôn `test-frontend` / `test-mobile` để bước test của bề mặt khác không lặp lại lỗi "vai không ghi nổi file bằng chứng của bước".

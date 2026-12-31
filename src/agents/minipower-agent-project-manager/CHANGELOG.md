@@ -1,5 +1,12 @@
 # Changelog — minipower-agent-project-manager
 
+## 1.4.0 · 2026-12-31
+
+- Phần cứng sinh lại: nhận ba tài liệu điều hướng gốc dự án — `README.md` · `FAQ.md` · `INIT.md` (#56). Trước đó không vai nào sở hữu, nên việc hợp lệ bị `role-write-guard` chặn (vai là chặn-mặc-định). Ba file này đồng thời nằm trong `main_agent_writes`: hai tầng độc lập — agent chính ghi được, PM là vai chịu trách nhiệm nội dung.
+- `docs/_governance/**` tách thành khai tường minh: PM giữ `docs-convention.md` · `doc-versioning.md` · `lessons.md`; `business-glossary.md` chuyển sang `business-analyst`. Chủ dự án chốt 2026-12-31: *"PM chịu trách nhiệm quản lý chung, các quy ước đặc thù của kỹ thuật hoặc BA, QC thì phân bổ cho từng vai"*. Khai bằng glob thì từ điển khớp cả hai vai và luật C5 `doc-no-owner` báo *"chủ sở hữu phải là một"*; hệ quả đã chấp nhận: file governance mới chưa khai chủ sẽ bị C5 báo, buộc người thêm file phải chọn chủ.
+- Luật chung sinh lại: thêm *"Sửa file bằng tool sửa file, KHÔNG bằng lệnh shell"* (#69) — **luật mềm**, cổng máy để sau.
+- `AGENTS.md` và `CLAUDE.md` **không** giao vai nào, nhưng vào `main_agent_writes` — chủ dự án chốt 2026-12-31: *"các file gốc của dự án thì agent chính được đọc, ghi"*. Khác `.minipower/core/**` (khoá với mọi caller): ở đây chỉ agent vai bị chặn-mặc-định, vì quy ước làm việc không thuộc phạm vi một vai nào (#56).
+
 ## 1.3.0 · 2026-12-31
 
 - Phần cứng sinh lại: thêm vùng ghi `workflows/*/??-selfcheck.md` và `workflows/*/??-evident.md` (#52). Khuôn `TPL-workflow.yaml` vốn đã giao hai bước kiểm này cho PM, nhưng không mẫu `writes` nào khớp ⇒ giao bước cho agent PM thật thì `role-write-guard` chặn ghi chính file bằng chứng của bước (vai là chặn-mặc-định). Chủ dự án chốt 2026-12-31: hai bước kiểm thuộc PM vì cùng làn quản trị tiến trình với `??-plan.md` / `??-deliver-docs.md`; `quality-control` giữ phạm trù chất lượng sản phẩm.
