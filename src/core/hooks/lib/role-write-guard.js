@@ -26,7 +26,7 @@ import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs"
 import { basename, dirname, isAbsolute, join, posix, resolve } from "node:path"
 
 import { parseSimpleYaml } from "../../docgraph/lib/parser.js"
-import { projectRelative } from "./project-paths.js"
+import { MAX_PARENT_LEVELS, projectRelative } from "./project-paths.js"
 import { MAIN_AGENT_WRITES, ROLE_COMMON_WRITES, ROLES, RULES } from "./rules.js"
 
 const SHARED = "docs/_shared/"
@@ -116,6 +116,36 @@ export function protectedMessage(path, hit) {
     "`.minipower/core` là bản cài của minipower (symlink / junction trỏ vào repo nguồn): ghi ở đây là sửa thẳng bộ công cụ đang cưỡng chế dự án này, không phải sửa dự án.",
     "Cách làm đúng: mở issue ở repo minipower (hoặc sửa trong chính repo đó rồi cài lại) — dừng, báo người.",
   ].join("\n")
+}
+
+/**
+ * Chạm trần cấp cha mà chưa gặp dấu mốc `.minipower/` (#71). Phải nói ra: im ở đây là quay lại đúng
+ * con bệnh — không quy được về gốc mà vẫn cho qua như thể file nằm ngoài dự án.
+ */
+export function rootCappedMessage(path) {
+  return [
+    `[role-write-guard] ${path}: lần ngược ${MAX_PARENT_LEVELS} cấp cha vẫn không gặp \`.minipower/\` — không kết luận được file này thuộc dự án nào, nên KHÔNG luật vùng ghi nào chạy cho nó.`,
+    "Cây thư mục sâu hơn trần, hay file thật sự nằm ngoài dự án? Dừng, báo người.",
+  ].join("\n")
+}
+
+/**
+ * Nhận gốc nhưng bản cài thiếu dấu vết (#71 điều kiện 2). Kêu, **không** loại gốc — loại gốc nghĩa là
+ * không cổng nào chạy, tức đúng lỗi đang vá.
+ */
+export function rootIssuesMessage(root, issues) {
+  return `[role-write-guard] gốc dự án ${root} nhận theo \`.minipower/\`, nhưng bản cài thiếu dấu vết: ${issues.join(" · ")}. Luật vùng ghi VẪN áp; chạy lại \`minipower install\` để hết dòng này.`
+}
+
+/** Agent vai ghi một file không thuộc dự án minipower nào — `r` cho `denyMessage` (#71). */
+export function outsideProjectResult() {
+  return {
+    allow: false,
+    rel: null,
+    real: null,
+    why: `không gặp \`.minipower/\` trong ${MAX_PARENT_LEVELS} cấp cha — file nằm ngoài mọi dự án minipower`,
+    owners: [],
+  }
 }
 
 /**

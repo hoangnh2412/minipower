@@ -8,6 +8,14 @@
  * stdin  JSON PreToolUse: `agent_type` · `tool_input.file_path` (Write / Edit / MultiEdit) ·
  *        `tool_input.notebook_path` (NotebookEdit; có cả hai trường thì kiểm cả hai)
  *
+ * Gốc dự án (#71): suy theo TỪNG đường dẫn bằng `findProjectRoot` — lần ngược lên `.minipower/`, tối đa
+ * 8 cấp cha. Trước đây gốc lấy từ chỗ đứng của tiến trình (`cwd`), nên gốc và `file_path` là hai nguồn
+ * độc lập lệch chữ được (dự án dưới lối tắt thư mục · phiên mở từ thư mục con) ⇒ `projectRelative` trả
+ * null ⇒ mọi cổng im lặng cho qua, kể cả vùng khoá cứng. `cwd` nay chỉ còn việc nở đường dẫn viết tắt.
+ * Không tìm thấy dấu mốc: agent chính cho qua (ngoài dự án), agent vai bị chặn. Chạm trần, hoặc nhận gốc
+ * mà bản cài thiếu dấu vết (`core` không phải link · thiếu `VERSION` · thiếu `AGENTS.md`) → KÊU ở stderr,
+ * không loại gốc — loại gốc là quay lại đúng lỗi cũ. Cấu hình đọc theo gốc vừa suy ra, không theo `cwd`.
+ *
  * Vai lấy từ `agent_type`: Claude Code 2.1.319 (chạy thật 2026-11-30) gửi `agent_type` (= `name` của
  * subagent, vd `minipower-agent-quality-control`) và `agent_id` chỉ khi SUBAGENT gọi tool; agent chính
  * gọi thì không có hai trường đó. Hook khai trong frontmatter file trỏ agent (`.claude/agents/*.md`)
@@ -28,8 +36,9 @@
  * Luật: ../lib/role-write-guard.js.
  */
 import { readStdin } from "./_io.js"
-import { AGENT_PREFIX, checkRoleWrite, decideMainAgentWrite, denyMessage, findRole, hookAgentType, mainAgentAskReason, mainAgentDenyMessage, mainAgentWarnMessage, protectedHit, protectedMessage } from "../lib/role-write-guard.js"
+import { AGENT_PREFIX, checkRoleWrite, decideMainAgentWrite, denyMessage, findRole, hookAgentType, mainAgentAskReason, mainAgentDenyMessage, mainAgentWarnMessage, outsideProjectResult, protectedHit, protectedMessage, rootCappedMessage, rootIssuesMessage } from "../lib/role-write-guard.js"
 import { isMinipowerProject, mainAgentEnforced, projectRoot, readMainAgentExtra, readPathMap } from "../lib/profile-guard.js"
+import { findProjectRoot } from "../lib/project-paths.js"
 import { ROLES } from "../lib/rules.js"
 
 const block = (m) => ({ block: m, warn: [] })
@@ -53,34 +62,55 @@ function decide(args, raw) {
   if ("error" in caller) return block(`[role-write-guard] ${caller.error} — chặn`)
   const input = data.tool_input
   const paths = input && typeof input === "object" ? [input.file_path, input.notebook_path].filter((p) => p !== undefined) : []
-  const root = projectRoot()
-  // vùng khoá cứng: trước nhánh thoát sớm, nên áp mọi caller (agent chính · subagent lạ · agent vai)
+  // #71: gốc dự án suy từ CHÍNH đường dẫn đang xử (lần ngược lên `.minipower/`, tối đa 8 cấp cha), nên
+  // gốc và phần còn lại cắt ra từ cùng một chuỗi — hết cảnh lệch chữ với chỗ đứng của tiến trình (lối
+  // tắt thư mục, phiên mở từ thư mục con). `projectRoot()` chỉ còn việc nở đường dẫn viết tắt.
+  const cwd = projectRoot()
+  const warn = []
+  const targets = []
   for (const path of paths) {
     if (typeof path !== "string" || !path) continue
-    const hit = protectedHit(path, root)
-    if (hit) return block(protectedMessage(path, hit))
+    const found = findProjectRoot(path, cwd)
+    if (found.capped) warn.push(rootCappedMessage(path))
+    if (found.issues.length) warn.push(rootIssuesMessage(found.root, found.issues))
+    targets.push({ path, root: found.root })
+  }
+  const blockWith = (m) => ({ block: m, warn })
+  // vùng khoá cứng: trước nhánh thoát sớm, nên áp mọi caller (agent chính · subagent lạ · agent vai)
+  for (const t of targets) {
+    if (!t.root) continue
+    const hit = protectedHit(t.path, t.root)
+    if (hit) return blockWith(protectedMessage(t.path, hit))
   }
   // Agent chính (không có `agent_type`) — #54 QĐ mục 3: thang bốn bậc trong `decideMainAgentWrite`.
   // Điều kiện phạm vi bắt buộc (#54 rủi ro 5.1): hook này cài được ở mức plugin nên chạy cả ở dự án
   // KHÔNG dùng minipower — thiếu điều kiện thì mọi lần ghi ở mọi dự án trên máy đều bị phán.
   // Chỉ đọc file của dự án SAU khi qua điều kiện này, giữ nhánh thoát sớm vẫn rẻ.
   if (caller.agent === undefined) {
-    if (!isMinipowerProject(root)) return { warn: [] }
-    const extra = readMainAgentExtra(root)
-    const pathMap = readPathMap(root)
-    const enforced = mainAgentEnforced(root) // QĐ 4.1 phương án A
-    const out = { warn: [] }
-    for (const path of paths) {
-      if (typeof path !== "string" || !path) continue
-      const d = decideMainAgentWrite(path, root, extra, pathMap)
+    const out = { warn }
+    const cfg = new Map() // cấu hình đọc theo GỐC VỪA SUY RA, không theo cwd (#71)
+    for (const t of targets) {
+      if (!t.root) continue
+      if (!cfg.has(t.root)) {
+        // nhánh thoát sớm vẫn rẻ: chỉ đọc file của dự án sau khi qua điều kiện này
+        cfg.set(
+          t.root,
+          isMinipowerProject(t.root)
+            ? { on: true, extra: readMainAgentExtra(t.root), pathMap: readPathMap(t.root), enforced: mainAgentEnforced(t.root) } // QĐ 4.1 phương án A
+            : { on: false },
+        )
+      }
+      const c = cfg.get(t.root)
+      if (!c.on) continue
+      const d = decideMainAgentWrite(t.path, t.root, c.extra, c.pathMap)
       if (d.verdict === "allow" || d.verdict === "skip") continue
-      if (!enforced) out.warn.push(mainAgentWarnMessage(path, d))
-      else if (d.verdict === "deny") return block(mainAgentDenyMessage(path, d))
-      else if (!out.ask) out.ask = mainAgentAskReason(path, d)
+      if (!c.enforced) out.warn.push(mainAgentWarnMessage(t.path, d))
+      else if (d.verdict === "deny") return blockWith(mainAgentDenyMessage(t.path, d))
+      else if (!out.ask) out.ask = mainAgentAskReason(t.path, d)
     }
     return out
   }
-  if (!caller.agent.startsWith(AGENT_PREFIX)) return { warn: [] }
+  if (!caller.agent.startsWith(AGENT_PREFIX)) return { warn }
   const id = caller.agent.slice(AGENT_PREFIX.length)
   const role = findRole(id)
   if (!role) {
@@ -89,12 +119,15 @@ function decide(args, raw) {
   if (!paths.length || paths.some((p) => typeof p !== "string" || !p)) {
     return block(`[role-write-guard] không thấy tool_input.file_path / notebook_path hợp lệ (tool ${data.tool_name ?? "?"}) — chặn`)
   }
-  const pathMap = readPathMap(root)
-  for (const path of paths) {
-    const r = checkRoleWrite(path, role, root, pathMap)
-    if (!r.allow) return block(denyMessage(path, role, r, pathMap))
+  const maps = new Map() // path-map cũng đọc theo gốc vừa suy ra (#71)
+  for (const t of targets) {
+    if (!t.root) return blockWith(denyMessage(t.path, role, outsideProjectResult(), null))
+    if (!maps.has(t.root)) maps.set(t.root, readPathMap(t.root))
+    const pathMap = maps.get(t.root)
+    const r = checkRoleWrite(t.path, role, t.root, pathMap)
+    if (!r.allow) return blockWith(denyMessage(t.path, role, r, pathMap))
   }
-  return { warn: [] }
+  return { warn }
 }
 
 const r = decide(process.argv.slice(2), (await readStdin()).trim())

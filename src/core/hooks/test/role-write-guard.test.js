@@ -18,6 +18,26 @@ const BIN = fileURLToPath(new URL("../bin/role-write-guard.js", import.meta.url)
 const role = (id) => findRole(id)
 
 /**
+ * Dấu mốc gốc dự án của #71, đủ dấu vết bản cài ⇒ shim nhận gốc và KHÔNG in dòng cảnh báo nào.
+ * Junction `core` trỏ vào một thư mục rỗng trong chính `.minipower/`, không trỏ vào `src/core` thật —
+ * fixture bị `rmSync` recursive, không để nó có đường nào chạm tới cây nguồn.
+ * @param {string} root
+ * @param {{core?: "link"|"dir"|"missing", version?: boolean, agents?: boolean}} [have]
+ */
+function installMarker(root, have = {}) {
+  const { core = "link", version = true, agents = true } = have
+  const mp = join(root, ".minipower")
+  mkdirSync(mp, { recursive: true })
+  if (core === "link") {
+    const target = join(mp, "core-target")
+    mkdirSync(target, { recursive: true })
+    symlinkSync(target, join(mp, "core"), process.platform === "win32" ? "junction" : "dir")
+  } else if (core === "dir") mkdirSync(join(mp, "core"), { recursive: true })
+  if (version) writeFileSync(join(mp, "VERSION"), "0.0.0-test\n")
+  if (agents) writeFileSync(join(root, "AGENTS.md"), "# agents\n")
+}
+
+/**
  * `realpathSync` BẮT BUỘC, không phải cho đẹp: trên macOS `/var` là symlink tới `/private/var`, mà
  * `spawnSync({cwd})` làm `process.cwd()` của shim trả bản ĐÃ giải symlink. `mkdtempSync` thì trả bản
  * chưa giải ⇒ `file_path` và `projectRoot()` lệch gốc ⇒ `projectRelative()` (dùng `relative()` thuần,
@@ -25,8 +45,9 @@ const role = (id) => findRole(id)
  * 5 ca đỏ, và đúng 5 ca đòi "có phản ứng" (chặn / cảnh báo); mọi ca đòi "im lặng" vẫn xanh.
  * Lỗ production cùng gốc đã ghi nhận riêng — xem comment #54; ở đây chỉ làm fixture nói đúng sự thật.
  */
-function project(files = {}) {
+function project(files = {}, have = undefined) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "mp-rwg-")))
+  installMarker(root, have)
   for (const [rel, text] of Object.entries(files)) {
     const p = join(root, ...rel.split("/"))
     mkdirSync(dirname(p), { recursive: true })
@@ -203,9 +224,9 @@ test("tài liệu dùng chung không có _index.md (adr/, incidents/) → theo w
  * Chạy shim như Claude Code: stdin JSON PreToolUse, cwd = gốc dự án. `agent` = `agent_type` của
  * người gọi — Claude Code chỉ gửi khi subagent gọi tool; undefined = agent chính (không có trường).
  */
-function guard(root, input, args = []) {
+function guard(root, input, args = [], cwd = root) {
   const r = spawnSync(process.execPath, [BIN, ...args], {
-    cwd: root,
+    cwd,
     input: typeof input === "string" ? input : JSON.stringify(input),
     encoding: "utf8",
     env: { ...process.env, MP_PROJECT_ROOT: "" },
@@ -608,7 +629,7 @@ test("_index.md có BOM UTF-8 → đọc được như không có BOM", () => {
 //
 // `mpProject()` thêm `memory/memory.md` + `docs/` để thoả `isMinipowerProject` — `project()` trần
 // KHÔNG thoả, và đó chính là ca canh điều kiện phạm vi (#54 rủi ro 5.1).
-const mpProject = (files = {}) => project({ "memory/memory.md": "# memory\n", "docs/README.md": "# docs\n", ...files })
+const mpProject = (files = {}, have = undefined) => project({ "memory/memory.md": "# memory\n", "docs/README.md": "# docs\n", ...files }, have)
 
 test("#54 bậc 1 — agent chính ghi TRONG main_agent_writes → 0, KHÔNG cảnh báo", () => {
   const root = mpProject()
@@ -770,6 +791,100 @@ test("#54 — vùng khoá cứng thắng cả bậc 3: agent chính ghi .claude/
       assert.equal(r.out, "", `${rel}: không được hạ xuống thành lời xin phép`)
     }
   } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ── #71 — gốc dự án suy từ chính đường dẫn, không từ chỗ đứng của tiến trình ──────────────────────
+//
+// Lỗi cũ: gốc lấy từ `cwd`, nên gốc và `file_path` là hai nguồn độc lập, lệch chữ được. Lệch thì
+// `projectRelative` trả null, mà null nhập hai nghĩa ("ngoài dự án" vs "không quy được về gốc")
+// ⇒ `protectedHit` không chặn, `isMinipowerProject` thoát sớm ⇒ MỌI CỔNG IM LẶNG CHO QUA.
+// Hai cách tái hiện dưới đây đều phải CHẶN được vùng khoá cứng.
+
+test("#71 — dự án nằm dưới lối tắt thư mục: vùng khoá cứng vẫn CHẶN (gốc thật ≠ chữ client gửi)", () => {
+  const root = mpProject({ ".minipower/clients.json": JSON.stringify({ clients: ["claude"] }) })
+  const aliasDir = realpathSync(mkdtempSync(join(tmpdir(), "mp-alias-")))
+  const alias = join(aliasDir, "duan")
+  try {
+    symlinkSync(root, alias, process.platform === "win32" ? "junction" : "dir")
+    // cwd = gốc THẬT, file_path = chữ qua lối tắt — đúng chữ ký macOS `/var` → `/private/var`
+    const viaAlias = guard(root, write(alias, ".minipower/core/hooks/lib/rules.json", undefined))
+    assert.equal(viaAlias.code, 2, `lối tắt không được làm cổng im lặng: ${viaAlias.err}`)
+    assert.match(viaAlias.err, /CHẶN ghi/)
+    // và chiều ngược lại: cwd = lối tắt, file_path = đường dẫn thật
+    const viaReal = guard(root, write(root, ".minipower/core/hooks/lib/rules.json", undefined), [], alias)
+    assert.equal(viaReal.code, 2, `chiều ngược lại cũng phải chặn: ${viaReal.err}`)
+    // vai cũng vậy: file trong vùng ghi, gửi qua lối tắt → vẫn cho, không chặn oan
+    const ok = guard(root, write(alias, "docs/ord/dat-hang/fr.md", "minipower-agent-business-analyst"))
+    assert.equal(ok.code, 0, `vai ghi đúng vùng qua lối tắt: ${ok.err}`)
+  } finally {
+    rmSync(aliasDir, { recursive: true, force: true })
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("#71 — phiên mở từ THƯ MỤC CON: vùng khoá vẫn chặn, agent vai không bị chặn oan", () => {
+  const root = mpProject({ ".minipower/clients.json": JSON.stringify({ clients: ["claude"] }), "backend/src/Order.cs": "x\n" })
+  try {
+    const sub = join(root, "backend", "src")
+    const locked = guard(root, write(root, ".minipower/core/hooks/lib/rules.json", undefined), [], sub)
+    assert.equal(locked.code, 2, `đứng ở thư mục con không được tắt vùng khoá: ${locked.err}`)
+    const owned = guard(root, write(root, "docs/ord/dat-hang/fr.md", undefined), [], sub)
+    assert.match(owned.err, /thuộc vùng ghi của vai/, "bậc 2 vẫn chạy khi cwd là thư mục con")
+    const role = guard(root, write(root, "backend/src/Order.cs", "minipower-agent-backend-developer"), [], sub)
+    assert.equal(role.code, 0, `vai ghi đúng vùng mà bị chặn oan: ${role.err}`)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("#71 — chạm trần 8 cấp cha mà chưa gặp `.minipower/` → KÊU LÊN, không lặng lẽ cho qua", () => {
+  const root = mpProject()
+  try {
+    const deep = "a1/a2/a3/a4/a5/a6/a7/a8/a9/x.md" // 9 cấp thư mục ⇒ gốc nằm ngoài trần
+    const r = guard(root, write(root, deep, undefined))
+    assert.equal(r.code, 0, "chạm trần thì cảnh báo, không chặn")
+    assert.match(r.err, /lần ngược 8 cấp cha vẫn không gặp/, "phải nói ra, đây đúng là lỗ đang vá")
+    const near = "a1/a2/a3/a4/a5/a6/a7/a8/x.md" // 8 cấp ⇒ còn trong trần
+    assert.doesNotMatch(guard(root, write(root, near, undefined)).err, /lần ngược/, "đúng trần thì im")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("#71 — `.minipower/` thiếu dấu vết bản cài: VẪN nhận gốc (luật áp), kèm một dòng kêu", () => {
+  for (const [name, have] of [
+    ["thiếu VERSION", { version: false }],
+    ["core không phải link", { core: "dir" }],
+    ["chưa có AGENTS.md", { agents: false }],
+  ]) {
+    const root = mpProject({ ".minipower/clients.json": JSON.stringify({ clients: ["claude"] }) }, have)
+    try {
+      const r = guard(root, write(root, ".minipower/core/hooks/lib/rules.json", undefined))
+      assert.equal(r.code, 2, `${name}: thiếu dấu vết KHÔNG được làm mất vùng khoá — loại gốc là quay lại lỗi cũ`)
+      const quiet = guard(root, write(root, "docs/ord/dat-hang/fr.md", undefined))
+      assert.match(quiet.err, /bản cài thiếu dấu vết/, `${name}: phải kêu`)
+      assert.match(quiet.err, /thuộc vùng ghi của vai/, `${name}: luật vai vẫn chạy`)
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  }
+})
+
+test("#71 — file ngoài mọi dự án minipower: agent chính im lặng cho qua, agent vai bị chặn", () => {
+  const root = mpProject()
+  const outside = realpathSync(mkdtempSync(join(tmpdir(), "mp-outside-")))
+  try {
+    const file = join(outside, "ghi-chu.md")
+    const main = guard(root, write(outside, "ghi-chu.md", undefined))
+    assert.equal(main.code, 0, "ngoài dự án là nghĩa DUY NHẤT còn lại của 'không có gốc' — cho qua đúng")
+    assert.equal(main.err, "", "và im lặng, không kêu nhầm thành chạm trần")
+    const role = guard(root, { session_id: "s", hook_event_name: "PreToolUse", tool_name: "Write", agent_type: "minipower-agent-business-analyst", tool_input: { file_path: file } })
+    assert.equal(role.code, 2, "agent vai ghi ra ngoài mọi dự án → chặn")
+    assert.match(role.err, /nằm ngoài mọi dự án minipower/)
+  } finally {
+    rmSync(outside, { recursive: true, force: true })
     rmSync(root, { recursive: true, force: true })
   }
 })

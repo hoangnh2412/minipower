@@ -6,7 +6,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { execFileSync, spawnSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -31,6 +31,13 @@ const role = (id) => findRole(id)
 
 function project(files = {}) {
   const root = mkdtempSync(join(tmpdir(), "mp-pm-"))
+  // #71: shim suy gốc dự án bằng cách lần ngược lên `.minipower/` — thiếu dấu mốc thì mọi đường dẫn
+  // thành "ngoài dự án". Dựng đủ dấu vết bản cài để không lẫn dòng cảnh báo vào stderr của test.
+  const mp = join(root, ".minipower")
+  mkdirSync(join(mp, "core-target"), { recursive: true })
+  symlinkSync(join(mp, "core-target"), join(mp, "core"), process.platform === "win32" ? "junction" : "dir")
+  writeFileSync(join(mp, "VERSION"), "0.0.0-test\n")
+  writeFileSync(join(root, "AGENTS.md"), "# agents\n")
   for (const [rel, text] of Object.entries(files)) {
     const p = join(root, ...rel.split("/"))
     mkdirSync(dirname(p), { recursive: true })
