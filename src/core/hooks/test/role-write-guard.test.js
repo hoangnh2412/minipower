@@ -6,7 +6,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -17,8 +17,16 @@ import { ROLE_COMMON_WRITES, ROLES } from "../lib/rules.js"
 const BIN = fileURLToPath(new URL("../bin/role-write-guard.js", import.meta.url))
 const role = (id) => findRole(id)
 
+/**
+ * `realpathSync` BẮT BUỘC, không phải cho đẹp: trên macOS `/var` là symlink tới `/private/var`, mà
+ * `spawnSync({cwd})` làm `process.cwd()` của shim trả bản ĐÃ giải symlink. `mkdtempSync` thì trả bản
+ * chưa giải ⇒ `file_path` và `projectRoot()` lệch gốc ⇒ `projectRelative()` (dùng `relative()` thuần,
+ * `project-paths.js:29`) trả `../…` ⇒ null ⇒ mọi cổng IM LẶNG CHO QUA. Chạy thật trên CI macOS:
+ * 5 ca đỏ, và đúng 5 ca đòi "có phản ứng" (chặn / cảnh báo); mọi ca đòi "im lặng" vẫn xanh.
+ * Lỗ production cùng gốc đã ghi nhận riêng — xem comment #54; ở đây chỉ làm fixture nói đúng sự thật.
+ */
 function project(files = {}) {
-  const root = mkdtempSync(join(tmpdir(), "mp-rwg-"))
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "mp-rwg-")))
   for (const [rel, text] of Object.entries(files)) {
     const p = join(root, ...rel.split("/"))
     mkdirSync(dirname(p), { recursive: true })
@@ -268,6 +276,53 @@ test("protectedHit: chỉ `.minipower/core/**`, không nới ra cả `.minipower
   }
 })
 
+test("#56 — `AGENTS.md` · `CLAUDE.md` KHÔNG phải vùng khoá: agent chính ghi được, agent vai vẫn bị chặn-mặc-định", () => {
+  const root = project()
+  try {
+    // Chủ repo chốt 2026-12-31: file gốc dự án thì agent chính đọc / ghi được. Khác `.minipower/core/**`
+    // (khoá với mọi caller) — ở đây chỉ agent vai bị chặn, vì quy ước làm việc không thuộc vai nào.
+    for (const rel of ["AGENTS.md", "CLAUDE.md"]) {
+      assert.equal(protectedHit(rel, root), null, `${rel} — không nằm trong protected_paths`)
+      assert.deepEqual(ownersOf(rel, root), [], `${rel} — không giao vai nào`)
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("#56 — năm file gốc dự án nằm trong main_agent_writes → agent chính ghi, 0 cảnh báo", () => {
+  const root = mpProject()
+  try {
+    for (const rel of ["AGENTS.md", "CLAUDE.md", "README.md", "FAQ.md", "INIT.md"]) {
+      const r = guard(root, write(root, rel, undefined))
+      assert.equal(r.code, 0, `${rel} → 0`)
+      assert.doesNotMatch(r.err, /main_agent_writes/, `${rel}: trong vùng thì không cảnh báo`)
+    }
+    // Không nới sang file cùng tên ở thư mục con, cũng không sang tên khác ở gốc.
+    for (const rel of ["docs/AGENTS.md", "backend/CLAUDE.md", "FAQ-khac.md"]) {
+      const r = guard(root, write(root, rel, undefined))
+      assert.match(r.err, /main_agent_writes/, `${rel}: ngoài vùng thì phải cảnh báo`)
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("#56 — ba tài liệu điều hướng gốc dự án thuộc project-manager; `docs/README.md` không đổi chủ", () => {
+  const root = project()
+  try {
+    // Hai tầng độc lập: `main_agent_writes` cho agent chính, `roles[].writes` cho agent vai.
+    // Ba file này có cả hai — agent chính ghi được, và PM là vai chịu trách nhiệm nội dung.
+    for (const rel of ["README.md", "FAQ.md", "INIT.md"]) {
+      assert.deepEqual(ownersOf(rel, root), ["project-manager"], rel)
+    }
+    assert.deepEqual(ownersOf("docs/README.md", root), ["project-manager"], "vốn đã của PM")
+    assert.deepEqual(ownersOf("FAQ-khac.md", root), [], "không nới sang tên khác ở gốc")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 test("shim: `.minipower/core/**` → exit 2 với MỌI caller (agent chính · subagent lạ · agent vai · vai lạ); `.minipower/` còn lại → 0", () => {
   const root = project()
   try {
@@ -489,6 +544,13 @@ test("hồi quy #30: file module-level `docs/{module}/sad.md` nay ghi được �
     assert.deepEqual(owner("docs/iam/permission-catalog.md"), ["solution-architect"], "bảng tra module-level ngoài 5 tên chuẩn")
     assert.deepEqual(owner("docs/README.md"), ["project-manager"])
     assert.deepEqual(owner("docs/_governance/docs-convention.md"), ["project-manager"])
+    assert.deepEqual(owner("docs/_governance/doc-versioning.md"), ["project-manager"])
+    assert.deepEqual(owner("docs/_governance/lessons.md"), ["project-manager"])
+    // #56 — quy ước đặc thù về vai giữ nghiệp vụ: từ điển thuật ngữ là tài sản của BA, không của PM.
+    assert.deepEqual(owner("docs/_governance/business-glossary.md"), ["business-analyst"])
+    // Khai tường minh thay `_governance/**`: file governance MỚI chưa ai nhận ⇒ C5 báo "không vai nào",
+    // buộc người thêm file phải chọn chủ. Đổi lại: mỗi file mới tốn một dòng trong `writes`.
+    assert.deepEqual(owner("docs/_governance/quy-uoc-moi.md"), [], "file governance chưa khai chủ")
     assert.deepEqual(owner("docs/_shared/changes/README.md"), ["project-manager"])
     // GIỚI HẠN ĐÃ BIẾT: `docs/iam/xxx/sad.md` vẫn được phép vì KHÔNG phân biệt được bằng đường dẫn
     // với tầng feature hợp lệ `docs/{module}/{feature}/sad.md`. Phân biệt feature thật / giả cần sổ
