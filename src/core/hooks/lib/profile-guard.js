@@ -12,6 +12,7 @@ import { homedir, userInfo } from "node:os"
 import { join } from "node:path"
 
 import { shouldBypass } from "./bypass.js"
+import { markerRoot } from "./project-paths.js"
 import { RULES, stripDiacritics } from "./rules.js"
 
 /** @typedef {{action:"allow"}|{action:"block"|"warn",message:string}} ProfileGuardResult */
@@ -40,11 +41,22 @@ const MINIPOWER_WORK_RE =
   /\/minipower\b|phase:\s*(discovery|requirements|architecture|planning|delivery|change-control)\b|doc-\d{2}\b|@docs\b|\/docs\/|\/memory\//
 
 /**
+ * Gốc dự án cho mọi hook — **một nơi duy nhất** (#71). Thứ tự: đối số gọi tường minh → `MP_PROJECT_ROOT`
+ * → lần ngược từ `cwd` lên `.minipower/` → `cwd`.
+ *
+ * Bậc thứ ba là phần thêm của #71. Trước đó gốc = `cwd`, nên phiên mở từ một **thư mục con** làm mọi
+ * hook đọc đường dẫn trong prompt (auto-routing · prereq-gate · token-guard) và mọi lần đọc file cấu
+ * hình (`profile.json`, `clients.json`) trỏ sai chỗ: `projectRelative` trả null ⇒ mẫu `docs/{module}/`
+ * không khớp gì ⇒ cổng **không phản ứng mà người không biết**. Cùng một bệnh với vùng ghi, chỉ khác
+ * triệu chứng (không phản ứng thay vì lọt vùng khoá).
+ *
+ * Không gặp dấu mốc trong tầm thì giữ `cwd` — y như trước #71: ở dự án không dùng minipower (hook cài
+ * mức toàn máy) `cwd` đúng là chỗ phải xét, và `isMinipowerProject` mới là chỗ quyết có áp luật hay không.
  * @param {string} [root]
  * @returns {string}
  */
 export function projectRoot(root) {
-  return root || process.env.MP_PROJECT_ROOT || process.cwd()
+  return root || process.env.MP_PROJECT_ROOT || markerRoot(process.cwd()) || process.cwd()
 }
 
 /**

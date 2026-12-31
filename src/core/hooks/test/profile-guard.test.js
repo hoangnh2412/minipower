@@ -4,7 +4,8 @@
 
 import test from "node:test"
 import assert from "node:assert/strict"
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs"
+import { execFileSync } from "node:child_process"
+import { mkdtempSync, mkdirSync, realpathSync, writeFileSync, rmSync } from "node:fs"
 import { join } from "node:path"
 import { tmpdir } from "node:os"
 
@@ -490,4 +491,34 @@ test("ADR-047 đợt 4 — profile-guard: vai lệch members.json → cảnh bá
       rmSync(root, { recursive: true, force: true })
     }
   })
+})
+
+const LIB = new URL("../lib/profile-guard.js", import.meta.url).href
+
+test("#71 projectRoot — phiên mở từ THƯ MỤC CON: lần ngược lên `.minipower/`, không lấy cwd", () => {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "mp-pr-")))
+  try {
+    mkdirSync(join(root, ".minipower"), { recursive: true })
+    const sub = join(root, "docs", "iam", "dang-nhap")
+    mkdirSync(sub, { recursive: true })
+    // Chạy thật trong tiến trình con: `projectRoot()` đọc process.cwd(), không nhận cwd qua đối số.
+    const ask = (cwd, env = {}) =>
+      execFileSync(process.execPath, ["-e", `import(${JSON.stringify(LIB)}).then(m=>process.stdout.write(m.projectRoot()))`], {
+        cwd,
+        encoding: "utf8",
+        env: { ...process.env, MP_PROJECT_ROOT: "", ...env },
+      })
+    assert.equal(ask(sub), root, "đứng ở thư mục con vẫn ra gốc dự án — trước #71 trả chính thư mục con")
+    assert.equal(ask(root), root)
+    // MP_PROJECT_ROOT khai tường minh vẫn thắng; không dấu mốc nào thì giữ cwd như trước
+    assert.equal(ask(sub, { MP_PROJECT_ROOT: sub }), sub, "khai tường minh thắng")
+    const bare = realpathSync(mkdtempSync(join(tmpdir(), "mp-bare-")))
+    try {
+      assert.equal(ask(bare), bare, "dự án không dùng minipower: giữ cwd, y như trước")
+    } finally {
+      rmSync(bare, { recursive: true, force: true })
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })

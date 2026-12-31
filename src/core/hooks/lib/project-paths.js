@@ -91,16 +91,44 @@ function markerIssues(root) {
 export function findProjectRoot(path, cwd) {
   const abs = toAbsolute(path, cwd)
   if (!abs) return { root: null, issues: [], capped: false }
-  // level 0 = thư mục chứa file, rồi tối đa MAX_PARENT_LEVELS cấp cha
-  let dir = dirname(abs)
+  const found = walkUpToMarker(dirname(abs))
+  return found.root ? { root: found.root, issues: markerIssues(found.root), capped: false } : found
+}
+
+/**
+ * Thư mục mang dấu mốc, lần ngược từ `startDir` lên — **nơi DUY NHẤT** luật "gốc dự án ở đâu" được thi
+ * hành (#71). Hai lối vào dùng chung lõi này, khác nhau ở chỗ bắt đầu:
+ *   - {@link findProjectRoot} — bắt đầu từ thư mục chứa **đích ghi** (client gửi đường dẫn đầy đủ);
+ *   - {@link markerRoot} — bắt đầu từ **chỗ đứng của tiến trình**, cho đường dẫn trong prompt: `docs/fr.md`
+ *     người gõ là "tương đối GỐC DỰ ÁN", mà đường dẫn tương đối thì không có gì để lần ngược.
+ * @param {string} startDir
+ * @returns {{root: string|null, issues: string[], capped: boolean}}
+ */
+function walkUpToMarker(startDir) {
+  // level 0 = chính `startDir`, rồi tối đa MAX_PARENT_LEVELS cấp cha
+  let dir = startDir
   for (let level = 0; level <= MAX_PARENT_LEVELS; level++) {
     const st = statSync(join(dir, MARKER), { throwIfNoEntry: false })
-    if (st && st.isDirectory()) return { root: dir, issues: markerIssues(dir), capped: false }
+    if (st && st.isDirectory()) return { root: dir, issues: [], capped: false }
     const up = dirname(dir)
     if (up === dir) return { root: null, issues: [], capped: false } // tới gốc ổ đĩa: đúng là ngoài dự án
     dir = up
   }
   return { root: null, issues: [], capped: true }
+}
+
+/**
+ * Gốc dự án suy từ chỗ đứng của tiến trình — cho mọi hook đọc đường dẫn trong **prompt / attachment**
+ * (auto-routing · prereq-gate · token-guard) và đọc **file cấu hình** của dự án (`profile.json`,
+ * `clients.json`). Vá cùng một bệnh với {@link findProjectRoot}: phiên mở từ một thư mục con thì `cwd`
+ * không phải gốc, `projectRelative` trả null, mẫu `docs/{module}/` không khớp gì ⇒ cổng **không phản ứng**
+ * mà người không biết. Ở đây không lần ngược từ đường dẫn được, vì đường dẫn trong prompt là tương đối
+ * gốc dự án, nên lần ngược từ `cwd`.
+ * @param {string} cwd
+ * @returns {string|null} null = không gặp dấu mốc trong tầm (dự án không dùng minipower — người gọi giữ `cwd`)
+ */
+export function markerRoot(cwd) {
+  return walkUpToMarker(resolve(cwd)).root
 }
 
 /**
