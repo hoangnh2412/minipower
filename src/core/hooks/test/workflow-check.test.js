@@ -13,7 +13,7 @@ import { tmpdir } from "node:os"
 import { spawnSync } from "node:child_process"
 import { fileURLToPath } from "node:url"
 
-import { FUTURE_SKEW_MS, checkFile, ROLE_IDS, toTime } from "../lib/workflow-check.js"
+import { FUTURE_SKEW_MS, checkFile, ROLE_IDS, STEP_BUDGET_KEYS, STEP_KEYS, toTime } from "../lib/workflow-check.js"
 import { CORE, SKILLS_DIR } from "../lib/skill-catalog.js"
 
 const BIN = fileURLToPath(new URL("../bin/workflow-check.js", import.meta.url))
@@ -378,7 +378,10 @@ test("luật 11 — khoá ngoài khuôn TPL-workflow.yaml (cấp workflow + cấ
   assert.match(wf[0].message, /khoá "done_when" không có trong khuôn TPL-workflow\.yaml \(cấp workflow: approvals · closure/)
   const step = failsOf(11, mutate("    name: design\n", "    name: design\n    result: xong\n"))
   assert.equal(step.length, 1, JSON.stringify(step))
-  assert.match(step[0].message, /"03-design": khoá "result" không có trong khuôn .*cấp bước: approvals · criteria/)
+  assert.match(step[0].message, /"03-design": khoá "result" không có trong khuôn .*cấp bước: /)
+  // liệt kê đúng STEP_KEYS hiện hành, không khoá cứng vài tên đầu: thêm khoá mới vào khuôn thì
+  // thông điệp tự đổi, test không phải sửa theo (mà khoá rụng mất thì vẫn lộ)
+  assert.ok(step[0].message.includes(STEP_KEYS.join(" · ")), step[0].message)
   // PASS — fixture sạch; `stop_reason` / `skip_reason` khuôn khai bằng comment vẫn hợp lệ (luật 7 đòi)
   assert.deepEqual(check(CLEAN).fails, [])
   assert.deepEqual(check(mutate("status: running", 'status: stopped\nstop_reason: "người dừng giữa chừng"')).fails, [])
@@ -495,4 +498,52 @@ test("luật 14 + 15 là luật bố cục thư mục — chỉ áp cho file tê
     "TPL-workflow.yaml",
   )
   assert.deepEqual(r.fails.filter((f) => f.rule === 14 || f.rule === 15), [], "file khuôn: không đòi bố cục thư mục")
+})
+
+// ─── ngân sách token / chi phí (#68, QĐ chủ repo 2027-01-02) ─────────────────
+
+/** Gắn bốn dòng ngân sách vào bước `01-requirements` của fixture sạch. */
+const withBudget = (lines) => mutate("    evidence: 01-requirements.md\n", `${lines}    evidence: 01-requirements.md\n`)
+
+test("#68 — bốn trường ngân sách: khai đủ → hợp lệ, không FAIL không cảnh báo", () => {
+  const r = check(
+    withBudget("    estimate_token: 120000\n    estimate_cost: 1.85\n    actual_token: 143500\n    actual_cost: 2.21\n"),
+  )
+  assert.deepEqual(r.fails, [], JSON.stringify(r.fails))
+  assert.deepEqual(r.warns, [], JSON.stringify(r.warns))
+})
+
+test("#68 — vắng mặt cả bốn là hợp lệ ở mọi workflow (fixture sạch không khai dòng nào)", () => {
+  const r = check(CLEAN)
+  assert.deepEqual(r.fails, [])
+  assert.deepEqual(r.warns, [])
+})
+
+test("#68 — advisory: actual lệch xa estimate vẫn KHÔNG FAIL, KHÔNG cảnh báo", () => {
+  const r = check(withBudget("    estimate_token: 1000\n    actual_token: 999999\n"))
+  assert.deepEqual(r.fails, [], "lệch ước lượng không được chặn — đây là số tham khảo")
+  assert.deepEqual(r.warns, [], "lệch ước lượng không được cảnh báo")
+})
+
+test("#68 — chỉ kiểm kiểu: không phải số, hoặc số âm → FAIL luật 7", () => {
+  for (const bad of ['"nhiều"', "-1", "true", "[]"]) {
+    const r = check(withBudget(`    estimate_token: ${bad}\n`))
+    assert.equal(r.fails.length, 1, `estimate_token: ${bad} → ${JSON.stringify(r.fails)}`)
+    assert.equal(r.fails[0].rule, 7, r.fails[0].message)
+  }
+})
+
+test("#68 — 0 là giá trị hợp lệ (bước không tốn gì vẫn ghi được)", () => {
+  const r = check(withBudget("    actual_token: 0\n    actual_cost: 0\n"))
+  assert.deepEqual(r.fails, [], JSON.stringify(r.fails))
+})
+
+test("#68 — bốn khoá nằm trong STEP_KEYS; trộn nhánh làm rụng khoá thì test đỏ", () => {
+  for (const k of STEP_BUDGET_KEYS) {
+    assert.ok(
+      STEP_KEYS.includes(k),
+      `"${k}" rụng khỏi STEP_KEYS — luật 11 sẽ FAIL ở dự án đích có khai dòng này. Gỡ conflict kiểu "giữ một bên" là nguyên nhân thường gặp: phải hợp nhất cả hai bên.`,
+    )
+  }
+  assert.deepEqual([...STEP_KEYS], [...STEP_KEYS].sort(), "STEP_KEYS phải xếp theo a-z để trộn nhánh ít va nhau")
 })

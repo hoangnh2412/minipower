@@ -77,6 +77,15 @@ steps:
     gate: none                # none | review | deliver | production
     status: todo              # todo | doing | done | skipped
     # skip_reason: "…"        # có khi status: skipped
+    # ── Ngân sách token / chi phí — TUỲ CHỌN, CHỈ ĐỂ BÁO (#68). Máy chỉ kiểm là số ≥ 0: KHÔNG so
+    # actual với estimate, KHÔNG cảnh báo khi lệch, KHÔNG chặn; vắng cả bốn dòng vẫn hợp lệ. Cố ý
+    # không đặt trong criteria: criteria là tiêu chí đạt/chưa đạt và NN-selfcheck chấm từng dòng.
+    # Chỉ AGENT CHÍNH ghi workflow.yaml — vai báo số, agent chính kiểm rồi ghi, tránh nhiều phiên
+    # song song cùng ghi một file.
+    # estimate_token: 120000  # ước lượng lúc lập kế hoạch
+    # estimate_cost: 1.85     # = estimate_token × đơn giá hạng model dự kiến (bảng models của profile)
+    # actual_token: 143500    # số thật, tổng hợp sau khi bước done
+    # actual_cost: 2.21       # tiền thật — bốn loại token tính theo đơn giá riêng, không gộp một giá
   - id: 02-design
     name: design
     owner: solution-architect

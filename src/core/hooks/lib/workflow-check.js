@@ -57,9 +57,20 @@ export const STEP_GATES = ["none", "review", "deliver", "production"]
 export const WORKFLOW_KEYS = [
   "approvals", "closure", "context", "feature", "id", "module", "questions", "runs", "status", "steps", "stop_reason", "title", "type",
 ]
+/**
+ * Ngân sách token / chi phí của một bước (#68, QĐ chủ repo 2027-01-02) — **chỉ báo**: ước lượng lúc
+ * lập kế hoạch, số thực tế sau khi chạy. Cố ý **không** nằm trong `criteria`: `criteria` là tiêu chí
+ * đạt/chưa đạt và bước `NN-selfcheck` chấm từng dòng, nên một con số tham khảo đặt ở đó sẽ bị máy
+ * chấm như điều kiện hoàn thành.
+ *
+ * Tách thành hằng số riêng (không gõ thẳng vào `STEP_KEYS`) để test khoá được: gỡ conflict kiểu
+ * "giữ một bên" khi trộn nhánh sẽ làm rụng khoá, luật 11 rồi FAIL ở dự án đích mà không ai biết.
+ */
+export const STEP_BUDGET_KEYS = ["actual_cost", "actual_token", "estimate_cost", "estimate_token"]
 export const STEP_KEYS = [
+  ...STEP_BUDGET_KEYS,
   "approvals", "criteria", "evidence", "gate", "id", "inputs", "name", "owner", "skill", "skip_reason", "status",
-]
+].sort()
 /** Hai bước kiểm cuối mọi kế hoạch (minipower-router-plan § Lập kế hoạch mục 8). */
 export const REQUIRED_STEP_SUFFIXES = ["selfcheck", "evident"]
 export const QUESTION_LAYERS = ["business", "technical"]
@@ -250,6 +261,16 @@ export function checkWorkflow(data, roleIds = ROLE_IDS, { now = Date.now(), memb
       fail(7, `${label}: status "${s.status}" không thuộc ${STEP_STATUSES.join(" | ")}`)
     }
     if (s.status === "skipped" && !present(s.skip_reason)) fail(7, `${label}: status skipped thiếu skip_reason`)
+    // Ngân sách token / chi phí — CHỈ kiểm kiểu. Cố ý KHÔNG so `actual` với `estimate`, KHÔNG cảnh
+    // báo khi lệch, và vắng mặt là hợp lệ ở mọi workflow: chủ repo chốt đây là số tham khảo, không
+    // phải cổng. Số thực tế do agent chính ghi sau khi kiểm báo cáo của vai — agent vai không ghi
+    // workflow.yaml, tránh nhiều phiên song song cùng ghi một file.
+    for (const k of STEP_BUDGET_KEYS) {
+      if (s[k] === undefined) continue
+      if (typeof s[k] !== "number" || !Number.isFinite(s[k]) || s[k] < 0) {
+        fail(7, `${label}: ${k} phải là số ≥ 0 — số tham khảo, máy không đối chiếu và không chặn`)
+      }
+    }
     const approvals = approvalsOf(s.approvals, `steps[${i}].approvals`)
     if (HUMAN_GATES.has(s.gate) && s.status === "done" && approvals.full === 0) {
       fail(5, `${label}: gate ${s.gate}, status done nhưng chưa có approvals đủ approved_by + approved_at`)
