@@ -5,7 +5,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { mkdtempSync, mkdirSync, realpathSync, writeFileSync, rmSync } from "node:fs"
+import { mkdtempSync, mkdirSync, readFileSync, realpathSync, writeFileSync, rmSync } from "node:fs"
 import { join } from "node:path"
 import { tmpdir } from "node:os"
 
@@ -520,5 +520,107 @@ test("#71 projectRoot — phiên mở từ THƯ MỤC CON: lần ngược lên `
     }
   } finally {
     rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ─── khoá models (QĐ 2027-01-02) ─────────────────────────────────────────────
+
+const VALID_MODEL = {
+  name: "Claude Opus 5.5",
+  provider: "anthropic",
+  tier: "strong",
+  prices: { input: 5, output: 25, cache_write: 6.25, cache_read: 0.5 },
+}
+
+const withModels = (models) => ({ ...VALID_PROFILE_V3, models })
+
+test("QĐ 2027-01-02 — profile.json: khoá models", async (t) => {
+  await t.test("vắng mặt → hợp lệ (khoá tuỳ chọn, dự án chưa khai không bị chặn)", () => {
+    assert.equal(validateProfile(VALID_PROFILE_V3).valid, true)
+  })
+
+  await t.test("khai đủ → hợp lệ", () => {
+    assert.equal(validateProfile(withModels({ "claude-opus-5-5": VALID_MODEL })).valid, true)
+  })
+
+  await t.test("không phải object → FAIL", () => {
+    for (const bad of [[], "x", 3, null]) {
+      assert.equal(validateProfile(withModels(bad)).valid, false, `models = ${JSON.stringify(bad)}`)
+    }
+  })
+
+  await t.test("thiếu name / provider / tier → FAIL, báo đúng trường", () => {
+    for (const key of ["name", "provider", "tier"]) {
+      const def = { ...VALID_MODEL }
+      delete def[key]
+      const r = validateProfile(withModels({ "claude-opus-5-5": def }))
+      assert.equal(r.valid, false, key)
+      assert.ok(
+        r.errors.some((e) => e.includes(`thiếu ${key}`)),
+        `thiếu ${key} phải lộ ra trong errors: ${r.errors.join(" | ")}`,
+      )
+    }
+  })
+
+  await t.test("bốn loại giá là BẮT BUỘC — thiếu một loại cũng FAIL", () => {
+    for (const kind of ["input", "output", "cache_write", "cache_read"]) {
+      const prices = { ...VALID_MODEL.prices }
+      delete prices[kind]
+      const r = validateProfile(withModels({ "claude-opus-5-5": { ...VALID_MODEL, prices } }))
+      assert.equal(r.valid, false, `thiếu ${kind}`)
+      assert.ok(
+        r.errors.some((e) => e.includes(kind)),
+        `errors phải nêu ${kind}: ${r.errors.join(" | ")}`,
+      )
+    }
+  })
+
+  await t.test("giá âm / không phải số → FAIL", () => {
+    for (const v of [-1, "5", null, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const r = validateProfile(withModels({ m: { ...VALID_MODEL, prices: { ...VALID_MODEL.prices, input: v } } }))
+      assert.equal(r.valid, false, `input = ${String(v)}`)
+    }
+  })
+
+  await t.test("loại giá lạ → FAIL (không nhận đơn giá gộp)", () => {
+    const r = validateProfile(withModels({ m: { ...VALID_MODEL, prices: { ...VALID_MODEL.prices, token: 1 } } }))
+    assert.equal(r.valid, false)
+    assert.ok(r.errors.some((e) => e.includes("token")), r.errors.join(" | "))
+  })
+
+  await t.test("mã model rỗng → FAIL", () => {
+    assert.equal(validateProfile(withModels({ "   ": VALID_MODEL })).valid, false)
+  })
+
+  await t.test("khai được ở cả v1 / v2, không riêng v3", () => {
+    assert.equal(validateProfile({ ...VALID_PROFILE, models: { m: VALID_MODEL } }).valid, true)
+    assert.equal(validateProfile({ ...VALID_PROFILE, models: { m: { ...VALID_MODEL, prices: 1 } } }).valid, false)
+  })
+})
+
+test("QĐ 2026-12-31 — profile.user.json: models ghi đè theo TỪNG khoá", async (t) => {
+  await t.test("ghi đè riêng prices, không khai name/provider/tier → hợp lệ", () => {
+    const r = validateUserProfile({ ...VALID_USER, models: { "claude-opus-5-5": { prices: { input: 4 } } } })
+    assert.equal(r.valid, true, r.errors.join(" | "))
+  })
+
+  await t.test("ghi đè riêng tier → hợp lệ", () => {
+    assert.equal(validateUserProfile({ ...VALID_USER, models: { m: { tier: "strong" } } }).valid, true)
+  })
+
+  await t.test("khai thiếu thì qua, nhưng khai SAI KIỂU vẫn chặn", () => {
+    assert.equal(validateUserProfile({ ...VALID_USER, models: { m: { prices: { input: -1 } } } }).valid, false)
+    assert.equal(validateUserProfile({ ...VALID_USER, models: { m: { name: "" } } }).valid, false)
+    assert.equal(validateUserProfile({ ...VALID_USER, models: "x" }).valid, false)
+  })
+})
+
+test("models.tier — thang hạng đọc từ rules.json, KHÔNG hardcode trong profile-guard", () => {
+  const src = readFileSync(new URL("../lib/profile-guard.js", import.meta.url), "utf8")
+  for (const tier of ["cheap", "medium", "strong", "mid", "top"]) {
+    assert.ok(
+      !new RegExp(`"${tier}"`).test(src),
+      `profile-guard.js không được hardcode tên hạng "${tier}" — thang là của rules.json → complexity.model_score`,
+    )
   }
 })

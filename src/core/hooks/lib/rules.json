@@ -1242,6 +1242,12 @@
       "local"
     ]
   },
+  "model_price_kinds": [
+    "input",
+    "output",
+    "cache_write",
+    "cache_read"
+  ],
   "prereq_by_intent": [
     {
       "id": "write-requirements",

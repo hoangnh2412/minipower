@@ -120,6 +120,10 @@ export function validateProfile(obj) {
 
   if (!SUPPORTED_VERSIONS.has(p.version)) errors.push("version phải là 1, 2 hoặc 3")
 
+  // `models` kiểm ở MỌI version: khoá thêm sau v3, dự án cài bản cũ vẫn khai được (QĐ 2027-01-02 —
+  // thêm khoá thì bắt buộc thêm validate tương ứng, để `init` không lỗi mà cũng không bỏ lọt khai sai).
+  validateModels(p.models, errors, { partial: false, where: "models" })
+
   if (p.version === 3) {
     validateProjectV3(p, errors)
     return { valid: errors.length === 0, errors }
@@ -156,6 +160,95 @@ export function validateProfile(obj) {
   }
 
   return { valid: errors.length === 0, errors }
+}
+
+/** object thật — không null, không mảng. */
+function isObj(v) {
+  return typeof v === "object" && v !== null && !Array.isArray(v)
+}
+
+/** Loại giá của một model — rules-as-data, không rải trong mã. */
+const MODEL_PRICE_KINDS = RULES.model_price_kinds || []
+
+/**
+ * Thang hạng model, đọc từ `rules.json → complexity.model_score.thresholds` (#70).
+ *
+ * Khối `complexity` **chưa có** trong bản đang cài ⇒ trả mảng rỗng: phép kiểm hình dạng vẫn chạy,
+ * riêng phép kiểm "tier thuộc thang" **tự bật** khi khối đó về. Cố ý không hardcode tên hạng ở đây:
+ * thang là của `rules.json`, file này chỉ đọc.
+ * @returns {string[]}
+ */
+function modelTiers() {
+  const th = RULES.complexity?.model_score?.thresholds
+  return Array.isArray(th) ? th.map((t) => String(t?.tier ?? "")).filter(Boolean) : []
+}
+
+/**
+ * Bảng model — `profile.json → models` (dự án, commit được) hoặc `profile.user.json → models`
+ * (bản ghi đè của người). Khoá = **mã model** (`claude-opus-5-5`); giá trị = `{ name, provider,
+ * tier, prices }`. Bản ghi đè gộp theo **TỪNG khoá** (ADR bảng hạng model, QĐ 2026-12-31) nên ở
+ * `profile.user.json` mọi trường là tuỳ chọn — `partial: true`.
+ *
+ * `prices` khai đủ bốn loại theo `rules.json → model_price_kinds`, **không phải một đơn giá**: hệ số
+ * `cache_read` lệch nhau giữa các model (0,025× → 0,1×) và `cache_write` là khoản lớn nhất (đo thật:
+ * 35% tổng chi phí một repo nằm ở đúng ô đó). Gộp bốn loại token rồi nhân một đơn giá sai **nhiều
+ * lần**, không phải sai vài phần trăm — nên schema không cho khai gộp.
+ *
+ * @param {unknown} value
+ * @param {string[]} errors
+ * @param {{partial:boolean, where:string}} opt
+ */
+function validateModels(value, errors, opt) {
+  if (value === undefined) return
+  const { partial, where } = opt
+  if (!isObj(value)) {
+    errors.push(`${where} phải là object { "<mã model>": { name, provider, tier, prices } }`)
+    return
+  }
+  const tiers = modelTiers()
+  for (const [id, def] of Object.entries(value)) {
+    if (!id.trim()) {
+      errors.push(`${where}: mã model rỗng`)
+      continue
+    }
+    if (!isObj(def)) {
+      errors.push(`${where}."${id}" phải là object { name, provider, tier, prices }`)
+      continue
+    }
+    for (const key of ["name", "provider", "tier"]) {
+      if (def[key] === undefined) {
+        if (!partial) errors.push(`${where}."${id}": thiếu ${key}`)
+      } else if (typeof def[key] !== "string" || !String(def[key]).trim()) {
+        errors.push(`${where}."${id}".${key} phải là chuỗi không rỗng`)
+      }
+    }
+    if (typeof def.tier === "string" && tiers.length && !tiers.includes(def.tier)) {
+      errors.push(`${where}."${id}".tier = "${def.tier}" không thuộc thang hạng (${tiers.join(" · ")})`)
+    }
+
+    if (def.prices === undefined) {
+      if (!partial) errors.push(`${where}."${id}": thiếu prices (${MODEL_PRICE_KINDS.join(" · ")})`)
+      continue
+    }
+    if (!isObj(def.prices)) {
+      errors.push(`${where}."${id}".prices phải là object { ${MODEL_PRICE_KINDS.join(", ")} }`)
+      continue
+    }
+    const prices = /** @type {Record<string, unknown>} */ (def.prices)
+    for (const kind of MODEL_PRICE_KINDS) {
+      const v = prices[kind]
+      if (v === undefined) {
+        if (!partial) errors.push(`${where}."${id}".prices: thiếu ${kind}`)
+      } else if (typeof v !== "number" || !Number.isFinite(v) || v < 0) {
+        errors.push(`${where}."${id}".prices.${kind} phải là số ≥ 0`)
+      }
+    }
+    for (const kind of Object.keys(prices)) {
+      if (!MODEL_PRICE_KINDS.includes(kind)) {
+        errors.push(`${where}."${id}".prices: "${kind}" không phải loại giá (${MODEL_PRICE_KINDS.join(" · ")})`)
+      }
+    }
+  }
 }
 
 /**
@@ -268,6 +361,9 @@ export function validateUserProfile(obj) {
   if (p.member_id !== undefined && (typeof p.member_id !== "string" || !p.member_id.trim())) {
     errors.push("member_id phải là id người trong members.json (people[].open_id) — bỏ trống thì không ghi trường này")
   }
+  // Bản ghi đè bảng model: gộp theo TỪNG khoá, nên khai thiếu trường là HỢP LỆ (ghi đè riêng `prices`
+  // của một model mà giữ `name` / `tier` của dự án). Khai SAI kiểu thì vẫn chặn.
+  validateModels(p.models, errors, { partial: true, where: "models" })
   return { valid: errors.length === 0, errors }
 }
 
