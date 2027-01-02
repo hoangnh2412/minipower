@@ -17,6 +17,17 @@ feature: slug                 # tuỳ chọn
 status: draft                 # draft | approved | running | done | stopped
 # stop_reason: "…"            # có khi status: stopped
 
+# Phiếu chấm độ phức tạp (#70) — TÍN HIỆU THÔ, không phải điểm đã chấm. Điểm, tầng và hạng model do
+# node .minipower/core/hooks/bin/complexity.js workflows/WF-…/workflow.yaml tính, mọi con số đọc từ
+# rules.json → complexity. Đơn vị của bộ mốc hiện hành là `issue` (một bó bước), nên dòng "bước" của
+# lệnh trên chỉ là ƯỚC LƯỢNG — lệnh tự in cảnh báo lệch đơn vị.
+complexity:
+  decisions: 7                # số vùng: số vai riêng biệt + số module segment trong inputs
+  blast: 4                    # số nơi dựa vào (docgraph inbound link + vai tiêu thụ của review:plan)
+  novelty: add-section        # text-edit | fill-template | add-section | new-kind
+  clarity: 1                  # số điểm đầu vào còn phải chốt (prereq-gate thiếu + TBD + open-questions)
+  sources: 2                  # số nguồn phải đối chiếu; phải dựng giả thuyết rồi tự kiểm chứng → hypothesis-then-verify
+
 # Bối cảnh — DANH SÁCH DÒNG, mỗi phần tử một chuỗi MỘT dòng; không dùng | và không dùng >
 # (chuỗi nhiều dòng làm parser hỏng ⇒ workflow vô hình). Dài thì thêm phần tử, không nối dòng.
 # Đủ để người đọc lại sau một tháng hiểu vì sao workflow này tồn tại.
@@ -76,6 +87,12 @@ steps:
     evidence: 01-requirements.md   # tên file bằng chứng, PHẢI bằng <id>.md — lệch một ký tự là FAIL
     gate: none                # none | review | deliver | production
     status: todo              # todo | doing | done | skipped
+    # model_tier: mid         # TUỲ CHỌN mỗi bước: cheap | mid | top — HẠNG, không ghi tên model.
+    #                         # workflow.yaml commit lên git và dùng chung cả đội; tên model là lựa chọn
+    #                         # cá nhân, tra lúc chạy từ bảng model_tiers của profile (mặc định
+    #                         # memory/profile.json, người ghi đè memory/profile.user.json — gộp theo
+    #                         # TỪNG KHOÁ). Khai lệch ≥ 2 bậc so với khối complexity: → workflow:check
+    #                         # cảnh báo, không chặn.
     # skip_reason: "…"        # có khi status: skipped
     # ── Ngân sách token / chi phí — TUỲ CHỌN, CHỈ ĐỂ BÁO (#68). Máy chỉ kiểm là số ≥ 0: KHÔNG so
     # actual với estimate, KHÔNG cảnh báo khi lệch, KHÔNG chặn; vắng cả bốn dòng vẫn hợp lệ. Cố ý

@@ -7,6 +7,12 @@
  *
  * Gate mềm — chèn `additional_context`, không block. BYPASS thoát được.
  *
+ * [#70] Số intent khớp **không còn là căn cứ phân tầng**. Đếm từ khoá là đếm bề mặt câu yêu cầu, không
+ * đo đặc tính công việc: cùng chữ "sửa bug" mà ca đã rõ nguyên nhân và ca chưa rõ chênh tới 6 điểm trên
+ * phiếu chấm. Hook này vì vậy chỉ còn nói **"nhiều việc trong một prompt — nên lập kế hoạch"** và nói
+ * thẳng rằng đó là ước lượng, chốt lại sau khi có kế hoạch; tầng thật do phiếu `lib/complexity.js` chấm
+ * trên công việc đã xác định (`bin/complexity.js` đọc `workflow.yaml`). Không hook nào chặn trên nó.
+ *
  * @typedef {{action:"allow"}
  *          |{action:"enrich", context:string, level:"suggest"|"require"}} TriageResult
  */
@@ -43,7 +49,8 @@ export function checkTriageGate(prompt, _filePaths) {
   if (shouldBypass(p)) return { action: "allow" }
   if (HAS_PHASE.test(p) || HAS_ROUTER.test(p)) return { action: "allow" }
 
-  // Micro → bỏ gate (micro không cần triage)
+  // Tín hiệu micro bề mặt → bỏ gate. Ước lượng, không phải verdict tầng (#70) — gate này mềm, bỏ
+  // nhầm chỉ mất một dòng nhắc, còn tầng thật vẫn do phiếu `complexity` chấm lúc lập kế hoạch.
   const norm = stripDiacritics(p).toLowerCase()
   if (isMicroTask(norm)) return { action: "allow" }
 
@@ -63,16 +70,19 @@ export function checkTriageGate(prompt, _filePaths) {
 
   if (intents.length === 0) return { action: "allow" }
 
-  const complex = intents.length >= 2 || hasChainWords(p)
+  // Nhiều intent / từ nối chuỗi = dấu hiệu prompt gom NHIỀU VIỆC, không phải kết luận tầng (#70).
+  const manyTasks = intents.length >= 2 || hasChainWords(p)
 
-  if (complex) {
+  if (manyTasks) {
     return {
       action: "enrich",
       context: [
-        "[Minipower triage] ⚠ Dấu hiệu PHỨC (nhiều skill / nhiều bước).",
+        "[Minipower triage] ⚠ Prompt gom nhiều việc — dấu hiệu PHỨC (nhiều skill / nhiều bước).",
         `Skills match: ${intents.join(", ")}.`,
         "BẮT BUỘC lập kế hoạch (minipower-router → minipower-router-plan) và chờ người duyệt trước khi thực thi.",
         "Không được làm thẳng.",
+        "Đây là ƯỚC LƯỢNG từ bề mặt prompt (đếm từ khoá), KHÔNG phải tầng — chốt lại sau khi có kế hoạch,",
+        "bằng phiếu chấm complexity trên đặc tính việc: node .minipower/core/hooks/bin/complexity.js <workflow.yaml>.",
       ].join(" "),
       level: "require",
     }
@@ -84,6 +94,7 @@ export function checkTriageGate(prompt, _filePaths) {
       "[Minipower triage] Chưa phân tầng.",
       `Skill gợi ý: ${intents.join(", ")}.`,
       "Chạy minipower-router (triage ĐƠN/PHỨC, phân tầng micro/light/full) trước khi thực thi.",
+      "Gợi ý trên là ƯỚC LƯỢNG từ từ khoá trong prompt, chốt lại sau khi có kế hoạch — tầng do phiếu chấm complexity quyết, không do độ dài hay số từ khoá của câu yêu cầu.",
     ].join(" "),
     level: "suggest",
   }

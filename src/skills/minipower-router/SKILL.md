@@ -3,7 +3,7 @@ name: minipower-router
 description: Triage intent Minipower đơn / phức, gợi ý lá + agent cho mỗi task. Dùng khi làm gì tiếp, chọn skill, chọn agent, dispatcher — không gọi MCP L3; agent vai không gọi agent khác, chuyển bước qua agent chính theo workflow đã duyệt.
 metadata:
   workflow: github
-  version: 1.6.0
+  version: 1.7.0
 ---
 
 # minipower-router
@@ -108,13 +108,22 @@ Loader Cursor có thể tự gắn lá theo `description`; dispatcher vẫn khuy
 
 ## Phân tầng công việc (micro / light / full)
 
-**Chi phí tương xứng:** không phải việc nào cũng qua đủ gate. Trước khi áp workflow, tự phân tầng — **hook token-guard đã hạ cảnh báo cho micro rõ ràng và có thể tiêm gợi ý "[Minipower tier]"; nhưng verdict cuối là của bạn** (hook chỉ đoán bề mặt).
-
-**Hook hỗ trợ triage (#23):**
+**Chi phí tương xứng:** không phải việc nào cũng qua đủ gate. Trước khi áp workflow, tự phân tầng — **hook chỉ đoán bề mặt prompt, verdict cuối là của bạn**. **Hook hỗ trợ triage (#23) — chỉ ƯỚC LƯỢNG, chốt lại sau khi có kế hoạch (#70):**
 - `auto-routing`: ngoài map DOC→phase (có sẵn), nay **bắt cả keyword intent** từ [`intent-match.js`](../../core/hooks/lib/intent-match.js) khi prompt không nhắc DOC/file. ≥ 2 skills hoặc từ nối chuỗi → chèn tín hiệu PHỨC + nhắc `minipower-router-plan`.
-- `triage-gate` (mới): chạy sau auto-routing. Prompt có intent nhưng **chưa phân tầng** (thiếu `Phase:` và `@minipower-router`) → chèn context nhắc triage. ≥ 2 intents / từ nối chuỗi → **BẮT BUỘC lập kế hoạch**. Micro → bỏ qua. `BYPASS` thoát được. Gate mềm (chèn context, không block).
+- `triage-gate`: chạy sau auto-routing. Prompt có intent nhưng **chưa phân tầng** (thiếu `Phase:` và `@minipower-router`) → chèn context nhắc triage. ≥ 2 intents / từ nối chuỗi → **BẮT BUỘC lập kế hoạch**. Tín hiệu micro bề mặt → bỏ qua. `BYPASS` thoát được. Gate mềm (chèn context, không block).
 
-**Phép thử:** *việc này có đổi nội dung/quyết định, hay ảnh hưởng DOC khác không?* Không → micro. Đổi nội dung trong DOC đã có → light. Cấu trúc/quyết định mới → full.
+### Phiếu chấm — thay phép thử bằng lời (#70)
+
+Chấm **công việc đã xác định**, không chấm **câu yêu cầu**: số intent khớp và độ dài prompt không còn là căn cứ — "sửa 1 dòng trong `contracts/handoff.md`" ngắn mà là việc lớn (cam kết chung, ≥ 4 nơi dựa vào), issue mô tả kỹ một lỗi 1 dòng thì dài mà là việc nhỏ. Yêu cầu ngắn ("ok làm đi") → truy ngược đủ *việc gì · chạm đâu · ai làm · ghi vào đâu* rồi mới chấm; chưa đủ ⇒ dừng, hỏi người. Mốc + trọng số là SSOT ở [`rules.json → complexity`](../../core/hooks/lib/rules.json), không chép lại nơi khác.
+
+| # | Câu hỏi | Đếm gì | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|---|---|
+| 1 | `decisions` — mấy quyết định độc lập / mấy vai | số vùng = số vai + số module | ≤ 2 vùng | ≥ 3 vùng | — | — |
+| 2 | `blast` — làm sai thì mấy chỗ hỏng theo | số nơi dựa vào (inbound link + vai tiêu thụ) | 0 | 1 | 2–3 | ≥ 4 |
+| 3 | `novelty` — việc mới hay đã có khuôn | lớp | sửa câu chữ | điền khuôn sẵn có | thêm mục vào file sẵn có | artifact / module / ADR mới |
+| 5 | `clarity` — đầu vào đủ rõ chưa | số điểm còn phải chốt (prereq thiếu + TBD + câu hỏi mở) | 0 | 1 | 2–3 | ≥ 4 |
+
+**Điểm duyệt** = tổng bốn câu (0–10) → **micro ≤ 2 · light 3–6 · full ≥ 7**; hạng model thêm câu 6 ở [minipower-router-model](../minipower-router-model/SKILL.md). **Sàn — chỉ NÂNG, không cộng điểm** (cộng cho thứ tích luỹ được, đặt sàn cho thứ không tích luỹ): chạm `contracts/**` · `docs/_shared/adr/**` → **full** · bước `gate: deliver` / `production` → **full** · ghi mã nguồn (`.js .mjs .cjs .ts .cs`) → không bao giờ **micro** · `discovery` scope mới · `change-control` → **full**. Lệnh (dự án khách, sau khi có kế hoạch): `node .minipower/core/hooks/bin/complexity.js workflows/WF-…/workflow.yaml` — vector từng bước + tổng, kèm `thresholds unit=`. **Chưa được kiểm:** bộ mốc hiệu chỉnh trên 24 ca ở **cấp issue** (20 full + 4 light, **0 ca micro** — bậc micro là số đặt cho chạy được); chấm **từng bước** cho vector thấp hơn chấm cả bó nên chỉ là ước lượng, lệnh tự in cảnh báo lệch đơn vị. Không chắc micro hay light → chọn **light**. Mỗi ca đã quyết ghi một dòng vào `memory/complexity-casebook.jsonl` kèm **cả kết luận máy lẫn kết luận người** — thiếu cột người chọn thì sổ vô dụng cho việc hiệu chỉnh.
 
 | Gate | Micro | Light | Full |
 |------|:---:|:---:|:---:|
@@ -125,10 +134,6 @@ Loader Cursor có thể tự gắn lá theo `description`; dispatcher vẫn khuy
 | `minipower-review-*` theo vai (`review:plan --level`) | ❌ | ⚠ khuyến nghị — vai chủ (`light`) | ✅ vai chủ + vai tiêu thụ (`full`), người ký |
 | `decision-log.md` | ❌ | chỉ khi có quyết định thật | ✅ |
 | Verdict / kết luận gate (PROCEED · đạt) | ❌ | ❌ | ✅ |
-
-**Ràng buộc cứng — không tầng nào phá được:**
-- `discovery` (scope dự án mới) và `change-control` (mở CR) **luôn Full**.
-- Không chắc micro hay light → chọn **light** (an toàn hơn: micro sai bỏ mất gate).
 
 ## Cursor — hooks (`profile-guard`, …)
 

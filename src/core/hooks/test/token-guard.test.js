@@ -274,9 +274,18 @@ test("token-guard: MICRO — hạ cảnh báo scope (R2 / tầng)", async (t) =>
     assert.notEqual(micro("minipower format DOC-08 rồi đổi kiến trúc sang message queue").tier, "micro")
   })
 
-  await t.test("prompt dài > 20 từ → KHÔNG micro dù có 'typo'", () => {
+  // #70 — ĐÃ GỠ phép đếm độ dài prompt: độ dài câu yêu cầu không phải đặc tính công việc (issue mô tả
+  // kỹ một lỗi 1 dòng từng bị đẩy lên full). Prompt dài mà tín hiệu vẫn là sửa bề mặt ⇒ vẫn micro.
+  await t.test("prompt dài > 20 từ vẫn micro — độ dài prompt không còn là căn cứ phân tầng (#70)", () => {
     const long = "minipower " + "sửa typo " + Array.from({ length: 25 }, (_, i) => `từ${i}`).join(" ")
-    assert.notEqual(micro(long).tier, "micro")
+    assert.equal(micro(long).tier, "micro")
+  })
+
+  await t.test("note nói rõ đây là ước lượng, chốt lại sau khi có kế hoạch (#70)", () => {
+    const r = micro('/minipower sửa typo "khách hàn" trong DOC-06')
+    assert.match(r.note, /ƯỚC LƯỢNG/)
+    assert.match(r.note, /chốt lại sau khi có kế hoạch/)
+    assert.match(r.note, /complexity/)
   })
 
   await t.test("đủ scope + micro signal → vẫn allow (không đổi hành vi tốt)", () => {

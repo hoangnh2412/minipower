@@ -37,16 +37,22 @@ const HAS_PHASE = /Phase:\s*(discovery|requirements|architecture|planning|delive
 // version, wording, thêm 1 dòng đã soạn). Chỉ dùng để HẠ cảnh báo scope — không
 // bỏ gate thật (agent vẫn tự phân tầng theo SKILL.md). Cố ý tight: cần tín hiệu
 // micro dương; breadth / việc nặng ⇒ KHÔNG micro.
+//
+// [#70] ĐÃ GỠ phép đếm **độ dài prompt** (`words > 20` ⇒ không micro). Độ dài câu yêu cầu không phải
+// đặc tính của công việc: một issue mô tả kỹ một lỗi 1 dòng bị đẩy lên full, còn "sửa 1 dòng trong
+// contracts/handoff.md" (cam kết chung, ≥4 nơi dựa vào) lọt xuống micro. Tầng thật chấm bằng phiếu
+// `lib/complexity.js` trên đặc tính việc; tín hiệu dưới đây chỉ còn là **ước lượng bề mặt**.
 const MICRO_SIGNAL =
   /\b(typo|sai chinh ta|chinh ta|loi danh may|danh may|format|dinh dang|can le|can cot|thang cot|thang hang|xuong dong|dau cau|wording|van phong|doi version|cap nhat version|version \d|metadata|them 1 dong|them mot dong|1 row|1 hang)\b/
 const MICRO_EXCLUDE =
   /module moi|moi module|doi kien truc|thay doi kien truc|kien truc moi|adr moi|doc moi|tai lieu moi/
 
-/** Micro? Dựa trên tín hiệu bề mặt + độ ngắn; loại trừ breadth/việc nặng.
- * @param {string} norm text đã stripDiacritics + toLowerCase */
+/**
+ * Có **tín hiệu** micro trên bề mặt prompt không — ước lượng, KHÔNG phải verdict tầng (#70).
+ * Không đếm độ dài prompt; loại trừ breadth / việc nặng.
+ * @param {string} norm text đã stripDiacritics + toLowerCase
+ */
 export function isMicroTask(norm) {
-  const words = norm.trim().split(/\s+/).filter(Boolean).length
-  if (words > 20) return false
   if (BREADTH.test(norm) || MICRO_EXCLUDE.test(norm)) return false
   return MICRO_SIGNAL.test(norm)
 }
@@ -130,7 +136,7 @@ export function checkTokenGuard(prompt, filePaths, opts) {
       action: "allow",
       tier: "micro",
       note:
-        "Có thể là micro (sửa bề mặt: typo/format/version/1 dòng). Nếu đúng: bỏ deliberation/doc-review, giữ 1 slice. Nếu thật ra đổi nội dung/quyết định: theo tầng light/full trong SKILL.md.",
+        "ƯỚC LƯỢNG từ bề mặt prompt, chốt lại sau khi có kế hoạch: có thể là micro (sửa bề mặt: typo/format/version/1 dòng). Tầng thật chấm bằng phiếu `complexity` trên đặc tính việc (chạm bao nhiêu vùng · bao nhiêu nơi dựa vào · kiểu việc mới hay có khuôn · đầu vào đủ rõ chưa), không chấm bằng câu yêu cầu. Nếu thật ra đổi nội dung/quyết định: theo tầng light/full trong SKILL.md.",
     }
   }
 

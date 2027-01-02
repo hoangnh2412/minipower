@@ -1,5 +1,11 @@
 # Changelog — minipower-router
 
+## 1.7.0 · 2026-12-31
+
+- **§Phân tầng: thay phép thử bằng lời bằng PHIẾU CHẤM (#70).** Câu *"việc này có đổi nội dung/quyết định, hay ảnh hưởng DOC khác không?"* không đếm được và gộp ba thứ độc lập làm một (*động đến bao nhiêu chỗ* ≠ *làm sai thì hỏng theo bao nhiêu* ≠ *đề bài có rõ không*). Nay là bốn câu có số — `decisions` · `blast` · `novelty` · `clarity` — điểm duyệt 0–10, mốc `≤2 micro · 3–6 light · ≥7 full`, kèm bảng **sàn** (chỉ nâng, không cộng điểm). Mọi con số là SSOT ở `rules.json → complexity`, skill không chép lại.
+- Nói rõ **số intent khớp và độ dài prompt KHÔNG còn là căn cứ phân tầng**: chúng phân loại câu yêu cầu, không phân loại công việc. Hook `auto-routing` / `triage-gate` hạ xuống **ước lượng, chốt lại sau khi có kế hoạch**.
+- Thêm lệnh chấm `bin/complexity.js <workflow.yaml>` (vector từng bước + tổng) và **ghi thẳng hai chỗ phiếu chưa được kiểm**: bộ mốc hiệu chỉnh trên 24 ca cấp *issue*, 0 ca micro; chấm từng *bước* cho vector thấp hơn chấm cả bó (lệnh tự cảnh báo lệch đơn vị).
+
 ## 1.6.0 · 2026-12-03
 
 - **Tín hiệu thực thi ngắn (#27):** §Triage thêm luật — prompt ngắn xác nhận thực thi ("ok", "làm đi", "bắt đầu"…) cho context PHỨC mà session chưa có workflow → hỏi tạo workflow. Hook `triage-gate` nhận diện exec-confirmation, enrich level `suggest`.
