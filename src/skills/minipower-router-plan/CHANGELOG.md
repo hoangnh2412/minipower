@@ -1,5 +1,10 @@
 # Changelog — minipower-router-plan
 
+## 2.8.0 · 2026-12-31
+
+- **§ Lập kế hoạch thêm mục 7 — chấm phiếu độ phức tạp (#70)**, thay cho câu "kèm một dòng tầng" đoán bằng mắt: điền khối `complexity:` cấp workflow bằng **tín hiệu thô** (`decisions` · `blast` · `novelty` · `clarity` · `sources`), rồi chạy `bin/complexity.js <workflow.yaml>` để ra vector + điểm + tầng + hạng model cho từng bước và cho tổng. Hai bước kiểm cuối dời từ mục 8 sang **mục 9** (tham chiếu trong `workflow-check.js` sửa theo).
+- Nói rõ: tầng của **tổng** là con số trình người, tầng **từng bước** chỉ là ước lượng (lệnh tự in cảnh báo lệch đơn vị); bước khai `model_tier` là **hạng** `cheap | mid | top`, không ghi tên model; trần `deterministic-blast` áp ⇒ kế hoạch bắt buộc có một bước kiểm máy; không tự chấm lại cho khớp tầng mình muốn.
+
 ## 2.7.3 · 2026-12-31
 
 - **Sửa chủ sở hữu hai bước kiểm** (#52): mục 8 ghi `owner: agent chính` cho `NN-selfcheck` / `NN-evident` — sai, vì luật 7 của `workflow:check` FAIL khi `owner` không phải id vai trong `rules.json → roles[].id`, và `agent chính` không phải id vai. Khuôn `TPL-workflow.yaml` vốn đã khai `project-manager`; nay văn bản khớp khuôn. Nói thêm điều kiện `owner` phải là id vai, để lần sau không ai ghi lại tên không có thật.

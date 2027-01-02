@@ -1492,6 +1492,157 @@
     "per_leaf_max": 377,
     "total_max": 16296
   },
+  "complexity": {
+    "schema_version": 1,
+    "unit": "issue",
+
+    "dimensions": [
+      {
+        "id": "decisions",
+        "q": 1,
+        "label": "Bao nhiêu quyết định độc lập / bao nhiêu vai",
+        "signal": "steps[].owner distinct + module segment trong inputs/output paths",
+        "counts": "areas",
+        "buckets": [
+          { "score": 0, "count_max": 2 },
+          { "score": 1, "count_min": 3 }
+        ],
+        "tuning": "measured"
+      },
+      {
+        "id": "blast",
+        "q": 2,
+        "label": "Làm sai thì bao nhiêu chỗ hỏng theo",
+        "signal": "docgraph inbound links + review-plan.js consumer count",
+        "counts": "dependents",
+        "buckets": [
+          { "score": 0, "count_max": 0 },
+          { "score": 1, "count_max": 1 },
+          { "score": 2, "count_max": 3 },
+          { "score": 3, "count_min": 4 }
+        ],
+        "tuning": "watch"
+      },
+      {
+        "id": "novelty",
+        "q": 3,
+        "label": "Kiểu việc mới hay đã có khuôn",
+        "signal": "file đích tồn tại chưa; ID mới hay ref ID sẵn có",
+        "counts": "class",
+        "classes": [
+          { "score": 0, "id": "text-edit", "label": "sửa câu chữ" },
+          { "score": 1, "id": "fill-template", "label": "điền khuôn sẵn có" },
+          { "score": 2, "id": "add-section", "label": "thêm mục vào file sẵn có" },
+          { "score": 3, "id": "new-kind", "label": "kiểu artifact mới / module mới / ADR mới" }
+        ],
+        "tuning": "watch"
+      },
+      {
+        "id": "clarity",
+        "q": 5,
+        "label": "Đầu vào đủ rõ chưa",
+        "signal": "prereq-gate missing count + số TBD + ref open-questions.md",
+        "counts": "gaps",
+        "buckets": [
+          { "score": 0, "count_max": 0 },
+          { "score": 1, "count_max": 1 },
+          { "score": 2, "count_max": 3 },
+          { "score": 3, "count_min": 4 }
+        ],
+        "tuning": "watch-first"
+      },
+      {
+        "id": "sources",
+        "q": 6,
+        "label": "Phải đối chiếu bao nhiêu nguồn để ra kết luận",
+        "signal": "số nguồn phải mở để ra kết luận",
+        "counts": "sources",
+        "used_by": ["model_score"],
+        "buckets": [
+          { "score": 0, "count_max": 1 },
+          { "score": 1, "count_max": 3 },
+          { "score": 2, "count_min": 4 },
+          { "score": 3, "class": "hypothesis-then-verify" }
+        ],
+        "tuning": "watch-first"
+      }
+    ],
+
+    "approval_score": {
+      "dimensions": ["decisions", "blast", "novelty", "clarity"],
+      "weights": { "decisions": 1, "blast": 1, "novelty": 1, "clarity": 1 },
+      "range_max": 10,
+      "thresholds": [
+        { "tier": "micro", "score_max": 2 },
+        { "tier": "light", "score_max": 6 },
+        { "tier": "full", "score_min": 7 }
+      ]
+    },
+
+    "model_score": {
+      "dimensions": ["decisions", "blast", "novelty", "clarity", "sources"],
+      "weights": { "decisions": 1, "blast": 1, "novelty": 1, "clarity": 1, "sources": 2 },
+      "range_max": 16,
+      "thresholds": [
+        { "tier": "cheap", "score_max": 8 },
+        { "tier": "medium", "score_max": 13 },
+        { "tier": "strong", "score_min": 14 }
+      ]
+    },
+
+    "precedence": ["score", "floors", "caps"],
+
+    "floors": [
+      { "id": "shared-commitment", "when": { "touches": "shared_commitment_globs" }, "min_tier": "full" },
+      { "id": "delivery-gate", "when": { "gate_in": "gate_names" }, "min_tier": "full" },
+      { "id": "source-write", "when": { "touches": "source_code_globs" }, "min_tier": "light", "min_model_tier": "medium" },
+      { "id": "vague-input", "when": { "dimension": "clarity", "score": 3 }, "min_model_tier": "medium" },
+      { "id": "blast-and-new", "when": { "dimension": "blast", "score": 3, "and": { "dimension": "novelty", "score_min": 2 } }, "min_model_tier": "strong" },
+      { "id": "deep-sources", "when": { "dimension": "sources", "score": 3 }, "min_model_tier": "strong" },
+      { "id": "discovery-new-scope", "when": { "phase": "discovery", "scope": "new" }, "min_tier": "full" },
+      { "id": "change-control", "when": { "phase": "change-control" }, "min_tier": "full" }
+    ],
+
+    "caps": [
+      {
+        "id": "deterministic-blast",
+        "when": {
+          "dimension": "blast",
+          "score": 3,
+          "and": { "dimension": "novelty", "score_max": 1, "has_machine_check": true }
+        },
+        "max_model_tier": "medium",
+        "requires_step": "machine-check"
+      }
+    ],
+
+    "definitions": {
+      "source_code_globs": ["**/*.js", "**/*.mjs", "**/*.cjs", "**/*.ts", "**/*.cs"],
+      "shared_commitment_globs": ["contracts/**", "docs/_shared/adr/**"],
+      "gate_names": ["deliver", "production"],
+      "model_names_source": {
+        "default": "memory/profile.json#models",
+        "override": "memory/profile.user.json#models",
+        "merge": "per_key"
+      }
+    },
+
+    "casebook": {
+      "store": "memory/complexity-casebook.jsonl",
+      "record": "always",
+      "fields": ["date", "ref", "unit", "vector", "approval_score", "model_score", "tier", "model_tier", "applied_floors", "applied_caps", "human_tier", "human_model_tier", "source"],
+      "match_distance_max": 1,
+      "near_threshold_band": 1,
+      "ask_human_band": 0
+    },
+
+    "acceptance": {
+      "pass_rate_min": 0.85,
+      "distrust_rate_max": 0.7,
+      "window": 20,
+      "baseline_rule": "phải hơn nền 'luôn đoán tầng đông nhất' và phải đo riêng trên nhóm tầng thiểu số"
+    }
+  },
   "document_frames": {
     "common": {
       "module_required_files": ["README.md", "sad.md"],

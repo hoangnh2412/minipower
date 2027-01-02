@@ -25,7 +25,7 @@
  *   12 `questions[]`: thiếu `text`; `layer` / `scope` ngoài danh sách; `layer: technical` thiếu
  *      `recommendation`; có `answer` mà thiếu `answered_by`; hai `text` trùng tuyệt đối sau khi
  *      chuẩn hoá khoảng trắng + hoa thường (không đo "gần giống" — sẽ báo nhầm)
- *   13 kế hoạch thiếu bước `NN-selfcheck` hoặc `NN-evident` (minipower-router-plan § Lập kế hoạch 8)
+ *   13 kế hoạch thiếu bước `NN-selfcheck` hoặc `NN-evident` (minipower-router-plan § Lập kế hoạch 9)
  *   14 số file bước `NN-*.md` cạnh `workflow.yaml` khác số bước — file bằng chứng tạo sẵn ngay khi
  *      kế hoạch được duyệt (`00-deliberation.md` không phải bước, không tính)
  *   15 `evidence` của bước khác `<id>.md`, hoặc file khai không có trên đĩa / chưa có mục
@@ -34,7 +34,9 @@
  * Cảnh báo (không đổi exit code): phần tử `approvals` thiếu `content`, hoặc thiếu
  * `approved_by` / `approved_at` (phần tử đó không tính là đã duyệt); `approved_by` /
  * `questions[].answered_by` không có trong `memory/tasks-config/members.json → people[].open_id`
- * (chỉ khi file đó có).
+ * (chỉ khi file đó có); `steps[].model_tier` khai **lệch ≥ 2 bậc** so với hạng tính từ khối
+ * `complexity:` của workflow (#70 §6 — WARN, **không** FAIL: hạng model là gợi ý chi phí, không phải
+ * điều kiện an toàn; chặn ở đây là biến một con số chưa hiệu chỉnh thành cổng máy).
  *
  * Giới hạn: bước thêm vào sau khi duyệt mà không duyệt lại — máy không tự biết; luật lời ở
  * minipower-router-plan (thêm / đổi bước ⇒ thêm phần tử `approvals` mới).
@@ -43,6 +45,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { basename, dirname, join, relative, isAbsolute } from "node:path"
 import { parseWorkflow } from "../../docgraph/lib/parser.js"
+import { COMPLEXITY, ComplexityError, MODEL_TIERS, scoreComplexity, tierDistance } from "./complexity.js"
 import { RULES } from "./rules.js"
 
 export const WORKFLOW_TYPES = ["feature", "bugfix", "refactor", "research"]
@@ -55,7 +58,7 @@ export const STEP_GATES = ["none", "review", "deliver", "production"]
  * `skipped`, nhưng luật 7 đòi chúng nên luật 11 phải cho phép.
  */
 export const WORKFLOW_KEYS = [
-  "approvals", "closure", "context", "feature", "id", "module", "questions", "runs", "status", "steps", "stop_reason", "title", "type",
+  "approvals", "closure", "complexity", "context", "feature", "id", "module", "questions", "runs", "status", "steps", "stop_reason", "title", "type",
 ]
 /**
  * Ngân sách token / chi phí của một bước (#68, QĐ chủ repo 2027-01-02) — **chỉ báo**: ước lượng lúc
@@ -69,9 +72,9 @@ export const WORKFLOW_KEYS = [
 export const STEP_BUDGET_KEYS = ["actual_cost", "actual_token", "estimate_cost", "estimate_token"]
 export const STEP_KEYS = [
   ...STEP_BUDGET_KEYS,
-  "approvals", "criteria", "evidence", "gate", "id", "inputs", "name", "owner", "skill", "skip_reason", "status",
+  "approvals", "criteria", "evidence", "gate", "id", "inputs", "model_tier", "name", "owner", "skill", "skip_reason", "status",
 ].sort()
-/** Hai bước kiểm cuối mọi kế hoạch (minipower-router-plan § Lập kế hoạch mục 8). */
+/** Hai bước kiểm cuối mọi kế hoạch (minipower-router-plan § Lập kế hoạch mục 9). */
 export const REQUIRED_STEP_SUFFIXES = ["selfcheck", "evident"]
 export const QUESTION_LAYERS = ["business", "technical"]
 export const QUESTION_SCOPES = ["workflow", "step"]
@@ -230,6 +233,30 @@ export function checkWorkflow(data, roleIds = ROLE_IDS, { now = Date.now(), memb
     }
   })
 
+  // ── complexity — phiếu chấm của workflow (#70 §6) ──
+  // Khai nửa vời thì không phải phiếu chấm: khoá lạ hoặc thiếu chiều → FAIL luật 7 (khuôn), không đặt
+  // mặc định hộ. Khai đủ → ra hạng model để so với `steps[].model_tier` (chỉ cảnh báo, xem dưới).
+  /** @type {string|null} hạng model tính từ khối `complexity:` — null = không khai hoặc khai sai. */
+  let declaredModelTier = null
+  if (data.complexity !== undefined) {
+    if (!isObj(data.complexity)) {
+      fail(7, "complexity phải là map { <chiều>: <tín hiệu> } — xem khuôn TPL-workflow.yaml")
+    } else {
+      const known = new Set(COMPLEXITY.dimensions.map((d) => d.id))
+      for (const k of Object.keys(data.complexity)) {
+        if (!known.has(k)) {
+          fail(7, `complexity: chiều "${k}" không có trong rules.json → complexity.dimensions (${[...known].join(" · ")})`)
+        }
+      }
+      try {
+        declaredModelTier = scoreComplexity(data.complexity).model_tier
+      } catch (e) {
+        if (!(e instanceof ComplexityError)) throw e
+        fail(7, `complexity: ${e.message}`)
+      }
+    }
+  }
+
   // ── steps ──
   const steps = list(data.steps, "steps")
   /** @type {Map<string, {owner: any, gate: any, label: string, approvals: {full: number, earliest: number|null}}>} */
@@ -269,6 +296,18 @@ export function checkWorkflow(data, roleIds = ROLE_IDS, { now = Date.now(), memb
       if (s[k] === undefined) continue
       if (typeof s[k] !== "number" || !Number.isFinite(s[k]) || s[k] < 0) {
         fail(7, `${label}: ${k} phải là số ≥ 0 — số tham khảo, máy không đối chiếu và không chặn`)
+      }
+    }
+    // model_tier: giá trị ngoài thang là sai khuôn (FAIL 7); khai lệch ≥ 2 bậc so với phiếu chấm chỉ
+    // CẢNH BÁO — hạng model là gợi ý chi phí, người vẫn được chọn khác, miễn là thấy mình đang lệch.
+    if (present(s.model_tier)) {
+      if (!MODEL_TIERS.includes(s.model_tier)) {
+        fail(7, `${label}: model_tier "${s.model_tier}" không thuộc ${MODEL_TIERS.join(" | ")}`)
+      } else if (declaredModelTier) {
+        const gap = tierDistance(MODEL_TIERS, s.model_tier, declaredModelTier)
+        if (gap !== null && gap >= 2) {
+          warn(`${label}: model_tier khai "${s.model_tier}" lệch ${gap} bậc so với hạng "${declaredModelTier}" tính từ khối complexity: — sửa phiếu chấm hoặc sửa hạng khai, máy không chặn`)
+        }
       }
     }
     const approvals = approvalsOf(s.approvals, `steps[${i}].approvals`)

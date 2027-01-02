@@ -185,7 +185,7 @@ test("ADR-047 — TPL-handover: bàn giao vai từ docgraph (§0.1), ghi id ngư
 
 const WF_TPL = join(TPL, "TPL-workflow.yaml")
 /** Khoá cấp workflow — thay đổi ở đây là đổi hợp đồng, workflow:check phải đổi theo. */
-const WORKFLOW_KEYS = ["approvals", "closure", "context", "feature", "id", "module", "questions", "runs", "status", "steps", "title", "type"]
+const WORKFLOW_KEYS = ["approvals", "closure", "complexity", "context", "feature", "id", "module", "questions", "runs", "status", "steps", "title", "type"]
 const CLOSURE_KEYS = ["carries_to", "closed_at", "closed_by", "evidence", "note", "verdict"]
 const QUESTION_KEYS = ["answer", "answered_by", "layer", "recommendation", "scope", "text"]
 const CRITERION_KEYS = ["expect", "owner", "text", "verify"]
